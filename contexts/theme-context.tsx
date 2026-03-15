@@ -50,14 +50,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setThemeState(prev => prev === "dark" ? "light" : "dark")
   }
 
-  if (!mounted) {
-    return (
-      <div className="dark" data-theme="hub">
-        {children}
-      </div>
-    )
-  }
-
   return (
     <ThemeContext.Provider value={{ theme, routeTheme, setTheme, setRouteTheme, toggleTheme }}>
       {children}
