@@ -4,7 +4,7 @@ import { motion, useMotionValue, useSpring, useTransform } from "framer-motion"
 import { useRef, useEffect } from "react"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
-import PageTransition from "@/components/page-transition"
+import { PageTransition } from "@/components/page-transition"
 
 function KineticTypography() {
   const containerRef = useRef<HTMLDivElement>(null)

@@ -3,7 +3,7 @@
 import { motion, useMotionValue, useSpring, AnimatePresence } from "framer-motion"
 import { useRef, useState, useEffect } from "react"
 import { Play, Pause, SkipForward, SkipBack, Volume2, ExternalLink } from "lucide-react"
-import PageTransition from "@/components/page-transition"
+import { PageTransition } from "@/components/page-transition"
 
 const discography = [
   { title: "CHAOS ENGINE", year: "2025", type: "EP", tracks: 6 },

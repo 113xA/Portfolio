@@ -3,7 +3,7 @@
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion"
 import { useRef, useState } from "react"
 import { ArrowRight, Code2, Palette, Layers, Sparkles, ExternalLink } from "lucide-react"
-import PageTransition from "@/components/page-transition"
+import { PageTransition } from "@/components/page-transition"
 
 const services = [
   { icon: Code2, title: "Development", description: "Custom web applications built with cutting-edge technology" },
