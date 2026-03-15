@@ -38,7 +38,7 @@ const routeThemeMap: Record<string, "hub" | "opus" | "artist"> = {
   "/artist": "artist",
 }
 
-export function PageTransition({ children }: { children: ReactNode }) {
+function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const { setRouteTheme } = useTheme()
 
@@ -176,3 +176,6 @@ export function ScaleReveal({
     </motion.div>
   )
 }
+
+export { PageTransition }
+export default PageTransition
