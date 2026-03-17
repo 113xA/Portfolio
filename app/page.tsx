@@ -439,21 +439,27 @@ function KineticTypography() {
   return (
     <div ref={containerRef} className="relative flex items-center justify-center px-fluid">
       <div className="flex gap-1 md:gap-2">
-        {letters.map((letter, i) => (
-          <motion.span
-            key={i}
-            className="text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter text-foreground resize-smooth"
-            style={{
-              x: enableMouseTracking && !isMobile ? useTransform(springX, (v) => v * (i % 2 === 0 ? 1 : -1) * (1 + i * 0.1)) : 0,
-              y: enableMouseTracking && !isMobile ? useTransform(springY, (v) => v * (i % 2 === 0 ? -1 : 1) * (1 + i * 0.1)) : 0,
-            }}
-            initial={{ opacity: 0, y: 100 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 * durationMultiplier, delay: i * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
-          >
-            {letter}
-          </motion.span>
-        ))}
+        {letters.map((letter, i) => {
+          // Always call hooks unconditionally (not conditionally based on enableMouseTracking)
+          const x = useTransform(springX, (v) => v * (i % 2 === 0 ? 1 : -1) * (1 + i * 0.1))
+          const y = useTransform(springY, (v) => v * (i % 2 === 0 ? -1 : 1) * (1 + i * 0.1))
+
+          return (
+            <motion.span
+              key={i}
+              className="text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter text-foreground resize-smooth"
+              style={{
+                x: enableMouseTracking && !isMobile ? x : 0,
+                y: enableMouseTracking && !isMobile ? y : 0,
+              }}
+              initial={{ opacity: 0, y: 100 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 * durationMultiplier, delay: i * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
+            >
+              {letter}
+            </motion.span>
+          )
+        })}
       </div>
     </div>
   )
