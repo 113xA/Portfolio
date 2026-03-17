@@ -7,6 +7,8 @@ import { ArrowRight, Code2, Palette, Layers, Sparkles, Check, Send, Loader2 } fr
 import { PageTransition } from "@/components/page-transition"
 import { addMessage } from "@/lib/messages"
 import { useLanguage } from "@/contexts/language-context"
+import { useResponsiveAnimation } from "@/hooks/useResponsiveAnimation"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 type ServiceType = { icon: React.ElementType; title: string; description: string }
 
@@ -39,6 +41,8 @@ function BentoTile({
   const rotateX = useMotionValue(0)
   const rotateY = useMotionValue(0)
   const scale = useMotionValue(1)
+  const { enable3D, durationMultiplier } = useResponsiveAnimation()
+  const isMobile = useIsMobile()
 
   const springConfig = { damping: 20, stiffness: 300 }
   const springRotateX = useSpring(rotateX, springConfig)
@@ -46,7 +50,7 @@ function BentoTile({
   const springScale = useSpring(scale, springConfig)
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (!tileRef.current) return
+    if (!tileRef.current || !enable3D) return
     const rect = tileRef.current.getBoundingClientRect()
     const centerX = rect.left + rect.width / 2
     const centerY = rect.top + rect.height / 2
@@ -54,7 +58,7 @@ function BentoTile({
     rotateX.set(-(e.clientY - centerY) / 25)
   }
 
-  const handleMouseEnter = () => scale.set(1.02)
+  const handleMouseEnter = () => scale.set(isMobile ? 1 : 1.02)
   const handleMouseLeave = () => {
     rotateX.set(0)
     rotateY.set(0)
@@ -64,17 +68,17 @@ function BentoTile({
   return (
     <motion.div
       ref={tileRef}
-      className={`relative rounded-2xl bg-card border border-border/50 overflow-hidden ${className}`}
+      className={`relative rounded-2xl bg-card border border-border/50 overflow-hidden resize-smooth ${className}`}
       style={{
-        rotateX: springRotateX,
-        rotateY: springRotateY,
+        rotateX: enable3D ? springRotateX : 0,
+        rotateY: enable3D ? springRotateY : 0,
         scale: springScale,
-        transformStyle: "preserve-3d",
-        perspective: 1000,
+        transformStyle: enable3D ? "preserve-3d" : "flat",
+        perspective: enable3D ? 1000 : 0,
       }}
       initial={{ opacity: 0, y: 40 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
+      transition={{ duration: 0.6 * durationMultiplier, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}

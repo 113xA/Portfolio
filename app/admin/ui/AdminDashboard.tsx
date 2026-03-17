@@ -4,6 +4,9 @@ import { FormEvent, useState, useEffect } from "react"
 import Link from "next/link"
 import { hubContent } from "@/content/hub"
 import { parcoursContent } from "@/content/parcours"
+import { opusContent } from "@/content/opus"
+import { studiesContent } from "@/content/studies"
+import { ventureLabContent } from "@/content/venture-lab"
 import { useLanguage } from "@/contexts/language-context"
 import {
   getMessages,
@@ -486,6 +489,68 @@ export function AdminDashboard() {
     years: "3",
   })
 
+  // OPUS content
+  const [opusHero, setOpusHero] = useState({
+    tagline: opusContent.tagline,
+    hero: opusContent.hero,
+    heroItalic: opusContent.heroItalic,
+    description: opusContent.description,
+  })
+  const [opusStats, setOpusStats] = useState({
+    projects: opusContent.stats.projects,
+    satisfaction: opusContent.stats.satisfaction,
+    countries: opusContent.stats.countries,
+  })
+  const [opusContact, setOpusContact] = useState({
+    title: opusContent.contactTitle,
+    description: opusContent.contactDesc,
+  })
+
+  // Studies content
+  const [studiesHero, setStudiesHero] = useState({
+    tagline: studiesContent.tagline,
+    hero: studiesContent.hero,
+    heroItalic: studiesContent.heroItalic,
+    description: studiesContent.description,
+  })
+  const [studiesInsights, setStudiesInsights] = useState({
+    foundationsTitle: studiesContent.foundationsTitle,
+    foundationsDesc: studiesContent.foundationsDesc,
+    theoryTitle: studiesContent.theoryTitle,
+    theoryDesc: studiesContent.theoryDesc,
+    researchTitle: studiesContent.researchTitle,
+    researchDesc: studiesContent.researchDesc,
+  })
+
+  // Venture Lab content
+  const [ventureLabHero, setVentureLabHero] = useState({
+    tagline: ventureLabContent.tagline,
+    hero: ventureLabContent.hero,
+    heroItalic: ventureLabContent.heroItalic,
+    heroSuffix: ventureLabContent.heroSuffix,
+    description: ventureLabContent.description,
+  })
+  const [ventureLabPhases, setVentureLabPhases] = useState({
+    phase1Title: ventureLabContent.phase1Title,
+    phase1Desc: ventureLabContent.phase1Desc,
+    phase2Title: ventureLabContent.phase2Title,
+    phase2Desc: ventureLabContent.phase2Desc,
+    phase3Title: ventureLabContent.phase3Title,
+    phase3Desc: ventureLabContent.phase3Desc,
+    phase4Title: ventureLabContent.phase4Title,
+    phase4Desc: ventureLabContent.phase4Desc,
+  })
+  const [ventureLabLearnings, setVentureLabLearnings] = useState({
+    learning1: ventureLabContent.learning1,
+    learning1Desc: ventureLabContent.learning1Desc,
+    learning2: ventureLabContent.learning2,
+    learning2Desc: ventureLabContent.learning2Desc,
+    learning3: ventureLabContent.learning3,
+    learning3Desc: ventureLabContent.learning3Desc,
+    learning4: ventureLabContent.learning4,
+    learning4Desc: ventureLabContent.learning4Desc,
+  })
+
   // Load saved values on mount
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -506,6 +571,20 @@ export function AdminDashboard() {
         }
         if (data.artist) {
           setArtistStats(data.artist)
+        }
+        if (data.opus) {
+          if (data.opus.hero) setOpusHero(data.opus.hero)
+          if (data.opus.stats) setOpusStats(data.opus.stats)
+          if (data.opus.contact) setOpusContact(data.opus.contact)
+        }
+        if (data.studies) {
+          if (data.studies.hero) setStudiesHero(data.studies.hero)
+          if (data.studies.insights) setStudiesInsights(data.studies.insights)
+        }
+        if (data.ventureLab) {
+          if (data.ventureLab.hero) setVentureLabHero(data.ventureLab.hero)
+          if (data.ventureLab.phases) setVentureLabPhases(data.ventureLab.phases)
+          if (data.ventureLab.learnings) setVentureLabLearnings(data.ventureLab.learnings)
         }
       } catch {
         // Ignore parse errors
@@ -529,6 +608,20 @@ export function AdminDashboard() {
         introBody: parcoursIntroBody,
       },
       artist: artistStats,
+      opus: {
+        hero: opusHero,
+        stats: opusStats,
+        contact: opusContact,
+      },
+      studies: {
+        hero: studiesHero,
+        insights: studiesInsights,
+      },
+      ventureLab: {
+        hero: ventureLabHero,
+        phases: ventureLabPhases,
+        learnings: ventureLabLearnings,
+      },
     }
 
     if (typeof window !== "undefined") {
@@ -539,25 +632,6 @@ export function AdminDashboard() {
       setSaveStatus("saved")
       setTimeout(() => setSaveStatus("idle"), 2000)
     }, 300)
-  }
-
-  const handleResetAll = () => {
-    if (confirm(t("admin.confirmReset"))) {
-      localStorage.removeItem("portfolio-admin-overrides")
-      setHeroTagline(hubContent.heroTagline)
-      setHeroSubtitle(hubContent.heroSubtitle)
-      setHubSectionTitle(hubContent.hubSectionTitle)
-      setHubSectionBody(hubContent.hubSectionBody)
-      setHubCards({
-        opus: hubContent.cards[0].subtitle,
-        artist: hubContent.cards[1].subtitle,
-        studies: hubContent.cards[2].subtitle,
-        venturelab: hubContent.cards[3].subtitle,
-      })
-      setParcoursIntroTitle(parcoursContent.introTitle)
-      setParcoursIntroBody(parcoursContent.introBody)
-      setArtistStats({ releases: "7", plays: "13.5K", listeners: "38", years: "3" })
-    }
   }
 
   return (
@@ -575,13 +649,6 @@ export function AdminDashboard() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={handleResetAll}
-              className="rounded-full border border-border/60 px-4 py-1.5 text-xs text-muted-foreground hover:text-red-500 hover:border-red-500/50 transition-colors"
-            >
-              {t("admin.resetDefaults")}
-            </button>
             <button
               type="button"
               onClick={() => {
@@ -703,6 +770,380 @@ export function AdminDashboard() {
                   className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
                 />
               </div>
+            </div>
+          </section>
+
+          {/* OPUS Hero */}
+          <section className="space-y-4 border border-border/60 rounded-2xl p-6 bg-card/50">
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-[0.2em]">
+              {t("admin.opusHero")}
+            </h3>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.taglineLabel")}
+                </label>
+                <input
+                  value={opusHero.tagline}
+                  onChange={(e) => setOpusHero({ ...opusHero, tagline: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.heroLabel")}
+                </label>
+                <input
+                  value={opusHero.hero}
+                  onChange={(e) => setOpusHero({ ...opusHero, hero: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.heroItalicLabel")}
+                </label>
+                <input
+                  value={opusHero.heroItalic}
+                  onChange={(e) => setOpusHero({ ...opusHero, heroItalic: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.descriptionLabel")}
+                </label>
+                <textarea
+                  rows={2}
+                  value={opusHero.description}
+                  onChange={(e) => setOpusHero({ ...opusHero, description: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* OPUS Stats */}
+          <section className="space-y-4 border border-border/60 rounded-2xl p-6 bg-card/50">
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-[0.2em]">
+              {t("admin.opusStats")}
+            </h3>
+            <div className="grid grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.projectsLabel")}
+                </label>
+                <input
+                  value={opusStats.projects}
+                  onChange={(e) => setOpusStats({ ...opusStats, projects: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.satisfactionLabel")}
+                </label>
+                <input
+                  value={opusStats.satisfaction}
+                  onChange={(e) => setOpusStats({ ...opusStats, satisfaction: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.countriesLabel")}
+                </label>
+                <input
+                  value={opusStats.countries}
+                  onChange={(e) => setOpusStats({ ...opusStats, countries: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* OPUS Contact */}
+          <section className="space-y-4 border border-border/60 rounded-2xl p-6 bg-card/50">
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-[0.2em]">
+              {t("admin.opusContact")}
+            </h3>
+            <div className="space-y-3">
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.titleLabel")}
+                </label>
+                <input
+                  value={opusContact.title}
+                  onChange={(e) => setOpusContact({ ...opusContact, title: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.descriptionLabel")}
+                </label>
+                <textarea
+                  rows={2}
+                  value={opusContact.description}
+                  onChange={(e) => setOpusContact({ ...opusContact, description: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Studies Hero */}
+          <section className="space-y-4 border border-border/60 rounded-2xl p-6 bg-card/50">
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-[0.2em]">
+              {t("admin.studiesHero")}
+            </h3>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.taglineLabel")}
+                </label>
+                <input
+                  value={studiesHero.tagline}
+                  onChange={(e) => setStudiesHero({ ...studiesHero, tagline: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.heroLabel")}
+                </label>
+                <input
+                  value={studiesHero.hero}
+                  onChange={(e) => setStudiesHero({ ...studiesHero, hero: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.heroItalicLabel")}
+                </label>
+                <input
+                  value={studiesHero.heroItalic}
+                  onChange={(e) => setStudiesHero({ ...studiesHero, heroItalic: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.descriptionLabel")}
+                </label>
+                <textarea
+                  rows={2}
+                  value={studiesHero.description}
+                  onChange={(e) => setStudiesHero({ ...studiesHero, description: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Studies Insights */}
+          <section className="space-y-4 border border-border/60 rounded-2xl p-6 bg-card/50">
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-[0.2em]">
+              {t("admin.studiesInsights")}
+            </h3>
+            <div className="space-y-4">
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="space-y-2">
+                  <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                    {t("admin.foundationsTitle")}
+                  </label>
+                  <input
+                    value={studiesInsights.foundationsTitle}
+                    onChange={(e) => setStudiesInsights({ ...studiesInsights, foundationsTitle: e.target.value })}
+                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                  />
+                </div>
+                <div className="space-y-2 md:col-span-2">
+                  <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                    {t("admin.foundationsDesc")}
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={studiesInsights.foundationsDesc}
+                    onChange={(e) => setStudiesInsights({ ...studiesInsights, foundationsDesc: e.target.value })}
+                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                  />
+                </div>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="space-y-2">
+                  <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                    {t("admin.theoryTitle")}
+                  </label>
+                  <input
+                    value={studiesInsights.theoryTitle}
+                    onChange={(e) => setStudiesInsights({ ...studiesInsights, theoryTitle: e.target.value })}
+                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                  />
+                </div>
+                <div className="space-y-2 md:col-span-2">
+                  <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                    {t("admin.theoryDesc")}
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={studiesInsights.theoryDesc}
+                    onChange={(e) => setStudiesInsights({ ...studiesInsights, theoryDesc: e.target.value })}
+                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                  />
+                </div>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="space-y-2">
+                  <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                    {t("admin.researchTitle")}
+                  </label>
+                  <input
+                    value={studiesInsights.researchTitle}
+                    onChange={(e) => setStudiesInsights({ ...studiesInsights, researchTitle: e.target.value })}
+                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                  />
+                </div>
+                <div className="space-y-2 md:col-span-2">
+                  <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                    {t("admin.researchDesc")}
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={studiesInsights.researchDesc}
+                    onChange={(e) => setStudiesInsights({ ...studiesInsights, researchDesc: e.target.value })}
+                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Venture Lab Hero */}
+          <section className="space-y-4 border border-border/60 rounded-2xl p-6 bg-card/50">
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-[0.2em]">
+              {t("admin.ventureLabHero")}
+            </h3>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.taglineLabel")}
+                </label>
+                <input
+                  value={ventureLabHero.tagline}
+                  onChange={(e) => setVentureLabHero({ ...ventureLabHero, tagline: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.heroLabel")}
+                </label>
+                <input
+                  value={ventureLabHero.hero}
+                  onChange={(e) => setVentureLabHero({ ...ventureLabHero, hero: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.heroItalicLabel")}
+                </label>
+                <input
+                  value={ventureLabHero.heroItalic}
+                  onChange={(e) => setVentureLabHero({ ...ventureLabHero, heroItalic: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.heroSuffixLabel")}
+                </label>
+                <input
+                  value={ventureLabHero.heroSuffix}
+                  onChange={(e) => setVentureLabHero({ ...ventureLabHero, heroSuffix: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                  {t("admin.descriptionLabel")}
+                </label>
+                <textarea
+                  rows={2}
+                  value={ventureLabHero.description}
+                  onChange={(e) => setVentureLabHero({ ...ventureLabHero, description: e.target.value })}
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Venture Lab Phases */}
+          <section className="space-y-4 border border-border/60 rounded-2xl p-6 bg-card/50">
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-[0.2em]">
+              {t("admin.ventureLabPhases")}
+            </h3>
+            <div className="space-y-4">
+              {[1, 2, 3, 4].map((phase) => (
+                <div key={phase} className="grid gap-3 md:grid-cols-2 pb-4 border-b border-border/30 last:border-0 last:pb-0">
+                  <div className="space-y-2">
+                    <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                      {t("admin.phaseTitle").replace("{n}", String(phase))}
+                    </label>
+                    <input
+                      value={(ventureLabPhases as Record<string, string>)[`phase${phase}Title`]}
+                      onChange={(e) => setVentureLabPhases({ ...ventureLabPhases, [`phase${phase}Title`]: e.target.value })}
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                    />
+                  </div>
+                  <div className="space-y-2 md:col-span-2">
+                    <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                      {t("admin.phaseDesc").replace("{n}", String(phase))}
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={(ventureLabPhases as Record<string, string>)[`phase${phase}Desc`]}
+                      onChange={(e) => setVentureLabPhases({ ...ventureLabPhases, [`phase${phase}Desc`]: e.target.value })}
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Venture Lab Learnings */}
+          <section className="space-y-4 border border-border/60 rounded-2xl p-6 bg-card/50">
+            <h3 className="text-sm font-semibold text-foreground uppercase tracking-[0.2em]">
+              {t("admin.ventureLabLearnings")}
+            </h3>
+            <div className="grid gap-4 md:grid-cols-2">
+              {[1, 2, 3, 4].map((num) => (
+                <div key={num} className="space-y-2">
+                  <div className="space-y-2">
+                    <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                      {t("admin.learningTitle").replace("{n}", String(num))}
+                    </label>
+                    <input
+                      value={(ventureLabLearnings as Record<string, string>)[`learning${num}`]}
+                      onChange={(e) => setVentureLabLearnings({ ...ventureLabLearnings, [`learning${num}`]: e.target.value })}
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="block text-xs text-muted-foreground uppercase tracking-[0.2em]">
+                      {t("admin.learningDesc").replace("{n}", String(num))}
+                    </label>
+                    <input
+                      value={(ventureLabLearnings as Record<string, string>)[`learning${num}Desc`]}
+                      onChange={(e) => setVentureLabLearnings({ ...ventureLabLearnings, [`learning${num}Desc`]: e.target.value })}
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           </section>
         </div>

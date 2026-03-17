@@ -276,6 +276,166 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Responsive animation utilities */
+.resize-smooth {
+  @apply transition-all duration-300 ease-in-out;
+}
+
+.resize-smooth-fast {
+  @apply transition-all duration-200 ease-in-out;
+}
+
+.resize-smooth-slow {
+  @apply transition-all duration-500 ease-in-out;
+}
+
+/* Fluid typography scales responsively */
+.text-fluid-xs {
+  font-size: clamp(0.75rem, 2vw, 1rem);
+  line-height: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.text-fluid-sm {
+  font-size: clamp(0.875rem, 2.5vw, 1.125rem);
+  line-height: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.text-fluid-base {
+  font-size: clamp(1rem, 3vw, 1.25rem);
+  line-height: clamp(1.5rem, 3.5vw, 2rem);
+}
+
+.text-fluid-lg {
+  font-size: clamp(1.125rem, 3.5vw, 1.5rem);
+  line-height: clamp(1.75rem, 4.5vw, 2.25rem);
+}
+
+.text-fluid-xl {
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: clamp(2rem, 6vw, 2.5rem);
+}
+
+.text-fluid-2xl {
+  font-size: clamp(1.875rem, 6vw, 2.5rem);
+  line-height: clamp(2.25rem, 7vw, 3rem);
+}
+
+.text-fluid-3xl {
+  font-size: clamp(2.25rem, 7vw, 3rem);
+  line-height: clamp(2.75rem, 8vw, 3.5rem);
+}
+
+.text-fluid-4xl {
+  font-size: clamp(2.5rem, 8vw, 3.5rem);
+  line-height: clamp(3rem, 9vw, 4rem);
+}
+
+.text-fluid-5xl {
+  font-size: clamp(3rem, 10vw, 4.5rem);
+  line-height: clamp(3.5rem, 11vw, 5rem);
+}
+
+.text-fluid-6xl {
+  font-size: clamp(3.75rem, 12vw, 5.5rem);
+  line-height: clamp(4.25rem, 13vw, 6rem);
+}
+
+.text-fluid-7xl {
+  font-size: clamp(4.5rem, 14vw, 6.5rem);
+  line-height: clamp(5rem, 15vw, 7.5rem);
+}
+
+.text-fluid-8xl {
+  font-size: clamp(6rem, 18vw, 8.5rem);
+  line-height: clamp(6.5rem, 19vw, 9rem);
+}
+
+/* Responsive spacing using clamp */
+.px-fluid {
+  padding-left: clamp(1rem, 4vw, 2rem);
+  padding-right: clamp(1rem, 4vw, 2rem);
+}
+
+.py-fluid {
+  padding-top: clamp(1.5rem, 6vw, 3rem);
+  padding-bottom: clamp(1.5rem, 6vw, 3rem);
+}
+
+.gap-fluid {
+  gap: clamp(1rem, 4vw, 2rem);
+}
+
+/* Prefers reduced motion - disable all animations */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  /* Disable glitch animations on Artist page */
+  .glitch-text::before,
+  .glitch-text::after {
+    animation: none;
+    display: none;
+  }
+
+  /* Disable liquid animations */
+  .liquid-button {
+    animation: none;
+  }
+
+  /* Disable page turn animation */
+  .page-hover:hover {
+    animation: none;
+  }
+
+  /* Disable cd-stack animation */
+  .cd-stack {
+    transition: none;
+  }
+
+  .cd-stack:hover {
+    transform: none;
+  }
+}
+
+/* Mobile optimizations for animations */
+@media (max-width: 768px) {
+  /* Reduce glitch text animation intensity */
+  .glitch-text::before,
+  .glitch-text::after {
+    animation-duration: 4s;
+  }
+
+  /* Simplify liquid animations */
+  .liquid-button {
+    animation: liquid 6s ease-in-out infinite;
+  }
+
+  /* Smooth transitions on size changes */
+  .resize-smooth {
+    @apply duration-300;
+  }
+}
+
+/* Tablet optimizations */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .text-fluid-5xl {
+    font-size: clamp(2.5rem, 8vw, 4rem);
+  }
+
+  .text-fluid-6xl {
+    font-size: clamp(3rem, 10vw, 4.5rem);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

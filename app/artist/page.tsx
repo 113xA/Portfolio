@@ -6,6 +6,8 @@ import { useState, useEffect } from "react"
 import { ExternalLink, Play, Headphones } from "lucide-react"
 import { PageTransition } from "@/components/page-transition"
 import { useLanguage } from "@/contexts/language-context"
+import { useResponsiveAnimation } from "@/hooks/useResponsiveAnimation"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 const discography = [
   { title: "HIGH IN THE SKY", year: "2025", type: "Single", tracks: 1 },
@@ -17,28 +19,32 @@ const discography = [
   { title: "GOLIATH", year: "2023", type: "Single", tracks: 1 },
 ]
 
-function ScanlineOverlay() {
+function ScanlineOverlay({ opacity }: { opacity: number }) {
+  if (opacity === 0) return null
   return (
     <div className="fixed inset-0 pointer-events-none z-40 overflow-hidden">
       <div
-        className="absolute inset-0 opacity-[0.03]"
+        className="absolute inset-0"
         style={{
           backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, var(--theme-accent, rgba(34,197,94,0.03)) 2px, var(--theme-accent, rgba(34,197,94,0.03)) 4px)',
+          opacity: opacity,
         }}
       />
       <div
         className="absolute inset-0"
         style={{
           background: 'radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.3) 100%)',
+          opacity: opacity * 0.5,
         }}
       />
     </div>
   )
 }
 
-function NoiseOverlay() {
+function NoiseOverlay({ opacity }: { opacity: number }) {
+  if (opacity === 0) return null
   return (
-    <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.04]">
+    <div className="fixed inset-0 pointer-events-none z-50" style={{ opacity }}>
       <svg className="w-full h-full">
         <filter id="noise">
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch" />
@@ -301,10 +307,11 @@ function StatsGrid() {
   )
 }
 
-function FloatingParticles() {
+function FloatingParticles({ particleCount }: { particleCount: number }) {
+  if (particleCount === 0) return null
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-      {[...Array(20)].map((_, i) => (
+      {[...Array(particleCount)].map((_, i) => (
         <motion.div
           key={i}
           className="absolute w-1 h-1 bg-primary/20 rounded-full"
@@ -330,25 +337,28 @@ function FloatingParticles() {
 
 export default function ArtistPage() {
   const { t } = useLanguage()
+  const { overlayOpacity, particleCount, durationMultiplier } = useResponsiveAnimation()
+  const isMobile = useIsMobile()
+
   return (
     <PageTransition>
       <div className="min-h-screen bg-background text-foreground">
-        <NoiseOverlay />
-        <ScanlineOverlay />
-        <FloatingParticles />
+        <NoiseOverlay opacity={overlayOpacity} />
+        <ScanlineOverlay opacity={overlayOpacity} />
+        <FloatingParticles particleCount={particleCount} />
 
-        <main className="relative z-10 pt-24 pb-20">
-          <div className="max-w-5xl mx-auto px-4 md:px-8">
+        <main className="relative z-10 pt-16 md:pt-24 pb-20">
+          <div className="max-w-5xl mx-auto px-4 md:px-6 lg:px-8">
             {/* Hero Section */}
-            <section className="mb-24">
+            <section className="mb-16 md:mb-24">
               <motion.div
-                className="mb-10"
+                className="mb-8 md:mb-10 resize-smooth"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.8 }}
               >
                 <motion.span
-                  className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.4em] block mb-6"
+                  className="text-[8px] md:text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em] md:tracking-[0.4em] block mb-6"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
@@ -356,12 +366,12 @@ export default function ArtistPage() {
                   {t("artist.taglineRaw")}
                 </motion.span>
 
-                <h1 className="text-7xl md:text-8xl lg:text-[10rem] font-mono font-black text-primary leading-[0.85] mb-8 tracking-tight">
+                <h1 className="text-5xl md:text-7xl lg:text-8xl xl:text-[10rem] font-mono font-black text-primary leading-[0.85] mb-6 md:mb-8 tracking-tight resize-smooth">
                   <GlitchText>113xA</GlitchText>
                 </h1>
 
                 <motion.div
-                  className="h-px w-24 bg-gradient-to-r from-primary to-transparent mb-8"
+                  className="h-px w-20 md:w-24 bg-gradient-to-r from-primary to-transparent mb-6 md:mb-8"
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={{ delay: 0.4, duration: 0.6 }}
@@ -369,20 +379,20 @@ export default function ArtistPage() {
                 />
 
                 <motion.p
-                  className="text-base md:text-lg font-mono text-muted-foreground max-w-lg leading-relaxed"
+                  className="text-sm md:text-base lg:text-lg font-mono text-muted-foreground max-w-lg leading-relaxed"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ delay: 0.5 }}
+                  transition={{ delay: 0.5, duration: 0.6 * durationMultiplier }}
                 >
                   {t("artist.heroBio")}
                 </motion.p>
               </motion.div>
 
               <motion.div
-                className="flex flex-wrap gap-4"
+                className="flex flex-wrap gap-3 md:gap-4"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.6 }}
+                transition={{ duration: 0.6 * durationMultiplier, delay: 0.6 }}
               >
                 <RawButton href="https://open.spotify.com/artist/08y9D7IfS2J2n25PhNdEDm">
                   <Headphones className="w-4 h-4" />
@@ -396,20 +406,20 @@ export default function ArtistPage() {
             </section>
 
             {/* Stats */}
-            <section className="mb-24">
+            <section className="mb-16 md:mb-24">
               <StatsGrid />
             </section>
 
             {/* Spotify Embed Section */}
-            <section className="mb-24">
+            <section className="mb-16 md:mb-24">
               <motion.div
-                className="flex items-center gap-3 mb-6"
+                className="flex items-center gap-3 mb-4 md:mb-6"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.2 }}
               >
                 <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em]">
+                <span className="text-[8px] md:text-[10px] font-mono text-muted-foreground uppercase tracking-[0.2em] md:tracking-[0.3em]">
                   {t("artist.nowStreaming")}
                 </span>
               </motion.div>
@@ -417,18 +427,18 @@ export default function ArtistPage() {
             </section>
 
             {/* Discography */}
-            <section className="mb-24">
+            <section className="mb-16 md:mb-24">
               <motion.div
-                className="flex items-end justify-between mb-10"
+                className="flex items-end justify-between mb-8 md:mb-10"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.3 }}
               >
                 <div>
-                  <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em] block mb-3">
+                  <span className="text-[8px] md:text-[10px] font-mono text-muted-foreground uppercase tracking-[0.2em] md:tracking-[0.3em] block mb-2 md:mb-3">
                     {t("artist.archive")}
                   </span>
-                  <h2 className="text-3xl md:text-4xl font-mono font-bold text-primary">
+                  <h2 className="text-2xl md:text-3xl lg:text-4xl font-mono font-bold text-primary">
                     <GlitchText>{t("artist.discography")}</GlitchText>
                   </h2>
                 </div>
@@ -437,7 +447,7 @@ export default function ArtistPage() {
                 </span>
               </motion.div>
 
-              <div className="space-y-3">
+              <div className="space-y-2 md:space-y-3">
                 {discography.map((item, i) => (
                   <CDStackItem
                     key={item.title}
