@@ -31,10 +31,12 @@ const pageVariants = {
   },
 }
 
-const routeThemeMap: Record<string, "hub" | "opus" | "artist"> = {
+const routeThemeMap: Record<string, "hub" | "opus" | "artist" | "studies" | "venturelab"> = {
   "/": "hub",
   "/opus": "opus",
   "/artist": "artist",
+  "/studies": "studies",
+  "/venture-lab": "venturelab",
 }
 
 export function PageTransition({ children }: { children: ReactNode }) {

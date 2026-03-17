@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 
 type Theme = "dark" | "light"
-type RouteTheme = "hub" | "opus" | "artist"
+type RouteTheme = "hub" | "opus" | "artist" | "studies" | "venturelab"
 
 interface ThemeContextType {
   theme: Theme

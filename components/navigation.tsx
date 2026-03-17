@@ -3,27 +3,55 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import { Sun, Moon, Home, Briefcase, Music, GraduationCap, Rocket } from "lucide-react"
+import { Sun, Moon, Home, Briefcase, Music, GraduationCap, Rocket, Languages } from "lucide-react"
 import { useTheme } from "@/contexts/theme-context"
+import { useLanguage } from "@/contexts/language-context"
 
 const navItems = [
-  { href: "/", label: "Hub", icon: Home, theme: "hub" as const },
-  { href: "/opus", label: "Opus", icon: Briefcase, theme: "opus" as const },
-  { href: "/artist", label: "113xA", icon: Music, theme: "artist" as const },
-  { href: "/studies", label: "Studies", icon: GraduationCap, theme: "hub" as const },
-  { href: "/venture-lab", label: "Venture Lab", icon: Rocket, theme: "hub" as const },
+  { href: "/", labelKey: "nav.hub", icon: Home, theme: "hub" as const },
+  { href: "/opus", labelKey: "nav.opus", icon: Briefcase, theme: "opus" as const },
+  { href: "/artist", labelKey: "nav.artist", icon: Music, theme: "artist" as const },
+  { href: "/studies", labelKey: "nav.studies", icon: GraduationCap, theme: "studies" as const },
+  { href: "/venture-lab", labelKey: "nav.venturelab", icon: Rocket, theme: "venturelab" as const },
 ]
 
 export function Navigation() {
   const pathname = usePathname()
   const { theme, toggleTheme, routeTheme } = useTheme()
+  const { language, toggleLanguage, t } = useLanguage()
 
   const logoLabel =
     routeTheme === "opus"
       ? "Opus Studio"
       : routeTheme === "artist"
       ? "113xA"
+      : routeTheme === "studies"
+      ? t("nav.studies")
+      : routeTheme === "venturelab"
+      ? "Venture Lab"
       : "Portfolio"
+
+  const logoLetter =
+    routeTheme === "opus"
+      ? "O"
+      : routeTheme === "artist"
+      ? "X"
+      : routeTheme === "studies"
+      ? "U"
+      : routeTheme === "venturelab"
+      ? "V"
+      : "P"
+
+  const logoBorderRadius =
+    routeTheme === "artist"
+      ? "0px"
+      : routeTheme === "opus"
+      ? "6px"
+      : routeTheme === "studies"
+      ? "4px"
+      : routeTheme === "venturelab"
+      ? "12px"
+      : "8px"
 
   return (
     <motion.header
@@ -45,12 +73,12 @@ export function Navigation() {
                 <motion.div
                   className="absolute inset-0 rounded-lg bg-foreground"
                   animate={{
-                    borderRadius: routeTheme === "artist" ? "0px" : routeTheme === "opus" ? "6px" : "8px"
+                    borderRadius: logoBorderRadius
                   }}
                   transition={{ duration: 0.5 }}
                 />
                 <span className="absolute inset-0 flex items-center justify-center text-background font-bold text-sm">
-                  {routeTheme === "opus" ? "O" : routeTheme === "artist" ? "X" : "P"}
+                  {logoLetter}
                 </span>
               </div>
               <AnimatePresence mode="wait">
@@ -98,45 +126,71 @@ export function Navigation() {
                       )}
                     </AnimatePresence>
                     <Icon className="relative z-10 h-4 w-4" />
-                    <span className="relative z-10 hidden sm:block">{item.label}</span>
+                    <span className="relative z-10 hidden sm:block">{t(item.labelKey)}</span>
                   </motion.div>
                 </Link>
               )
             })}
           </div>
 
-          {/* Theme Toggle */}
-          <motion.button
-            onClick={toggleTheme}
-            className="relative h-10 w-10 rounded-full bg-secondary/50 backdrop-blur-xl border border-border/50 flex items-center justify-center text-foreground hover:bg-secondary transition-colors"
-            whileHover={{ scale: 1.1, rotate: 15 }}
-            whileTap={{ scale: 0.9 }}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          >
-            <AnimatePresence mode="wait">
-              {theme === "dark" ? (
-                <motion.div
-                  key="sun"
-                  initial={{ rotate: -90, scale: 0 }}
-                  animate={{ rotate: 0, scale: 1 }}
-                  exit={{ rotate: 90, scale: 0 }}
-                  transition={{ duration: 0.2 }}
+          {/* Controls */}
+          <div className="flex items-center gap-2">
+            {/* Language Toggle */}
+            <motion.button
+              onClick={toggleLanguage}
+              className="relative h-10 px-3 rounded-full bg-secondary/50 backdrop-blur-xl border border-border/50 flex items-center justify-center gap-1.5 text-foreground hover:bg-secondary transition-colors"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              aria-label={`Switch to ${language === "en" ? "French" : "English"}`}
+            >
+              <Languages className="h-4 w-4" />
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={language}
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 10 }}
+                  transition={{ duration: 0.15 }}
+                  className="text-xs font-medium uppercase"
                 >
-                  <Sun className="h-5 w-5" />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="moon"
-                  initial={{ rotate: 90, scale: 0 }}
-                  animate={{ rotate: 0, scale: 1 }}
-                  exit={{ rotate: -90, scale: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <Moon className="h-5 w-5" />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.button>
+                  {language}
+                </motion.span>
+              </AnimatePresence>
+            </motion.button>
+
+            {/* Theme Toggle */}
+            <motion.button
+              onClick={toggleTheme}
+              className="relative h-10 w-10 rounded-full bg-secondary/50 backdrop-blur-xl border border-border/50 flex items-center justify-center text-foreground hover:bg-secondary transition-colors"
+              whileHover={{ scale: 1.1, rotate: 15 }}
+              whileTap={{ scale: 0.9 }}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            >
+              <AnimatePresence mode="wait">
+                {theme === "dark" ? (
+                  <motion.div
+                    key="sun"
+                    initial={{ rotate: -90, scale: 0 }}
+                    animate={{ rotate: 0, scale: 1 }}
+                    exit={{ rotate: 90, scale: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <Sun className="h-5 w-5" />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="moon"
+                    initial={{ rotate: 90, scale: 0 }}
+                    animate={{ rotate: 0, scale: 1 }}
+                    exit={{ rotate: -90, scale: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <Moon className="h-5 w-5" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.button>
+          </div>
         </div>
       </nav>
     </motion.header>

@@ -1,9 +1,11 @@
 "use client"
 
 import { FormEvent, useState } from "react"
+import { useLanguage } from "@/contexts/language-context"
 
 export function AdminLogin() {
   const [error, setError] = useState<string | null>(null)
+  const { t } = useLanguage()
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -21,17 +23,16 @@ export function AdminLogin() {
       }
       window.location.href = "/admin"
     } else {
-      setError("Incorrect password. Please try again.")
+      setError(t("admin.incorrectPassword"))
     }
   }
 
   return (
     <main className="min-h-screen bg-background flex items-center justify-center px-4">
       <div className="w-full max-w-sm rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md p-6 shadow-lg">
-        <h1 className="text-xl font-medium text-foreground mb-2">Admin access</h1>
+        <h1 className="text-xl font-medium text-foreground mb-2">{t("admin.loginTitle")}</h1>
         <p className="text-sm text-muted-foreground mb-6">
-          Enter the admin password to manage content and layout. Default is{" "}
-          <code>password</code> until you change it.
+          {t("admin.loginDescBefore")}<code>password</code>{t("admin.loginDescAfter")}
         </p>
 
         {error && (
@@ -43,7 +44,7 @@ export function AdminLogin() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <label htmlFor="password" className="block text-sm text-foreground">
-              Password
+              {t("admin.passwordLabel")}
             </label>
             <input
               id="password"
@@ -58,6 +59,14 @@ export function AdminLogin() {
             type="submit"
             className="w-full rounded-md bg-foreground text-background text-sm font-medium py-2.5 hover:opacity-90 transition-opacity"
           >
+            {t("admin.signIn")}
+          </button>
+        </form>
+      </div>
+    </main>
+  )
+}
+
             Sign in
           </button>
         </form>

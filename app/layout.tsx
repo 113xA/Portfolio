@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Space_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/contexts/theme-context'
-import { Navigation } from '@/components/navigation'
+import { LanguageProvider } from '@/contexts/language-context'
+import { PortfolioShell } from '@/components/portfolio-shell'
 import './globals.css'
 
 const inter = Inter({ 
@@ -43,11 +44,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
+      { url: '/icon-light.svg', media: '(prefers-color-scheme: light)' },
+      { url: '/icon-dark.svg', media: '(prefers-color-scheme: dark)' },
       { url: '/icon.svg', type: 'image/svg+xml' },
     ],
-    apple: '/apple-icon.png',
+    apple: '/apple-icon.svg',
   },
 }
 
@@ -69,10 +70,11 @@ export default function RootLayout({
     <html lang="en" className="dark" data-theme="hub" suppressHydrationWarning>
       <body className={`${inter.variable} ${spaceMono.variable} font-sans antialiased`}>
         <ThemeProvider>
-          <Navigation />
-          <main>
-            {children}
-          </main>
+          <LanguageProvider>
+            <PortfolioShell>
+              {children}
+            </PortfolioShell>
+          </LanguageProvider>
         </ThemeProvider>
         <Analytics />
       </body>

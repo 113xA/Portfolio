@@ -5,6 +5,7 @@ import { motion, useMotionValue, useSpring, AnimatePresence } from "framer-motio
 import { useState, useEffect } from "react"
 import { ExternalLink, Play, Headphones } from "lucide-react"
 import { PageTransition } from "@/components/page-transition"
+import { useLanguage } from "@/contexts/language-context"
 
 const discography = [
   { title: "HIGH IN THE SKY", year: "2025", type: "Single", tracks: 1 },
@@ -114,6 +115,7 @@ function CDStackItem({
   const [isHovered, setIsHovered] = useState(false)
   const y = useMotionValue(0)
   const springY = useSpring(y, { damping: 20, stiffness: 300 })
+  const { t } = useLanguage()
 
   return (
     <motion.div
@@ -165,7 +167,7 @@ function CDStackItem({
             </span>
           </div>
           <p className="text-xs font-mono text-muted-foreground">
-            {item.year} · {item.tracks} {item.tracks === 1 ? "track" : "tracks"}
+            {item.year} · {item.tracks} {item.tracks === 1 ? t("artist.track") : t("artist.tracks")}
           </p>
         </div>
 
@@ -226,16 +228,54 @@ function RawButton({ children, href, variant = "primary" }: { children: React.Re
 }
 
 function StatsGrid() {
-  const stats = [
-    { label: "Releases", value: "7", suffix: "" },
-    { label: "Plays", value: "13.5", suffix: "K" },
-    { label: "Listeners", value: "38", suffix: "" },
-    { label: "Years Active", value: "3", suffix: "" },
+  const [stats, setStats] = useState({
+    releases: "7",
+    followers: "38",
+    popularity: "0",
+    years: "5",
+  })
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    async function fetchStats() {
+      try {
+        const response = await fetch("/api/spotify")
+        if (response.ok) {
+          const data = await response.json()
+          setStats({
+            releases: String(data.totalAlbums || 7),
+            followers: formatFollowers(data.followers || 38),
+            popularity: String(data.popularity || 0),
+            years: String(data.yearsActive || 5),
+          })
+        }
+      } catch (error) {
+        console.error("Failed to fetch stats:", error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    fetchStats()
+  }, [])
+
+  function formatFollowers(num: number): string {
+    if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, "") + "M"
+    if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, "") + "K"
+    return String(num)
+  }
+
+  const { t } = useLanguage()
+
+  const displayStats = [
+    { label: t("artist.stats.releases"), value: stats.releases, suffix: "" },
+    { label: t("artist.stats.followers"), value: stats.followers, suffix: "" },
+    { label: t("artist.stats.popularity"), value: stats.popularity, suffix: "%" },
+    { label: t("artist.stats.yearsActive"), value: stats.years, suffix: "" },
   ]
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-      {stats.map((stat, i) => (
+      {displayStats.map((stat, i) => (
         <motion.div
           key={stat.label}
           className="border border-primary/20 bg-card/40 backdrop-blur-sm p-6 text-center relative overflow-hidden group"
@@ -245,9 +285,13 @@ function StatsGrid() {
           whileHover={{ borderColor: "hsl(var(--primary) / 0.5)" }}
         >
           <div className="absolute inset-0 bg-gradient-to-t from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-          <span className="text-3xl md:text-4xl font-mono font-bold text-primary block mb-1">
-            {stat.value}<span className="text-primary/60">{stat.suffix}</span>
-          </span>
+          {isLoading ? (
+            <div className="h-10 w-16 mx-auto bg-primary/20 animate-pulse rounded" />
+          ) : (
+            <span className="text-3xl md:text-4xl font-mono font-bold text-primary block mb-1">
+              {stat.value}<span className="text-primary/60">{stat.suffix}</span>
+            </span>
+          )}
           <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.2em]">
             {stat.label}
           </span>
@@ -285,6 +329,7 @@ function FloatingParticles() {
 }
 
 export default function ArtistPage() {
+  const { t } = useLanguage()
   return (
     <PageTransition>
       <div className="min-h-screen bg-background text-foreground">
@@ -308,7 +353,7 @@ export default function ArtistPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
                 >
-                  Rawstyle Producer · Belgium
+                  {t("artist.taglineRaw")}
                 </motion.span>
 
                 <h1 className="text-7xl md:text-8xl lg:text-[10rem] font-mono font-black text-primary leading-[0.85] mb-8 tracking-tight">
@@ -329,8 +374,7 @@ export default function ArtistPage() {
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.5 }}
                 >
-                  Self-taught rawstyle artist from Belgium. Powerful raw kicks
-                  and emotional melodies. Uncompromising energy.
+                  {t("artist.heroBio")}
                 </motion.p>
               </motion.div>
 
@@ -342,11 +386,11 @@ export default function ArtistPage() {
               >
                 <RawButton href="https://open.spotify.com/artist/08y9D7IfS2J2n25PhNdEDm">
                   <Headphones className="w-4 h-4" />
-                  Listen on Spotify
+                  {t("artist.listenSpotify")}
                 </RawButton>
-                <RawButton variant="secondary">
+                <RawButton variant="secondary" href="https://linktr.ee/113xA">
                   <ExternalLink className="w-4 h-4" />
-                  All Platforms
+                  {t("artist.allPlatforms")}
                 </RawButton>
               </motion.div>
             </section>
@@ -366,7 +410,7 @@ export default function ArtistPage() {
               >
                 <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                 <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em]">
-                  Now Streaming
+                  {t("artist.nowStreaming")}
                 </span>
               </motion.div>
               <SpotifyEmbed />
@@ -382,14 +426,14 @@ export default function ArtistPage() {
               >
                 <div>
                   <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em] block mb-3">
-                    Archive
+                    {t("artist.archive")}
                   </span>
                   <h2 className="text-3xl md:text-4xl font-mono font-bold text-primary">
-                    <GlitchText>DISCOGRAPHY</GlitchText>
+                    <GlitchText>{t("artist.discography")}</GlitchText>
                   </h2>
                 </div>
                 <span className="text-xs font-mono text-muted-foreground hidden md:block">
-                  {discography.length} releases
+                  {discography.length} {t("artist.releases_count")}
                 </span>
               </motion.div>
 
@@ -416,17 +460,13 @@ export default function ArtistPage() {
                 >
                   <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-3xl" />
                   <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em] block mb-6">
-                    About
+                    {t("artist.about")}
                   </span>
                   <p className="font-mono text-foreground/80 leading-relaxed mb-4 text-sm">
-                    113xA is a self-taught rawstyle producer from Belgium, pushing
-                    the boundaries of hard dance music with powerful raw kicks
-                    and emotional melodies.
+                    {t("artist.bio1")}
                   </p>
                   <p className="font-mono text-muted-foreground leading-relaxed text-sm">
-                    Each track is crafted to deliver uncompromising energy—
-                    blending aggressive distortion with atmospheric breakdowns
-                    that hit different.
+                    {t("artist.bio2")}
                   </p>
                 </motion.div>
 
@@ -437,9 +477,13 @@ export default function ArtistPage() {
                   transition={{ duration: 0.6, delay: 0.5 }}
                 >
                   <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em] block mb-6">
-                    Connect
+                    {t("artist.connect")}
                   </span>
                   <div className="space-y-4 font-mono text-sm">
+                    <a href="https://linktr.ee/113xA" target="_blank" rel="noopener noreferrer" className="block group">
+                      <span className="text-muted-foreground text-xs block mb-1">Linktree</span>
+                      <span className="text-foreground/80 group-hover:text-primary transition-colors">linktr.ee/113xA</span>
+                    </a>
                     <a href="mailto:music@music.113xa.live" className="block group">
                       <span className="text-muted-foreground text-xs block mb-1">Email</span>
                       <span className="text-foreground/80 group-hover:text-primary transition-colors">music@music.113xa.live</span>
