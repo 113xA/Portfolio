@@ -7,6 +7,8 @@ import { ArrowUpRight } from "lucide-react"
 import { PageTransition } from "@/components/page-transition"
 import { hubContent } from "@/content/hub"
 import { useLanguage } from "@/contexts/language-context"
+import { useResponsiveAnimation } from "@/hooks/useResponsiveAnimation"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 // Theme configurations with colors and styles
 const themeConfigs: Record<string, {
@@ -42,7 +44,7 @@ const themeConfigs: Record<string, {
 }
 
 // OPUS: Liquid tendrils and geometric shapes
-function OpusOverlay({ isHovered }: { isHovered: boolean }) {
+function OpusOverlay({ isHovered, overlayOpacity }: { isHovered: boolean; overlayOpacity: number }) {
   return (
     <AnimatePresence>
       {isHovered && (
@@ -51,11 +53,11 @@ function OpusOverlay({ isHovered }: { isHovered: boolean }) {
           <motion.div
             className="absolute inset-0 pointer-events-none"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            animate={{ opacity: overlayOpacity }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
             style={{
-              background: `radial-gradient(ellipse at 50% 100%, oklch(0.75 0.18 200 / 0.15) 0%, transparent 70%)`,
+              background: `radial-gradient(ellipse at 50% 100%, oklch(0.75 0.18 200 / ${overlayOpacity * 1.5}) 0%, transparent 70%)`,
             }}
           />
 
@@ -116,7 +118,7 @@ function OpusOverlay({ isHovered }: { isHovered: boolean }) {
 }
 
 // Artist: Noise, scanlines, glitch particles
-function ArtistOverlay({ isHovered }: { isHovered: boolean }) {
+function ArtistOverlay({ isHovered, overlayOpacity }: { isHovered: boolean; overlayOpacity: number }) {
   return (
     <AnimatePresence>
       {isHovered && (
@@ -125,7 +127,7 @@ function ArtistOverlay({ isHovered }: { isHovered: boolean }) {
           <motion.div
             className="absolute inset-0 pointer-events-none"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.08 }}
+            animate={{ opacity: overlayOpacity }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
             style={{
@@ -137,7 +139,7 @@ function ArtistOverlay({ isHovered }: { isHovered: boolean }) {
           <motion.div
             className="absolute inset-0 pointer-events-none"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.15 }}
+            animate={{ opacity: overlayOpacity * 1.5 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
             style={{
@@ -145,8 +147,8 @@ function ArtistOverlay({ isHovered }: { isHovered: boolean }) {
                 0deg,
                 transparent,
                 transparent 2px,
-                oklch(0.65 0.22 145 / 0.1) 2px,
-                oklch(0.65 0.22 145 / 0.1) 4px
+                oklch(0.65 0.22 145 / ${overlayOpacity}) 2px,
+                oklch(0.65 0.22 145 / ${overlayOpacity}) 4px
               )`,
             }}
           />
@@ -205,7 +207,7 @@ function ArtistOverlay({ isHovered }: { isHovered: boolean }) {
 }
 
 // Studies: Parchment texture, golden ink wisps
-function StudiesOverlay({ isHovered }: { isHovered: boolean }) {
+function StudiesOverlay({ isHovered, overlayOpacity }: { isHovered: boolean; overlayOpacity: number }) {
   return (
     <AnimatePresence>
       {isHovered && (
@@ -214,7 +216,7 @@ function StudiesOverlay({ isHovered }: { isHovered: boolean }) {
           <motion.div
             className="absolute inset-0 pointer-events-none"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.06 }}
+            animate={{ opacity: overlayOpacity }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5 }}
             style={{
@@ -226,11 +228,11 @@ function StudiesOverlay({ isHovered }: { isHovered: boolean }) {
           <motion.div
             className="absolute inset-0 pointer-events-none"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            animate={{ opacity: overlayOpacity }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.6 }}
             style={{
-              background: `radial-gradient(ellipse at 30% 80%, oklch(0.72 0.16 65 / 0.12) 0%, transparent 60%)`,
+              background: `radial-gradient(ellipse at 30% 80%, oklch(0.72 0.16 65 / ${overlayOpacity * 1.2}) 0%, transparent 60%)`,
             }}
           />
 
@@ -292,7 +294,7 @@ function StudiesOverlay({ isHovered }: { isHovered: boolean }) {
 }
 
 // Venture Lab: Rocket trails, energy pulses
-function VentureLabOverlay({ isHovered }: { isHovered: boolean }) {
+function VentureLabOverlay({ isHovered, overlayOpacity }: { isHovered: boolean; overlayOpacity: number }) {
   return (
     <AnimatePresence>
       {isHovered && (
@@ -301,13 +303,13 @@ function VentureLabOverlay({ isHovered }: { isHovered: boolean }) {
           <motion.div
             className="absolute inset-0 pointer-events-none"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            animate={{ opacity: overlayOpacity }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
             style={{
               background: `
-                radial-gradient(ellipse at 70% 90%, oklch(0.7 0.2 35 / 0.15) 0%, transparent 50%),
-                radial-gradient(ellipse at 30% 70%, oklch(0.65 0.18 45 / 0.1) 0%, transparent 40%)
+                radial-gradient(ellipse at 70% 90%, oklch(0.7 0.2 35 / ${overlayOpacity * 1.5}) 0%, transparent 50%),
+                radial-gradient(ellipse at 30% 70%, oklch(0.65 0.18 45 / ${overlayOpacity}) 0%, transparent 40%)
               `,
             }}
           />
@@ -405,12 +407,19 @@ function KineticTypography() {
   const containerRef = useRef<HTMLDivElement>(null)
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
+  const isMobile = useIsMobile()
+  const { enableMouseTracking, durationMultiplier } = useResponsiveAnimation()
 
   const springConfig = { damping: 25, stiffness: 150 }
   const springX = useSpring(mouseX, springConfig)
   const springY = useSpring(mouseY, springConfig)
 
   useEffect(() => {
+    // Only enable mouse tracking on desktop
+    if (isMobile || !enableMouseTracking) {
+      return
+    }
+
     const handleMouseMove = (e: MouseEvent) => {
       if (containerRef.current) {
         const rect = containerRef.current.getBoundingClientRect()
@@ -423,24 +432,24 @@ function KineticTypography() {
 
     window.addEventListener("mousemove", handleMouseMove)
     return () => window.removeEventListener("mousemove", handleMouseMove)
-  }, [mouseX, mouseY])
+  }, [mouseX, mouseY, isMobile, enableMouseTracking])
 
   const letters = "VERRECHIA".split("")
 
   return (
-    <div ref={containerRef} className="relative flex items-center justify-center">
+    <div ref={containerRef} className="relative flex items-center justify-center px-fluid">
       <div className="flex gap-1 md:gap-2">
         {letters.map((letter, i) => (
           <motion.span
             key={i}
-            className="text-6xl md:text-8xl lg:text-[12rem] font-light tracking-tighter text-foreground"
+            className="text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter text-foreground resize-smooth"
             style={{
-              x: useTransform(springX, (v) => v * (i % 2 === 0 ? 1 : -1) * (1 + i * 0.1)),
-              y: useTransform(springY, (v) => v * (i % 2 === 0 ? -1 : 1) * (1 + i * 0.1)),
+              x: enableMouseTracking && !isMobile ? useTransform(springX, (v) => v * (i % 2 === 0 ? 1 : -1) * (1 + i * 0.1)) : 0,
+              y: enableMouseTracking && !isMobile ? useTransform(springY, (v) => v * (i % 2 === 0 ? -1 : 1) * (1 + i * 0.1)) : 0,
             }}
             initial={{ opacity: 0, y: 100 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: i * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
+            transition={{ duration: 0.8 * durationMultiplier, delay: i * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
           >
             {letter}
           </motion.span>
@@ -466,13 +475,15 @@ function FloatingCard({
   const { t } = useLanguage()
   const rotateX = useMotionValue(0)
   const rotateY = useMotionValue(0)
+  const { enable3D, durationMultiplier, overlayOpacity } = useResponsiveAnimation()
+  const isMobile = useIsMobile()
 
   const springConfig = { damping: 20, stiffness: 300 }
   const springRotateX = useSpring(rotateX, springConfig)
   const springRotateY = useSpring(rotateY, springConfig)
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (!cardRef.current) return
+    if (!cardRef.current || !enable3D) return
     const rect = cardRef.current.getBoundingClientRect()
     const centerX = rect.left + rect.width / 2
     const centerY = rect.top + rect.height / 2
@@ -492,13 +503,13 @@ function FloatingCard({
   const renderOverlay = () => {
     switch (href) {
       case "/opus":
-        return <OpusOverlay isHovered={isHovered} />
+        return <OpusOverlay isHovered={isHovered} overlayOpacity={overlayOpacity} />
       case "/artist":
-        return <ArtistOverlay isHovered={isHovered} />
+        return <ArtistOverlay isHovered={isHovered} overlayOpacity={overlayOpacity} />
       case "/studies":
-        return <StudiesOverlay isHovered={isHovered} />
+        return <StudiesOverlay isHovered={isHovered} overlayOpacity={overlayOpacity} />
       case "/venture-lab":
-        return <VentureLabOverlay isHovered={isHovered} />
+        return <VentureLabOverlay isHovered={isHovered} overlayOpacity={overlayOpacity} />
       default:
         return null
     }
@@ -507,31 +518,31 @@ function FloatingCard({
   return (
     <motion.div
       ref={cardRef}
-      className="group relative"
+      className="group relative resize-smooth"
       initial={{ opacity: 0, y: 80, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.8, delay: 0.6 + index * 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+      transition={{ duration: 0.8 * durationMultiplier, delay: 0.6 + index * 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}
       style={{
-        perspective: 1000,
+        perspective: enable3D ? 1000 : 0,
       }}
     >
       <Link href={href}>
         <motion.div
-          className="relative w-72 md:w-80 h-96 md:h-[420px] rounded-3xl bg-card border border-border/50 overflow-hidden cursor-pointer"
+          className="relative w-full sm:w-72 md:w-80 h-96 md:h-[420px] rounded-3xl bg-card border border-border/50 overflow-hidden cursor-pointer resize-smooth"
           style={{
-            rotateX: springRotateX,
-            rotateY: springRotateY,
-            transformStyle: "preserve-3d",
+            rotateX: enable3D ? springRotateX : 0,
+            rotateY: enable3D ? springRotateY : 0,
+            transformStyle: enable3D ? "preserve-3d" : "flat",
           }}
           animate={{
             borderRadius: isHovered ? themeConfig.borderRadius : "1.5rem",
             borderColor: isHovered ? themeConfig.accent : undefined,
           }}
-          whileHover={{ scale: 1.02 }}
-          transition={{ duration: 0.4 }}
+          whileHover={{ scale: isMobile ? 1 : 1.02 }}
+          transition={{ duration: 0.4 * durationMultiplier }}
         >
           {/* Theme-specific overlay effects */}
           {renderOverlay()}
@@ -541,13 +552,13 @@ function FloatingCard({
             className="absolute inset-0 pointer-events-none"
             initial={{ opacity: 0 }}
             animate={{ opacity: isHovered ? 1 : 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.5 * durationMultiplier }}
             style={{
               boxShadow: `inset 0 0 80px ${themeConfig.glow}`,
             }}
           />
 
-          <div className="relative z-10 h-full flex flex-col justify-between p-8">
+          <div className="relative z-10 h-full flex flex-col justify-between p-4 md:p-6 lg:p-8">
             <div>
               <motion.div
                 className="w-12 h-12 rounded-full flex items-center justify-center mb-6 border transition-all duration-500"
@@ -557,7 +568,7 @@ function FloatingCard({
                   borderRadius: isHovered ? themeConfig.borderRadius : "50%",
                 }}
                 whileHover={{ scale: 1.1, rotate: 90 }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: 0.3 * durationMultiplier }}
               >
                 <ArrowUpRight
                   className="w-5 h-5 transition-colors duration-500"
@@ -565,20 +576,20 @@ function FloatingCard({
                 />
               </motion.div>
               <motion.h3
-                className="text-3xl md:text-4xl font-light mb-2 transition-colors duration-500"
+                className="text-2xl md:text-3xl lg:text-4xl font-light mb-2 transition-colors duration-500 resize-smooth"
                 style={{ color: isHovered ? themeConfig.accent : undefined }}
               >
                 {title}
               </motion.h3>
-              <p className="text-muted-foreground text-sm">{subtitle}</p>
+              <p className="text-muted-foreground text-xs md:text-sm">{subtitle}</p>
             </div>
 
-            <div className="flex items-center gap-2 text-muted-foreground text-sm group-hover:text-foreground transition-colors">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs md:text-sm group-hover:text-foreground transition-colors">
               <span>{t("hub.explore")}</span>
               <motion.div
                 initial={{ x: 0 }}
                 animate={{ x: isHovered ? 5 : 0 }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: 0.3 * durationMultiplier }}
               >
                 <ArrowUpRight className="w-4 h-4" />
               </motion.div>
@@ -593,7 +604,7 @@ function FloatingCard({
               scaleX: isHovered ? 1 : 0,
               backgroundColor: themeConfig.accent,
             }}
-            transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+            transition={{ duration: 0.5 * durationMultiplier, ease: [0.23, 1, 0.32, 1] }}
             style={{
               transformOrigin: "left",
               boxShadow: isHovered ? `0 0 30px ${themeConfig.accent}` : "none",
@@ -643,7 +654,7 @@ function ParallaxSection() {
         </motion.p>
         <KineticTypography />
         <motion.p
-          className="text-muted-foreground text-lg md:text-xl mt-6 max-w-xl mx-auto"
+          className="text-muted-foreground text-sm md:text-base lg:text-lg mt-6 max-w-xl mx-auto px-fluid"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
@@ -692,10 +703,10 @@ export default function HubPage() {
       <main className="min-h-screen bg-background">
         <ParallaxSection />
 
-        <section className="py-32 px-4">
+        <section className="py-16 md:py-24 lg:py-32 px-fluid">
           <div className="max-w-4xl mx-auto text-center">
             <motion.h2
-              className="text-4xl md:text-6xl font-light text-foreground mb-8"
+              className="text-3xl md:text-5xl lg:text-6xl font-light text-foreground mb-6 md:mb-8 resize-smooth"
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -704,7 +715,7 @@ export default function HubPage() {
               {t("hub.sectionTitle")}
             </motion.h2>
             <motion.p
-              className="text-muted-foreground text-lg max-w-2xl mx-auto"
+              className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto"
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
