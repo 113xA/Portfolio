@@ -269,6 +269,7 @@ const translations: Record<Language, Record<string, string>> = {
     "admin.phaseDesc": "Phase {n} Description",
     "admin.learningTitle": "Learning {n} Title",
     "admin.learningDesc": "Learning {n} Description",
+    "admin.recentMessages": "Recent Messages",
   },
   fr: {
     // Navigation
@@ -524,6 +525,7 @@ const translations: Record<Language, Record<string, string>> = {
     "admin.phaseDesc": "Description Phase {n}",
     "admin.learningTitle": "Titre Apprentissage {n}",
     "admin.learningDesc": "Description Apprentissage {n}",
+    "admin.recentMessages": "Messages récents",
   },
 }
 
