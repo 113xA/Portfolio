@@ -67,11 +67,3 @@ export function AdminLogin() {
   )
 }
 
-            Sign in
-          </button>
-        </form>
-      </div>
-    </main>
-  )
-}
-
