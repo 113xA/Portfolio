@@ -3,18 +3,27 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import { Sun, Moon, Home, Briefcase, Music } from "lucide-react"
+import { Sun, Moon, Home, Briefcase, Music, GraduationCap, Rocket } from "lucide-react"
 import { useTheme } from "@/contexts/theme-context"
 
 const navItems = [
   { href: "/", label: "Hub", icon: Home, theme: "hub" as const },
   { href: "/opus", label: "Opus", icon: Briefcase, theme: "opus" as const },
-  { href: "/artist", label: "Artist", icon: Music, theme: "artist" as const },
+  { href: "/artist", label: "113xA", icon: Music, theme: "artist" as const },
+  { href: "/studies", label: "Studies", icon: GraduationCap, theme: "hub" as const },
+  { href: "/venture-lab", label: "Venture Lab", icon: Rocket, theme: "hub" as const },
 ]
 
 export function Navigation() {
   const pathname = usePathname()
   const { theme, toggleTheme, routeTheme } = useTheme()
+
+  const logoLabel =
+    routeTheme === "opus"
+      ? "Opus Studio"
+      : routeTheme === "artist"
+      ? "113xA"
+      : "Portfolio"
 
   return (
     <motion.header
@@ -41,12 +50,23 @@ export function Navigation() {
                   transition={{ duration: 0.5 }}
                 />
                 <span className="absolute inset-0 flex items-center justify-center text-background font-bold text-sm">
-                  P
+                  {routeTheme === "opus" ? "O" : routeTheme === "artist" ? "X" : "P"}
                 </span>
               </div>
-              <span className={`font-medium text-foreground hidden sm:block ${routeTheme === "artist" ? "font-mono uppercase tracking-widest text-xs" : ""}`}>
-                Portfolio
-              </span>
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={routeTheme}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                  className={`font-medium text-foreground hidden sm:block ${
+                    routeTheme === "artist" ? "font-mono uppercase tracking-widest text-xs" : ""
+                  }`}
+                >
+                  {logoLabel}
+                </motion.span>
+              </AnimatePresence>
             </motion.div>
           </Link>
 

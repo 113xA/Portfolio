@@ -1,25 +1,46 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import { motion, useMotionValue, useSpring, AnimatePresence } from "framer-motion"
-import { useRef, useState, useEffect } from "react"
-import { Play, Pause, SkipForward, SkipBack, Volume2, ExternalLink } from "lucide-react"
+import { useState, useEffect } from "react"
+import { ExternalLink, Play, Headphones } from "lucide-react"
 import { PageTransition } from "@/components/page-transition"
 
 const discography = [
-  { title: "CHAOS ENGINE", year: "2025", type: "EP", tracks: 6 },
-  { title: "DISTORTION", year: "2024", type: "Single", tracks: 1 },
-  { title: "RAW POWER", year: "2024", type: "Album", tracks: 12 },
-  { title: "ANTI-MELODY", year: "2023", type: "EP", tracks: 4 },
-  { title: "KICKDRUM THEORY", year: "2023", type: "Album", tracks: 10 },
-  { title: "HARDSTYLE GENESIS", year: "2022", type: "Single", tracks: 1 },
+  { title: "HIGH IN THE SKY", year: "2025", type: "Single", tracks: 1 },
+  { title: "TIL SUNRISE", year: "2025", type: "Single", tracks: 1, feat: "Vivianity" },
+  { title: "NOTHING TO LOSE", year: "2025", type: "Single", tracks: 1 },
+  { title: "PRISON", year: "2025", type: "Single", tracks: 1 },
+  { title: "GBANG", year: "2024", type: "Single", tracks: 1 },
+  { title: "HORIZON", year: "2024", type: "Single", tracks: 1 },
+  { title: "GOLIATH", year: "2023", type: "Single", tracks: 1 },
 ]
+
+function ScanlineOverlay() {
+  return (
+    <div className="fixed inset-0 pointer-events-none z-40 overflow-hidden">
+      <div
+        className="absolute inset-0 opacity-[0.03]"
+        style={{
+          backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, var(--theme-accent, rgba(34,197,94,0.03)) 2px, var(--theme-accent, rgba(34,197,94,0.03)) 4px)',
+        }}
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background: 'radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.3) 100%)',
+        }}
+      />
+    </div>
+  )
+}
 
 function NoiseOverlay() {
   return (
-    <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.03]">
+    <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.04]">
       <svg className="w-full h-full">
         <filter id="noise">
-          <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch" />
           <feColorMatrix type="saturate" values="0" />
         </filter>
         <rect width="100%" height="100%" filter="url(#noise)" />
@@ -34,8 +55,8 @@ function GlitchText({ children, className = "" }: { children: string; className?
   useEffect(() => {
     const interval = setInterval(() => {
       setIsGlitching(true)
-      setTimeout(() => setIsGlitching(false), 150)
-    }, 3000 + Math.random() * 2000)
+      setTimeout(() => setIsGlitching(false), 100)
+    }, 4000 + Math.random() * 3000)
     return () => clearInterval(interval)
   }, [])
 
@@ -46,22 +67,22 @@ function GlitchText({ children, className = "" }: { children: string; className?
         {isGlitching && (
           <>
             <motion.span
-              className="absolute inset-0 text-cyan-400 z-0"
+              className="absolute inset-0 text-primary/80 z-0"
               initial={{ x: 0, opacity: 0 }}
-              animate={{ x: [-2, 2, -1, 1, 0], opacity: [0, 1, 1, 1, 0] }}
+              animate={{ x: [-3, 3, -2, 1, 0], opacity: [0, 0.8, 0.8, 0.8, 0] }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              style={{ clipPath: "polygon(0 0, 100% 0, 100% 45%, 0 45%)" }}
+              transition={{ duration: 0.1 }}
+              style={{ clipPath: "polygon(0 0, 100% 0, 100% 33%, 0 33%)" }}
             >
               {children}
             </motion.span>
             <motion.span
-              className="absolute inset-0 text-red-400 z-0"
+              className="absolute inset-0 text-accent/60 z-0"
               initial={{ x: 0, opacity: 0 }}
-              animate={{ x: [2, -2, 1, -1, 0], opacity: [0, 1, 1, 1, 0] }}
+              animate={{ x: [3, -3, 2, -1, 0], opacity: [0, 0.8, 0.8, 0.8, 0] }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              style={{ clipPath: "polygon(0 55%, 100% 55%, 100% 100%, 0 100%)" }}
+              transition={{ duration: 0.1 }}
+              style={{ clipPath: "polygon(0 66%, 100% 66%, 100% 100%, 0 100%)" }}
             >
               {children}
             </motion.span>
@@ -72,84 +93,14 @@ function GlitchText({ children, className = "" }: { children: string; className?
   )
 }
 
-function SpotifyWidget() {
-  const [isPlaying, setIsPlaying] = useState(true)
-  const [progress, setProgress] = useState(35)
-
-  useEffect(() => {
-    if (isPlaying) {
-      const interval = setInterval(() => {
-        setProgress((p) => (p >= 100 ? 0 : p + 0.5))
-      }, 100)
-      return () => clearInterval(interval)
-    }
-  }, [isPlaying])
-
-  return (
-    <motion.div
-      className="border-4 border-foreground bg-background p-6"
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay: 0.3 }}
-    >
-      <div className="flex items-center gap-2 mb-4">
-        <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-        <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider">
-          Now Playing on Spotify
-        </span>
-      </div>
-
-      <div className="flex gap-6">
-        <motion.div
-          className="w-24 h-24 bg-foreground/10 border-2 border-foreground flex items-center justify-center shrink-0"
-          animate={{ rotate: isPlaying ? 360 : 0 }}
-          transition={{ duration: 3, repeat: isPlaying ? Infinity : 0, ease: "linear" }}
-        >
-          <div className="w-8 h-8 rounded-full bg-foreground/20 border border-foreground" />
-        </motion.div>
-
-        <div className="flex-1 min-w-0">
-          <h4 className="text-xl font-mono font-bold text-foreground truncate">CHAOS ENGINE</h4>
-          <p className="text-muted-foreground font-mono text-sm mb-4">RAWSTYLE ARTIST</p>
-
-          <div className="mb-3">
-            <div className="h-1 bg-foreground/20 w-full">
-              <motion.div
-                className="h-full bg-foreground"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <div className="flex justify-between text-xs text-muted-foreground font-mono mt-1">
-              <span>1:24</span>
-              <span>4:02</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <button className="p-2 hover:bg-foreground/10 transition-colors">
-              <SkipBack className="w-5 h-5 text-foreground" />
-            </button>
-            <button
-              className="p-3 bg-foreground text-background hover:opacity-80 transition-opacity"
-              onClick={() => setIsPlaying(!isPlaying)}
-            >
-              {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
-            </button>
-            <button className="p-2 hover:bg-foreground/10 transition-colors">
-              <SkipForward className="w-5 h-5 text-foreground" />
-            </button>
-            <div className="ml-auto flex items-center gap-2">
-              <Volume2 className="w-4 h-4 text-muted-foreground" />
-              <div className="w-20 h-1 bg-foreground/20">
-                <div className="w-3/4 h-full bg-foreground" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </motion.div>
-  )
-}
+const SpotifyEmbed = dynamic(() => import("@/components/artist-spotify-widget"), {
+  ssr: false,
+  loading: () => (
+    <div className="border-2 border-primary/30 bg-card/50 p-8 animate-pulse h-[380px] flex items-center justify-center">
+      <div className="text-primary/50 font-mono text-sm">Loading Spotify...</div>
+    </div>
+  ),
+})
 
 function CDStackItem({
   item,
@@ -166,13 +117,13 @@ function CDStackItem({
 
   return (
     <motion.div
-      className="relative cursor-pointer"
+      className="relative cursor-pointer group"
       initial={{ opacity: 0, x: -50 }}
       animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
+      transition={{ duration: 0.5, delay: index * 0.08 }}
       onMouseEnter={() => {
         setIsHovered(true)
-        y.set(-20)
+        y.set(-10)
       }}
       onMouseLeave={() => {
         setIsHovered(false)
@@ -181,48 +132,54 @@ function CDStackItem({
       style={{ zIndex: totalItems - index }}
     >
       <motion.div
-        className="border-4 border-foreground bg-background p-6 flex gap-6"
+        className="border border-primary/30 bg-card/80 backdrop-blur-sm p-5 flex gap-5 transition-colors duration-300"
         style={{ y: springY }}
         animate={{
-          x: isHovered ? 20 : 0,
+          borderColor: isHovered ? "hsl(var(--primary) / 0.8)" : "hsl(var(--primary) / 0.3)",
           boxShadow: isHovered
-            ? "8px 8px 0px 0px var(--foreground)"
-            : "0px 0px 0px 0px var(--foreground)",
+            ? "0 0 30px hsl(var(--primary) / 0.2), inset 0 0 30px hsl(var(--primary) / 0.05)"
+            : "none",
         }}
-        transition={{ duration: 0.2 }}
+        transition={{ duration: 0.3 }}
       >
-        <div className="w-20 h-20 border-2 border-foreground bg-foreground/5 flex items-center justify-center shrink-0 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-foreground/10 to-transparent" />
-          <div className="w-8 h-8 rounded-full border-2 border-foreground" />
-          <div className="absolute w-2 h-2 rounded-full bg-foreground top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-        </div>
-
-        <div className="flex-1 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-3 mb-1">
-              <h4 className="text-xl font-mono font-bold text-foreground">{item.title}</h4>
-              <span className="text-xs font-mono text-muted-foreground border border-foreground/30 px-2 py-0.5">
-                {item.type}
-              </span>
-            </div>
-            <p className="text-sm font-mono text-muted-foreground">
-              {item.year} • {item.tracks} {item.tracks === 1 ? "Track" : "Tracks"}
-            </p>
-          </div>
-
+        {/* Vinyl disc visual */}
+        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-background border border-primary/30 flex items-center justify-center shrink-0 relative overflow-hidden group-hover:border-primary/60 transition-colors">
+          <div className="absolute inset-2 rounded-full border border-primary/20" />
+          <div className="absolute inset-4 rounded-full border border-primary/10" />
+          <div className="w-3 h-3 rounded-full bg-primary/30 group-hover:bg-primary/60 transition-colors" />
           <motion.div
-            className="flex items-center gap-2 text-foreground"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: isHovered ? 1 : 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <span className="text-xs font-mono uppercase tracking-wider">Listen Now</span>
-            <ExternalLink className="w-3 h-3" />
-          </motion.div>
+            className="absolute inset-0 rounded-full"
+            style={{
+              background: 'conic-gradient(from 0deg, transparent 0%, hsl(var(--primary) / 0.1) 10%, transparent 20%)',
+            }}
+            animate={{ rotate: isHovered ? 360 : 0 }}
+            transition={{ duration: 2, repeat: isHovered ? Infinity : 0, ease: "linear" }}
+          />
         </div>
 
-        <div className="flex items-center">
-          <span className="text-6xl font-mono font-bold text-foreground/10">
+        <div className="flex-1 flex flex-col justify-center min-w-0">
+          <div className="flex items-center gap-3 mb-1">
+            <h4 className="text-lg font-mono font-bold text-card-foreground truncate">{item.title}</h4>
+            <span className="text-[10px] font-mono text-primary/70 border border-primary/30 px-2 py-0.5 shrink-0">
+              {item.type.toUpperCase()}
+            </span>
+          </div>
+          <p className="text-xs font-mono text-muted-foreground">
+            {item.year} · {item.tracks} {item.tracks === 1 ? "track" : "tracks"}
+          </p>
+        </div>
+
+        <motion.div
+          className="flex items-center gap-2 text-primary self-center"
+          initial={{ opacity: 0, x: 10 }}
+          animate={{ opacity: isHovered ? 1 : 0, x: isHovered ? 0 : 10 }}
+          transition={{ duration: 0.2 }}
+        >
+          <Play className="w-4 h-4 fill-current" />
+        </motion.div>
+
+        <div className="flex items-center self-center">
+          <span className="text-4xl font-mono font-bold text-primary/10 group-hover:text-primary/20 transition-colors">
             {String(index + 1).padStart(2, "0")}
           </span>
         </div>
@@ -231,39 +188,49 @@ function CDStackItem({
   )
 }
 
-function BrutalistButton({ children }: { children: React.ReactNode }) {
+function RawButton({ children, href, variant = "primary" }: { children: React.ReactNode; href?: string; variant?: "primary" | "secondary" }) {
   const [isHovered, setIsHovered] = useState(false)
 
-  return (
+  const content = (
     <motion.button
-      className="relative border-4 border-foreground bg-background px-8 py-4 font-mono font-bold uppercase tracking-wider text-foreground overflow-hidden"
+      className={`relative px-8 py-4 font-mono font-medium uppercase tracking-widest text-sm overflow-hidden transition-colors ${
+        variant === "primary"
+          ? "border border-primary text-primary bg-transparent"
+          : "border border-primary/30 text-primary/70 bg-transparent"
+      }`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       whileTap={{ scale: 0.98 }}
     >
       <motion.div
-        className="absolute inset-0 bg-foreground"
-        initial={{ x: "-100%" }}
-        animate={{ x: isHovered ? "0%" : "-100%" }}
-        transition={{ duration: 0.3, ease: "easeInOut" }}
+        className="absolute inset-0 bg-primary"
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: isHovered ? 1 : 0 }}
+        style={{ originX: 0 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
       />
       <motion.span
-        className="relative z-10"
-        animate={{ color: isHovered ? "var(--background)" : "var(--foreground)" }}
+        className="relative z-10 flex items-center justify-center gap-2"
+        animate={{ color: isHovered ? "hsl(var(--primary-foreground))" : "hsl(var(--primary))" }}
         transition={{ duration: 0.3 }}
       >
         {children}
       </motion.span>
     </motion.button>
   )
+
+  if (href) {
+    return <a href={href} target="_blank" rel="noopener noreferrer">{content}</a>
+  }
+  return content
 }
 
 function StatsGrid() {
   const stats = [
-    { label: "Releases", value: "24" },
-    { label: "Streams", value: "2.4M" },
-    { label: "Events", value: "156" },
-    { label: "Countries", value: "18" },
+    { label: "Releases", value: "7", suffix: "" },
+    { label: "Plays", value: "13.5", suffix: "K" },
+    { label: "Listeners", value: "38", suffix: "" },
+    { label: "Years Active", value: "3", suffix: "" },
   ]
 
   return (
@@ -271,15 +238,17 @@ function StatsGrid() {
       {stats.map((stat, i) => (
         <motion.div
           key={stat.label}
-          className="border-4 border-foreground p-6 text-center"
+          className="border border-primary/20 bg-card/40 backdrop-blur-sm p-6 text-center relative overflow-hidden group"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.5 + i * 0.1 }}
+          transition={{ duration: 0.5, delay: 0.3 + i * 0.1 }}
+          whileHover={{ borderColor: "hsl(var(--primary) / 0.5)" }}
         >
-          <span className="text-4xl md:text-5xl font-mono font-bold text-foreground block mb-2">
-            {stat.value}
+          <div className="absolute inset-0 bg-gradient-to-t from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          <span className="text-3xl md:text-4xl font-mono font-bold text-primary block mb-1">
+            {stat.value}<span className="text-primary/60">{stat.suffix}</span>
           </span>
-          <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
+          <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.2em]">
             {stat.label}
           </span>
         </motion.div>
@@ -288,171 +257,235 @@ function StatsGrid() {
   )
 }
 
+function FloatingParticles() {
+  return (
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+      {[...Array(20)].map((_, i) => (
+        <motion.div
+          key={i}
+          className="absolute w-1 h-1 bg-primary/20 rounded-full"
+          initial={{
+            x: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000),
+            y: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 800),
+          }}
+          animate={{
+            y: [null, -100],
+            opacity: [0, 0.5, 0],
+          }}
+          transition={{
+            duration: 8 + Math.random() * 4,
+            repeat: Infinity,
+            delay: Math.random() * 5,
+            ease: "linear",
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
 export default function ArtistPage() {
   return (
     <PageTransition>
-      <NoiseOverlay />
-      <main className="min-h-screen bg-background pt-24 pb-20">
-        <div className="max-w-6xl mx-auto px-4 md:px-8">
-          {/* Hero Section */}
-          <section className="mb-20">
-            <motion.div
-              className="mb-8"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6 }}
-            >
-              <span className="text-xs font-mono text-muted-foreground uppercase tracking-[0.3em] block mb-4">
-                // RAWSTYLE PRODUCER & DJ
-              </span>
-              <h1 className="text-6xl md:text-8xl lg:text-9xl font-mono font-black text-foreground leading-none mb-6">
-                <GlitchText>ARTIST</GlitchText>
-              </h1>
-              <div className="h-1 w-32 bg-foreground mb-6" />
-              <p className="text-lg md:text-xl font-mono text-muted-foreground max-w-xl leading-relaxed">
-                Pushing the boundaries of hard dance music. Raw kicks. 
-                Distorted screeches. Uncompromising energy.
-              </p>
-            </motion.div>
+      <div className="min-h-screen bg-background text-foreground">
+        <NoiseOverlay />
+        <ScanlineOverlay />
+        <FloatingParticles />
 
-            <motion.div
-              className="flex flex-wrap gap-4"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-            >
-              <BrutalistButton>Latest Release</BrutalistButton>
-              <BrutalistButton>Tour Dates</BrutalistButton>
-            </motion.div>
-          </section>
-
-          {/* Stats */}
-          <section className="mb-20">
-            <StatsGrid />
-          </section>
-
-          {/* Now Playing Widget */}
-          <section className="mb-20">
-            <motion.h2
-              className="text-xs font-mono text-muted-foreground uppercase tracking-[0.3em] mb-6"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-            >
-              // CURRENT TRACK
-            </motion.h2>
-            <SpotifyWidget />
-          </section>
-
-          {/* Discography */}
-          <section className="mb-20">
-            <motion.div
-              className="flex items-end justify-between mb-8"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
-            >
-              <div>
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-[0.3em] block mb-2">
-                  // RELEASES
-                </span>
-                <h2 className="text-4xl md:text-5xl font-mono font-black text-foreground">
-                  <GlitchText>DISCOGRAPHY</GlitchText>
-                </h2>
-              </div>
-              <span className="text-sm font-mono text-muted-foreground hidden md:block">
-                {discography.length} RELEASES
-              </span>
-            </motion.div>
-
-            <div className="space-y-4">
-              {discography.map((item, i) => (
-                <CDStackItem
-                  key={item.title}
-                  item={item}
-                  index={i}
-                  totalItems={discography.length}
-                />
-              ))}
-            </div>
-          </section>
-
-          {/* About Section */}
-          <section className="mb-20">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <main className="relative z-10 pt-24 pb-20">
+          <div className="max-w-5xl mx-auto px-4 md:px-8">
+            {/* Hero Section */}
+            <section className="mb-24">
               <motion.div
-                className="border-4 border-foreground p-8"
-                initial={{ opacity: 0, x: -30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: 0.4 }}
+                className="mb-10"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.8 }}
               >
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-[0.3em] block mb-4">
-                  // BIOGRAPHY
-                </span>
-                <p className="font-mono text-foreground leading-relaxed mb-4">
-                  Born from the underground hard dance scene, ARTIST has been 
-                  pushing sonic boundaries since 2018. Known for aggressive 
-                  kicks and atmospheric breakdowns.
-                </p>
-                <p className="font-mono text-muted-foreground leading-relaxed">
-                  Featured at Defqon.1, Supremacy, and Qapital. 
-                  Signed to END OF LINE Recordings.
-                </p>
+                <motion.span
+                  className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.4em] block mb-6"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                >
+                  Rawstyle Producer · Belgium
+                </motion.span>
+
+                <h1 className="text-7xl md:text-8xl lg:text-[10rem] font-mono font-black text-primary leading-[0.85] mb-8 tracking-tight">
+                  <GlitchText>113xA</GlitchText>
+                </h1>
+
+                <motion.div
+                  className="h-px w-24 bg-gradient-to-r from-primary to-transparent mb-8"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ delay: 0.4, duration: 0.6 }}
+                  style={{ originX: 0 }}
+                />
+
+                <motion.p
+                  className="text-base md:text-lg font-mono text-muted-foreground max-w-lg leading-relaxed"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.5 }}
+                >
+                  Self-taught rawstyle artist from Belgium. Powerful raw kicks
+                  and emotional melodies. Uncompromising energy.
+                </motion.p>
               </motion.div>
 
               <motion.div
-                className="border-4 border-foreground p-8"
-                initial={{ opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: 0.5 }}
+                className="flex flex-wrap gap-4"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.6 }}
               >
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-[0.3em] block mb-4">
-                  // CONTACT
+                <RawButton href="https://open.spotify.com/artist/08y9D7IfS2J2n25PhNdEDm">
+                  <Headphones className="w-4 h-4" />
+                  Listen on Spotify
+                </RawButton>
+                <RawButton variant="secondary">
+                  <ExternalLink className="w-4 h-4" />
+                  All Platforms
+                </RawButton>
+              </motion.div>
+            </section>
+
+            {/* Stats */}
+            <section className="mb-24">
+              <StatsGrid />
+            </section>
+
+            {/* Spotify Embed Section */}
+            <section className="mb-24">
+              <motion.div
+                className="flex items-center gap-3 mb-6"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.2 }}
+              >
+                <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em]">
+                  Now Streaming
                 </span>
-                <div className="space-y-4 font-mono">
-                  <div>
-                    <span className="text-muted-foreground text-sm block">Booking</span>
-                    <span className="text-foreground">booking@artist-music.com</span>
+              </motion.div>
+              <SpotifyEmbed />
+            </section>
+
+            {/* Discography */}
+            <section className="mb-24">
+              <motion.div
+                className="flex items-end justify-between mb-10"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.3 }}
+              >
+                <div>
+                  <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em] block mb-3">
+                    Archive
+                  </span>
+                  <h2 className="text-3xl md:text-4xl font-mono font-bold text-primary">
+                    <GlitchText>DISCOGRAPHY</GlitchText>
+                  </h2>
+                </div>
+                <span className="text-xs font-mono text-muted-foreground hidden md:block">
+                  {discography.length} releases
+                </span>
+              </motion.div>
+
+              <div className="space-y-3">
+                {discography.map((item, i) => (
+                  <CDStackItem
+                    key={item.title}
+                    item={item}
+                    index={i}
+                    totalItems={discography.length}
+                  />
+                ))}
+              </div>
+            </section>
+
+            {/* About Section */}
+            <section className="mb-24">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <motion.div
+                  className="border border-primary/20 bg-card/60 backdrop-blur-sm p-8 relative overflow-hidden"
+                  initial={{ opacity: 0, x: -30 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.6, delay: 0.4 }}
+                >
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-3xl" />
+                  <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em] block mb-6">
+                    About
+                  </span>
+                  <p className="font-mono text-foreground/80 leading-relaxed mb-4 text-sm">
+                    113xA is a self-taught rawstyle producer from Belgium, pushing
+                    the boundaries of hard dance music with powerful raw kicks
+                    and emotional melodies.
+                  </p>
+                  <p className="font-mono text-muted-foreground leading-relaxed text-sm">
+                    Each track is crafted to deliver uncompromising energy—
+                    blending aggressive distortion with atmospheric breakdowns
+                    that hit different.
+                  </p>
+                </motion.div>
+
+                <motion.div
+                  className="border border-primary/20 bg-card/60 backdrop-blur-sm p-8"
+                  initial={{ opacity: 0, x: 30 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.6, delay: 0.5 }}
+                >
+                  <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em] block mb-6">
+                    Connect
+                  </span>
+                  <div className="space-y-4 font-mono text-sm">
+                    <a href="mailto:music@music.113xa.live" className="block group">
+                      <span className="text-muted-foreground text-xs block mb-1">Email</span>
+                      <span className="text-foreground/80 group-hover:text-primary transition-colors">music@music.113xa.live</span>
+                    </a>
+                    <a href="https://soundcloud.com/music113xa" target="_blank" rel="noopener noreferrer" className="block group">
+                      <span className="text-muted-foreground text-xs block mb-1">SoundCloud</span>
+                      <span className="text-foreground/80 group-hover:text-primary transition-colors">soundcloud.com/music113xa</span>
+                    </a>
+                    <a href="https://instagram.com/music.113xa" target="_blank" rel="noopener noreferrer" className="block group">
+                      <span className="text-muted-foreground text-xs block mb-1">Instagram</span>
+                      <span className="text-foreground/80 group-hover:text-primary transition-colors">@music.113xa</span>
+                    </a>
                   </div>
-                  <div>
-                    <span className="text-muted-foreground text-sm block">Management</span>
-                    <span className="text-foreground">mgmt@artist-music.com</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground text-sm block">Press</span>
-                    <span className="text-foreground">press@artist-music.com</span>
-                  </div>
+                </motion.div>
+              </div>
+            </section>
+
+            {/* Footer CTA */}
+            <section>
+              <motion.div
+                className="border border-primary/30 bg-gradient-to-b from-primary/5 to-transparent p-10 md:p-14 text-center relative overflow-hidden"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+              >
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_hsl(var(--primary)/0.1)_0%,_transparent_70%)]" />
+                <h3 className="text-2xl md:text-4xl font-mono font-bold text-primary mb-4 relative z-10">
+                  <GlitchText>STAY CONNECTED</GlitchText>
+                </h3>
+                <p className="font-mono text-muted-foreground mb-8 max-w-md mx-auto text-sm relative z-10">
+                  Subscribe for exclusive releases, unreleased tracks, and updates from the void.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center items-center relative z-10">
+                  <input
+                    type="email"
+                    placeholder="your@email.com"
+                    className="w-full sm:w-64 px-5 py-3 border border-primary/30 bg-card/50 font-mono text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
+                  />
+                  <RawButton>Subscribe</RawButton>
                 </div>
               </motion.div>
-            </div>
-          </section>
-
-          {/* Footer CTA */}
-          <section>
-            <motion.div
-              className="border-4 border-foreground p-8 md:p-12 text-center"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-            >
-              <h3 className="text-3xl md:text-5xl font-mono font-black text-foreground mb-4">
-                <GlitchText>JOIN THE MOVEMENT</GlitchText>
-              </h3>
-              <p className="font-mono text-muted-foreground mb-8 max-w-lg mx-auto">
-                Subscribe for exclusive releases, tour announcements, and behind-the-scenes content.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <input
-                  type="email"
-                  placeholder="YOUR@EMAIL.COM"
-                  className="w-full sm:w-auto px-6 py-4 border-4 border-foreground bg-transparent font-mono text-foreground placeholder:text-muted-foreground focus:outline-none"
-                />
-                <BrutalistButton>Subscribe</BrutalistButton>
-              </div>
-            </motion.div>
-          </section>
-        </div>
-      </main>
+            </section>
+          </div>
+        </main>
+      </div>
     </PageTransition>
   )
 }

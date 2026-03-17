@@ -1,0 +1,68 @@
+"use client"
+
+import { FormEvent, useState } from "react"
+
+export function AdminLogin() {
+  const [error, setError] = useState<string | null>(null)
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const form = e.currentTarget
+    const formData = new FormData(form)
+    const password = formData.get("password") as string | null
+
+    const storedPassword =
+      (typeof window !== "undefined" && window.localStorage.getItem("admin_pw")) || undefined
+    const effectivePassword = storedPassword || "password"
+
+    if (password && password === effectivePassword) {
+      if (typeof document !== "undefined") {
+        document.cookie = "admin_auth=1; path=/; SameSite=Strict"
+      }
+      window.location.href = "/admin"
+    } else {
+      setError("Incorrect password. Please try again.")
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-background flex items-center justify-center px-4">
+      <div className="w-full max-w-sm rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md p-6 shadow-lg">
+        <h1 className="text-xl font-medium text-foreground mb-2">Admin access</h1>
+        <p className="text-sm text-muted-foreground mb-6">
+          Enter the admin password to manage content and layout. Default is{" "}
+          <code>password</code> until you change it.
+        </p>
+
+        {error && (
+          <p className="mb-4 text-xs text-red-500">
+            {error}
+          </p>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <label htmlFor="password" className="block text-sm text-foreground">
+              Password
+            </label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              required
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-foreground/40"
+              placeholder="••••••••"
+            />
+          </div>
+          <button
+            type="submit"
+            className="w-full rounded-md bg-foreground text-background text-sm font-medium py-2.5 hover:opacity-90 transition-opacity"
+          >
+            Sign in
+          </button>
+        </form>
+      </div>
+    </main>
+  )
+}
+

@@ -1,8 +1,9 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion"
 import { useRef, useState } from "react"
-import { ArrowRight, Code2, Palette, Layers, Sparkles, ExternalLink } from "lucide-react"
+import { ArrowRight, Code2, Palette, Layers, Sparkles } from "lucide-react"
 import { PageTransition } from "@/components/page-transition"
 
 const services = [
@@ -12,13 +13,21 @@ const services = [
   { icon: Sparkles, title: "Innovation", description: "Emerging tech integration and R&D" },
 ]
 
-const projects = [
-  { title: "Lumina", category: "E-Commerce", year: "2025", color: "from-blue-500/20 to-cyan-500/20" },
-  { title: "Vertex", category: "SaaS Platform", year: "2025", color: "from-emerald-500/20 to-teal-500/20" },
-  { title: "Nebula", category: "Web3 App", year: "2024", color: "from-violet-500/20 to-purple-500/20" },
-  { title: "Aurora", category: "Brand Identity", year: "2024", color: "from-orange-500/20 to-amber-500/20" },
-  { title: "Zenith", category: "Mobile App", year: "2024", color: "from-rose-500/20 to-pink-500/20" },
-]
+const OpusHorizontalGallery = dynamic(() => import("@/components/opus-horizontal-gallery"), {
+  ssr: false,
+  loading: () => (
+    <div className="relative overflow-hidden py-8">
+      <div className="flex gap-6 overflow-x-hidden pb-4 px-4 -mx-4">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div
+            key={i}
+            className="shrink-0 w-80 h-96 rounded-2xl bg-muted/10 border border-border/40 animate-pulse"
+          />
+        ))}
+      </div>
+    </div>
+  ),
+})
 
 function BentoTile({
   children,
@@ -110,55 +119,6 @@ function ServiceItem({ service, index }: { service: typeof services[0]; index: n
         <ArrowRight className="w-5 h-5 text-foreground" />
       </motion.div>
     </motion.div>
-  )
-}
-
-function HorizontalScrollGallery() {
-  const containerRef = useRef<HTMLDivElement>(null)
-
-  return (
-    <div className="relative overflow-hidden py-8">
-      <div
-        ref={containerRef}
-        className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 px-4 -mx-4"
-        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-      >
-        {projects.map((project, i) => (
-          <motion.div
-            key={project.title}
-            className="group relative shrink-0 w-80 h-96 rounded-2xl overflow-hidden cursor-pointer"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 + i * 0.1 }}
-            whileHover={{ scale: 1.03 }}
-          >
-            <div className={`absolute inset-0 bg-gradient-to-br ${project.color}`} />
-            <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
-            
-            <div className="relative h-full flex flex-col justify-end p-6">
-              <span className="text-xs text-muted-foreground uppercase tracking-wider mb-2">
-                {project.category}
-              </span>
-              <h4 className="text-2xl font-medium text-foreground mb-1">{project.title}</h4>
-              <span className="text-sm text-muted-foreground">{project.year}</span>
-              
-              <motion.div
-                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-foreground/10 flex items-center justify-center opacity-0 group-hover:opacity-100"
-                initial={{ scale: 0 }}
-                whileHover={{ scale: 1.1 }}
-                animate={{ scale: 1 }}
-                transition={{ duration: 0.3 }}
-              >
-                <ExternalLink className="w-4 h-4 text-foreground" />
-              </motion.div>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-      
-      <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-background to-transparent pointer-events-none" />
-      <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-background to-transparent pointer-events-none" />
-    </div>
   )
 }
 
@@ -356,7 +316,7 @@ export default function OpusPage() {
                 View All <ArrowRight className="w-4 h-4" />
               </motion.button>
             </motion.div>
-            <HorizontalScrollGallery />
+            <OpusHorizontalGallery />
           </section>
 
           {/* Contact Section */}

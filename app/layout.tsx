@@ -17,9 +17,30 @@ const spaceMono = Space_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Portfolio | Creative Digital Experiences',
-  description: 'A high-end, interactive multi-page portfolio showcasing web design and music artistry',
+  title: 'Verrechia Alexandre | Engineering Student & OPUS Co‑founder',
+  description:
+    'Verrechia Alexandre — 19-year-old engineering student at ULiège and co-founder of OPUS, an AI-driven web design studio building complex, high-end web applications.',
+  keywords: [
+    'Verrechia Alexandre',
+    'Verrechia',
+    'Alexandre Verrechia',
+    'ULiège engineering',
+    'Venture Lab',
+    'OPUS',
+    'AI web design',
+    'AI-driven web applications',
+    'web design agency',
+  ],
+  authors: [{ name: 'Verrechia Alexandre' }],
+  creator: 'Verrechia Alexandre',
   generator: 'v0.app',
+  openGraph: {
+    title: 'Verrechia Alexandre | Engineering Student & OPUS Co‑founder',
+    description:
+      'Portfolio of Verrechia Alexandre, 19-year-old engineering student at ULiège and co-founder of OPUS, an AI-driven web design agency for complex web apps.',
+    url: 'https://verrechia-portfolio.example', // replace with your real domain when deployed
+    siteName: 'Verrechia Alexandre Portfolio',
+  },
   icons: {
     icon: [
       { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },

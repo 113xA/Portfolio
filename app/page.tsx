@@ -5,6 +5,7 @@ import { useRef, useEffect } from "react"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { PageTransition } from "@/components/page-transition"
+import { hubContent } from "@/content/hub"
 
 function KineticTypography() {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -30,7 +31,7 @@ function KineticTypography() {
     return () => window.removeEventListener("mousemove", handleMouseMove)
   }, [mouseX, mouseY])
 
-  const letters = "CREATIVE".split("")
+  const letters = "VERRECHIA".split("")
 
   return (
     <div ref={containerRef} className="relative flex items-center justify-center">
@@ -178,21 +179,21 @@ function ParallaxSection() {
 
       <motion.div style={{ opacity }} className="text-center mb-16">
         <motion.p
-          className="text-muted-foreground text-sm md:text-base tracking-widest uppercase mb-8"
+          className="text-muted-foreground text-sm md:text-base tracking-widest uppercase mb-4"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          Portfolio Experience
+          {hubContent.heroTagline}
         </motion.p>
         <KineticTypography />
         <motion.p
-          className="text-muted-foreground text-lg md:text-xl mt-8 max-w-md mx-auto"
+          className="text-muted-foreground text-lg md:text-xl mt-6 max-w-xl mx-auto"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          Design. Code. Music. Art.
+          {hubContent.heroSubtitle}
         </motion.p>
       </motion.div>
 
@@ -200,18 +201,15 @@ function ParallaxSection() {
         className="flex flex-col md:flex-row gap-8 md:gap-12"
         style={{ y: y2 }}
       >
-        <FloatingCard
-          title="OPUS"
-          subtitle="Web Design Agency"
-          href="/opus"
-          index={0}
-        />
-        <FloatingCard
-          title="Artist"
-          subtitle="Rawstyle Music"
-          href="/artist"
-          index={1}
-        />
+        {hubContent.cards.map((card, index) => (
+          <FloatingCard
+            key={card.id}
+            title={card.title}
+            subtitle={card.subtitle}
+            href={card.href}
+            index={index}
+          />
+        ))}
       </motion.div>
 
       <motion.div
@@ -247,7 +245,7 @@ export default function HubPage() {
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
             >
-              Two worlds, one vision.
+              {hubContent.hubSectionTitle}
             </motion.h2>
             <motion.p
               className="text-muted-foreground text-lg max-w-2xl mx-auto"
@@ -256,9 +254,23 @@ export default function HubPage() {
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
-              Where precision meets passion. Explore the intersection of digital craftsmanship 
-              and raw artistic expression.
+              {hubContent.hubSectionBody}
             </motion.p>
+            <motion.div
+              className="mt-10 flex justify-center"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+            >
+              <Link
+                href="/parcours"
+                className="inline-flex items-center gap-2 rounded-full border border-border/60 px-6 py-3 text-sm text-foreground hover:bg-foreground/5 transition-colors"
+              >
+                <span>{hubContent.parcoursCtaLabel}</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </motion.div>
           </div>
         </section>
       </main>
