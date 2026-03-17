@@ -5,13 +5,133 @@ import { usePathname } from "next/navigation"
 import { motion } from "framer-motion"
 import { useTheme } from "@/contexts/theme-context"
 import { useLanguage } from "@/contexts/language-context"
-import { Github, Linkedin, Mail, ExternalLink } from "lucide-react"
 
-const socialLinks = [
-  { href: "https://github.com/113xA", icon: Github, label: "GitHub" },
-  { href: "https://linkedin.com/in/alexverr", icon: Linkedin, label: "LinkedIn" },
-  { href: "mailto:contact@verrechia.dev", icon: Mail, label: "Email" },
+// Theme configuration for each section
+const sections = [
+  {
+    label: "Hub",
+    href: "/",
+    letter: "P",
+    themeKey: "hub" as const,
+    color: "oklch(0.98 0 0)",
+    glow: "oklch(0.7 0.15 250)",
+  },
+  {
+    label: "Opus",
+    href: "/opus",
+    letter: "O",
+    themeKey: "opus" as const,
+    color: "oklch(0.75 0.18 200)",
+    glow: "oklch(0.75 0.18 200)",
+  },
+  {
+    label: "113xA",
+    href: "/artist",
+    letter: "X",
+    themeKey: "artist" as const,
+    color: "oklch(0.65 0.22 145)",
+    glow: "oklch(0.65 0.22 145)",
+  },
+  {
+    label: "Studies",
+    href: "/studies",
+    letter: "U",
+    themeKey: "studies" as const,
+    color: "oklch(0.75 0.15 65)",
+    glow: "oklch(0.75 0.15 65)",
+  },
+  {
+    label: "Venture Lab",
+    href: "/venture-lab",
+    letter: "V",
+    themeKey: "venturelab" as const,
+    color: "oklch(0.7 0.18 35)",
+    glow: "oklch(0.7 0.18 35)",
+  },
 ]
+
+function SectionButton({
+  section,
+  isActive,
+  index,
+}: {
+  section: (typeof sections)[0]
+  isActive: boolean
+  index: number
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{
+        duration: 0.5,
+        delay: index * 0.1,
+        ease: [0.25, 0.46, 0.45, 0.94],
+      }}
+    >
+      <Link href={section.href}>
+        <motion.div
+          className="relative flex items-center justify-center rounded-xl cursor-pointer transition-all"
+          style={{
+            width: "80px",
+            height: "80px",
+            backgroundColor: section.color,
+            "@media (max-width: 768px)": {
+              width: "64px",
+              height: "64px",
+            },
+            "@media (max-width: 640px)": {
+              width: "56px",
+              height: "56px",
+            },
+          }}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+          animate={{
+            boxShadow: isActive
+              ? `0 0 30px ${section.glow}, inset 0 0 20px ${section.glow}`
+              : "0 4px 20px rgba(0, 0, 0, 0.2)",
+          }}
+          transition={{ duration: 0.5, ease: "easeInOut" }}
+        >
+          {/* Animated border glow for active state */}
+          <motion.div
+            className="absolute inset-0 rounded-xl pointer-events-none"
+            animate={{
+              border: isActive
+                ? `2px solid ${section.glow}`
+                : "2px solid transparent",
+              opacity: isActive ? 1 : 0,
+            }}
+            transition={{ duration: 0.5 }}
+          />
+
+          {/* Letter/Icon */}
+          <motion.span
+            className="text-2xl md:text-3xl font-black text-background relative z-10"
+            animate={{
+              rotate: isActive ? 5 : 0,
+            }}
+            transition={{ duration: 0.4 }}
+          >
+            {section.letter}
+          </motion.span>
+
+          {/* Active indicator dot */}
+          <motion.div
+            className="absolute bottom-2 right-2 w-2 h-2 rounded-full z-20"
+            style={{ backgroundColor: section.color }}
+            animate={{
+              scale: isActive ? 1.2 : 0.5,
+              opacity: isActive ? 1 : 0.3,
+            }}
+            transition={{ duration: 0.3 }}
+          />
+        </motion.div>
+      </Link>
+    </motion.div>
+  )
+}
 
 export function Footer() {
   const pathname = usePathname()
@@ -23,25 +143,8 @@ export function Footer() {
     return null
   }
 
-  const siteLinks = [
-    { href: "/", labelKey: "nav.hub" },
-    { href: "/opus", labelKey: "nav.opus" },
-    { href: "/artist", labelKey: "nav.artist" },
-    { href: "/studies", labelKey: "nav.studies" },
-    { href: "/venture-lab", labelKey: "nav.venturelab" },
-    { href: "/parcours", labelKey: "nav.parcours" },
-  ]
-
-  const footerLabel =
-    routeTheme === "opus"
-      ? "Opus Studio"
-      : routeTheme === "artist"
-      ? "113xA"
-      : routeTheme === "studies"
-      ? t("nav.studies")
-      : routeTheme === "venturelab"
-      ? "Venture Lab"
-      : "Verrechia Alexandre"
+  // Determine active section
+  const activeSection = sections.find((s) => s.href === pathname) || sections[0]
 
   return (
     <motion.footer
@@ -51,92 +154,64 @@ export function Footer() {
       transition={{ duration: 0.5 }}
     >
       {/* Theme accent line */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+      <motion.div
+        className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"
+        animate={{
+          boxShadow: `0 0 20px ${activeSection.glow}`,
+        }}
+        transition={{ duration: 0.5, ease: "easeInOut" }}
+      />
 
-      <div className="max-w-7xl mx-auto px-6 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
-          {/* Brand */}
-          <div className="space-y-4">
-            <motion.div
-              className="flex items-center gap-3"
-              whileHover={{ x: 4 }}
-              transition={{ duration: 0.2 }}
-            >
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-bold text-sm">
-                  {routeTheme === "opus"
-                    ? "O"
-                    : routeTheme === "artist"
-                    ? "X"
-                    : routeTheme === "studies"
-                    ? "U"
-                    : routeTheme === "venturelab"
-                    ? "V"
-                    : "P"}
-                </span>
-              </div>
-              <span className="font-medium text-foreground">{footerLabel}</span>
-            </motion.div>
-            <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">
-              {t("footer.description")}
-            </p>
-          </div>
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-16">
+        {/* Theme Section Buttons */}
+        <motion.div
+          className="flex flex-wrap justify-center gap-4 md:gap-6 mb-12 md:mb-16"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+        >
+          {sections.map((section, index) => (
+            <SectionButton
+              key={section.href}
+              section={section}
+              isActive={activeSection.href === section.href}
+              index={index}
+            />
+          ))}
+        </motion.div>
 
-          {/* Navigation */}
-          <div>
-            <h4 className="text-sm font-medium text-foreground mb-4">{t("footer.navigation")}</h4>
-            <ul className="grid grid-cols-2 gap-2">
-              {siteLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1 group"
-                  >
-                    {t(link.labelKey)}
-                    <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Social */}
-          <div>
-            <h4 className="text-sm font-medium text-foreground mb-4">{t("footer.connect")}</h4>
-            <div className="flex gap-3">
-              {socialLinks.map((social) => {
-                const Icon = social.icon
-                return (
-                  <motion.a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-10 h-10 rounded-lg bg-secondary/50 border border-border/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/50 hover:bg-primary/5 transition-all"
-                    whileHover={{ scale: 1.1, y: -2 }}
-                    whileTap={{ scale: 0.95 }}
-                    aria-label={social.label}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </motion.a>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom bar */}
-        <div className="mt-12 pt-6 border-t border-border/30 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-xs text-muted-foreground">
+        {/* Footer Info */}
+        <motion.div
+          className="flex flex-col md:flex-row justify-between items-center gap-4 pt-6 border-t border-border/30"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+        >
+          <p className="text-xs md:text-sm text-muted-foreground">
             &copy; {new Date().getFullYear()} Verrechia Alexandre. {t("footer.rights")}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs md:text-sm text-muted-foreground">
             {t("footer.builtWith")}{" "}
             <span className="text-primary">Next.js</span>
             {" & "}
             <span className="text-primary">Framer Motion</span>
           </p>
-        </div>
+        </motion.div>
+
+        {/* Section name indicator */}
+        <motion.div
+          className="text-center mt-6"
+          animate={{ opacity: 0.6 }}
+          transition={{ duration: 0.3 }}
+        >
+          <motion.span
+            className="text-xs tracking-widest uppercase text-muted-foreground"
+            animate={{ color: activeSection.color }}
+            transition={{ duration: 0.5 }}
+          >
+            {activeSection.label}
+          </motion.span>
+        </motion.div>
       </div>
     </motion.footer>
   )
