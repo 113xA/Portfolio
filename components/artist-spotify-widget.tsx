@@ -123,24 +123,28 @@ export default function ArtistSpotifyWidget() {
                       />
                     ))}
                   </motion.div>
-                ) : (
-                  <Play className={`w-3 h-3 ${activeTrack === index ? "text-primary-foreground" : "text-primary/50"}`} />
-                )}
-              </div>
-
-              <div className="flex-1 min-w-0">
-                <span className={`font-mono text-sm block truncate ${
-                  activeTrack === index ? "text-primary" : "text-foreground/70"
-                }`}>
-                  {track.title}
-                </span>
-              </div>
-
-              <span className="text-xs font-mono text-muted-foreground">
-                {track.plays}
-              </span>
-
-              <span className="text-2xl font-mono font-bold text-primary/10">
+                // Generate random heights only client-side
+                const randomHeights = React.useMemo(() => {
+                  return [4, 12 + Math.random() * 4, 6, 14, 4]
+                }, [])
+                return (
+                  <div className="flex items-end gap-[2px] h-4">
+                    {[...Array(5)].map((_, i) => (
+                      <motion.div
+                        key={i}
+                        className="w-[3px] bg-primary rounded-sm"
+                        animate={isActive ? {
+                          height: randomHeights,
+                        } : { height: 4 }}
+                        transition={{
+                          duration: 0.5,
+                          repeat: isActive ? Infinity : 0,
+                          delay: i * 0.1,
+                        }}
+                      />
+                    ))}
+                  </div>
+                )
                 {String(index + 1).padStart(2, "0")}
               </span>
             </motion.button>

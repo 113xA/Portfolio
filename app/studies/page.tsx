@@ -10,7 +10,10 @@ type InsightType = { title: string; content: string; icon: React.ElementType }
 
 function FloatingFormula({ x, y, delay }: { x: string; y: string; delay: number }) {
   const formulas = ["∫", "∑", "∂", "∇", "λ", "Δ", "π", "θ", "∞", "≈"]
-  const formula = formulas[Math.floor(Math.random() * formulas.length)]
+  // Generate random formula only client-side
+  const formula = React.useMemo(() => {
+    return formulas[Math.floor(Math.random() * formulas.length)]
+  }, [])
 
   return (
     <motion.span
