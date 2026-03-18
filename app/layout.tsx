@@ -41,7 +41,24 @@ export const metadata: Metadata = {
       'Portfolio of Verrechia Alexandre, 19-year-old engineering student at ULiège and co-founder of OPUS, an AI-driven web design agency for complex web apps.',
     url: 'https://verrechia-portfolio.example', // replace with your real domain when deployed
     siteName: 'Verrechia Alexandre Portfolio',
+    images: ['/og-image.png'],
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Verrechia Alexandre | Engineering Student & OPUS Co‑founder',
+    description: 'Portfolio of Verrechia Alexandre, 19-year-old engineering student at ULiège and co-founder of OPUS, an AI-driven web design agency for complex web apps.',
+    site: '@verrechiaalex',
+    creator: '@verrechiaalex',
+    images: ['/og-image.png'],
+  },
+  alternates: {
+    canonical: 'https://verrechia-portfolio.example',
+    languages: {
+      'en': 'https://verrechia-portfolio.example/en',
+      'fr': 'https://verrechia-portfolio.example/fr',
+    },
+  },
+  robots: 'index, follow',
   icons: {
     icon: [
       { url: '/icon-light.svg', media: '(prefers-color-scheme: light)' },
@@ -68,6 +85,42 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" data-theme="hub" suppressHydrationWarning>
+      <head>
+        {/* Preconnect to font origin for faster font loading */}
+        <link rel="preconnect" href="/__nextjs_font" crossOrigin="" />
+        {/* Structured Data: Person, Organization, BreadcrumbList */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Person",
+          "name": "Verrechia Alexandre",
+          "url": "https://verrechia-portfolio.example",
+          "sameAs": [
+            "https://www.linkedin.com/in/verrechia-alexandre/",
+            "https://github.com/113xA"
+          ]
+        }) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "name": "OPUS",
+          "url": "https://opus.example"
+        }) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://verrechia-portfolio.example"
+            }
+          ]
+        }) }} />
+        {/* Alternate language links */}
+        <link rel="alternate" href="https://verrechia-portfolio.example/en" hrefLang="en" />
+        <link rel="alternate" href="https://verrechia-portfolio.example/fr" hrefLang="fr" />
+      </head>
       <body className={`${inter.variable} ${spaceMono.variable} font-sans antialiased`}>
         <ThemeProvider>
           <LanguageProvider>

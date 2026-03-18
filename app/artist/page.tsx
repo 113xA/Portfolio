@@ -60,10 +60,12 @@ function GlitchText({ children, className = "" }: { children: string; className?
   const [isGlitching, setIsGlitching] = useState(false)
 
   useEffect(() => {
+    // Generate random interval only client-side
+    const intervalDelay = 4000 + Math.random() * 3000
     const interval = setInterval(() => {
       setIsGlitching(true)
       setTimeout(() => setIsGlitching(false), 100)
-    }, 4000 + Math.random() * 3000)
+    }, intervalDelay)
     return () => clearInterval(interval)
   }, [])
 
@@ -316,23 +318,27 @@ function FloatingParticles({ particleCount }: { particleCount: number }) {
           key={i}
           className="absolute w-1 h-1 bg-primary/20 rounded-full"
           initial={{
-            x: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000),
-            y: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 800),
+            x: getDeterministicValue(i) * (typeof window !== 'undefined' ? window.innerWidth : 1000),
+            y: getDeterministicValue(i+1) * (typeof window !== 'undefined' ? window.innerHeight : 800),
           }}
           animate={{
             y: [null, -100],
             opacity: [0, 0.5, 0],
           }}
           transition={{
-            duration: 8 + Math.random() * 4,
+            duration: 8 + getDeterministicValue(i+2) * 4,
             repeat: Infinity,
-            delay: Math.random() * 5,
+            delay: getDeterministicValue(i+3) * 5,
             ease: "linear",
           }}
         />
       ))}
     </div>
   )
+}
+
+function getDeterministicValue(i, seed = 0) {
+  return ((i + 1) * 17 + seed * 13) % 100 / 100;
 }
 
 export default function ArtistPage() {
@@ -366,7 +372,7 @@ export default function ArtistPage() {
                   {t("artist.taglineRaw")}
                 </motion.span>
 
-                <h1 className="text-5xl md:text-7xl lg:text-8xl xl:text-[10rem] font-mono font-black text-primary leading-[0.85] mb-6 md:mb-8 tracking-tight resize-smooth">
+                <h1 className="text-5xl md:text-7xl lg:text-8xl xl:text-[10rem] font-mono font-black text-foreground leading-[0.85] mb-6 md:mb-8 tracking-tight resize-smooth">
                   <GlitchText>113xA</GlitchText>
                 </h1>
 

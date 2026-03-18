@@ -110,8 +110,8 @@ export function Navigation() {
                     className={`relative flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                       isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                     }`}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                    whileHover={{ scale: 1.08 }}
+                    whileTap={{ scale: 0.96 }}
                   >
                     <AnimatePresence>
                       {isActive && (
@@ -125,8 +125,22 @@ export function Navigation() {
                         />
                       )}
                     </AnimatePresence>
-                    <Icon className="relative z-10 h-4 w-4" />
-                    <span className="relative z-10 hidden sm:block">{t(item.labelKey)}</span>
+                    <motion.span
+                      className="relative z-10"
+                      animate={{ color: isActive ? "var(--primary)" : "var(--muted-foreground)" }}
+                      whileHover={{ color: "var(--primary)" }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <Icon className="h-4 w-4" style={{ verticalAlign: "middle" }} />
+                    </motion.span>
+                    <motion.span
+                      className="relative z-10 hidden sm:block"
+                      animate={{ color: isActive ? "var(--primary)" : "var(--muted-foreground)" }}
+                      whileHover={{ color: "var(--primary)" }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      {t(item.labelKey)}
+                    </motion.span>
                   </motion.div>
                 </Link>
               )

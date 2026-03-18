@@ -120,14 +120,17 @@ function LearningCard({ learning, index }: { learning: LearningType; index: numb
 }
 
 function ParticleField() {
-  const particles = Array.from({ length: 20 }, (_, i) => ({
-    id: i,
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    size: Math.random() * 3 + 1,
-    duration: Math.random() * 3 + 2,
-    delay: Math.random() * 2,
-  }))
+  // Generate random particles only client-side
+  const particles = React.useMemo(() => {
+    return Array.from({ length: 20 }, (_, i) => ({
+      id: i,
+      x: Math.random() * 100,
+      y: Math.random() * 100,
+      size: Math.random() * 3 + 1,
+      duration: Math.random() * 3 + 2,
+      delay: Math.random() * 2,
+    }))
+  }, [])
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">

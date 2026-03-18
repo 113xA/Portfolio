@@ -608,6 +608,8 @@ function SidebarMenuSkeleton({
 }) {
   // Random width between 50 to 90%.
   const width = React.useMemo(() => {
+    // Generate random width only client-side
+    if (typeof window === 'undefined') return '70%'; // fallback for SSR
     return `${Math.floor(Math.random() * 40) + 50}%`
   }, [])
 

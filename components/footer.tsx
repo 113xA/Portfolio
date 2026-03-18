@@ -71,19 +71,9 @@ function SectionButton({
     >
       <Link href={section.href}>
         <motion.div
-          className="relative flex items-center justify-center rounded-xl cursor-pointer transition-all"
+          className="relative flex items-center justify-center rounded-xl cursor-pointer transition-all w-[80px] h-[80px] md:w-[64px] md:h-[64px] lg:w-[56px] lg:h-[56px]"
           style={{
-            width: "80px",
-            height: "80px",
             backgroundColor: section.color,
-            "@media (max-width: 768px)": {
-              width: "64px",
-              height: "64px",
-            },
-            "@media (max-width: 640px)": {
-              width: "56px",
-              height: "56px",
-            },
           }}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
@@ -98,12 +88,12 @@ function SectionButton({
           <motion.div
             className="absolute inset-0 rounded-xl pointer-events-none"
             animate={{
-              border: isActive
-                ? `2px solid ${section.glow}`
-                : "2px solid transparent",
+              boxShadow: isActive
+                ? `0 0 30px ${section.glow}, inset 0 0 20px ${section.glow}`
+                : "none",
               opacity: isActive ? 1 : 0,
             }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.5, ease: "easeInOut" }}
           />
 
           {/* Letter/Icon */}
