@@ -29,30 +29,8 @@ export function Navigation() {
       ? t("nav.studies")
       : routeTheme === "venturelab"
       ? "Venture Lab"
-      : "Portfolio"
-
-  const logoLetter =
-    routeTheme === "opus"
-      ? "O"
-      : routeTheme === "artist"
-      ? "X"
-      : routeTheme === "studies"
-      ? "U"
-      : routeTheme === "venturelab"
-      ? "V"
-      : "P"
-
-  const logoBorderRadius =
-    routeTheme === "artist"
-      ? "0px"
-      : routeTheme === "opus"
-      ? "6px"
-      : routeTheme === "studies"
-      ? "4px"
-      : routeTheme === "venturelab"
-      ? "12px"
-      : "8px"
-
+      : "Portfolio";
+  // ...existing code...
   return (
     <motion.header
       initial={{ y: -100, opacity: 0 }}
@@ -62,7 +40,54 @@ export function Navigation() {
     >
       <nav className="mx-auto max-w-7xl">
         <div className="flex items-center justify-between">
-          {/* Logo */}
+          {/* Navigation Links */}
+          <div className="flex items-center gap-1 rounded-full bg-secondary/50 backdrop-blur-xl p-1 border border-border/50">
+            {navItems.map((item) => {
+              const isActive = pathname === item.href;
+              const Icon = item.icon;
+              return (
+                <Link key={item.href} href={item.href}>
+                  <motion.div
+                    className={`relative flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                      isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                    whileHover={{ scale: 1.08 }}
+                    whileTap={{ scale: 0.96 }}
+                    style={item.href === "/" ? { color: 'var(--foreground)' } : undefined}
+                  >
+                    <AnimatePresence>
+                      {isActive && (
+                        <motion.div
+                          layoutId="nav-pill"
+                          className="absolute inset-0 rounded-full bg-primary"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                        />
+                      )}
+                    </AnimatePresence>
+                    <motion.span
+                      className="relative z-10"
+                      animate={{ color: isActive ? "var(--primary)" : "var(--muted-foreground)" }}
+                      whileHover={{ color: "var(--primary)" }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <Icon className="h-4 w-4" style={{ verticalAlign: "middle" }} />
+                    </motion.span>
+                    <motion.span
+                      className="relative z-10 hidden sm:block"
+                      animate={{ color: isActive ? "var(--primary)" : "var(--muted-foreground)" }}
+                      whileHover={{ color: "var(--primary)" }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      {t(item.labelKey)}
+                    </motion.span>
+                  </motion.div>
+                </Link>
+              );
+            })}
+          </div>
           <Link href="/" className="group relative">
             <motion.div
               whileHover={{ scale: 1.05 }}
@@ -95,14 +120,14 @@ export function Navigation() {
                   {logoLabel}
                 </motion.span>
               </AnimatePresence>
-            </motion.div>
-          </Link>
-
-          {/* Navigation Links */}
-          <div className="flex items-center gap-1 rounded-full bg-secondary/50 backdrop-blur-xl p-1 border border-border/50">
-            {navItems.map((item) => {
-              const isActive = pathname === item.href
-              const Icon = item.icon
+                  <motion.div
+                    className={`relative flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                      isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                    whileHover={{ scale: 1.08 }}
+                    whileTap={{ scale: 0.96 }}
+                    style={item.href === "/" ? { color: 'var(--foreground)' } : undefined}
+                  >
 
               return (
                 <Link key={item.href} href={item.href}>
@@ -112,6 +137,7 @@ export function Navigation() {
                     }`}
                     whileHover={{ scale: 1.08 }}
                     whileTap={{ scale: 0.96 }}
+                    style={item.href === "/" ? { color: 'var(--foreground)' } : undefined}
                   >
                     <AnimatePresence>
                       {isActive && (
@@ -143,7 +169,7 @@ export function Navigation() {
                     </motion.span>
                   </motion.div>
                 </Link>
-              )
+              );
             })}
           </div>
 
@@ -152,7 +178,8 @@ export function Navigation() {
             {/* Language Toggle */}
             <motion.button
               onClick={toggleLanguage}
-              className="relative h-10 px-3 rounded-full bg-secondary/50 backdrop-blur-xl border border-border/50 flex items-center justify-center gap-1.5 text-foreground hover:bg-secondary transition-colors"
+              className="relative h-10 px-3 rounded-full bg-secondary/50 backdrop-blur-xl border border-border/50 flex items-center justify-center gap-1.5 hover:bg-secondary transition-colors"
+              style={{ color: 'var(--foreground)' }}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               aria-label={`Switch to ${language === "en" ? "French" : "English"}`}

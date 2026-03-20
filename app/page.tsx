@@ -473,21 +473,24 @@ function KineticTypography() {
     themeConfigs["/studies"].accent,
     themeConfigs["/venture-lab"].accent,
   ];
+  const gradientString = gradientColors.join(', ');
 
   // Animation variants
   // Gradient for title: use CSS background-clip and text-fill-color for a true gradient glow
   const getLetterStyle = () => ({
     background: `linear-gradient(90deg, ${gradientColors.join(", ")})`,
     WebkitBackgroundClip: "text",
-    WebkitTextFillColor: "transparent",
+    WebkitTextFillColor: typeof window !== "undefined" && document.documentElement.classList.contains("dark")
+      ? "white"
+      : "black",
     display: "inline-block",
     margin: "0 0.2em",
-    filter: "drop-shadow(0 0 24px oklch(0.75 0.18 200 / 0.5)) drop-shadow(0 0 24px oklch(0.65 0.22 145 / 0.5)) drop-shadow(0 0 24px oklch(0.72 0.16 65 / 0.5)) drop-shadow(0 0 24px oklch(0.7 0.2 35 / 0.5))"
+    filter: "drop-shadow(0 0 24px oklch(0.75 0.18 200 / 0.5)) drop-shadow(0 0 24px oklch(0.65 0.22 145 / 0.5)) drop-shadow(0 0 24px oklch(0.72 0.16 65 / 0.5)) drop-shadow(0 0 24px oklch(0.7 0.2 35 / 0.5)"`
   });
 
   // Animation toggle UI
   return (
-    <div ref={containerRef} className="relative flex flex-col items-center justify-center px-fluid mt-8 mb-4">
+    <div ref={containerRef} className="relative flex flex-col items-center justify-center px-fluid mt-8 mb-4" style={{ color: 'var(--foreground)' }}>
       <div className="flex gap-2 mb-6">
         <label className="flex items-center gap-2 text-sm font-medium">
           <input
@@ -500,44 +503,46 @@ function KineticTypography() {
         </label>
       </div>
       <div className="flex gap-2 md:gap-4 lg:gap-6 flex-wrap justify-center">
-        {letters.map((letter, i) => (
-          animationsEnabled ? (
+        {letters.map((letter, i) => {
+          // Use theme-aware fallback color for accessibility
+          const fallbackColor = typeof window !== "undefined" && document.documentElement.classList.contains("dark")
+            ? "white"
+            : "black";
+          const style = {
+            ...getLetterStyle(),
+            color: fallbackColor,
+          };
+          return animationsEnabled ? (
             <motion.span
               key={i}
               className="text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter resize-smooth"
-              style={getLetterStyle()}
+              style={style}
               initial={{ opacity: 0, y: 100 }}
               animate={{ opacity: 1, x: enableMouseTracking && !isMobile ? (i % 4 - 1.5) * 5 : 0, y: 0 }}
               transition={{ duration: 0.8 * durationMultiplier, delay: i * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
             >
               {letter}
             </motion.span>
-          ) : (
-            <span
-              key={i}
-              className="text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter resize-smooth"
-              style={getLetterStyle()}
-            >
-              {letter}
-            </span>
-          )
-        ))}
-      </div>
+  const gradientString = gradientColors.join(', ');
+  return (
+    <div ref={containerRef} className="relative flex flex-col items-center justify-center px-fluid mt-8 mb-4" style={{ color: 'var(--foreground)' }}>
+      {/* ...existing code... */}
       {/* Theme overlays for theme mode */}
       {mode === "theme" && (
         <div className="absolute inset-0 pointer-events-none z-0">
-          {/* Opus overlay */}
-          <div className="absolute left-0 top-0 w-1/3 h-full bg-[oklch(0.75_0.18_200/0.08)] blur-2xl" />
-          {/* Artist overlay */}
-          <div className="absolute left-1/3 top-0 w-1/3 h-full bg-[oklch(0.65_0.22_145/0.08)] blur-2xl" />
-          {/* Studies overlay */}
-          <div className="absolute left-2/3 top-0 w-1/3 h-full bg-[oklch(0.75_0.15_65/0.08)] blur-2xl" />
-          {/* Venture Lab overlay */}
-          <div className="absolute right-0 top-0 w-1/4 h-full bg-[oklch(0.7_0.18_35/0.08)] blur-2xl" />
+          {/* Hue gradient background for Verrechia title */}
+          <div
+            className="absolute inset-0 w-full h-full"
+            style={{
+              background: "linear-gradient(90deg, oklch(0.75 0.18 200), oklch(0.65 0.22 145), oklch(0.72 0.16 65), oklch(0.7 0.2 35))",
+              opacity: 0.18,
+              filter: 'blur(32px)'
+            }}
+          />
         </div>
       )}
     </div>
-  )
+  );
 }
 
 function FloatingCard({
@@ -791,6 +796,7 @@ function ParallaxSection() {
           className="text-muted-foreground text-sm md:text-base tracking-widest uppercase mb-4"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+      const gradientString = gradientColors.join(', ');
           transition={{ duration: 0.6, delay: 0.2 }}
         >
           {hubContent.heroTagline}
