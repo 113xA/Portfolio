@@ -3,7 +3,7 @@
 import { motion, useMotionValue, useTransform, AnimatePresence } from "framer-motion"
 import { PageTransition } from "@/components/page-transition"
 import { Rocket, Target, Users, Lightbulb, TrendingUp, Zap, ArrowRight, CheckCircle2 } from "lucide-react"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { useLanguage } from "@/contexts/language-context"
 
 type MilestoneType = { id: string; phase: string; title: string; body: string; icon: React.ElementType; status: string }
@@ -121,7 +121,7 @@ function LearningCard({ learning, index }: { learning: LearningType; index: numb
 
 function ParticleField() {
   // Generate random particles only client-side
-  const particles = React.useMemo(() => {
+  const particles = useMemo(() => {
     return Array.from({ length: 20 }, (_, i) => ({
       id: i,
       x: Math.random() * 100,

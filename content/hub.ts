@@ -1,5 +1,4 @@
 export const hubContent = {
-  heroTagline: "Verrechia Alexandre · 19 · ULiège Engineering",
   heroSubtitle:
     "Engineering student building AI‑driven, complex web experiences and raw, high‑energy music projects.",
   cards: [
@@ -11,8 +10,8 @@ export const hubContent = {
     },
     {
       id: "artist",
-      title: "Artist",
-      subtitle: "Rawstyle Music",
+      title: "113xA",
+      subtitle: "Rawstyle Producer",
       href: "/artist",
     },
     {
@@ -30,7 +29,7 @@ export const hubContent = {
   ],
   hubSectionTitle: "One creator, two worlds.",
   hubSectionBody:
-    "Choose your path: explore OPUS for AI‑assisted web engineering and product work, or dive into the Artist side for rawstyle music and live energy.",
+    "Choose your path: explore OPUS for AI‑assisted web engineering and product work, or dive into the 113xA side for rawstyle music and live energy.",
   parcoursCtaLabel: "See my parcours at ULiège & Venture Lab",
 }
 

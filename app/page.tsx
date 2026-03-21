@@ -465,6 +465,12 @@ function KineticTypography() {
   const letters = "VERRECHIA".split("")
   // Animation control: force theme mode, add toggle
   const [animationsEnabled, setAnimationsEnabled] = useState(true);
+
+  useEffect(() => {
+    const handler = () => setAnimationsEnabled((v) => !v);
+    window.addEventListener('toggleAnimations', handler);
+    return () => window.removeEventListener('toggleAnimations', handler);
+  }, []);
   const mode = "theme";
   // Gradient colors for title: use subpage colors in order
   const gradientColors = [
@@ -488,42 +494,12 @@ function KineticTypography() {
   // Animation toggle UI
   return (
     <div ref={containerRef} className="relative flex flex-col items-center justify-center px-fluid mt-8 mb-4">
-      <div className="flex gap-2 mb-6">
-        <label className="flex items-center gap-2 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={animationsEnabled}
-            onChange={() => setAnimationsEnabled((v) => !v)}
-            className="accent-primary"
-          />
-          Enable animations
-        </label>
+      <div className="flex flex-col items-center w-full">
+        <div className="mt-8 mb-4 text-center text-muted-foreground text-sm md:text-base tracking-widest uppercase">
+          {hubContent.heroTagline}
+        </div>
       </div>
-      <div className="flex gap-2 md:gap-4 lg:gap-6 flex-wrap justify-center">
-        {letters.map((letter, i) => (
-          animationsEnabled ? (
-            <motion.span
-              key={i}
-              className="text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter resize-smooth"
-              style={getLetterStyle()}
-              initial={{ opacity: 0, y: 100 }}
-              animate={{ opacity: 1, x: enableMouseTracking && !isMobile ? (i % 4 - 1.5) * 5 : 0, y: 0 }}
-              transition={{ duration: 0.8 * durationMultiplier, delay: i * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
-            >
-              {letter}
-            </motion.span>
-          ) : (
-            <span
-              key={i}
-              className="text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter resize-smooth"
-              style={getLetterStyle()}
-            >
-              {letter}
-            </span>
-          )
-        ))}
-      </div>
-      {/* Theme overlays for theme mode */}
+      {/* Removed enable animation checkbox UI */}
       {mode === "theme" && (
         <div className="absolute inset-0 pointer-events-none z-0">
           {/* Opus overlay */}
@@ -536,6 +512,43 @@ function KineticTypography() {
           <div className="absolute right-0 top-0 w-1/4 h-full bg-[oklch(0.7_0.18_35/0.08)] blur-2xl" />
         </div>
       )}
+      <div className="flex gap-2 md:gap-4 lg:gap-6 flex-nowrap justify-center relative z-10">
+        {letters.map((letter, i) => (
+          animationsEnabled ? (
+            <motion.span
+              key={i}
+              className="text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter resize-smooth"
+              style={{
+                color: "var(--foreground)",
+                display: "inline-block",
+                margin: "0 0.2em",
+                filter: "drop-shadow(0 0 24px oklch(0.75 0.18 200 / 0.5)) drop-shadow(0 0 24px oklch(0.65 0.22 145 / 0.5)) drop-shadow(0 0 24px oklch(0.72 0.16 65 / 0.5)) drop-shadow(0 0 24px oklch(0.7 0.2 35 / 0.5)"
+              }}
+              initial={{ opacity: 0, y: 100 }}
+              animate={{ opacity: 1, x: enableMouseTracking && !isMobile ? (i % 4 - 1.5) * 5 : 0, y: 0 }}
+              transition={{ duration: 0.8 * durationMultiplier, delay: i * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
+            >
+              {letter}
+            </motion.span>
+          ) : (
+            <span
+              key={i}
+              className="text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter resize-smooth"
+              style={{
+                color: "var(--foreground)",
+                display: "inline-block",
+                margin: "0 0.2em",
+                filter: "drop-shadow(0 0 24px oklch(0.75 0.18 200 / 0.5)) drop-shadow(0 0 24px oklch(0.65 0.22 145 / 0.5)) drop-shadow(0 0 24px oklch(0.72 0.16 65 / 0.5)) drop-shadow(0 0 24px oklch(0.7 0.2 35 / 0.5)"
+              }}
+            >
+              {letter}
+            </span>
+          )
+        ))}
+      </div>
+      <div className="mt-8 text-center text-muted-foreground text-lg md:text-xl lg:text-2xl z-10 relative">
+        {hubContent.heroSubtitle}
+      </div>
     </div>
   )
 }
@@ -674,7 +687,7 @@ function FloatingCard({
               <motion.h3
                 className="text-4xl font-light mb-4 transition-colors duration-500 resize-smooth text-center"
                 style={{
-                  color: '#000',
+                  color: themeConfig.foreground,
                   textShadow: `0 0 32px rgba(0,0,0,0.18), 0 0 64px ${themeConfig.accent}, 0 0 32px #fff`,
                   background: `linear-gradient(90deg, ${themeConfig.accent} 0%, transparent 100%)`,
                   WebkitBackgroundClip: 'text',

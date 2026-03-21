@@ -1,21 +1,95 @@
-"use client"
-
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { motion, AnimatePresence } from "framer-motion"
-import { Sun, Moon, Home, Briefcase, Music, GraduationCap, Rocket, Languages } from "lucide-react"
-import { useTheme } from "@/contexts/theme-context"
-import { useLanguage } from "@/contexts/language-context"
-
+// Placeholder Rocket icon. Replace with actual icon as needed.
+const Rocket = ({ className = "", style = {} }) => <span className={className} style={style}>🚀</span>;
+// Placeholder Sun and Moon icons. Replace with actual icons as needed.
+const Sun = ({ className = "", style = {} }) => <span className={className} style={style}>☀️</span>;
+const Moon = ({ className = "", style = {} }) => <span className={className} style={style}>🌙</span>;
+// Placeholder Languages icon. Replace with actual icon as needed.
+const Languages = ({ className = "", style = {} }) => <span className={className} style={style}>🌐</span>;
+// Placeholder navItems array. Replace with actual navigation items as needed.
 const navItems = [
-  { href: "/", labelKey: "nav.hub", icon: Home, theme: "hub" as const },
-  { href: "/opus", labelKey: "nav.opus", icon: Briefcase, theme: "opus" as const },
-  { href: "/artist", labelKey: "nav.artist", icon: Music, theme: "artist" as const },
-  { href: "/studies", labelKey: "nav.studies", icon: GraduationCap, theme: "studies" as const },
-  { href: "/venture-lab", labelKey: "nav.venturelab", icon: Rocket, theme: "venturelab" as const },
-]
+  {
+    href: "/",
+    icon: ({ className = "", style = {} }) => <span className={className} style={style}>🏠</span>,
+    labelKey: "home"
+  },
+  {
+    href: "/artist",
+    icon: ({ className = "", style = {} }) => <span className={className} style={style}>🎵</span>,
+    labelKey: "artist"
+  },
+  {
+    href: "/opus",
+    icon: ({ className = "", style = {} }) => <span className={className} style={style}>🚀</span>,
+    labelKey: "opus"
+  }
+];
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useTheme } from "../contexts/theme-context";
+import { useLanguage } from "../contexts/language-context";
+import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
+function AnimatedToggleButton() {
+  const [animationsEnabled, setAnimationsEnabled] = useState(true);
 
-export function Navigation() {
+  useEffect(() => {
+    const handler = () => setAnimationsEnabled((v) => !v);
+    window.addEventListener('toggleAnimations', handler);
+    return () => window.removeEventListener('toggleAnimations', handler);
+  }, []);
+
+  // Sync state with KineticTypography
+  const handleToggle = () => {
+    window.dispatchEvent(new CustomEvent('toggleAnimations'));
+  };
+
+  return (
+    <motion.button
+      onClick={handleToggle}
+      className={`relative h-10 px-3 rounded-full backdrop-blur-xl border border-border/50 flex items-center justify-center gap-1.5 transition-colors ${animationsEnabled ? "bg-green-500 text-white shadow-[0_0_16px_4px_rgba(34,197,94,0.4)]" : "bg-secondary/50 text-foreground"}`}
+      whileHover={{ scale: 1.05, rotate: 10 }}
+      whileTap={{ scale: 0.95 }}
+      aria-label="Toggle Animations"
+      animate={animationsEnabled ? { boxShadow: "0 0 24px 4px rgba(34,197,94,0.5)" } : { boxShadow: "none" }}
+    >
+      {animationsEnabled ? (
+        <motion.div
+          key="on"
+          initial={{ scale: 0, rotate: -90 }}
+          animate={{ scale: 1, rotate: 0 }}
+          exit={{ scale: 0, rotate: 90 }}
+          transition={{ duration: 0.2 }}
+        >
+          <Rocket className="h-4 w-4 animate-spin-slow" />
+        </motion.div>
+      ) : (
+        <motion.div
+          key="off"
+          initial={{ scale: 0, rotate: 90 }}
+          animate={{ scale: 1, rotate: 0 }}
+          exit={{ scale: 0, rotate: -90 }}
+          transition={{ duration: 0.2 }}
+        >
+          <Rocket className="h-4 w-4 opacity-50 grayscale" />
+        </motion.div>
+      )}
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={animationsEnabled ? "on" : "off"}
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 10 }}
+          transition={{ duration: 0.15 }}
+          className="text-xs font-medium uppercase"
+        >
+          {animationsEnabled ? "Animations On" : "Animations Off"}
+        </motion.span>
+      </AnimatePresence>
+    </motion.button>
+  );
+}
+
+function Navigation() {
   const pathname = usePathname()
   const { theme, toggleTheme, routeTheme } = useTheme()
   const { language, toggleLanguage, t } = useLanguage()
@@ -172,6 +246,9 @@ export function Navigation() {
               </AnimatePresence>
             </motion.button>
 
+            {/* Animated Custom Button */}
+            <AnimatedToggleButton />
+
             {/* Theme Toggle */}
             <motion.button
               onClick={toggleTheme}
@@ -208,5 +285,7 @@ export function Navigation() {
         </div>
       </nav>
     </motion.header>
-  )
+  );
 }
+export default Navigation;
+    

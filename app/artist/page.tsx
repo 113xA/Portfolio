@@ -8,6 +8,7 @@ import { PageTransition } from "@/components/page-transition"
 import { useLanguage } from "@/contexts/language-context"
 import { useResponsiveAnimation } from "@/hooks/useResponsiveAnimation"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { SPOTIFY_ARTIST_ID } from "@/components/artist-spotify-widget"
 
 const discography = [
   { title: "HIGH IN THE SKY", year: "2025", type: "Single", tracks: 1 },
@@ -400,7 +401,7 @@ export default function ArtistPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 * durationMultiplier, delay: 0.6 }}
               >
-                <RawButton href="https://open.spotify.com/artist/08y9D7IfS2J2n25PhNdEDm">
+                <RawButton href={`https://open.spotify.com/artist/${SPOTIFY_ARTIST_ID}`}>
                   <Headphones className="w-4 h-4" />
                   {t("artist.listenSpotify")}
                 </RawButton>

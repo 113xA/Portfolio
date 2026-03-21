@@ -37,6 +37,7 @@ const routeThemeMap: Record<string, "hub" | "opus" | "artist" | "studies" | "ven
   "/artist": "artist",
   "/studies": "studies",
   "/venture-lab": "venturelab",
+  "/parcours": "studies",
 }
 
 export function PageTransition({ children }: { children: ReactNode }) {

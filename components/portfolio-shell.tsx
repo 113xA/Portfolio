@@ -1,7 +1,7 @@
 "use client"
 
 import { usePathname } from "next/navigation"
-import { Navigation } from "./navigation"
+import Navigation from "./navigation"
 import { Footer } from "./footer"
 
 export function PortfolioShell({ children }: { children: React.ReactNode }) {
