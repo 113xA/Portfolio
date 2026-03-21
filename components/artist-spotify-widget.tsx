@@ -1,10 +1,17 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { motion } from "framer-motion"
-import { Play, ExternalLink } from "lucide-react"
+import { ExternalLink } from "lucide-react"
 
-const SPOTIFY_ARTIST_ID = "08y9D7IfS2J2n25PhNdEDm"
+// Configure in your environment (recommended) so all Spotify links stay consistent.
+// Fallback keeps the UI working locally if the env var isn't set.
+export const SPOTIFY_ARTIST_ID = process.env.NEXT_PUBLIC_SPOTIFY_ARTIST_ID ?? "08y9D7IfS2J2n25PhNdEDm"
+
+const spotifyTrackIds = (process.env.NEXT_PUBLIC_SPOTIFY_TRACK_IDS ?? "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean)
 
 const featuredTracks = [
   { title: "Prison", plays: "13.5K" },
@@ -14,20 +21,20 @@ const featuredTracks = [
   { title: "Goliath", plays: "—" },
 ]
 
-function WaveformVisualizer({ isActive }: { isActive: boolean }) {
+function Bars({ active }: { active: boolean }) {
+  const heights = useMemo(() => [4, 12, 6, 14, 4], [])
+
   return (
     <div className="flex items-end gap-[2px] h-4">
-      {[...Array(5)].map((_, i) => (
+      {heights.map((h, i) => (
         <motion.div
           key={i}
           className="w-[3px] bg-primary rounded-sm"
-          animate={isActive ? {
-            height: [4, 12 + Math.random() * 4, 6, 14, 4],
-          } : { height: 4 }}
+          animate={active ? { height: h } : { height: 4 }}
           transition={{
             duration: 0.5,
-            repeat: isActive ? Infinity : 0,
-            delay: i * 0.1,
+            repeat: active ? Infinity : 0,
+            delay: i * 0.07,
             ease: "easeInOut",
           }}
         />
@@ -48,7 +55,6 @@ export default function ArtistSpotifyWidget() {
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.6, delay: 0.1 }}
     >
-      {/* Spotify Embed - Artist Page */}
       <div className="relative">
         <iframe
           src={`https://open.spotify.com/embed/artist/${SPOTIFY_ARTIST_ID}?utm_source=generator&theme=0`}
@@ -60,18 +66,17 @@ export default function ArtistSpotifyWidget() {
           className="w-full"
           style={{
             borderRadius: 0,
-            background: 'transparent',
+            background: "transparent",
           }}
         />
         <div className="absolute inset-0 pointer-events-none border border-primary/10" />
       </div>
 
-      {/* Custom Track List Below Embed */}
       <div className="p-6 border-t border-primary/20">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <WaveformVisualizer isActive={isPlaying} />
-            <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.2em]">
+            <Bars active={isPlaying} />
+            <span className="text-[10px] font-mono text-foreground uppercase tracking-[0.2em]">
               Top Tracks
             </span>
           </div>
@@ -79,80 +84,81 @@ export default function ArtistSpotifyWidget() {
             href={`https://open.spotify.com/artist/${SPOTIFY_ARTIST_ID}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+            className="flex items-center gap-2 text-primary-foreground hover:text-primary transition-colors"
           >
-            <span className="text-[10px] font-mono uppercase tracking-wider">Open Spotify</span>
-            <ExternalLink className="w-3 h-3" />
+            <span className="text-[10px] font-mono text-primary-foreground uppercase tracking-wider">Open Spotify</span>
+            <ExternalLink className="w-3 h-3 text-primary-foreground" />
           </a>
         </div>
 
         <div className="space-y-2">
-          {featuredTracks.map((track, index) => (
-            <motion.button
-              key={track.title}
-              className={`w-full flex items-center gap-4 p-3 border transition-all duration-300 text-left ${
-                activeTrack === index
-                  ? "border-primary/50 bg-primary/10"
-                  : "border-primary/10 bg-transparent hover:border-primary/30 hover:bg-primary/5"
-              }`}
-              onClick={() => {
-                setActiveTrack(index)
-                setIsPlaying(true)
-              }}
-              whileTap={{ scale: 0.99 }}
-            >
-              <div className={`w-8 h-8 flex items-center justify-center border ${
-                activeTrack === index ? "border-primary bg-primary" : "border-primary/30"
-              }`}>
-                {activeTrack === index && isPlaying ? (
-                  <motion.div
-                    className="flex items-end gap-[2px] h-3"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                  >
-                    {[...Array(3)].map((_, i) => (
-                      <motion.div
-                        key={i}
-                        className={`w-[2px] rounded-sm ${activeTrack === index ? "bg-primary-foreground" : "bg-primary"}`}
-                        animate={{ height: [3, 8, 5, 10, 3] }}
-                        transition={{
-                          duration: 0.6,
-                          repeat: Infinity,
-                          delay: i * 0.15,
-                        }}
-                      />
-                    ))}
-                  </motion.div>
-                // Generate random heights only client-side
-                const randomHeights = React.useMemo(() => {
-                  return [4, 12 + Math.random() * 4, 6, 14, 4]
-                }, [])
-                return (
-                  <div className="flex items-end gap-[2px] h-4">
-                    {[...Array(5)].map((_, i) => (
-                      <motion.div
-                        key={i}
-                        className="w-[3px] bg-primary rounded-sm"
-                        animate={isActive ? {
-                          height: randomHeights,
-                        } : { height: 4 }}
-                        transition={{
-                          duration: 0.5,
-                          repeat: isActive ? Infinity : 0,
-                          delay: i * 0.1,
-                        }}
-                      />
-                    ))}
-                  </div>
-                )
-                {String(index + 1).padStart(2, "0")}
-              </span>
-            </motion.button>
-          ))}
+          {featuredTracks.map((track, index) => {
+            const selected = activeTrack === index
+            return (
+              <motion.button
+                key={track.title}
+                type="button"
+                className={`w-full flex items-center gap-4 p-3 border transition-all duration-300 text-left ${
+                  selected
+                    ? "border-primary/50 bg-primary/10"
+                    : "border-primary/10 bg-transparent hover:border-primary/30 hover:bg-primary/5"
+                }`}
+                onClick={() => {
+                  setActiveTrack(index)
+                  setIsPlaying(true)
+                }}
+                whileTap={{ scale: 0.99 }}
+              >
+                <div
+                  className={`w-10 h-10 flex items-center justify-center border ${
+                    selected ? "border-primary bg-primary" : "border-primary/30"
+                  }`}
+                >
+                  {selected && isPlaying ? (
+                    <div className="px-1 py-1">
+                      <Bars active />
+                    </div>
+                  ) : (
+                    <span className="text-[11px] font-mono text-primary-foreground">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium text-foreground truncate">{track.title}</div>
+                  <div className="text-xs text-foreground font-mono">{track.plays}</div>
+                </div>
+              </motion.button>
+            )
+          })}
         </div>
+
+        {spotifyTrackIds.length > 0 && (
+          <div className="mt-6 space-y-3">
+            <div className="text-[10px] font-mono text-foreground uppercase tracking-[0.2em]">
+              Embedded Tracks
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {spotifyTrackIds.slice(0, 4).map((id, i) => (
+                <div key={`${id}-${i}`} className="border border-primary/20 rounded-xl overflow-hidden">
+                  <iframe
+                    src={`https://open.spotify.com/embed/track/${id}`}
+                    width="100%"
+                    height="152"
+                    frameBorder="0"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    loading="lazy"
+                    className="w-full"
+                    style={{ background: "transparent" }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Bottom accent */}
       <div className="h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
     </motion.div>
   )

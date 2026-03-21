@@ -3,6 +3,7 @@
 import { motion, useMotionValue, useTransform } from "framer-motion"
 import { PageTransition } from "@/components/page-transition"
 import { BookOpen, GraduationCap, Atom, Code2, Lightbulb, Calculator } from "lucide-react"
+import { useMemo } from "react"
 import { useLanguage } from "@/contexts/language-context"
 
 type CourseType = { category: string; icon: React.ElementType; items: string[] }
@@ -11,7 +12,7 @@ type InsightType = { title: string; content: string; icon: React.ElementType }
 function FloatingFormula({ x, y, delay }: { x: string; y: string; delay: number }) {
   const formulas = ["∫", "∑", "∂", "∇", "λ", "Δ", "π", "θ", "∞", "≈"]
   // Generate random formula only client-side
-  const formula = React.useMemo(() => {
+  const formula = useMemo(() => {
     return formulas[Math.floor(Math.random() * formulas.length)]
   }, [])
 
