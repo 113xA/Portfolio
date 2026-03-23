@@ -3,6 +3,7 @@
 import { useMemo } from "react"
 import { useWindowResize } from "./useWindowResize"
 import { useReducedMotion } from "./useReducedMotion"
+import { usePointerCoarse, useSaveData } from "./useMediaFeatures"
 
 interface NetworkInformationLike {
   effectiveType?: string
@@ -21,7 +22,11 @@ export interface AnimationConfig {
   enable3D: boolean
   overlayOpacity: number
   particleOpacity: number
+  /** Combined multiplier (reduced-motion, viewport, touch, save-data). */
   durationMultiplier: number
+  prefersReducedMotion: boolean
+  /** Touch-primary or narrow viewport — snappier motion is applied. */
+  touchOptimized: boolean
 }
 
 /**
@@ -45,12 +50,17 @@ function isLikelyLowEndDevice(): boolean {
  */
 export function useResponsiveAnimation(): AnimationConfig {
   const windowSize = useWindowResize()
-  const { prefersReducedMotion, durationMultiplier } = useReducedMotion()
+  const { prefersReducedMotion, durationMultiplier: reducedMotionMultiplier } =
+    useReducedMotion()
+  const pointerCoarse = usePointerCoarse()
+  const saveData = useSaveData()
 
   const isLowEndDevice = isLikelyLowEndDevice()
 
   const config = useMemo(() => {
-    const { breakpoint } = windowSize
+    const { breakpoint, width } = windowSize
+    const touchOptimized =
+      pointerCoarse || breakpoint === "sm" || (breakpoint === "md" && width < 900)
 
     // Start with base config
     let level: AnimationLevel = "full"
@@ -109,6 +119,20 @@ export function useResponsiveAnimation(): AnimationConfig {
       particleOpacity = 0
     }
 
+    if (saveData && !prefersReducedMotion) {
+      particleCount = Math.max(0, particleCount - 4)
+      overlayOpacity = overlayOpacity * 0.4
+      level = level === "full" ? "normal" : level
+    }
+
+    let durationMultiplier = reducedMotionMultiplier
+    if (!prefersReducedMotion) {
+      if (breakpoint === "sm") durationMultiplier *= 0.86
+      else if (breakpoint === "md") durationMultiplier *= 0.92
+      if (pointerCoarse) durationMultiplier *= 0.9
+      if (saveData) durationMultiplier *= 0.88
+    }
+
     return {
       level,
       particleCount,
@@ -117,8 +141,17 @@ export function useResponsiveAnimation(): AnimationConfig {
       overlayOpacity,
       particleOpacity,
       durationMultiplier,
+      prefersReducedMotion,
+      touchOptimized,
     }
-  }, [windowSize, prefersReducedMotion, isLowEndDevice, durationMultiplier])
+  }, [
+    windowSize,
+    prefersReducedMotion,
+    isLowEndDevice,
+    reducedMotionMultiplier,
+    pointerCoarse,
+    saveData,
+  ])
 
   return config
 }

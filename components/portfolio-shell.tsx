@@ -11,7 +11,9 @@ export function PortfolioShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       {!isAdmin && <Navigation />}
-      <main>{children}</main>
+      <main className={isAdmin ? undefined : "min-h-[100svh] min-h-dvh"}>
+        {children}
+      </main>
       {!isAdmin && <Footer />}
     </>
   )
