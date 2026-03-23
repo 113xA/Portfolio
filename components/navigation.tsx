@@ -93,7 +93,7 @@ export function Navigation() {
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed top-0 left-0 right-0 z-50 border-b border-border/20 bg-background/45 px-6 py-4 backdrop-blur-xl supports-[backdrop-filter]:bg-background/25"
+      className="fixed top-0 left-0 right-0 z-50 border-b border-border/20 bg-background/45 px-6 pb-4 pt-[max(1rem,env(safe-area-inset-top,0px))] backdrop-blur-xl supports-[backdrop-filter]:bg-background/25"
     >
       <nav className="mx-auto max-w-7xl">
         <div className="flex items-center justify-between">

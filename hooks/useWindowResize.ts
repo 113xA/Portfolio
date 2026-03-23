@@ -28,21 +28,23 @@ export function useWindowResize(debounceMs = 150) {
   const [windowSize, setWindowSize] = useState<WindowSize>({
     width: 0,
     height: 0,
-    breakpoint: 'md',
+    // Mobile-first until hydrated (width 0 maps to sm in getBreakpoint)
+    breakpoint: "sm",
     isResizing: false,
   })
 
-  const [prevBreakpoint, setPrevBreakpoint] = useState<Breakpoint>('md')
+  const [prevBreakpoint, setPrevBreakpoint] = useState<Breakpoint>("sm")
   const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const debounceTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   const getBreakpoint = useCallback((width: number): Breakpoint => {
-    if (width < BREAKPOINTS.sm) return 'sm'
-    if (width < BREAKPOINTS.md) return 'sm'
-    if (width < BREAKPOINTS.lg) return 'md'
-    if (width < BREAKPOINTS.xl) return 'lg'
-    if (width < BREAKPOINTS['2xl']) return 'xl'
-    return '2xl'
+    if (width <= 0) return "sm"
+    if (width < BREAKPOINTS.sm) return "sm"
+    if (width < BREAKPOINTS.md) return "sm"
+    if (width < BREAKPOINTS.lg) return "md"
+    if (width < BREAKPOINTS.xl) return "lg"
+    if (width < BREAKPOINTS["2xl"]) return "xl"
+    return "2xl"
   }, [])
 
   const handleResize = useCallback(() => {
@@ -98,11 +100,17 @@ export function useWindowResize(debounceMs = 150) {
       setPrevBreakpoint(breakpoint)
     }
 
-    // Add resize listener
-    window.addEventListener('resize', handleResize)
+    window.addEventListener("resize", handleResize)
+    window.visualViewport?.addEventListener("resize", handleResize)
+    const onOrientation = () => {
+      window.requestAnimationFrame(() => handleResize())
+    }
+    window.addEventListener("orientationchange", onOrientation)
 
     return () => {
-      window.removeEventListener('resize', handleResize)
+      window.removeEventListener("resize", handleResize)
+      window.visualViewport?.removeEventListener("resize", handleResize)
+      window.removeEventListener("orientationchange", onOrientation)
       if (resizeTimeoutRef.current) clearTimeout(resizeTimeoutRef.current)
       if (debounceTimeoutRef.current) clearTimeout(debounceTimeoutRef.current)
     }

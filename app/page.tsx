@@ -57,26 +57,36 @@ const themeConfigs: Record<string, HubThemeConfig> = {
   },
 }
 
-// Helper for looping overlay animation
 function renderOverlayLoop(
   isActive: boolean,
   overlayOpacity: number,
-  themeConfig: HubThemeConfig
+  themeConfig: HubThemeConfig,
+  reducedMotion: boolean
 ) {
-  // Use overlays as before, but add loop for mobile autoAnimate
+  if (!isActive) return null
+  if (reducedMotion) {
+    return (
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: `radial-gradient(ellipse at 50% 100%, ${themeConfig.glow} 0%, transparent 70%)`,
+          opacity: Math.min(1, overlayOpacity * 8),
+        }}
+      />
+    )
+  }
   return (
     <AnimatePresence>
-      {isActive && (
-        <motion.div
-          className="absolute inset-0 pointer-events-none"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: [0.7, 1, 0.7] }}
-          transition={{ duration: 2, repeat: Infinity, repeatType: "loop" }}
-          style={{
-            background: `radial-gradient(ellipse at 50% 100%, ${themeConfig.glow} 0%, transparent 70%)`,
-          }}
-        />
-      )}
+      <motion.div
+        key="loop"
+        className="pointer-events-none absolute inset-0"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: [0.7, 1, 0.7] }}
+        transition={{ duration: 2, repeat: Infinity, repeatType: "loop" }}
+        style={{
+          background: `radial-gradient(ellipse at 50% 100%, ${themeConfig.glow} 0%, transparent 70%)`,
+        }}
+      />
     </AnimatePresence>
   )
 }
@@ -246,7 +256,12 @@ function FloatingCard({
   const { t } = useLanguage()
   const rotateX = useMotionValue(0)
   const rotateY = useMotionValue(0)
-  const { enable3D, durationMultiplier, overlayOpacity } = useResponsiveAnimation()
+  const {
+    enable3D,
+    durationMultiplier,
+    overlayOpacity,
+    prefersReducedMotion,
+  } = useResponsiveAnimation()
   const isMobile = useIsMobile()
 
   const springConfig = { damping: 20, stiffness: 300 }
@@ -284,14 +299,17 @@ function FloatingCard({
     return () => window.removeEventListener("card-center", handler as EventListener);
   }, [isMobile, index]);
 
-  // Card sizing: 80vw/80vh for all screens, centered
   return (
     <motion.div
       ref={cardRef}
-      className="group relative resize-smooth w-[420px] h-[320px] md:w-[520px] md:h-[380px] rounded-3xl bg-card border border-border/50 overflow-hidden cursor-pointer flex items-center justify-center mx-auto my-auto"
+      className="group relative mx-auto my-auto flex h-[min(22rem,72svh)] w-[min(100%,calc(100vw-1.5rem))] max-w-[26.25rem] cursor-pointer items-center justify-center overflow-hidden rounded-3xl border border-border/50 bg-card resize-smooth md:h-[23.75rem] md:max-w-none md:w-[32.5rem]"
       initial={{ opacity: 0, y: 80, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.8 * durationMultiplier, delay: 0.6 + index * 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+      transition={{
+        duration: 0.8 * durationMultiplier,
+        delay: 0.6 + index * 0.2,
+        ease: [0.25, 0.46, 0.45, 0.94] as const,
+      }}
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}
@@ -316,20 +334,24 @@ function FloatingCard({
           whileHover={{ scale: isMobile ? 1 : 1.02 }}
           transition={{ duration: 0.4 * durationMultiplier }}
         >
-          {/* Theme-specific overlay effects */}
-          {renderOverlayLoop(isHovered || autoAnimate, overlayOpacity, themeConfig)}
+          {renderOverlayLoop(
+            isHovered || autoAnimate,
+            overlayOpacity,
+            themeConfig,
+            prefersReducedMotion
+          )}
 
           {/* Glow effect */}
           <motion.div
             className="absolute inset-0 pointer-events-none"
             initial={{ opacity: 0 }}
             animate={
-              isMobile && autoAnimate
+              isMobile && autoAnimate && !prefersReducedMotion
                 ? { opacity: [0.7, 1, 0.7] }
                 : { opacity: isHovered || autoAnimate ? 1 : 0 }
             }
             transition={
-              isMobile && autoAnimate
+              isMobile && autoAnimate && !prefersReducedMotion
                 ? { duration: 2, repeat: Infinity, repeatType: "loop" }
                 : { duration: 0.5 * durationMultiplier }
             }
@@ -341,7 +363,7 @@ function FloatingCard({
               <motion.div
                 className="w-12 h-12 rounded-full flex items-center justify-center mb-6 border transition-all duration-500 mx-auto"
                 animate={
-                  isMobile && autoAnimate
+                  isMobile && autoAnimate && !prefersReducedMotion
                     ? { scale: [1, 1.08, 1], rotate: [0, 15, 0] }
                     : {
                         backgroundColor: isHovered || autoAnimate ? themeConfig.glow : "oklch(0.98 0 0 / 0.1)",
@@ -351,7 +373,7 @@ function FloatingCard({
                 }
                 whileHover={{ scale: 1.1, rotate: 90 }}
                 transition={
-                  isMobile && autoAnimate
+                  isMobile && autoAnimate && !prefersReducedMotion
                     ? { duration: 2, repeat: Infinity, repeatType: "loop" }
                     : { duration: 0.3 * durationMultiplier }
                 }
@@ -371,12 +393,12 @@ function FloatingCard({
                   WebkitTextFillColor: 'inherit',
                 }}
                 animate={
-                  isMobile && autoAnimate
+                  isMobile && autoAnimate && !prefersReducedMotion
                     ? { scale: [1, 1.08, 1], textShadow: `0 0 32px ${themeConfig.accent}, 0 0 64px #fff` }
                     : {}
                 }
                 transition={
-                  isMobile && autoAnimate
+                  isMobile && autoAnimate && !prefersReducedMotion
                     ? { duration: 2, repeat: Infinity, repeatType: "loop" }
                     : {}
                 }
@@ -390,12 +412,12 @@ function FloatingCard({
               <motion.div
                 initial={{ x: 0 }}
                 animate={
-                  isMobile && autoAnimate
+                  isMobile && autoAnimate && !prefersReducedMotion
                     ? { x: [0, 5, 0] }
                     : { x: isHovered || autoAnimate ? 5 : 0 }
                 }
                 transition={
-                  isMobile && autoAnimate
+                  isMobile && autoAnimate && !prefersReducedMotion
                     ? { duration: 2, repeat: Infinity, repeatType: "loop" }
                     : { duration: 0.3 * durationMultiplier }
                 }
@@ -410,7 +432,7 @@ function FloatingCard({
             className="absolute bottom-0 left-0 right-0 h-1"
             initial={{ scaleX: 0 }}
             animate={
-              isMobile && autoAnimate
+              isMobile && autoAnimate && !prefersReducedMotion
                 ? { scaleX: [1, 1.1, 1], backgroundColor: themeConfig.accent }
                 : {
                     scaleX: isHovered || autoAnimate ? 1 : 0,
@@ -418,9 +440,9 @@ function FloatingCard({
                   }
             }
             transition={
-              isMobile && autoAnimate
+              isMobile && autoAnimate && !prefersReducedMotion
                 ? { duration: 2, repeat: Infinity, repeatType: "loop" }
-                : { duration: 0.5 * durationMultiplier, ease: [0.23, 1, 0.32, 1] }
+                : { duration: 0.5 * durationMultiplier, ease: [0.23, 1, 0.32, 1] as const }
             }
             style={{
               transformOrigin: "left",
@@ -457,9 +479,9 @@ function ParallaxSection() {
       });
       window.dispatchEvent(new CustomEvent('card-center', { detail: centerIdx }));
     }
-    window.addEventListener('scroll', handleScroll)
-    handleScroll(); // Initial
-    return () => window.removeEventListener('scroll', handleScroll)
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    handleScroll()
+    return () => window.removeEventListener("scroll", handleScroll)
   }, [scrollY, isMobile])
 
   const y1 = useTransform(scrollY, [0, 1000], [0, -150])
@@ -469,7 +491,7 @@ function ParallaxSection() {
   return (
     <div
       ref={ref}
-      className="relative flex min-h-screen flex-col items-center justify-center px-4 pt-24 pb-12 md:pt-28 md:pb-16 lg:pt-32"
+      className="relative flex min-h-[100svh] min-h-dvh flex-col items-center justify-center px-4 pt-24 pb-12 md:pt-28 md:pb-16 lg:pt-32"
     >
       <motion.div
         className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -504,7 +526,7 @@ function ParallaxSection() {
 
       <div className="relative z-10 w-full max-w-[100vw] overflow-x-hidden">
         <motion.div
-          className="flex min-h-screen w-screen max-w-none flex-col flex-wrap items-stretch justify-center gap-8 md:flex-row md:gap-12"
+          className="flex min-h-[100svh] min-h-dvh w-screen max-w-none flex-col flex-wrap items-stretch justify-center gap-8 md:flex-row md:gap-12"
           style={{ y: y2 }}
         >
         {hubCards.map((card, index) => (
@@ -520,7 +542,7 @@ function ParallaxSection() {
       </div>
 
       <motion.div
-        className="pointer-events-none absolute bottom-12 left-1/2 z-40 -translate-x-1/2"
+        className="pointer-events-none absolute bottom-[max(3rem,env(safe-area-inset-bottom,0px)+2rem)] left-1/2 z-40 -translate-x-1/2"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.5 }}
@@ -541,7 +563,7 @@ export default function HubPage() {
   const { t } = useLanguage()
   return (
     <PageTransition>
-      <main className="min-h-screen bg-background">
+      <div className="min-h-[100svh] min-h-dvh bg-background">
         <ParallaxSection />
         <section className="py-16 md:py-24 lg:py-32 px-fluid">
           <div className="max-w-4xl mx-auto text-center">
@@ -577,7 +599,7 @@ export default function HubPage() {
             </motion.div>
           </div>
         </section>
-      </main>
+      </div>
     </PageTransition>
   )
 }
