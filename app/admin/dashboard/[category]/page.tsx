@@ -8,7 +8,7 @@ import { motion } from "framer-motion"
 type Category = "hub" | "opus" | "artist" | "studies" | "venture-lab" | "parcours"
 
 interface ContentData {
-  [key: string]: any
+  [key: string]: unknown
   createdAt?: string
   updatedAt?: string
   lastTranslatedAt?: string

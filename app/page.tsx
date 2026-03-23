@@ -1,413 +1,67 @@
 "use client"
-"use client"
 
-import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion"
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  AnimatePresence,
+  type MotionValue,
+} from "framer-motion"
 import { useRef, useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { PageTransition } from "@/components/page-transition"
-import { hubContent } from "@/content/hub"
+import { hubCards } from "@/content/hub"
 import { useLanguage } from "@/contexts/language-context"
 import { useResponsiveAnimation } from "@/hooks/useResponsiveAnimation"
 import { useIsMobile } from "@/hooks/use-mobile"
 
-// Theme configurations with colors and styles
-const themeConfigs: Record<string, {
+type HubThemeConfig = {
   accent: string
   glow: string
   secondary: string
   borderRadius: string
-}> = {
+  foreground: string
+}
+
+// Theme configurations with colors and styles (hub floating cards)
+const themeConfigs: Record<string, HubThemeConfig> = {
   "/opus": {
     accent: "oklch(0.75 0.18 200)",
     glow: "oklch(0.75 0.18 200 / 0.2)",
     secondary: "oklch(0.6 0.15 210)",
     borderRadius: "0.75rem",
+    foreground: "var(--foreground)",
   },
   "/artist": {
     accent: "oklch(0.65 0.22 145)",
     glow: "oklch(0.65 0.22 145 / 0.25)",
     secondary: "oklch(0.5 0.18 150)",
     borderRadius: "0",
+    foreground: "var(--foreground)",
   },
   "/studies": {
     accent: "oklch(0.72 0.16 65)",
     glow: "oklch(0.72 0.16 65 / 0.2)",
     secondary: "oklch(0.6 0.14 55)",
     borderRadius: "0.5rem",
+    foreground: "var(--foreground)",
   },
   "/venture-lab": {
     accent: "oklch(0.7 0.2 35)",
     glow: "oklch(0.7 0.2 35 / 0.2)",
     secondary: "oklch(0.65 0.18 45)",
     borderRadius: "0.25rem",
+    foreground: "var(--foreground)",
   },
-}
-
-// OPUS: Liquid tendrils and geometric shapes
-function OpusOverlay({ isHovered, overlayOpacity }: { isHovered: boolean; overlayOpacity: number }) {
-  return (
-    <AnimatePresence>
-      {isHovered && (
-        <>
-          {/* Liquid border glow */}
-          <motion.div
-            className="absolute inset-0 pointer-events-none"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: overlayOpacity }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
-            style={{
-              background: `radial-gradient(ellipse at 50% 100%, oklch(0.75 0.18 200 / ${overlayOpacity * 1.5}) 0%, transparent 70%)`,
-            }}
-          />
-
-          {/* Floating geometric shapes */}
-          {[...Array(6)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute pointer-events-none"
-              initial={{
-                opacity: 0,
-                scale: 0,
-                x: "50%",
-                y: "100%",
-              }}
-              animate={{
-                opacity: [0, 0.6, 0.4],
-                scale: [0, 1, 0.8],
-                x: `${20 + i * 12}%`,
-                y: `${70 - i * 15}%`,
-                rotate: [0, 180 + i * 30],
-              }}
-              exit={{ opacity: 0, scale: 0 }}
-              transition={{
-                duration: 1.2,
-                delay: i * 0.08,
-                ease: [0.23, 1, 0.32, 1],
-              }}
-              style={{
-                width: 12 + i * 4,
-                height: 12 + i * 4,
-                border: `1px solid oklch(0.75 0.18 200 / ${0.4 - i * 0.05})`,
-                borderRadius: i % 2 === 0 ? "2px" : "50%",
-              }}
-            />
-          ))}
-
-          {/* Cyan tendrils emerging from bottom */}
-          <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible">
-            {[...Array(5)].map((_, i) => (
-              <motion.path
-                key={i}
-                d={`M ${50 + i * 15} 420 Q ${40 + i * 20} ${350 - i * 20} ${30 + i * 25} ${280 - i * 30}`}
-                fill="none"
-                stroke="oklch(0.75 0.18 200)"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                initial={{ pathLength: 0, opacity: 0 }}
-                animate={{ pathLength: 1, opacity: 0.5 }}
-                exit={{ pathLength: 0, opacity: 0 }}
-                transition={{ duration: 0.8, delay: i * 0.1, ease: "easeOut" }}
-              />
-            ))}
-          </svg>
-        </>
-      )}
-    </AnimatePresence>
-  )
-}
-
-// Artist: Noise, scanlines, glitch particles
-function ArtistOverlay({ isHovered, overlayOpacity }: { isHovered: boolean; overlayOpacity: number }) {
-  return (
-    <AnimatePresence>
-      {isHovered && (
-        <>
-          {/* Noise texture */}
-          <motion.div
-            className="absolute inset-0 pointer-events-none"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: overlayOpacity }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-            }}
-          />
-
-          {/* Scanlines */}
-          <motion.div
-            className="absolute inset-0 pointer-events-none"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: overlayOpacity * 1.5 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
-            style={{
-              backgroundImage: `repeating-linear-gradient(
-                0deg,
-                transparent,
-                transparent 2px,
-                oklch(0.65 0.22 145 / ${overlayOpacity}) 2px,
-                oklch(0.65 0.22 145 / ${overlayOpacity}) 4px
-              )`,
-            }}
-          />
-
-          {/* Glitch particles emerging */}
-          {[...Array(12)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute pointer-events-none"
-              initial={{
-                opacity: 0,
-                x: 50 + getDeterministicValue(i) * 200,
-                y: 420,
-                scaleX: 1,
-              }}
-              animate={{
-                opacity: [0, 1, 1, 0],
-                x: [
-                  50 + getDeterministicValue(i) * 200,
-                  30 + getDeterministicValue(i + 1) * 250,
-                  20 + getDeterministicValue(i + 2) * 280,
-                ],
-                y: [420, 300 - i * 20, 100 - i * 10],
-                scaleX: [1, 3, 1],
-              }}
-              exit={{ opacity: 0 }}
-              transition={{
-                duration: 1.5,
-                delay: i * 0.05,
-                ease: "easeOut",
-                times: [0, 0.3, 0.7, 1],
-              }}
-              style={{
-                width: 2 + getDeterministicValue(i) * 4,
-                height: 8 + getDeterministicValue(i) * 16,
-                backgroundColor: `oklch(0.65 0.22 145 / ${0.6 + getDeterministicValue(i) * 0.4})`,
-              }}
-            />
-          ))}
-
-          {/* Green glow from bottom */}
-          <motion.div
-            className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            style={{
-              background: `linear-gradient(to top, oklch(0.65 0.22 145 / 0.2), transparent)`,
-            }}
-          />
-        </>
-      )}
-    </AnimatePresence>
-  )
-}
-
-// Studies: Parchment texture, golden ink wisps
-function StudiesOverlay({ isHovered, overlayOpacity }: { isHovered: boolean; overlayOpacity: number }) {
-  return (
-    <AnimatePresence>
-      {isHovered && (
-        <>
-          {/* Parchment texture */}
-          <motion.div
-            className="absolute inset-0 pointer-events-none"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: overlayOpacity }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E")`,
-            }}
-          />
-
-          {/* Warm gradient overlay */}
-          <motion.div
-            className="absolute inset-0 pointer-events-none"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: overlayOpacity }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.6 }}
-            style={{
-              background: `radial-gradient(ellipse at 30% 80%, oklch(0.72 0.16 65 / ${overlayOpacity * 1.2}) 0%, transparent 60%)`,
-            }}
-          />
-
-          {/* Golden ink wisps flowing upward */}
-          <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible">
-            {[...Array(4)].map((_, i) => (
-              <motion.path
-                key={i}
-                d={`M ${60 + i * 50} 420
-                   C ${50 + i * 40} 380, ${70 + i * 45} 340, ${45 + i * 55} 300
-                   C ${30 + i * 50} 260, ${60 + i * 40} 220, ${40 + i * 60} 180`}
-                fill="none"
-                stroke={`oklch(0.72 0.16 65 / ${0.4 - i * 0.08})`}
-                strokeWidth={2 - i * 0.3}
-                strokeLinecap="round"
-                initial={{ pathLength: 0, opacity: 0 }}
-                animate={{ pathLength: 1, opacity: 1 }}
-                exit={{ pathLength: 0, opacity: 0 }}
-                transition={{ duration: 1.2, delay: i * 0.15, ease: [0.23, 1, 0.32, 1] }}
-              />
-            ))}
-          </svg>
-
-          {/* Floating golden dots like dust */}
-          {[...Array(8)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute rounded-full pointer-events-none"
-              initial={{
-                opacity: 0,
-                x: 40 + i * 30,
-                y: 400,
-                scale: 0,
-              }}
-              animate={{
-                opacity: [0, 0.8, 0.4],
-                x: 30 + i * 35 + Math.sin(i) * 20,
-                y: [400, 200 - i * 25],
-                scale: [0, 1, 0.6],
-              }}
-              exit={{ opacity: 0, scale: 0 }}
-              transition={{
-                duration: 2,
-                delay: i * 0.1,
-                ease: "easeOut",
-              }}
-              style={{
-                width: 4 + i % 3 * 2,
-                height: 4 + i % 3 * 2,
-                backgroundColor: `oklch(0.72 0.16 65 / ${0.6 - i * 0.05})`,
-                boxShadow: `0 0 8px oklch(0.72 0.16 65 / 0.4)`,
-              }}
-            />
-          ))}
-        </>
-      )}
-    </AnimatePresence>
-  )
-}
-
-// Venture Lab: Rocket trails, energy pulses
-function VentureLabOverlay({ isHovered, overlayOpacity }: { isHovered: boolean; overlayOpacity: number }) {
-  return (
-    <AnimatePresence>
-      {isHovered && (
-        <>
-          {/* Dynamic gradient background */}
-          <motion.div
-            className="absolute inset-0 pointer-events-none"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: overlayOpacity }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
-            style={{
-              background: `
-                radial-gradient(ellipse at 70% 90%, oklch(0.7 0.2 35 / ${overlayOpacity * 1.5}) 0%, transparent 50%),
-                radial-gradient(ellipse at 30% 70%, oklch(0.65 0.18 45 / ${overlayOpacity}) 0%, transparent 40%)
-              `,
-            }}
-          />
-
-          {/* Rocket trail lines */}
-          <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible">
-            {[...Array(6)].map((_, i) => (
-              <motion.line
-                key={i}
-                x1={80 + i * 35}
-                y1={420}
-                x2={60 + i * 40}
-                y2={150 - i * 20}
-                stroke={`oklch(0.7 0.2 35 / ${0.5 - i * 0.06})`}
-                strokeWidth={3 - i * 0.4}
-                strokeLinecap="round"
-                initial={{ pathLength: 0, opacity: 0 }}
-                animate={{ pathLength: 1, opacity: 1 }}
-                exit={{ pathLength: 0, opacity: 0 }}
-                transition={{
-                  duration: 0.6,
-                  delay: i * 0.08,
-                  ease: [0.23, 1, 0.32, 1],
-                }}
-              />
-            ))}
-          </svg>
-
-          {/* Energy particles shooting upward */}
-          {[...Array(10)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute pointer-events-none"
-              initial={{
-                opacity: 0,
-                x: 60 + i * 25,
-                y: 420,
-                scale: 0,
-              }}
-              animate={{
-                opacity: [0, 1, 0.8, 0],
-                x: [60 + i * 25, 50 + i * 28, 40 + i * 30],
-                y: [420, 280 - i * 15, 120 - i * 10],
-                scale: [0, 1.2, 0.8, 0],
-              }}
-              exit={{ opacity: 0, scale: 0 }}
-              transition={{
-                duration: 1,
-                delay: i * 0.06,
-                ease: "easeOut",
-                times: [0, 0.3, 0.7, 1],
-              }}
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                backgroundColor: i % 2 === 0
-                  ? "oklch(0.7 0.2 35)"
-                  : "oklch(0.65 0.18 45)",
-                boxShadow: `0 0 12px oklch(0.7 0.2 35 / 0.6)`,
-              }}
-            />
-          ))}
-
-          {/* Pulsing rings at bottom */}
-          {[...Array(3)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute bottom-8 left-1/2 -translate-x-1/2 rounded-full pointer-events-none"
-              initial={{ width: 20, height: 10, opacity: 0 }}
-              animate={{
-                width: [20, 200 + i * 40],
-                height: [10, 50 + i * 15],
-                opacity: [0.6, 0],
-              }}
-              exit={{ opacity: 0 }}
-              transition={{
-                duration: 1.5,
-                delay: i * 0.3,
-                ease: "easeOut",
-              }}
-              style={{
-                border: `1px solid oklch(0.7 0.2 35 / 0.4)`,
-              }}
-            />
-          ))}
-        </>
-      )}
-    </AnimatePresence>
-  )
 }
 
 // Helper for looping overlay animation
 function renderOverlayLoop(
   isActive: boolean,
   overlayOpacity: number,
-  themeConfig: { accent: string; glow: string; secondary: string; borderRadius: string }
+  themeConfig: HubThemeConfig
 ) {
   // Use overlays as before, but add loop for mobile autoAnimate
   return (
@@ -427,8 +81,74 @@ function renderOverlayLoop(
   )
 }
 
-function getDeterministicValue(i: number, seed: number = 0): number {
-  return ((i + 1) * 17 + seed * 13) % 100 / 100;
+const KINETIC_LETTER_FILTER =
+  "drop-shadow(0 0 28px oklch(0.75 0.18 200 / 0.55)) drop-shadow(0 0 48px oklch(0.65 0.22 145 / 0.4)) drop-shadow(0 0 40px oklch(0.72 0.16 65 / 0.35)) drop-shadow(0 0 36px oklch(0.7 0.2 35 / 0.4))"
+
+const KINETIC_LETTER_TEXT_SHADOW =
+  "0 0 42px oklch(0.75 0.18 200 / 0.45), 0 0 72px oklch(0.65 0.22 145 / 0.3), 0 0 56px oklch(0.72 0.16 65 / 0.28), 0 0 48px oklch(0.7 0.2 35 / 0.32)"
+
+function KineticLetter({
+  letter,
+  index,
+  letterCount,
+  springX,
+  springY,
+  animationsEnabled,
+  enableMouseTracking,
+  isMobile,
+  durationMultiplier,
+}: {
+  letter: string
+  index: number
+  letterCount: number
+  springX: MotionValue<number>
+  springY: MotionValue<number>
+  animationsEnabled: boolean
+  enableMouseTracking: boolean
+  isMobile: boolean
+  durationMultiplier: number
+}) {
+  const x = useTransform(springX, (xv) => xv * (0.5 + index * 0.15))
+  const y = useTransform(springY, (yv) => yv * Math.sin((index / letterCount) * Math.PI))
+
+  const letterClass =
+    "text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter resize-smooth"
+  const letterStyle = {
+    color: "var(--foreground)",
+    display: "inline-block" as const,
+    margin: "0 0.2em",
+    filter: KINETIC_LETTER_FILTER,
+    textShadow: KINETIC_LETTER_TEXT_SHADOW,
+  }
+
+  if (!animationsEnabled) {
+    return (
+      <span className={letterClass} style={letterStyle}>
+        {letter}
+      </span>
+    )
+  }
+
+  const motionStyle =
+    enableMouseTracking && !isMobile
+      ? { ...letterStyle, x, y }
+      : { ...letterStyle, x: 0, y: 0 }
+
+  return (
+    <motion.span
+      className={letterClass}
+      initial={{ opacity: 0, y: 100 }}
+      animate={{ opacity: 1 }}
+      transition={{
+        duration: 0.8 * durationMultiplier,
+        delay: index * 0.05,
+        ease: [0.25, 0.46, 0.45, 0.94],
+      }}
+      style={motionStyle}
+    >
+      {letter}
+    </motion.span>
+  )
 }
 
 function KineticTypography() {
@@ -467,93 +187,44 @@ function KineticTypography() {
   const [animationsEnabled, setAnimationsEnabled] = useState(true);
 
   useEffect(() => {
-    const handler = () => setAnimationsEnabled((v) => !v);
-    window.addEventListener('toggleAnimations', handler);
-    return () => window.removeEventListener('toggleAnimations', handler);
-  }, []);
-  const mode = "theme";
-  // Gradient colors for title: use subpage colors in order
-  const gradientColors = [
-    themeConfigs["/opus"].accent,
-    themeConfigs["/artist"].accent,
-    themeConfigs["/studies"].accent,
-    themeConfigs["/venture-lab"].accent,
-  ];
-  
-  // Precompute transforms for all letters to avoid violating the Rules of Hooks
-  let xTransforms: any[] = [];
-  let yTransforms: any[] = [];
-  if (animationsEnabled && enableMouseTracking && !isMobile) {
-    xTransforms = letters.map((_, i) => useTransform(springX, (x) => x * (0.5 + i * 0.15)));
-    yTransforms = letters.map((_, i) => useTransform(springY, (y) => y * Math.sin((i / letters.length) * Math.PI)));
-  }
+    const handler = (e: Event) => {
+      const d = (e as CustomEvent<boolean>).detail
+      if (typeof d === "boolean") setAnimationsEnabled(d)
+    }
+    window.addEventListener("toggleAnimations", handler as EventListener)
+    return () => window.removeEventListener("toggleAnimations", handler as EventListener)
+  }, [])
+  const mode = "theme"
+
+  return (
+    <div ref={containerRef} className="relative isolate z-0 w-full overflow-visible py-6 md:py-10">
       {mode === "theme" && (
-        <div className="absolute inset-0 pointer-events-none z-0">
-          {/* Opus overlay */}
-          <div className="absolute left-0 top-0 w-1/3 h-full bg-[oklch(0.75_0.18_200/0.08)] blur-2xl" />
-          {/* Artist overlay */}
-          <div className="absolute left-1/3 top-0 w-1/3 h-full bg-[oklch(0.65_0.22_145/0.08)] blur-2xl" />
-          {/* Studies overlay */}
-          <div className="absolute left-2/3 top-0 w-1/3 h-full bg-[oklch(0.75_0.15_65/0.08)] blur-2xl" />
-          {/* Venture Lab overlay */}
-          <div className="absolute right-0 top-0 w-1/4 h-full bg-[oklch(0.7_0.18_35/0.08)] blur-2xl" />
+        <div
+          className="pointer-events-none absolute -inset-[min(20vw,120px)] -z-10 overflow-visible"
+          aria-hidden
+        >
+          {/* Soft column washes — sit behind glyphs; do not clip the title halo */}
+          <div className="absolute left-0 top-1/2 h-[140%] w-1/3 -translate-y-1/2 bg-[oklch(0.75_0.18_200/0.06)] blur-3xl" />
+          <div className="absolute left-1/3 top-1/2 h-[140%] w-1/3 -translate-y-1/2 bg-[oklch(0.65_0.22_145/0.06)] blur-3xl" />
+          <div className="absolute left-2/3 top-1/2 h-[140%] w-1/3 -translate-y-1/2 bg-[oklch(0.75_0.15_65/0.06)] blur-3xl" />
+          <div className="absolute right-0 top-1/2 h-[140%] w-1/4 -translate-y-1/2 bg-[oklch(0.7_0.18_35/0.06)] blur-3xl" />
         </div>
       )}
-      <div className="flex gap-2 md:gap-4 lg:gap-6 flex-nowrap justify-center relative z-10">
-        {letters.map((letter, i) => {
-          if (!animationsEnabled) {
-            return (
-              <span
-                key={i}
-                className="text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter resize-smooth"
-                style={{
-                  color: "var(--foreground)",
-                  display: "inline-block",
-                  margin: "0 0.2em",
-                  filter: "drop-shadow(0 0 24px oklch(0.75 0.18 200 / 0.5)) drop-shadow(0 0 24px oklch(0.65 0.22 145 / 0.5)) drop-shadow(0 0 24px oklch(0.72 0.16 65 / 0.5)) drop-shadow(0 0 24px oklch(0.7 0.2 35 / 0.5)"
-                }}
-              >
-                {letter}
-              </span>
-            )
-          }
-          // For pointer-following, use useTransform for each letter
-          const x = enableMouseTracking && !isMobile
-            ? useTransform(springX, (x) => x * (0.5 + i * 0.15))
-            : 0;
-          const y = enableMouseTracking && !isMobile
-            ? useTransform(springY, (y) => y * Math.sin((i / letters.length) * Math.PI))
-            : 0;
-          return (
-            <motion.span
-              key={i}
-              className="text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter resize-smooth"
-              style={{
-                color: "var(--foreground)",
-                display: "inline-block",
-                margin: "0 0.2em",
-                filter: "drop-shadow(0 0 24px oklch(0.75 0.18 200 / 0.5)) drop-shadow(0 0 24px oklch(0.65 0.22 145 / 0.5)) drop-shadow(0 0 24px oklch(0.72 0.16 65 / 0.5)) drop-shadow(0 0 24px oklch(0.7 0.2 35 / 0.5)"
-              }}
-              initial={{ opacity: 0, y: 100 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8 * durationMultiplier, delay: i * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
-              // Use motion values for x/y
-              style={{
-                color: "var(--foreground)",
-                display: "inline-block",
-                margin: "0 0.2em",
-                filter: "drop-shadow(0 0 24px oklch(0.75 0.18 200 / 0.5)) drop-shadow(0 0 24px oklch(0.65 0.22 145 / 0.5)) drop-shadow(0 0 24px oklch(0.72 0.16 65 / 0.5)) drop-shadow(0 0 24px oklch(0.7 0.2 35 / 0.5)",
-                x,
-                y,
-              }}
-            >
-              {letter}
-            </motion.span>
-          )
-        })}
-      </div>
-      <div className="mt-8 text-center text-muted-foreground text-lg md:text-xl lg:text-2xl z-10 relative">
-        {hubContent.heroSubtitle}
+      <div className="relative z-10 flex flex-nowrap justify-center gap-2 md:gap-4 lg:gap-6">
+        {letters.map((letter, i) => (
+          <KineticLetter
+            key={i}
+            letter={letter}
+            index={i}
+            letterCount={letters.length}
+            springX={springX}
+            springY={springY}
+            animationsEnabled={animationsEnabled}
+            enableMouseTracking={enableMouseTracking}
+            isMobile={isMobile}
+            durationMultiplier={durationMultiplier}
+          />
+        ))}
       </div>
     </div>
   )
@@ -796,23 +467,29 @@ function ParallaxSection() {
   const opacity = useTransform(scrollY, [0, 400], [1, 0])
 
   return (
-    <div ref={ref} className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden px-4">
+    <div
+      ref={ref}
+      className="relative flex min-h-screen flex-col items-center justify-center px-4 pt-24 pb-12 md:pt-28 md:pb-16 lg:pt-32"
+    >
       <motion.div
-        className="absolute inset-0 pointer-events-none"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
         style={{ y: y1 }}
       >
-        <div className="absolute top-20 left-10 w-64 h-64 rounded-full bg-foreground/5 blur-3xl" />
-        <div className="absolute bottom-40 right-20 w-96 h-96 rounded-full bg-foreground/3 blur-3xl" />
+        <div className="absolute top-20 left-10 h-64 w-64 rounded-full bg-foreground/5 blur-3xl" />
+        <div className="absolute bottom-40 right-20 h-96 w-96 rounded-full bg-foreground/3 blur-3xl" />
       </motion.div>
 
-      <motion.div style={{ opacity }} className="text-center mb-16">
+      <motion.div
+        style={{ opacity }}
+        className="relative z-30 mx-auto mb-16 w-full max-w-6xl overflow-visible px-2 py-6 text-center md:py-8"
+      >
         <motion.p
           className="text-muted-foreground text-sm md:text-base tracking-widest uppercase mb-4"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          {hubContent.heroTagline}
+          {t("hub.heroTagline")}
         </motion.p>
         <KineticTypography />
         <motion.p
@@ -821,27 +498,29 @@ function ParallaxSection() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          {hubContent.heroSubtitle}
+          {t("hub.heroSubtitle")}
         </motion.p>
       </motion.div>
 
-      <motion.div
-        className="flex flex-col md:flex-row gap-8 md:gap-12 flex-wrap justify-center w-screen min-h-screen items-stretch justify-center"
-        style={{ y: y2 }}
-      >
-        {hubContent.cards.map((card, index) => (
+      <div className="relative z-10 w-full max-w-[100vw] overflow-x-hidden">
+        <motion.div
+          className="flex min-h-screen w-screen max-w-none flex-col flex-wrap items-stretch justify-center gap-8 md:flex-row md:gap-12"
+          style={{ y: y2 }}
+        >
+        {hubCards.map((card, index) => (
           <FloatingCard
             key={card.id}
-            title={card.title}
-            subtitle={card.subtitle}
+            title={card.titleKey ? t(card.titleKey) : card.displayTitle ?? ""}
+            subtitle={t(`hub.cardSubtitle.${card.id}`)}
             href={card.href}
             index={index}
           />
         ))}
-      </motion.div>
+        </motion.div>
+      </div>
 
       <motion.div
-        className="absolute bottom-12 left-1/2 -translate-x-1/2"
+        className="pointer-events-none absolute bottom-12 left-1/2 z-40 -translate-x-1/2"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.5 }}
@@ -872,7 +551,7 @@ export default function HubPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
             >
-              {hubContent.hubSectionTitle}
+              {t("hub.bottomTitle")}
             </motion.h2>
             <motion.p
               className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto"
@@ -880,7 +559,7 @@ export default function HubPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
-              {hubContent.hubSectionBody}
+              {t("hub.bottomBody")}
             </motion.p>
             <motion.div
               className="mt-10 flex justify-center"
@@ -892,7 +571,7 @@ export default function HubPage() {
                 href="/parcours"
                 className="inline-flex items-center gap-2 rounded-full border border-border/60 px-6 py-3 text-sm text-foreground hover:bg-foreground/5 transition-colors"
               >
-                <span>{hubContent.parcoursCtaLabel}</span>
+                <span>{t("hub.parcoursCta")}</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
             </motion.div>

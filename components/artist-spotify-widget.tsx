@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import { motion } from "framer-motion"
 import { ExternalLink } from "lucide-react"
+import { useLanguage } from "@/contexts/language-context"
 
 
 // Validate required environment variables at runtime
@@ -23,7 +24,7 @@ function getEnvVar(name: string, fallback?: string): string {
 
 export const SPOTIFY_ARTIST_ID = getEnvVar("NEXT_PUBLIC_SPOTIFY_ARTIST_ID", "08y9D7IfS2J2n25PhNdEDm")
 
-const spotifyTrackIds = getEnvVar("NEXT_PUBLIC_SPOTIFY_TRACK_IDS", "")
+const spotifyTrackIds = (process.env.NEXT_PUBLIC_SPOTIFY_TRACK_IDS ?? "")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean)
@@ -59,6 +60,7 @@ function Bars({ active }: { active: boolean }) {
 }
 
 export default function ArtistSpotifyWidget() {
+  const { t } = useLanguage()
   const [activeTrack, setActiveTrack] = useState(0)
   const [isPlaying, setIsPlaying] = useState(true)
 
@@ -92,7 +94,7 @@ export default function ArtistSpotifyWidget() {
           <div className="flex items-center gap-3">
             <Bars active={isPlaying} />
             <span className="text-[10px] font-mono text-foreground uppercase tracking-[0.2em]">
-              Top Tracks
+              {t("spotify.topTracks")}
             </span>
           </div>
           <a
@@ -101,7 +103,9 @@ export default function ArtistSpotifyWidget() {
             rel="noopener noreferrer"
             className="flex items-center gap-2 text-primary-foreground hover:text-primary transition-colors"
           >
-            <span className="text-[10px] font-mono text-primary-foreground uppercase tracking-wider">Open Spotify</span>
+            <span className="text-[10px] font-mono text-primary-foreground uppercase tracking-wider">
+              {t("spotify.openSpotify")}
+            </span>
             <ExternalLink className="w-3 h-3 text-primary-foreground" />
           </a>
         </div>
@@ -152,7 +156,7 @@ export default function ArtistSpotifyWidget() {
         {spotifyTrackIds.length > 0 && (
           <div className="mt-6 space-y-3">
             <div className="text-[10px] font-mono text-foreground uppercase tracking-[0.2em]">
-              Embedded Tracks
+              {t("spotify.embeddedTracks")}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {spotifyTrackIds.slice(0, 4).map((id, i) => (

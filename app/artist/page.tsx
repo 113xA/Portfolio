@@ -103,13 +103,18 @@ function GlitchText({ children, className = "" }: { children: string; className?
   )
 }
 
+function SpotifyEmbedLoading() {
+  const { t } = useLanguage()
+  return (
+    <div className="border-2 border-primary/30 bg-card/50 p-8 animate-pulse h-[380px] flex items-center justify-center">
+      <div className="text-primary/50 font-mono text-sm">{t("artist.loadingSpotify")}</div>
+    </div>
+  )
+}
+
 const SpotifyEmbed = dynamic(() => import("@/components/artist-spotify-widget"), {
   ssr: false,
-  loading: () => (
-    <div className="border-2 border-primary/30 bg-card/50 p-8 animate-pulse h-[380px] flex items-center justify-center">
-      <div className="text-primary/50 font-mono text-sm">Loading Spotify...</div>
-    </div>
-  ),
+  loading: () => <SpotifyEmbedLoading />,
 })
 
 function CDStackItem({
@@ -338,8 +343,8 @@ function FloatingParticles({ particleCount }: { particleCount: number }) {
   )
 }
 
-function getDeterministicValue(i, seed = 0) {
-  return ((i + 1) * 17 + seed * 13) % 100 / 100;
+function getDeterministicValue(i: number, seed = 0): number {
+  return (((i + 1) * 17 + seed * 13) % 100) / 100
 }
 
 export default function ArtistPage() {
@@ -498,19 +503,27 @@ export default function ArtistPage() {
                   </span>
                   <div className="space-y-4 font-mono text-sm">
                     <a href="https://linktr.ee/113xA" target="_blank" rel="noopener noreferrer" className="block group">
-                      <span className="text-muted-foreground text-xs block mb-1">Linktree</span>
+                      <span className="text-muted-foreground text-xs block mb-1">
+                        {t("artist.linkLabelLinktree")}
+                      </span>
                       <span className="text-foreground/80 group-hover:text-primary transition-colors">linktr.ee/113xA</span>
                     </a>
                     <a href="mailto:music@music.113xa.live" className="block group">
-                      <span className="text-muted-foreground text-xs block mb-1">Email</span>
+                      <span className="text-muted-foreground text-xs block mb-1">
+                        {t("artist.linkLabelEmail")}
+                      </span>
                       <span className="text-foreground/80 group-hover:text-primary transition-colors">music@music.113xa.live</span>
                     </a>
                     <a href="https://soundcloud.com/music113xa" target="_blank" rel="noopener noreferrer" className="block group">
-                      <span className="text-muted-foreground text-xs block mb-1">SoundCloud</span>
+                      <span className="text-muted-foreground text-xs block mb-1">
+                        {t("artist.linkLabelSoundCloud")}
+                      </span>
                       <span className="text-foreground/80 group-hover:text-primary transition-colors">soundcloud.com/music113xa</span>
                     </a>
                     <a href="https://instagram.com/music.113xa" target="_blank" rel="noopener noreferrer" className="block group">
-                      <span className="text-muted-foreground text-xs block mb-1">Instagram</span>
+                      <span className="text-muted-foreground text-xs block mb-1">
+                        {t("artist.linkLabelInstagram")}
+                      </span>
                       <span className="text-foreground/80 group-hover:text-primary transition-colors">@music.113xa</span>
                     </a>
                   </div>
@@ -529,18 +542,18 @@ export default function ArtistPage() {
               >
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_hsl(var(--primary)/0.1)_0%,_transparent_70%)]" />
                 <h3 className="text-2xl md:text-4xl font-mono font-bold text-primary mb-4 relative z-10">
-                  <GlitchText>STAY CONNECTED</GlitchText>
+                  <GlitchText>{t("artist.stayConnected")}</GlitchText>
                 </h3>
                 <p className="font-mono text-muted-foreground mb-8 max-w-md mx-auto text-sm relative z-10">
-                  Subscribe for exclusive releases, unreleased tracks, and updates from the void.
+                  {t("artist.newsletterDesc")}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center items-center relative z-10">
                   <input
                     type="email"
-                    placeholder="your@email.com"
+                    placeholder={t("artist.newsletterPlaceholder")}
                     className="w-full sm:w-64 px-5 py-3 border border-primary/30 bg-card/50 font-mono text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
                   />
-                  <RawButton>Subscribe</RawButton>
+                  <RawButton>{t("artist.subscribe")}</RawButton>
                 </div>
               </motion.div>
             </section>
