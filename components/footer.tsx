@@ -172,19 +172,13 @@ export function Footer() {
 
         {/* Footer Info */}
         <motion.div
-          className="flex flex-col md:flex-row justify-between items-center gap-4 pt-6 border-t border-border/30"
+          className="flex flex-col items-center justify-center gap-4 pt-6 border-t border-border/30"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          <p className="text-xs md:text-sm text-muted-foreground">
+          <p className="text-xs md:text-sm text-muted-foreground text-center">
             &copy; {new Date().getFullYear()} Verrechia Alexandre. {t("footer.rights")}
-          </p>
-          <p className="text-xs md:text-sm text-muted-foreground">
-            {t("footer.builtWith")}{" "}
-            <span className="text-primary">Next.js</span>
-            {" & "}
-            <span className="text-primary">Framer Motion</span>
           </p>
         </motion.div>
 
