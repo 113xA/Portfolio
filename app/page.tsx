@@ -479,27 +479,14 @@ function KineticTypography() {
     themeConfigs["/studies"].accent,
     themeConfigs["/venture-lab"].accent,
   ];
-
-  // Animation variants
-  // Gradient for title: use CSS background-clip and text-fill-color for a true gradient glow
-  const getLetterStyle = () => ({
-    background: `linear-gradient(90deg, ${gradientColors.join(", ")})`,
-    WebkitBackgroundClip: "text",
-    WebkitTextFillColor: "transparent",
-    display: "inline-block",
-    margin: "0 0.2em",
-    filter: "drop-shadow(0 0 24px oklch(0.75 0.18 200 / 0.5)) drop-shadow(0 0 24px oklch(0.65 0.22 145 / 0.5)) drop-shadow(0 0 24px oklch(0.72 0.16 65 / 0.5)) drop-shadow(0 0 24px oklch(0.7 0.2 35 / 0.5))"
-  });
-
-  // Animation toggle UI
-  return (
-    <div ref={containerRef} className="relative flex flex-col items-center justify-center px-fluid mt-8 mb-4">
-      <div className="flex flex-col items-center w-full">
-        <div className="mt-8 mb-4 text-center text-muted-foreground text-sm md:text-base tracking-widest uppercase">
-          {hubContent.heroTagline}
-        </div>
-      </div>
-      {/* Removed enable animation checkbox UI */}
+  
+  // Precompute transforms for all letters to avoid violating the Rules of Hooks
+  let xTransforms: any[] = [];
+  let yTransforms: any[] = [];
+  if (animationsEnabled && enableMouseTracking && !isMobile) {
+    xTransforms = letters.map((_, i) => useTransform(springX, (x) => x * (0.5 + i * 0.15)));
+    yTransforms = letters.map((_, i) => useTransform(springY, (y) => y * Math.sin((i / letters.length) * Math.PI)));
+  }
       {mode === "theme" && (
         <div className="absolute inset-0 pointer-events-none z-0">
           {/* Opus overlay */}
@@ -513,8 +500,31 @@ function KineticTypography() {
         </div>
       )}
       <div className="flex gap-2 md:gap-4 lg:gap-6 flex-nowrap justify-center relative z-10">
-        {letters.map((letter, i) => (
-          animationsEnabled ? (
+        {letters.map((letter, i) => {
+          if (!animationsEnabled) {
+            return (
+              <span
+                key={i}
+                className="text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter resize-smooth"
+                style={{
+                  color: "var(--foreground)",
+                  display: "inline-block",
+                  margin: "0 0.2em",
+                  filter: "drop-shadow(0 0 24px oklch(0.75 0.18 200 / 0.5)) drop-shadow(0 0 24px oklch(0.65 0.22 145 / 0.5)) drop-shadow(0 0 24px oklch(0.72 0.16 65 / 0.5)) drop-shadow(0 0 24px oklch(0.7 0.2 35 / 0.5)"
+                }}
+              >
+                {letter}
+              </span>
+            )
+          }
+          // For pointer-following, use useTransform for each letter
+          const x = enableMouseTracking && !isMobile
+            ? useTransform(springX, (x) => x * (0.5 + i * 0.15))
+            : 0;
+          const y = enableMouseTracking && !isMobile
+            ? useTransform(springY, (y) => y * Math.sin((i / letters.length) * Math.PI))
+            : 0;
+          return (
             <motion.span
               key={i}
               className="text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter resize-smooth"
@@ -525,26 +535,22 @@ function KineticTypography() {
                 filter: "drop-shadow(0 0 24px oklch(0.75 0.18 200 / 0.5)) drop-shadow(0 0 24px oklch(0.65 0.22 145 / 0.5)) drop-shadow(0 0 24px oklch(0.72 0.16 65 / 0.5)) drop-shadow(0 0 24px oklch(0.7 0.2 35 / 0.5)"
               }}
               initial={{ opacity: 0, y: 100 }}
-              animate={{ opacity: 1, x: enableMouseTracking && !isMobile ? (i % 4 - 1.5) * 5 : 0, y: 0 }}
+              animate={{ opacity: 1 }}
               transition={{ duration: 0.8 * durationMultiplier, delay: i * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
-            >
-              {letter}
-            </motion.span>
-          ) : (
-            <span
-              key={i}
-              className="text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter resize-smooth"
+              // Use motion values for x/y
               style={{
                 color: "var(--foreground)",
                 display: "inline-block",
                 margin: "0 0.2em",
-                filter: "drop-shadow(0 0 24px oklch(0.75 0.18 200 / 0.5)) drop-shadow(0 0 24px oklch(0.65 0.22 145 / 0.5)) drop-shadow(0 0 24px oklch(0.72 0.16 65 / 0.5)) drop-shadow(0 0 24px oklch(0.7 0.2 35 / 0.5)"
+                filter: "drop-shadow(0 0 24px oklch(0.75 0.18 200 / 0.5)) drop-shadow(0 0 24px oklch(0.65 0.22 145 / 0.5)) drop-shadow(0 0 24px oklch(0.72 0.16 65 / 0.5)) drop-shadow(0 0 24px oklch(0.7 0.2 35 / 0.5)",
+                x,
+                y,
               }}
             >
               {letter}
-            </span>
+            </motion.span>
           )
-        ))}
+        })}
       </div>
       <div className="mt-8 text-center text-muted-foreground text-lg md:text-xl lg:text-2xl z-10 relative">
         {hubContent.heroSubtitle}

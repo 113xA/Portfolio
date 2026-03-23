@@ -4,11 +4,26 @@ import { useMemo, useState } from "react"
 import { motion } from "framer-motion"
 import { ExternalLink } from "lucide-react"
 
-// Configure in your environment (recommended) so all Spotify links stay consistent.
-// Fallback keeps the UI working locally if the env var isn't set.
-export const SPOTIFY_ARTIST_ID = process.env.NEXT_PUBLIC_SPOTIFY_ARTIST_ID ?? "08y9D7IfS2J2n25PhNdEDm"
 
-const spotifyTrackIds = (process.env.NEXT_PUBLIC_SPOTIFY_TRACK_IDS ?? "")
+// Validate required environment variables at runtime
+function getEnvVar(name: string, fallback?: string): string {
+  const value = process.env[name] ?? fallback
+  if (!value) {
+    if (typeof window !== "undefined") {
+      // Show a warning in the browser console
+      // eslint-disable-next-line no-console
+      console.warn(`Missing required environment variable: ${name}`)
+    } else {
+      // Throw on server for critical envs
+      throw new Error(`Missing required environment variable: ${name}`)
+    }
+  }
+  return value!
+}
+
+export const SPOTIFY_ARTIST_ID = getEnvVar("NEXT_PUBLIC_SPOTIFY_ARTIST_ID", "08y9D7IfS2J2n25PhNdEDm")
+
+const spotifyTrackIds = getEnvVar("NEXT_PUBLIC_SPOTIFY_TRACK_IDS", "")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean)
