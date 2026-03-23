@@ -33,8 +33,8 @@ export function useWindowResize(debounceMs = 150) {
   })
 
   const [prevBreakpoint, setPrevBreakpoint] = useState<Breakpoint>('md')
-  const resizeTimeoutRef = useRef<NodeJS.Timeout>()
-  const debounceTimeoutRef = useRef<NodeJS.Timeout>()
+  const resizeTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const debounceTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   const getBreakpoint = useCallback((width: number): Breakpoint => {
     if (width < BREAKPOINTS.sm) return 'sm'

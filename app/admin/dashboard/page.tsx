@@ -128,7 +128,7 @@ function MessagesSection({ t }: { t: (key: string) => string }) {
   const handleMarkAsRead = (id: string) => {
     markAsRead(id)
     setMessages((prev) =>
-      prev.map((msg) => (msg.id === id ? { ...msg, isRead: true } : msg))
+      prev.map((msg) => (msg.id === id ? { ...msg, read: true } : msg))
     )
     setUnreadCount(getUnreadCount())
   }
@@ -141,7 +141,7 @@ function MessagesSection({ t }: { t: (key: string) => string }) {
 
   const handleMarkAllAsRead = () => {
     markAllAsRead()
-    setMessages((prev) => prev.map((msg) => ({ ...msg, isRead: true })))
+    setMessages((prev) => prev.map((msg) => ({ ...msg, read: true })))
     setUnreadCount(0)
   }
 
@@ -179,7 +179,7 @@ function MessagesSection({ t }: { t: (key: string) => string }) {
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               className={`p-3 rounded-lg border border-border/30 group hover:border-primary/30 transition-all ${
-                message.isRead ? "bg-background/30" : "bg-primary/5 border-primary/30"
+                message.read ? "bg-background/30" : "bg-primary/5 border-primary/30"
               }`}
             >
               <div className="flex items-start justify-between gap-3">
@@ -208,9 +208,9 @@ function MessagesSection({ t }: { t: (key: string) => string }) {
                   <button
                     onClick={() => handleMarkAsRead(message.id)}
                     className="p-1 rounded hover:bg-foreground/10 transition-colors"
-                    title={message.isRead ? "Mark unread" : "Mark read"}
+                    title={message.read ? "Mark unread" : "Mark read"}
                   >
-                    {message.isRead ? (
+                    {message.read ? (
                       <MailOpen className="w-4 h-4 text-muted-foreground" />
                     ) : (
                       <Mail className="w-4 h-4 text-primary" />

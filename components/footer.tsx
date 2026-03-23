@@ -9,7 +9,7 @@ import { useLanguage } from "@/contexts/language-context"
 // Theme configuration for each section
 const sections = [
   {
-    label: "Hub",
+    labelKey: "nav.hub",
     href: "/",
     letter: "P",
     themeKey: "hub" as const,
@@ -17,7 +17,7 @@ const sections = [
     glow: "oklch(0.7 0.15 250)",
   },
   {
-    label: "Opus",
+    labelKey: "nav.opus",
     href: "/opus",
     letter: "O",
     themeKey: "opus" as const,
@@ -25,7 +25,7 @@ const sections = [
     glow: "oklch(0.75 0.18 200)",
   },
   {
-    label: "113xA",
+    labelKey: "nav.artist",
     href: "/artist",
     letter: "X",
     themeKey: "artist" as const,
@@ -33,7 +33,7 @@ const sections = [
     glow: "oklch(0.65 0.22 145)",
   },
   {
-    label: "Studies",
+    labelKey: "nav.studies",
     href: "/studies",
     letter: "U",
     themeKey: "studies" as const,
@@ -41,7 +41,7 @@ const sections = [
     glow: "oklch(0.75 0.15 65)",
   },
   {
-    label: "Venture Lab",
+    labelKey: "nav.venturelab",
     href: "/venture-lab",
     letter: "V",
     themeKey: "venturelab" as const,
@@ -193,7 +193,7 @@ export function Footer() {
             animate={{ color: activeSection.color }}
             transition={{ duration: 0.5 }}
           >
-            {activeSection.label}
+            {t(activeSection.labelKey)}
           </motion.span>
         </motion.div>
       </div>

@@ -23,6 +23,15 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.studies": "Studies",
     "nav.venturelab": "Venture Lab",
     "nav.parcours": "Parcours",
+    "nav.brandPortfolio": "Portfolio",
+    "nav.brandOpusStudio": "Opus Studio",
+    "nav.brandVentureLab": "Venture Lab",
+    "nav.ariaLangToFrench": "Switch to French",
+    "nav.ariaLangToEnglish": "Switch to English",
+    "nav.ariaDisableAnimations": "Disable animations",
+    "nav.ariaEnableAnimations": "Enable animations",
+    "nav.ariaThemeToLight": "Switch to light mode",
+    "nav.ariaThemeToDark": "Switch to dark mode",
 
     // Hub page
     "hub.greeting": "Hello, I'm",
@@ -32,13 +41,28 @@ const translations: Record<Language, Record<string, string>> = {
     "hub.sectionTitle": "Choose your path",
     "hub.sectionBody": "Each section represents a different facet of who I am — from technical engineering to creative expression.",
     "hub.parcoursLabel": "View Full Journey",
-    // "hub.tagline" removed
-    "hub.heroSubtitle": "Engineering student building AI-driven, complex web experiences and raw, high-energy music projects.",
+    "hub.heroTagline": "One creator · Two worlds",
+    "hub.heroSubtitle":
+      "Engineering student building AI-driven, complex web experiences and raw, high-energy music projects.",
+    "hub.bottomTitle": "One creator, two worlds.",
+    "hub.bottomBody":
+      "Choose your path: explore OPUS for AI-assisted web engineering and product work, or dive into the 113xA side for rawstyle music and live energy.",
+    "hub.parcoursCta": "See my parcours at ULiège & Venture Lab",
     "hub.explore": "Explore",
+    "hub.cardTitle.studies": "Studies",
+    "hub.cardTitle.venturelab": "Venture Lab",
+    "hub.cardSubtitle.opus": "AI-driven web design studio for complex applications",
+    "hub.cardSubtitle.artist": "Rawstyle producer",
+    "hub.cardSubtitle.studies": "My parcours at ULiège",
+    "hub.cardSubtitle.venturelab": "Entrepreneurial track & OPUS story",
     "hub.card.opus": "AI-Driven Web Studio",
     "hub.card.artist": "DJ & Music Producer",
     "hub.card.studies": "Engineering at ULiège",
     "hub.card.venturelab": "Startup Incubation",
+
+    "spotify.topTracks": "Top Tracks",
+    "spotify.openSpotify": "Open Spotify",
+    "spotify.embeddedTracks": "Embedded Tracks",
 
     // Opus page
     "opus.tagline": "Web Design Agency",
@@ -107,6 +131,16 @@ const translations: Record<Language, Record<string, string>> = {
     "artist.stats.popularity": "Popularity",
     "artist.stats.yearsActive": "Years Active",
     "artist.listenSpotify": "Listen on Spotify",
+    "artist.loadingSpotify": "Loading Spotify…",
+    "artist.linkLabelLinktree": "Linktree",
+    "artist.linkLabelEmail": "Email",
+    "artist.linkLabelSoundCloud": "SoundCloud",
+    "artist.linkLabelInstagram": "Instagram",
+    "artist.stayConnected": "STAY CONNECTED",
+    "artist.newsletterDesc":
+      "Subscribe for exclusive releases, unreleased tracks, and updates from the void.",
+    "artist.newsletterPlaceholder": "your@email.com",
+    "artist.subscribe": "Subscribe",
 
     // Studies page
     "studies.tagline": "Studies",
@@ -253,6 +287,15 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.studies": "Études",
     "nav.venturelab": "Venture Lab",
     "nav.parcours": "Parcours",
+    "nav.brandPortfolio": "Portfolio",
+    "nav.brandOpusStudio": "Studio Opus",
+    "nav.brandVentureLab": "Venture Lab",
+    "nav.ariaLangToFrench": "Passer en français",
+    "nav.ariaLangToEnglish": "Switch to English",
+    "nav.ariaDisableAnimations": "Désactiver les animations",
+    "nav.ariaEnableAnimations": "Activer les animations",
+    "nav.ariaThemeToLight": "Passer en mode clair",
+    "nav.ariaThemeToDark": "Passer en mode sombre",
 
     // Hub page
     "hub.greeting": "Bonjour, je suis",
@@ -262,13 +305,28 @@ const translations: Record<Language, Record<string, string>> = {
     "hub.sectionTitle": "Choisissez votre chemin",
     "hub.sectionBody": "Chaque section représente une facette différente de qui je suis — de l'ingénierie technique à l'expression créative.",
     "hub.parcoursLabel": "Voir le Parcours Complet",
-    // "hub.tagline" removed
-    "hub.heroSubtitle": "Étudiant ingénieur créant des expériences web complexes boostées à l'IA et des projets musicaux bruts haute énergie.",
+    "hub.heroTagline": "Un créateur · Deux mondes",
+    "hub.heroSubtitle":
+      "Étudiant ingénieur qui conçoit des expériences web complexes pilotées par l'IA et des projets musicaux raw pleins d'énergie.",
+    "hub.bottomTitle": "Un créateur, deux univers.",
+    "hub.bottomBody":
+      "Choisissez votre voie : explorez OPUS pour l'ingénierie web assistée par l'IA et le travail produit, ou plongez côté 113xA pour la musique rawstyle et l'énergie live.",
+    "hub.parcoursCta": "Voir mon parcours à l'ULiège & Venture Lab",
     "hub.explore": "Explorer",
+    "hub.cardTitle.studies": "Études",
+    "hub.cardTitle.venturelab": "Venture Lab",
+    "hub.cardSubtitle.opus": "Studio web piloté par l'IA pour applications complexes",
+    "hub.cardSubtitle.artist": "Producteur rawstyle",
+    "hub.cardSubtitle.studies": "Mon parcours à l'ULiège",
+    "hub.cardSubtitle.venturelab": "Parcours entrepreneurial & histoire d'OPUS",
     "hub.card.opus": "Studio Web IA",
     "hub.card.artist": "DJ & Producteur",
     "hub.card.studies": "Ingénieur à l'ULiège",
     "hub.card.venturelab": "Incubation Startup",
+
+    "spotify.topTracks": "Titres phares",
+    "spotify.openSpotify": "Ouvrir Spotify",
+    "spotify.embeddedTracks": "Titres intégrés",
 
     // Opus page
     "opus.tagline": "Agence Web Design",
@@ -337,6 +395,16 @@ const translations: Record<Language, Record<string, string>> = {
     "artist.stats.popularity": "Popularité",
     "artist.stats.yearsActive": "Années d'activité",
     "artist.listenSpotify": "Écouter sur Spotify",
+    "artist.loadingSpotify": "Chargement de Spotify…",
+    "artist.linkLabelLinktree": "Linktree",
+    "artist.linkLabelEmail": "E-mail",
+    "artist.linkLabelSoundCloud": "SoundCloud",
+    "artist.linkLabelInstagram": "Instagram",
+    "artist.stayConnected": "RESTEZ CONNECTÉ",
+    "artist.newsletterDesc":
+      "Abonnez-vous pour des sorties exclusives, des morceaux inédits et des nouvelles depuis le néant.",
+    "artist.newsletterPlaceholder": "vous@email.com",
+    "artist.subscribe": "S'abonner",
 
     // Studies page
     "studies.tagline": "Études",

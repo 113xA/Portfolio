@@ -1,10 +1,18 @@
-'use client'
+"use client"
 
-import { useCallback, useMemo } from 'react'
-import { useWindowResize } from './useWindowResize'
-import { useReducedMotion } from './useReducedMotion'
+import { useMemo } from "react"
+import { useWindowResize } from "./useWindowResize"
+import { useReducedMotion } from "./useReducedMotion"
 
-export type AnimationLevel = 'lite' | 'normal' | 'full'
+interface NetworkInformationLike {
+  effectiveType?: string
+}
+
+interface NavigatorWithConnection extends Navigator {
+  connection?: NetworkInformationLike
+}
+
+export type AnimationLevel = "lite" | "normal" | "full"
 
 export interface AnimationConfig {
   level: AnimationLevel
@@ -21,16 +29,11 @@ export interface AnimationConfig {
  * Returns true if on 4g or slower
  */
 function isLikelyLowEndDevice(): boolean {
-  if (typeof navigator === 'undefined') return false
-
-  // Check Network Information API
-  const connection = (navigator as any).connection
-  if (connection) {
-    const effectiveType = connection.effectiveType
-    // '4g' is fastest in the API
-    return effectiveType !== '4g'
+  if (typeof navigator === "undefined") return false
+  const connection = (navigator as NavigatorWithConnection).connection
+  if (connection?.effectiveType) {
+    return connection.effectiveType !== "4g"
   }
-
   return false
 }
 
@@ -50,7 +53,7 @@ export function useResponsiveAnimation(): AnimationConfig {
     const { breakpoint } = windowSize
 
     // Start with base config
-    let level: AnimationLevel = 'full'
+    let level: AnimationLevel = "full"
     let particleCount = 20
     let enableMouseTracking = true
     let enable3D = true
@@ -58,25 +61,22 @@ export function useResponsiveAnimation(): AnimationConfig {
     let particleOpacity = 0.4
 
     // Adjust based on breakpoint
-    if (breakpoint === 'sm') {
-      // Mobile: lite animations
-      level = 'lite'
+    if (breakpoint === "sm") {
+      level = "lite"
       particleCount = 0
       enableMouseTracking = false
       enable3D = false
       overlayOpacity = 0.01
       particleOpacity = 0
-    } else if (breakpoint === 'md') {
-      // Tablet: normal animations with some reduction
-      level = 'normal'
+    } else if (breakpoint === "md") {
+      level = "normal"
       particleCount = 6
       enableMouseTracking = false
       enable3D = false
       overlayOpacity = 0.03
       particleOpacity = 0.2
-    } else if (breakpoint === 'lg') {
-      // Laptop: full animations
-      level = 'full'
+    } else if (breakpoint === "lg") {
+      level = "full"
       particleCount = 12
       enableMouseTracking = true
       enable3D = true
@@ -84,7 +84,7 @@ export function useResponsiveAnimation(): AnimationConfig {
       particleOpacity = 0.35
     } else {
       // Desktop: full animations
-      level = 'full'
+      level = "full"
       particleCount = 20
       enableMouseTracking = true
       enable3D = true
@@ -95,13 +95,13 @@ export function useResponsiveAnimation(): AnimationConfig {
     // Further reduce if low-end device detected
     if (isLowEndDevice) {
       particleCount = Math.max(0, particleCount - 5)
-      level = level === 'full' ? 'normal' : level === 'normal' ? 'lite' : 'lite'
+      level = level === "full" ? "normal" : level === "normal" ? "lite" : "lite"
       overlayOpacity = overlayOpacity * 0.5
     }
 
     // Further reduce if prefers-reduced-motion
     if (prefersReducedMotion) {
-      level = 'lite'
+      level = "lite"
       particleCount = 0
       enableMouseTracking = false
       enable3D = false

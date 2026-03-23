@@ -3,28 +3,42 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import { Sun, Moon, Home, Briefcase, Music, GraduationCap, Rocket, Languages, Sparkles } from "lucide-react"
+import {
+  Sun,
+  Moon,
+  Home,
+  Briefcase,
+  Music,
+  GraduationCap,
+  Rocket,
+  Languages,
+  Sparkles,
+} from "lucide-react"
 import { useState, useEffect } from "react"
-// Global animation state (could be moved to context for app-wide use)
+import { useTheme } from "@/contexts/theme-context"
+import { useLanguage } from "@/contexts/language-context"
+
 function useGlobalAnimationToggle() {
-  const [animationsEnabled, setAnimationsEnabled] = useState(true);
+  const [animationsEnabled, setAnimationsEnabled] = useState(true)
   useEffect(() => {
-    const handler = (e: CustomEvent) => {
-      if (typeof e.detail === 'boolean') setAnimationsEnabled(e.detail);
-    };
-    window.addEventListener('toggleAnimations', handler as EventListener);
-    return () => window.removeEventListener('toggleAnimations', handler as EventListener);
-  }, []);
+    const handler = (e: Event) => {
+      const d = (e as CustomEvent<boolean>).detail
+      if (typeof d === "boolean") setAnimationsEnabled(d)
+    }
+    window.addEventListener("toggleAnimations", handler)
+    return () => window.removeEventListener("toggleAnimations", handler)
+  }, [])
   const toggleAnimations = () => {
     setAnimationsEnabled((v) => {
-      window.dispatchEvent(new CustomEvent('toggleAnimations', { detail: !v }));
-      return !v;
-    });
-  };
-  return [animationsEnabled, toggleAnimations] as const;
+      const next = !v
+      queueMicrotask(() => {
+        window.dispatchEvent(new CustomEvent("toggleAnimations", { detail: next }))
+      })
+      return next
+    })
+  }
+  return [animationsEnabled, toggleAnimations] as const
 }
-import { useTheme } from "../contexts/theme-context"
-import { useLanguage } from "../contexts/language-context"
 
 const navItems = [
   { href: "/", labelKey: "nav.hub", icon: Home, theme: "hub" as const },
@@ -36,21 +50,21 @@ const navItems = [
 
 
 export function Navigation() {
-  const [animationsEnabled, toggleAnimations] = useGlobalAnimationToggle();
+  const [animationsEnabled, toggleAnimations] = useGlobalAnimationToggle()
   const pathname = usePathname()
   const { theme, toggleTheme, routeTheme } = useTheme()
   const { language, toggleLanguage, t } = useLanguage()
 
   const logoLabel =
     routeTheme === "opus"
-      ? "Opus Studio"
+      ? t("nav.brandOpusStudio")
       : routeTheme === "artist"
-      ? "113xA"
-      : routeTheme === "studies"
-      ? t("nav.studies")
-      : routeTheme === "venturelab"
-      ? "Venture Lab"
-      : "Portfolio"
+        ? "113xA"
+        : routeTheme === "studies"
+          ? t("nav.studies")
+          : routeTheme === "venturelab"
+            ? t("nav.brandVentureLab")
+            : t("nav.brandPortfolio")
 
   const logoLetter =
     routeTheme === "opus"
@@ -79,7 +93,7 @@ export function Navigation() {
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed top-0 left-0 right-0 z-50 px-6 py-4"
+      className="fixed top-0 left-0 right-0 z-50 border-b border-border/20 bg-background/45 px-6 py-4 backdrop-blur-xl supports-[backdrop-filter]:bg-background/25"
     >
       <nav className="mx-auto max-w-7xl">
         <div className="flex items-center justify-between">
@@ -162,7 +176,7 @@ export function Navigation() {
               className="relative h-10 px-3 rounded-full bg-secondary/50 backdrop-blur-xl border border-border/50 flex items-center justify-center gap-1.5 text-foreground hover:bg-secondary transition-colors"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              aria-label={`Switch to ${language === "en" ? "French" : "English"}`}
+              aria-label={language === "en" ? t("nav.ariaLangToFrench") : t("nav.ariaLangToEnglish")}
             >
               <Languages className="h-4 w-4" />
               <AnimatePresence mode="wait">
@@ -185,7 +199,9 @@ export function Navigation() {
               className={`relative h-10 w-10 rounded-full bg-secondary/50 backdrop-blur-xl border border-border/50 flex items-center justify-center text-foreground hover:bg-secondary transition-colors ${animationsEnabled ? '' : 'opacity-60 grayscale'}`}
               whileHover={{ scale: 1.1, rotate: 10 }}
               whileTap={{ scale: 0.9 }}
-              aria-label={animationsEnabled ? "Disable animations" : "Enable animations"}
+              aria-label={
+                animationsEnabled ? t("nav.ariaDisableAnimations") : t("nav.ariaEnableAnimations")
+              }
             >
               <AnimatePresence mode="wait">
                 {animationsEnabled ? (
@@ -218,7 +234,7 @@ export function Navigation() {
               className="relative h-10 w-10 rounded-full bg-secondary/50 backdrop-blur-xl border border-border/50 flex items-center justify-center text-foreground hover:bg-secondary transition-colors"
               whileHover={{ scale: 1.1, rotate: 15 }}
               whileTap={{ scale: 0.9 }}
-              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              aria-label={theme === "dark" ? t("nav.ariaThemeToLight") : t("nav.ariaThemeToDark")}
             >
               <AnimatePresence mode="wait">
                 {theme === "dark" ? (
@@ -250,5 +266,5 @@ export function Navigation() {
     </motion.header>
   )
 }
-export default Navigation;
-    
+
+export default Navigation
