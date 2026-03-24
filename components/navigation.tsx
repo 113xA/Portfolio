@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion, AnimatePresence, LayoutGroup } from "framer-motion"
 import {
   Sun,
   Moon,
@@ -14,46 +14,29 @@ import {
   Languages,
   Sparkles,
 } from "lucide-react"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { useTheme } from "@/contexts/theme-context"
 import { useLanguage } from "@/contexts/language-context"
-
-function useGlobalAnimationToggle() {
-  const [animationsEnabled, setAnimationsEnabled] = useState(true)
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const d = (e as CustomEvent<boolean>).detail
-      if (typeof d === "boolean") setAnimationsEnabled(d)
-    }
-    window.addEventListener("toggleAnimations", handler)
-    return () => window.removeEventListener("toggleAnimations", handler)
-  }, [])
-  const toggleAnimations = () => {
-    setAnimationsEnabled((v) => {
-      const next = !v
-      queueMicrotask(() => {
-        window.dispatchEvent(new CustomEvent("toggleAnimations", { detail: next }))
-      })
-      return next
-    })
-  }
-  return [animationsEnabled, toggleAnimations] as const
-}
+import { useAnimations } from "@/contexts/animations-context"
+import { ROUTE_THEMES, type RouteTheme } from "@/lib/route-theme"
 
 const navItems = [
-  { href: "/", labelKey: "nav.hub", icon: Home, theme: "hub" as const },
-  { href: "/opus", labelKey: "nav.opus", icon: Briefcase, theme: "opus" as const },
-  { href: "/artist", labelKey: "nav.artist", icon: Music, theme: "artist" as const },
-  { href: "/studies", labelKey: "nav.studies", icon: GraduationCap, theme: "studies" as const },
-  { href: "/venture-lab", labelKey: "nav.venturelab", icon: Rocket, theme: "venturelab" as const },
+  { href: "/", labelKey: "nav.hub", icon: Home, theme: "hub" as RouteTheme },
+  { href: "/opus", labelKey: "nav.opus", icon: Briefcase, theme: "opus" as RouteTheme },
+  { href: "/artist", labelKey: "nav.artist", icon: Music, theme: "artist" as RouteTheme },
+  { href: "/studies", labelKey: "nav.studies", icon: GraduationCap, theme: "studies" as RouteTheme },
+  { href: "/venture-lab", labelKey: "nav.venturelab", icon: Rocket, theme: "venturelab" as RouteTheme },
+  { href: "/parcours", labelKey: "nav.parcours", icon: GraduationCap, theme: "parcours" as RouteTheme },
 ]
 
 
 export function Navigation() {
-  const [animationsEnabled, toggleAnimations] = useGlobalAnimationToggle()
+  const { animationsEnabled, toggleAnimations } = useAnimations()
+  const [navHoverHref, setNavHoverHref] = useState<string | null>(null)
   const pathname = usePathname()
   const { theme, toggleTheme, routeTheme } = useTheme()
   const { language, toggleLanguage, t } = useLanguage()
+  const currentTheme = ROUTE_THEMES[routeTheme]
 
   const logoLabel =
     routeTheme === "opus"
@@ -64,29 +47,9 @@ export function Navigation() {
           ? t("nav.studies")
           : routeTheme === "venturelab"
             ? t("nav.brandVentureLab")
-            : t("nav.brandPortfolio")
-
-  const logoLetter =
-    routeTheme === "opus"
-      ? "O"
-      : routeTheme === "artist"
-      ? "X"
-      : routeTheme === "studies"
-      ? "U"
-      : routeTheme === "venturelab"
-      ? "V"
-      : "P"
-
-  const logoBorderRadius =
-    routeTheme === "artist"
-      ? "0px"
-      : routeTheme === "opus"
-      ? "6px"
-      : routeTheme === "studies"
-      ? "4px"
-      : routeTheme === "venturelab"
-      ? "12px"
-      : "8px"
+            : routeTheme === "parcours"
+              ? t("nav.parcours")
+              : t("nav.brandPortfolio")
 
   return (
     <motion.header
@@ -98,22 +61,25 @@ export function Navigation() {
       <nav className="mx-auto max-w-7xl">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="group relative">
+          <Link href="/" className="group relative min-w-0 max-w-[42%] sm:max-w-none">
             <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="flex items-center gap-2"
+              className="flex min-w-0 max-w-[100%] items-center gap-2"
             >
               <div className="relative h-8 w-8">
                 <motion.div
                   className="absolute inset-0 rounded-lg bg-foreground"
                   animate={{
-                    borderRadius: logoBorderRadius
+                    borderRadius: currentTheme.logoRadius,
+                  }}
+                  style={{
+                    clipPath: currentTheme.logoClipPath,
                   }}
                   transition={{ duration: 0.5 }}
                 />
                 <span className="absolute inset-0 flex items-center justify-center text-background font-bold text-sm">
-                  {logoLetter}
+                  {currentTheme.logoLetter}
                 </span>
               </div>
               <AnimatePresence mode="wait">
@@ -123,8 +89,10 @@ export function Navigation() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.2 }}
-                  className={`font-medium text-foreground hidden sm:block ${
-                    routeTheme === "artist" ? "font-mono uppercase tracking-widest text-xs" : ""
+                  className={`min-w-0 max-w-[min(46vw,9.5rem)] truncate font-medium text-foreground sm:max-w-none ${
+                    routeTheme === "artist"
+                      ? "font-mono text-[0.65rem] uppercase tracking-widest sm:text-xs"
+                      : "text-sm sm:text-base"
                   }`}
                 >
                   {logoLabel}
@@ -134,39 +102,133 @@ export function Navigation() {
           </Link>
 
           {/* Navigation Links */}
-          <div className="flex items-center gap-1 rounded-full bg-secondary/50 backdrop-blur-xl p-1 border border-border/50">
+          <LayoutGroup id="nav-pills">
+            <div className="flex items-center gap-1 rounded-full bg-secondary/50 backdrop-blur-xl p-1 border border-border/50">
             {navItems.map((item) => {
               const isActive = pathname === item.href
               const Icon = item.icon
+              const th = ROUTE_THEMES[item.theme]
+              const isHovered = navHoverHref === item.href
+
+              const labelColor = isActive
+                ? "text-primary-foreground"
+                : isHovered
+                  ? "text-foreground"
+                  : "text-muted-foreground"
 
               return (
-                <Link key={item.href} href={item.href}>
+                <Link key={item.href} href={item.href} className="relative">
                   <motion.div
-                    className={`relative flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                      isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-                    }`}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                    className={`relative flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium ${labelColor}`}
+                    onHoverStart={() => setNavHoverHref(item.href)}
+                    onHoverEnd={() => setNavHoverHref(null)}
+                    animate={{ scale: isHovered ? 1.04 : 1 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                    whileTap={{ scale: 0.97 }}
                   >
-                    <AnimatePresence>
-                      {isActive && (
-                        <motion.div
-                          layoutId="nav-pill"
-                          className="absolute inset-0 rounded-full bg-primary"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                        />
-                      )}
-                    </AnimatePresence>
-                    <Icon className="relative z-10 h-4 w-4" />
-                    <span className="relative z-10 hidden sm:block">{t(item.labelKey)}</span>
+                    {!isActive && (
+                      <motion.div
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 z-0"
+                        initial={false}
+                        animate={{
+                          opacity: isHovered ? 1 : 0,
+                          scale: isHovered ? 1 : 0.94,
+                          borderRadius: th.selectorRadius,
+                          boxShadow: isHovered
+                            ? `0 0 28px color-mix(in oklch, ${th.glow} 45%, transparent), inset 0 1px 0 color-mix(in oklch, ${th.accent} 40%, transparent)`
+                            : "0 0 0 transparent",
+                        }}
+                        transition={{
+                          opacity: { type: "spring", stiffness: 380, damping: 32 },
+                          scale: { type: "spring", stiffness: 380, damping: 32 },
+                          borderRadius: {
+                            type: "tween",
+                            duration: 0.2,
+                            ease: [0.22, 1, 0.36, 1],
+                          },
+                          boxShadow: { duration: 0.2 },
+                        }}
+                        style={{
+                          background: `linear-gradient(165deg, color-mix(in oklch, ${th.accent} 38%, transparent) 0%, color-mix(in oklch, ${th.accent} 14%, transparent) 45%, transparent 100%)`,
+                          border: `1px solid color-mix(in oklch, ${th.accent} 55%, transparent)`,
+                        }}
+                      />
+                    )}
+
+                    {isActive && (
+                      <motion.div
+                        layoutId="nav-pill"
+                        layout
+                        className="absolute inset-0 z-0 bg-primary"
+                        initial={false}
+                        animate={{
+                          borderRadius: th.selectorRadius,
+                        }}
+                        transition={{
+                          layout: { type: "spring", stiffness: 380, damping: 34 },
+                          borderRadius: {
+                            type: "tween",
+                            duration: 0.42,
+                            ease: [0.22, 1, 0.36, 1],
+                          },
+                        }}
+                        style={{
+                        }}
+                      />
+                    )}
+
+                    {isActive && (
+                      <motion.div
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 z-[1]"
+                        initial={false}
+                        animate={{
+                          opacity: isHovered ? 1 : 0,
+                          scale: isHovered ? 1.01 : 1,
+                          borderRadius: th.selectorRadius,
+                        }}
+                        transition={{
+                          opacity: { type: "spring", stiffness: 400, damping: 32 },
+                          scale: { type: "spring", stiffness: 400, damping: 32 },
+                          borderRadius: {
+                            type: "tween",
+                            duration: 0.42,
+                            ease: [0.22, 1, 0.36, 1],
+                          },
+                        }}
+                        style={{
+                          boxShadow: `0 0 0 2px color-mix(in oklch, ${th.accent} 85%, transparent), 0 0 26px color-mix(in oklch, ${th.glow} 55%, transparent)`,
+                        }}
+                      />
+                    )}
+
+                    <Icon
+                      className="relative z-10 h-4 w-4 shrink-0"
+                      style={{
+                        color:
+                          !isActive && isHovered
+                            ? th.accent
+                            : undefined,
+                      }}
+                    />
+                    <span
+                      className="relative z-10 hidden sm:block"
+                      style={{
+                        color:
+                          !isActive && isHovered
+                            ? th.accent
+                            : undefined,
+                      }}
+                    >
+                      {t(item.labelKey)}
+                    </span>
                   </motion.div>
                 </Link>
               )
             })}
-          </div>
+            </div>
+          </LayoutGroup>
 
           {/* Controls */}
           <div className="flex items-center gap-2">

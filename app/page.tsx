@@ -14,53 +14,16 @@ import { ArrowUpRight } from "lucide-react"
 import { PageTransition } from "@/components/page-transition"
 import { hubCards } from "@/content/hub"
 import { useLanguage } from "@/contexts/language-context"
+import { useAnimations } from "@/contexts/animations-context"
 import { useResponsiveAnimation } from "@/hooks/useResponsiveAnimation"
 import { useIsMobile } from "@/hooks/use-mobile"
-
-type HubThemeConfig = {
-  accent: string
-  glow: string
-  secondary: string
-  borderRadius: string
-  foreground: string
-}
-
-// Theme configurations with colors and styles (hub floating cards)
-const themeConfigs: Record<string, HubThemeConfig> = {
-  "/opus": {
-    accent: "oklch(0.75 0.18 200)",
-    glow: "oklch(0.75 0.18 200 / 0.2)",
-    secondary: "oklch(0.6 0.15 210)",
-    borderRadius: "0.75rem",
-    foreground: "var(--foreground)",
-  },
-  "/artist": {
-    accent: "oklch(0.65 0.22 145)",
-    glow: "oklch(0.65 0.22 145 / 0.25)",
-    secondary: "oklch(0.5 0.18 150)",
-    borderRadius: "0",
-    foreground: "var(--foreground)",
-  },
-  "/studies": {
-    accent: "oklch(0.72 0.16 65)",
-    glow: "oklch(0.72 0.16 65 / 0.2)",
-    secondary: "oklch(0.6 0.14 55)",
-    borderRadius: "0.5rem",
-    foreground: "var(--foreground)",
-  },
-  "/venture-lab": {
-    accent: "oklch(0.7 0.2 35)",
-    glow: "oklch(0.7 0.2 35 / 0.2)",
-    secondary: "oklch(0.65 0.18 45)",
-    borderRadius: "0.25rem",
-    foreground: "var(--foreground)",
-  },
-}
+import { useCmsPage } from "@/hooks/useCmsPage"
+import { ROUTE_THEMES, getRouteThemeFromPath } from "@/lib/route-theme"
 
 function renderOverlayLoop(
   isActive: boolean,
   overlayOpacity: number,
-  themeConfig: HubThemeConfig,
+  themeConfig: { glow: string },
   reducedMotion: boolean
 ) {
   if (!isActive) return null
@@ -91,150 +54,210 @@ function renderOverlayLoop(
   )
 }
 
-const KINETIC_LETTER_FILTER =
-  "drop-shadow(0 0 28px oklch(0.75 0.18 200 / 0.55)) drop-shadow(0 0 48px oklch(0.65 0.22 145 / 0.4)) drop-shadow(0 0 40px oklch(0.72 0.16 65 / 0.35)) drop-shadow(0 0 36px oklch(0.7 0.2 35 / 0.4))"
+const HUB_TITLE = "VERRECHIA"
 
-const KINETIC_LETTER_TEXT_SHADOW =
-  "0 0 42px oklch(0.75 0.18 200 / 0.45), 0 0 72px oklch(0.65 0.22 145 / 0.3), 0 0 56px oklch(0.72 0.16 65 / 0.28), 0 0 48px oklch(0.7 0.2 35 / 0.32)"
+const TITLE_GLOW =
+  "drop-shadow(0 0 20px oklch(0.75 0.18 200 / 0.45)) drop-shadow(0 0 36px oklch(0.65 0.22 145 / 0.28)) drop-shadow(0 0 28px oklch(0.72 0.16 65 / 0.22))"
 
-function KineticLetter({
+function clamp(n: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, n))
+}
+
+function HubTitleLetter({
   letter,
   index,
+  mid,
   letterCount,
-  springX,
-  springY,
+  followPointer,
+  groupX,
+  groupY,
   animationsEnabled,
-  enableMouseTracking,
-  isMobile,
+  prefersReducedMotion,
   durationMultiplier,
 }: {
   letter: string
   index: number
+  mid: number
   letterCount: number
-  springX: MotionValue<number>
-  springY: MotionValue<number>
+  followPointer: boolean
+  groupX: MotionValue<number>
+  groupY: MotionValue<number>
   animationsEnabled: boolean
-  enableMouseTracking: boolean
-  isMobile: boolean
+  prefersReducedMotion: boolean
   durationMultiplier: number
 }) {
-  const x = useTransform(springX, (xv) => xv * (0.5 + index * 0.15))
-  const y = useTransform(springY, (yv) => yv * Math.sin((index / letterCount) * Math.PI))
-
   const letterClass =
-    "text-fluid-6xl md:text-fluid-7xl lg:text-fluid-8xl font-light tracking-tighter resize-smooth"
-  const letterStyle = {
+    "text-fluid-kinetic md:text-fluid-6xl lg:text-fluid-7xl xl:text-fluid-8xl font-light tracking-tight md:tracking-tighter mx-[0.04em] sm:mx-[0.08em] md:mx-[0.12em] lg:mx-[0.2em] inline-block will-change-transform"
+
+  const wave = Math.sin((index / Math.max(letterCount - 1, 1)) * Math.PI)
+  const lx = useTransform(groupX, (x) =>
+    followPointer ? x * 0.11 * (index - mid) : 0
+  )
+  const ly = useTransform(groupY, (y) =>
+    followPointer ? y * (0.07 + 0.05 * wave) : 0
+  )
+
+  const style = {
     color: "var(--foreground)",
-    display: "inline-block" as const,
-    margin: "0 0.2em",
-    filter: KINETIC_LETTER_FILTER,
-    textShadow: KINETIC_LETTER_TEXT_SHADOW,
-  }
+    filter: TITLE_GLOW,
+    textShadow:
+      "0 0 36px oklch(0.75 0.18 200 / 0.2), 0 0 56px oklch(0.65 0.22 145 / 0.15)",
+  } as const
 
   if (!animationsEnabled) {
     return (
-      <span className={letterClass} style={letterStyle}>
+      <span className={letterClass} style={style}>
         {letter}
       </span>
     )
   }
 
-  const motionStyle =
-    enableMouseTracking && !isMobile
-      ? { ...letterStyle, x, y }
-      : { ...letterStyle, x: 0, y: 0 }
+  if (prefersReducedMotion) {
+    return (
+      <motion.span
+        className={letterClass}
+        style={style}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{
+          duration: 0.2 * durationMultiplier,
+          delay: index * 0.028,
+        }}
+      >
+        {letter}
+      </motion.span>
+    )
+  }
 
   return (
     <motion.span
       className={letterClass}
-      initial={{ opacity: 0, y: 100 }}
-      animate={{ opacity: 1 }}
+      style={followPointer ? { ...style, x: lx, y: ly } : style}
+      initial={{ opacity: 0, y: 28 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.8 * durationMultiplier,
-        delay: index * 0.05,
-        ease: [0.25, 0.46, 0.45, 0.94],
+        type: "spring",
+        stiffness: 90,
+        damping: 16,
+        mass: 0.85,
+        delay: index * 0.038 * durationMultiplier,
       }}
-      style={motionStyle}
     >
       {letter}
     </motion.span>
   )
 }
 
-function KineticTypography() {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const mouseX = useMotionValue(0)
-  const mouseY = useMotionValue(0)
+function HubHeroTitle() {
+  const cms = useCmsPage("hub")
+  const heroBrand = cms("hub.heroBrand", HUB_TITLE)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const targetX = useMotionValue(0)
+  const targetY = useMotionValue(0)
+  const { animationsEnabled } = useAnimations()
   const isMobile = useIsMobile()
-  const { enableMouseTracking, durationMultiplier } = useResponsiveAnimation()
+  const {
+    enableMouseTracking,
+    durationMultiplier,
+    prefersReducedMotion,
+  } = useResponsiveAnimation()
 
-  const springConfig = { damping: 25, stiffness: 150 }
-  const springX = useSpring(mouseX, springConfig)
-  const springY = useSpring(mouseY, springConfig)
+  const followPointer =
+    enableMouseTracking && !isMobile && !prefersReducedMotion
+
+  const moveSpring = { stiffness: 140, damping: 24, mass: 0.55 }
+  const groupX = useSpring(targetX, moveSpring)
+  const groupY = useSpring(targetY, moveSpring)
+
+  const rotateY = useTransform(groupX, (x) => (followPointer ? x * 0.09 : 0))
+  const rotateX = useTransform(groupY, (y) => (followPointer ? -y * 0.065 : 0))
 
   useEffect(() => {
-    // Only enable mouse tracking on desktop
-    if (isMobile || !enableMouseTracking) {
+    if (!followPointer) {
+      targetX.set(0)
+      targetY.set(0)
       return
     }
 
-    const handleMouseMove = (e: MouseEvent) => {
-      if (containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect()
-        const centerX = rect.left + rect.width / 2
-        const centerY = rect.top + rect.height / 2
-        mouseX.set((e.clientX - centerX) / 20)
-        mouseY.set((e.clientY - centerY) / 20)
-      }
+    const onMove = (e: MouseEvent) => {
+      const el = rootRef.current
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      const px = (e.clientX - r.left) / r.width - 0.5
+      const py = (e.clientY - r.top) / r.height - 0.5
+      const maxX = Math.min(56, r.width * 0.22)
+      const maxY = Math.min(40, r.height * 0.35)
+      targetX.set(clamp(px * 2, -1, 1) * maxX)
+      targetY.set(clamp(py * 2, -1, 1) * maxY)
     }
 
-    window.addEventListener("mousemove", handleMouseMove)
-    return () => window.removeEventListener("mousemove", handleMouseMove)
-  }, [mouseX, mouseY, isMobile, enableMouseTracking])
+    const onLeave = () => {
+      targetX.set(0)
+      targetY.set(0)
+    }
 
-  const letters = "VERRECHIA".split("")
-  // Animation control: force theme mode, add toggle
-  const [animationsEnabled, setAnimationsEnabled] = useState(true);
+    window.addEventListener("mousemove", onMove)
+    window.addEventListener("mouseleave", onLeave)
+    return () => {
+      window.removeEventListener("mousemove", onMove)
+      window.removeEventListener("mouseleave", onLeave)
+    }
+  }, [followPointer, targetX, targetY])
 
   useEffect(() => {
-    const handler = (e: Event) => {
-      const d = (e as CustomEvent<boolean>).detail
-      if (typeof d === "boolean") setAnimationsEnabled(d)
-    }
-    window.addEventListener("toggleAnimations", handler as EventListener)
-    return () => window.removeEventListener("toggleAnimations", handler as EventListener)
-  }, [])
-  const mode = "theme"
+    // Reset spring targets whenever animation mode flips to avoid stale transform state.
+    targetX.set(0)
+    targetY.set(0)
+  }, [animationsEnabled, targetX, targetY])
+
+  const letters = heroBrand.split("")
+  const mid = (letters.length - 1) / 2
 
   return (
-    <div ref={containerRef} className="relative isolate z-0 w-full overflow-visible py-6 md:py-10">
-      {mode === "theme" && (
-        <div
-          className="pointer-events-none absolute -inset-[min(20vw,120px)] -z-10 overflow-visible"
-          aria-hidden
+    <div
+      ref={rootRef}
+      className="relative isolate z-0 w-full min-h-[3.5rem] overflow-visible py-6 md:min-h-[4rem] md:py-10"
+    >
+      <div
+        className="pointer-events-none absolute -inset-[min(20vw,120px)] -z-10 overflow-visible"
+        aria-hidden
+      >
+        <div className="absolute left-0 top-1/2 h-[140%] w-1/3 -translate-y-1/2 bg-[oklch(0.75_0.18_200/0.06)] blur-3xl" />
+        <div className="absolute left-1/3 top-1/2 h-[140%] w-1/3 -translate-y-1/2 bg-[oklch(0.65_0.22_145/0.06)] blur-3xl" />
+        <div className="absolute left-2/3 top-1/2 h-[140%] w-1/3 -translate-y-1/2 bg-[oklch(0.75_0.15_65/0.06)] blur-3xl" />
+        <div className="absolute right-0 top-1/2 h-[140%] w-1/4 -translate-y-1/2 bg-[oklch(0.7_0.18_35/0.06)] blur-3xl" />
+      </div>
+
+      <div
+        className="relative z-10 mx-auto [perspective:min(88vw,56rem)]"
+        style={{ transformStyle: "preserve-3d" }}
+      >
+        <motion.div
+          key={`hub-title-${heroBrand}-${animationsEnabled}-${prefersReducedMotion}`}
+          className="flex max-w-[100%] flex-nowrap justify-center px-1 [transform-style:preserve-3d] md:gap-4 lg:gap-6"
+          style={{
+            x: followPointer ? groupX : 0,
+            y: followPointer ? groupY : 0,
+            rotateX: followPointer ? rotateX : 0,
+            rotateY: followPointer ? rotateY : 0,
+          }}
         >
-          {/* Soft column washes — sit behind glyphs; do not clip the title halo */}
-          <div className="absolute left-0 top-1/2 h-[140%] w-1/3 -translate-y-1/2 bg-[oklch(0.75_0.18_200/0.06)] blur-3xl" />
-          <div className="absolute left-1/3 top-1/2 h-[140%] w-1/3 -translate-y-1/2 bg-[oklch(0.65_0.22_145/0.06)] blur-3xl" />
-          <div className="absolute left-2/3 top-1/2 h-[140%] w-1/3 -translate-y-1/2 bg-[oklch(0.75_0.15_65/0.06)] blur-3xl" />
-          <div className="absolute right-0 top-1/2 h-[140%] w-1/4 -translate-y-1/2 bg-[oklch(0.7_0.18_35/0.06)] blur-3xl" />
-        </div>
-      )}
-      <div className="relative z-10 flex flex-nowrap justify-center gap-2 md:gap-4 lg:gap-6">
-        {letters.map((letter, i) => (
-          <KineticLetter
-            key={i}
-            letter={letter}
-            index={i}
-            letterCount={letters.length}
-            springX={springX}
-            springY={springY}
-            animationsEnabled={animationsEnabled}
-            enableMouseTracking={enableMouseTracking}
-            isMobile={isMobile}
-            durationMultiplier={durationMultiplier}
-          />
-        ))}
+          {letters.map((letter, i) => (
+            <HubTitleLetter
+              key={`${letter}-${i}`}
+              letter={letter}
+              index={i}
+              mid={mid}
+              letterCount={letters.length}
+              followPointer={followPointer}
+              groupX={groupX}
+              groupY={groupY}
+              animationsEnabled={animationsEnabled}
+              prefersReducedMotion={prefersReducedMotion}
+              durationMultiplier={durationMultiplier}
+            />
+          ))}
+        </motion.div>
       </div>
     </div>
   )
@@ -253,9 +276,11 @@ function FloatingCard({
 }) {
   const cardRef = useRef<HTMLDivElement>(null)
   const [isHovered, setIsHovered] = useState(false)
+  const [isHoverMatured, setIsHoverMatured] = useState(false)
+  const { animationsEnabled } = useAnimations()
   const { t } = useLanguage()
-  const rotateX = useMotionValue(0)
-  const rotateY = useMotionValue(0)
+  const cms = useCmsPage("hub")
+  const exploreLabel = cms("hub.explore", t("hub.explore"))
   const {
     enable3D,
     durationMultiplier,
@@ -264,26 +289,19 @@ function FloatingCard({
   } = useResponsiveAnimation()
   const isMobile = useIsMobile()
 
-  const springConfig = { damping: 20, stiffness: 300 }
-  const springRotateX = useSpring(rotateX, springConfig)
-  const springRotateY = useSpring(rotateY, springConfig)
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!cardRef.current || !enable3D) return
-    const rect = cardRef.current.getBoundingClientRect()
-    const centerX = rect.left + rect.width / 2
-    const centerY = rect.top + rect.height / 2
-    rotateY.set((e.clientX - centerX) / 10)
-    rotateX.set(-(e.clientY - centerY) / 10)
-  }
-
   const handleMouseLeave = () => {
-    rotateX.set(0)
-    rotateY.set(0)
     setIsHovered(false)
+    setIsHoverMatured(false)
   }
 
-  const themeConfig = themeConfigs[href] || themeConfigs["/opus"]
+  const routeTheme = getRouteThemeFromPath(href)
+  const routeVisual = ROUTE_THEMES[routeTheme]
+  const themeConfig = {
+    accent: routeVisual.accent,
+    glow: routeVisual.glow,
+    borderRadius: routeVisual.cardRadius,
+    foreground: "var(--foreground)",
+  }
 
   // For mobile scroll animation
   const [autoAnimate, setAutoAnimate] = useState(false);
@@ -299,6 +317,25 @@ function FloatingCard({
     return () => window.removeEventListener("card-center", handler as EventListener);
   }, [isMobile, index]);
 
+  useEffect(() => {
+    if (!isHovered) {
+      setIsHoverMatured(false)
+      return
+    }
+    const timer = window.setTimeout(() => {
+      setIsHoverMatured(true)
+    }, 420)
+    return () => window.clearTimeout(timer)
+  }, [isHovered])
+
+  useEffect(() => {
+    if (animationsEnabled) return
+    // Hard reset card motion state when animations are toggled off.
+    setIsHovered(false)
+    setAutoAnimate(false)
+    setIsHoverMatured(false)
+  }, [animationsEnabled])
+
   return (
     <motion.div
       ref={cardRef}
@@ -310,7 +347,6 @@ function FloatingCard({
         delay: 0.6 + index * 0.2,
         ease: [0.25, 0.46, 0.45, 0.94] as const,
       }}
-      onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}
       style={{
@@ -321,15 +357,19 @@ function FloatingCard({
         <motion.div
           className="relative w-full h-full rounded-3xl bg-card border border-border/50 overflow-hidden cursor-pointer resize-smooth flex flex-col"
           style={{
-            rotateX: enable3D ? springRotateX : 0,
-            rotateY: enable3D ? springRotateY : 0,
             transformStyle: enable3D ? "preserve-3d" : "flat",
             boxShadow: enable3D ? `0 0 40px 0 ${themeConfig.glow}` : undefined,
-            border: `2px solid ${isHovered || autoAnimate ? themeConfig.accent : 'rgba(0,0,0,0.1)'}`,
+            border: `2px solid ${isHovered || autoAnimate ? themeConfig.accent : "rgba(0,0,0,0.1)"}`,
           }}
           animate={{
-            borderRadius: isHovered || autoAnimate ? themeConfig.borderRadius : "1.5rem",
+            borderRadius: "1.5rem",
             borderColor: isHovered || autoAnimate ? themeConfig.accent : undefined,
+            boxShadow:
+              isHoverMatured || autoAnimate
+                ? `0 0 0 1px ${themeConfig.accent}, inset 0 0 0 1px ${themeConfig.accent}`
+                : enable3D
+                  ? `0 0 40px 0 ${themeConfig.glow}`
+                  : "none",
           }}
           whileHover={{ scale: isMobile ? 1 : 1.02 }}
           transition={{ duration: 0.4 * durationMultiplier }}
@@ -362,6 +402,9 @@ function FloatingCard({
             <div className="w-full flex flex-col items-center justify-center">
               <motion.div
                 className="w-12 h-12 rounded-full flex items-center justify-center mb-6 border transition-all duration-500 mx-auto"
+                style={{
+                  clipPath: routeVisual.cardClipPath,
+                }}
                 animate={
                   isMobile && autoAnimate && !prefersReducedMotion
                     ? { scale: [1, 1.08, 1], rotate: [0, 15, 0] }
@@ -408,7 +451,7 @@ function FloatingCard({
               <p className="text-muted-foreground text-base text-center">{subtitle}</p>
             </div>
             <div className="flex items-center gap-2 text-muted-foreground text-sm group-hover:text-foreground transition-colors justify-center">
-              <span>{t("hub.explore")}</span>
+              <span>{exploreLabel}</span>
               <motion.div
                 initial={{ x: 0 }}
                 animate={
@@ -459,6 +502,8 @@ function ParallaxSection() {
   const ref = useRef<HTMLDivElement>(null)
   const scrollY = useMotionValue(0)
   const { t } = useLanguage()
+  const cms = useCmsPage("hub")
+  const tx = (key: string) => cms(key, t(key))
   const isMobile = useIsMobile()
 
   useEffect(() => {
@@ -511,29 +556,30 @@ function ParallaxSection() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          {t("hub.heroTagline")}
+          {tx("hub.heroTagline")}
         </motion.p>
-        <KineticTypography />
+        <HubHeroTitle />
         <motion.p
           className="text-muted-foreground text-sm md:text-base lg:text-lg mt-6 max-w-xl mx-auto px-fluid"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          {t("hub.heroSubtitle")}
+          {tx("hub.heroSubtitle")}
         </motion.p>
       </motion.div>
 
-      <div className="relative z-10 w-full max-w-[100vw] overflow-x-hidden">
+      {/* overflow-x-hidden would force overflow-y to clip (CSS), flattening card tops under parallax. */}
+      <div className="relative z-10 w-full min-w-0 max-w-full">
         <motion.div
-          className="flex min-h-[100svh] min-h-dvh w-screen max-w-none flex-col flex-wrap items-stretch justify-center gap-8 md:flex-row md:gap-12"
+          className="flex min-h-[100svh] min-h-dvh w-full max-w-none flex-col flex-wrap items-stretch justify-center gap-8 md:flex-row md:gap-12"
           style={{ y: y2 }}
         >
         {hubCards.map((card, index) => (
           <FloatingCard
             key={card.id}
-            title={card.titleKey ? t(card.titleKey) : card.displayTitle ?? ""}
-            subtitle={t(`hub.cardSubtitle.${card.id}`)}
+            title={card.titleKey ? tx(card.titleKey) : card.displayTitle ?? ""}
+            subtitle={tx(`hub.cardSubtitle.${card.id}`)}
             href={card.href}
             index={index}
           />
@@ -561,6 +607,8 @@ function ParallaxSection() {
 
 export default function HubPage() {
   const { t } = useLanguage()
+  const cms = useCmsPage("hub")
+  const tx = (key: string) => cms(key, t(key))
   return (
     <PageTransition>
       <div className="min-h-[100svh] min-h-dvh bg-background">
@@ -573,7 +621,7 @@ export default function HubPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
             >
-              {t("hub.bottomTitle")}
+              {tx("hub.bottomTitle")}
             </motion.h2>
             <motion.p
               className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto"
@@ -581,7 +629,7 @@ export default function HubPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
-              {t("hub.bottomBody")}
+              {tx("hub.bottomBody")}
             </motion.p>
             <motion.div
               className="mt-10 flex justify-center"
@@ -593,7 +641,7 @@ export default function HubPage() {
                 href="/parcours"
                 className="inline-flex items-center gap-2 rounded-full border border-border/60 px-6 py-3 text-sm text-foreground hover:bg-foreground/5 transition-colors"
               >
-                <span>{t("hub.parcoursCta")}</span>
+                <span>{tx("hub.parcoursCta")}</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
             </motion.div>

@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
 import { motion } from "framer-motion"
 import {
@@ -21,31 +21,38 @@ import {
   Rocket,
   Route,
   BarChart3,
+  Database,
 } from "lucide-react"
 import { useLanguage } from "@/contexts/language-context"
-import {
-  getMessages,
-  markAsRead,
-  markAllAsRead,
-  deleteMessage,
-  getUnreadCount,
-  type ContactMessage,
-} from "@/lib/messages"
+import type { Category } from "@/lib/database"
 
-interface DatabaseStats {
-  totalEntries: number
-  languages: string[]
-  categories: Record<string, { en: boolean; fr: boolean }>
-  lastUpdated: string
+interface ContactMessage {
+  id: string
+  name: string
+  email: string
+  message: string
+  timestamp: number
+  read: boolean
 }
 
-const categories = [
-  { name: "Hub", href: "/admin/dashboard/hub", icon: Home },
-  { name: "Opus", href: "/admin/dashboard/opus", icon: Briefcase },
-  { name: "Artist (113xA)", href: "/admin/dashboard/artist", icon: Music },
-  { name: "Studies", href: "/admin/dashboard/studies", icon: GraduationCap },
-  { name: "Venture Lab", href: "/admin/dashboard/venture-lab", icon: Rocket },
-  { name: "Parcours", href: "/admin/dashboard/parcours", icon: Route },
+interface DatabaseStats {
+  rowCount: number
+  byCategory: Record<Category, { en: boolean; fr: boolean }>
+  unreadMessages: number
+}
+
+const categories: { name: string; href: string; icon: typeof Home; publicPath: string }[] = [
+  { name: "Hub", href: "/admin/dashboard/hub", icon: Home, publicPath: "/" },
+  { name: "Opus", href: "/admin/dashboard/opus", icon: Briefcase, publicPath: "/opus" },
+  { name: "Artist (113xA)", href: "/admin/dashboard/artist", icon: Music, publicPath: "/artist" },
+  { name: "Studies", href: "/admin/dashboard/studies", icon: GraduationCap, publicPath: "/studies" },
+  {
+    name: "Venture Lab",
+    href: "/admin/dashboard/venture-lab",
+    icon: Rocket,
+    publicPath: "/venture-lab",
+  },
+  { name: "Parcours", href: "/admin/dashboard/parcours", icon: Route, publicPath: "/parcours" },
 ]
 
 function StatsCard({
@@ -89,25 +96,36 @@ function QuickLinksSection() {
       className="border border-border/50 rounded-xl p-6 bg-card/50"
     >
       <h2 className="text-sm font-semibold text-foreground uppercase tracking-[0.2em] mb-6">
-        Category Editors
+        Category editors
       </h2>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {categories.map((cat, idx) => {
           const Icon = cat.icon
           return (
-            <Link key={cat.href} href={cat.href}>
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: idx * 0.05 }}
-                className="group flex flex-col items-center justify-center p-4 rounded-lg border border-border/30 bg-background/50 hover:bg-primary/5 hover:border-primary/30 transition-all cursor-pointer"
+            <div key={cat.href} className="flex flex-col gap-2">
+              <Link href={cat.href}>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: idx * 0.05 }}
+                  className="group flex flex-col items-center justify-center p-4 rounded-lg border border-border/30 bg-background/50 hover:bg-primary/5 hover:border-primary/30 transition-all cursor-pointer"
+                >
+                  <Icon className="w-6 h-6 text-primary mb-2 group-hover:scale-110 transition-transform" />
+                  <span className="text-xs font-medium text-foreground text-center group-hover:text-primary transition-colors">
+                    {cat.name}
+                  </span>
+                </motion.div>
+              </Link>
+              <a
+                href={cat.publicPath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-1 text-[10px] text-muted-foreground hover:text-primary transition-colors"
               >
-                <Icon className="w-6 h-6 text-primary mb-2 group-hover:scale-110 transition-transform" />
-                <span className="text-xs font-medium text-foreground text-center group-hover:text-primary transition-colors">
-                  {cat.name}
-                </span>
-              </motion.div>
-            </Link>
+                <ExternalLink className="w-3 h-3" />
+                Live page
+              </a>
+            </div>
           )
         })}
       </div>
@@ -119,30 +137,46 @@ function MessagesSection({ t }: { t: (key: string) => string }) {
   const [messages, setMessages] = useState<ContactMessage[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
 
-  useEffect(() => {
-    const msgs = getMessages()
-    setMessages(msgs.slice(0, 5))
-    setUnreadCount(getUnreadCount())
+  const refresh = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/messages")
+      if (!res.ok) return
+      const data = await res.json()
+      const list = (data.messages ?? []) as ContactMessage[]
+      setMessages(list.slice(0, 5))
+      setUnreadCount(typeof data.unreadCount === "number" ? data.unreadCount : 0)
+    } catch {
+      setMessages([])
+    }
   }, [])
 
-  const handleMarkAsRead = (id: string) => {
-    markAsRead(id)
-    setMessages((prev) =>
-      prev.map((msg) => (msg.id === id ? { ...msg, read: true } : msg))
-    )
-    setUnreadCount(getUnreadCount())
+  useEffect(() => {
+    refresh()
+  }, [refresh])
+
+  const handleMarkAsRead = async (id: string, read: boolean) => {
+    await fetch("/api/admin/messages", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, read }),
+    })
+    await refresh()
   }
 
-  const handleDelete = (id: string) => {
-    deleteMessage(id)
-    setMessages((prev) => prev.filter((msg) => msg.id !== id))
-    setUnreadCount(getUnreadCount())
+  const handleDelete = async (id: string) => {
+    await fetch(`/api/admin/messages?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    })
+    await refresh()
   }
 
-  const handleMarkAllAsRead = () => {
-    markAllAsRead()
-    setMessages((prev) => prev.map((msg) => ({ ...msg, read: true })))
-    setUnreadCount(0)
+  const handleMarkAllAsRead = async () => {
+    await fetch("/api/admin/messages", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ markAllRead: true }),
+    })
+    await refresh()
   }
 
   return (
@@ -158,6 +192,7 @@ function MessagesSection({ t }: { t: (key: string) => string }) {
         </h2>
         {unreadCount > 0 && (
           <button
+            type="button"
             onClick={handleMarkAllAsRead}
             className="text-xs text-primary hover:text-primary/80 font-medium flex items-center gap-1"
           >
@@ -206,7 +241,8 @@ function MessagesSection({ t }: { t: (key: string) => string }) {
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button
-                    onClick={() => handleMarkAsRead(message.id)}
+                    type="button"
+                    onClick={() => handleMarkAsRead(message.id, !message.read)}
                     className="p-1 rounded hover:bg-foreground/10 transition-colors"
                     title={message.read ? "Mark unread" : "Mark read"}
                   >
@@ -217,6 +253,7 @@ function MessagesSection({ t }: { t: (key: string) => string }) {
                     )}
                   </button>
                   <button
+                    type="button"
                     onClick={() => handleDelete(message.id)}
                     className="p-1 rounded hover:bg-red-500/10 transition-colors"
                     title="Delete"
@@ -235,23 +272,32 @@ function MessagesSection({ t }: { t: (key: string) => string }) {
 
 export default function AdminDashboard() {
   const { t } = useLanguage()
-  const [stats, setStats] = useState<DatabaseStats>({
-    totalEntries: 6,
-    languages: ["en", "fr"],
-    categories: {
-      hub: { en: true, fr: true },
-      opus: { en: true, fr: true },
-      artist: { en: true, fr: true },
-      studies: { en: true, fr: true },
-      "venture-lab": { en: true, fr: true },
-      parcours: { en: true, fr: true },
-    },
-    lastUpdated: new Date().toISOString(),
-  })
+  const [stats, setStats] = useState<DatabaseStats | null>(null)
+
+  useEffect(() => {
+    fetch("/api/admin/stats")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.error) return
+        setStats({
+          rowCount: data.rowCount ?? 0,
+          byCategory: data.byCategory,
+          unreadMessages: data.unreadMessages ?? 0,
+        })
+      })
+      .catch(() => setStats(null))
+  }, [])
+
+  const filledSlots =
+    stats?.byCategory != null
+      ? Object.values(stats.byCategory).reduce(
+          (acc, { en, fr }) => acc + (en ? 1 : 0) + (fr ? 1 : 0),
+          0
+        )
+      : 0
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2">
         <h1 className="text-3xl font-bold text-foreground">
           {t("admin.dashboard")}
@@ -259,32 +305,29 @@ export default function AdminDashboard() {
         <p className="text-muted-foreground">{t("admin.dashboardDesc")}</p>
       </motion.div>
 
-      {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <StatsCard
-          title="Total Categories"
-          value={stats.totalEntries}
-          icon={BarChart3}
+          title="CMS rows (SQLite)"
+          value={stats?.rowCount ?? "—"}
+          icon={Database}
           color="bg-blue-500/10 text-blue-600"
         />
         <StatsCard
-          title="Languages"
-          value={stats.languages.length}
+          title="Language slots filled"
+          value={stats ? `${filledSlots} / 12` : "—"}
           icon={BarChart3}
           color="bg-purple-500/10 text-purple-600"
         />
         <StatsCard
-          title="Status"
-          value="Ready"
-          icon={BarChart3}
-          color="bg-green-500/10 text-green-600"
+          title="Unread messages"
+          value={stats?.unreadMessages ?? "—"}
+          icon={Mail}
+          color="bg-amber-500/10 text-amber-600"
         />
       </div>
 
-      {/* Quick Links */}
       <QuickLinksSection />
 
-      {/* Messages */}
       <MessagesSection t={t} />
     </div>
   )

@@ -1,10 +1,13 @@
-import fs from "fs"
-import path from "path"
-
-const dbPath = path.join(process.cwd(), "db.json")
+import { getPortfolioDb } from "./portfolio-db"
 
 export type Language = "en" | "fr"
-export type Category = "hub" | "opus" | "artist" | "studies" | "venture-lab" | "parcours"
+export type Category =
+  | "hub"
+  | "opus"
+  | "artist"
+  | "studies"
+  | "venture-lab"
+  | "parcours"
 
 export interface ContentEntry {
   [key: string]: unknown
@@ -21,133 +24,178 @@ export interface DatabaseContent {
   }
 }
 
-// Initialize or read database
-function getDatabase(): DatabaseContent {
+function rowToEntry(payload: string, createdAt: string, updatedAt: string): ContentEntry {
+  let data: Record<string, unknown> = {}
   try {
-    if (!fs.existsSync(dbPath)) {
-      const emptyDb: DatabaseContent = { content: {} }
-      fs.writeFileSync(dbPath, JSON.stringify(emptyDb, null, 2))
-      return emptyDb
-    }
-    const data = fs.readFileSync(dbPath, "utf-8")
-    return JSON.parse(data)
-  } catch (error) {
-    console.error("Error reading database:", error)
-    return { content: {} }
+    data = JSON.parse(payload) as Record<string, unknown>
+  } catch {
+    data = {}
+  }
+  return {
+    ...data,
+    createdAt,
+    updatedAt,
   }
 }
 
-// Write database atomically
-function saveDatabase(data: DatabaseContent): void {
-  try {
-    // Write to temp file first
-    const tempPath = dbPath + ".tmp"
-    fs.writeFileSync(tempPath, JSON.stringify(data, null, 2))
-    // Atomically move temp to actual file
-    fs.renameSync(tempPath, dbPath)
-  } catch (error) {
-    console.error("Error saving database:", error)
-    throw error
-  }
-}
-
-/**
- * Get content for a specific category and language
- */
 export function getContent(
   category: Category,
   language: Language
 ): ContentEntry | null {
-  const db = getDatabase()
-  return db.content[category]?.[language] || null
+  const db = getPortfolioDb()
+  const row = db
+    .prepare(
+      `SELECT payload, created_at, updated_at FROM page_content WHERE category = ? AND language = ?`
+    )
+    .get(category, language) as
+    | { payload: string; created_at: string; updated_at: string }
+    | undefined
+
+  if (!row) return null
+  return rowToEntry(row.payload, row.created_at, row.updated_at)
 }
 
-/**
- * Get all content for a category (both languages)
- */
-export function getCategoryContent(
-  category: Category
-): { en: ContentEntry | null; fr: ContentEntry | null } {
-  const db = getDatabase()
+export function getCategoryContent(category: Category): {
+  en: ContentEntry | null
+  fr: ContentEntry | null
+} {
   return {
-    en: db.content[category]?.en || null,
-    fr: db.content[category]?.fr || null,
+    en: getContent(category, "en"),
+    fr: getContent(category, "fr"),
   }
 }
 
-/**
- * Get all content from database
- */
 export function getAllContent(): DatabaseContent {
-  return getDatabase()
+  const db = getPortfolioDb()
+  const rows = db
+    .prepare(
+      `SELECT category, language, payload, created_at, updated_at FROM page_content`
+    )
+    .all() as Array<{
+    category: Category
+    language: Language
+    payload: string
+    created_at: string
+    updated_at: string
+  }>
+
+  const content: DatabaseContent["content"] = {}
+  for (const r of rows) {
+    if (!content[r.category]) content[r.category] = {}
+    content[r.category]![r.language] = rowToEntry(
+      r.payload,
+      r.created_at,
+      r.updated_at
+    )
+  }
+  return { content }
 }
 
-/**
- * Update content for a specific category and language
- */
 export function updateContent(
   category: Category,
   language: Language,
-  data: Omit<ContentEntry, "createdAt" | "updatedAt">
+  data: Record<string, unknown>
 ): ContentEntry {
-  const db = getDatabase()
-
-  // Ensure category exists
-  if (!db.content[category]) {
-    db.content[category] = {}
-  }
-
-  // Get existing content or create new
-  const existing = db.content[category]![language]
+  const db = getPortfolioDb()
   const now = new Date().toISOString()
 
-  const updated: ContentEntry = {
-    ...data,
-    createdAt: existing?.createdAt || now,
-    updatedAt: now,
+  const existing = db
+    .prepare(
+      `SELECT payload, created_at FROM page_content WHERE category = ? AND language = ?`
+    )
+    .get(category, language) as
+    | { payload: string; created_at: string }
+    | undefined
+
+  const {
+    createdAt: _c,
+    updatedAt: _u,
+    lastTranslatedAt: _l,
+    ...rest
+  } = data as Record<string, unknown> & {
+    createdAt?: string
+    updatedAt?: string
+    lastTranslatedAt?: string
   }
 
-  db.content[category]![language] = updated
-  saveDatabase(db)
+  const createdAt = existing?.created_at || now
+  const payload = JSON.stringify(rest)
 
-  return updated
+  db.prepare(
+    `INSERT INTO page_content (category, language, payload, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(category, language) DO UPDATE SET
+       payload = excluded.payload,
+       updated_at = excluded.updated_at`
+  ).run(category, language, payload, createdAt, now)
+
+  return rowToEntry(payload, createdAt, now)
 }
 
-/**
- * Update translation sync timestamp
- */
 export function updateTranslationSync(
   category: Category,
   language: Language
 ): void {
-  const db = getDatabase()
-
-  if (db.content[category]?.[language]) {
-    db.content[category]![language]!.lastTranslatedAt = new Date().toISOString()
-    saveDatabase(db)
-  }
+  const row = getContent(category, language)
+  if (!row) return
+  const { createdAt, updatedAt, ...rest } = row
+  updateContent(category, language, {
+    ...rest,
+    lastTranslatedAt: new Date().toISOString(),
+  })
 }
 
-/**
- * Delete content for a specific category and language
- */
 export function deleteContent(category: Category, language: Language): boolean {
-  const db = getDatabase()
-
-  if (!db.content[category]?.[language]) {
-    return false
-  }
-
-  delete db.content[category]![language]
-  saveDatabase(db)
-
-  return true
+  const db = getPortfolioDb()
+  const r = db
+    .prepare(
+      `DELETE FROM page_content WHERE category = ? AND language = ?`
+    )
+    .run(category, language)
+  return r.changes > 0
 }
 
-/**
- * Check if category exists and has content
- */
 export function categoryExists(category: Category): boolean {
-  const db = getDatabase()
-  return Boolean(db.content[category])
+  const db = getPortfolioDb()
+  const row = db
+    .prepare(`SELECT 1 FROM page_content WHERE category = ? LIMIT 1`)
+    .get(category)
+  return Boolean(row)
+}
+
+export function countContentRows(): number {
+  const db = getPortfolioDb()
+  const row = db.prepare(`SELECT COUNT(*) as c FROM page_content`).get() as {
+    c: number
+  }
+  return row.c
+}
+
+const ALL_CATEGORIES: Category[] = [
+  "hub",
+  "opus",
+  "artist",
+  "studies",
+  "venture-lab",
+  "parcours",
+]
+
+export function getContentOverview(): {
+  rowCount: number
+  byCategory: Record<Category, { en: boolean; fr: boolean }>
+} {
+  const db = getPortfolioDb()
+  const byCategory = {} as Record<Category, { en: boolean; fr: boolean }>
+  for (const c of ALL_CATEGORIES) {
+    byCategory[c] = { en: false, fr: false }
+  }
+  const rows = db
+    .prepare(`SELECT category, language FROM page_content`)
+    .all() as Array<{ category: Category; language: Language }>
+  for (const r of rows) {
+    if (byCategory[r.category]) {
+      byCategory[r.category][r.language] = true
+    }
+  }
+  return { rowCount: rows.length, byCategory }
 }

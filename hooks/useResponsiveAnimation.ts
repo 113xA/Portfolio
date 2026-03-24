@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
+import { useAnimationsEnabled } from "@/contexts/animations-context"
 import { useWindowResize } from "./useWindowResize"
 import { useReducedMotion } from "./useReducedMotion"
 import { usePointerCoarse, useSaveData } from "./useMediaFeatures"
@@ -49,6 +50,7 @@ function isLikelyLowEndDevice(): boolean {
  * - Estimated device capability
  */
 export function useResponsiveAnimation(): AnimationConfig {
+  const siteAnimationsOn = useAnimationsEnabled()
   const windowSize = useWindowResize()
   const { prefersReducedMotion, durationMultiplier: reducedMotionMultiplier } =
     useReducedMotion()
@@ -133,6 +135,16 @@ export function useResponsiveAnimation(): AnimationConfig {
       if (saveData) durationMultiplier *= 0.88
     }
 
+    if (!siteAnimationsOn) {
+      level = "lite"
+      particleCount = 0
+      enableMouseTracking = false
+      enable3D = false
+      overlayOpacity = 0
+      particleOpacity = 0
+      durationMultiplier = 0
+    }
+
     return {
       level,
       particleCount,
@@ -151,6 +163,7 @@ export function useResponsiveAnimation(): AnimationConfig {
     reducedMotionMultiplier,
     pointerCoarse,
     saveData,
+    siteAnimationsOn,
   ])
 
   return config

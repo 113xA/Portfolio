@@ -5,8 +5,8 @@ import { motion, useMotionValue, useSpring, AnimatePresence } from "framer-motio
 import { useRef, useState } from "react"
 import { ArrowRight, Code2, Palette, Layers, Sparkles, Check, Send, Loader2 } from "lucide-react"
 import { PageTransition } from "@/components/page-transition"
-import { addMessage } from "@/lib/messages"
 import { useLanguage } from "@/contexts/language-context"
+import { useCmsPage } from "@/hooks/useCmsPage"
 import { useResponsiveAnimation } from "@/hooks/useResponsiveAnimation"
 import { useIsMobile } from "@/hooks/use-mobile"
 
@@ -163,6 +163,8 @@ function ContactForm() {
   const [formState, setFormState] = useState({ name: "", email: "", message: "" })
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle")
   const { t } = useLanguage()
+  const cms = useCmsPage("opus")
+  const tx = (key: string) => cms(key, t(key))
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -173,19 +175,23 @@ function ContactForm() {
 
     setStatus("sending")
 
-    // Simulate a brief delay for UX
-    await new Promise((resolve) => setTimeout(resolve, 600))
-
     try {
-      addMessage({
-        name: formState.name.trim(),
-        email: formState.email.trim(),
-        message: formState.message.trim(),
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formState.name.trim(),
+          email: formState.email.trim(),
+          message: formState.message.trim(),
+        }),
       })
+      if (!res.ok) {
+        setStatus("error")
+        setTimeout(() => setStatus("idle"), 3000)
+        return
+      }
       setStatus("success")
       setFormState({ name: "", email: "", message: "" })
-
-      // Reset to idle after showing success
       setTimeout(() => setStatus("idle"), 3000)
     } catch {
       setStatus("error")
@@ -209,7 +215,7 @@ function ContactForm() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
         >
-          <label className="block text-sm text-muted-foreground mb-2">{t("opus.formName")}</label>
+          <label className="block text-sm text-muted-foreground mb-2">{tx("opus.formName")}</label>
           <input
             type="text"
             value={formState.name}
@@ -225,7 +231,7 @@ function ContactForm() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
         >
-          <label className="block text-sm text-muted-foreground mb-2">{t("opus.formEmail")}</label>
+          <label className="block text-sm text-muted-foreground mb-2">{tx("opus.formEmail")}</label>
           <input
             type="email"
             value={formState.email}
@@ -242,14 +248,14 @@ function ContactForm() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.7 }}
       >
-        <label className="block text-sm text-muted-foreground mb-2">{t("opus.formMessage")}</label>
+        <label className="block text-sm text-muted-foreground mb-2">{tx("opus.formMessage")}</label>
         <textarea
           value={formState.message}
           onChange={(e) => setFormState({ ...formState, message: e.target.value })}
           disabled={status === "sending"}
           rows={4}
           className="w-full px-4 py-3 rounded-xl bg-foreground/5 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground/30 transition-colors resize-none disabled:opacity-50"
-          placeholder={t("opus.formPlaceholder")}
+          placeholder={tx("opus.formPlaceholder")}
           required
         />
       </motion.div>
@@ -263,17 +269,17 @@ function ContactForm() {
           {status === "sending" ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              {t("opus.sending")}
+              {tx("opus.sending")}
             </>
           ) : status === "success" ? (
             <>
               <Check className="w-4 h-4" />
-              {t("opus.messageSent")}
+              {tx("opus.messageSent")}
             </>
           ) : (
             <>
               <Send className="w-4 h-4" />
-              {t("opus.sendMessage")}
+              {tx("opus.sendMessage")}
             </>
           )}
         </LiquidButton>
@@ -286,7 +292,7 @@ function ContactForm() {
               exit={{ opacity: 0 }}
               className="text-sm text-green-500"
             >
-              {t("opus.successMessage")}
+              {tx("opus.successMessage")}
             </motion.p>
           )}
           {status === "error" && (
@@ -296,7 +302,7 @@ function ContactForm() {
               exit={{ opacity: 0 }}
               className="text-sm text-red-500"
             >
-              {t("opus.errorMessage")}
+              {tx("opus.errorMessage")}
             </motion.p>
           )}
         </AnimatePresence>
@@ -307,11 +313,13 @@ function ContactForm() {
 
 export default function OpusPage() {
   const { t } = useLanguage()
+  const cms = useCmsPage("opus")
+  const tx = (key: string) => cms(key, t(key))
   const services: ServiceType[] = [
-    { icon: Code2, title: t("opus.development"), description: t("opus.developmentDesc") },
-    { icon: Palette, title: t("opus.design"), description: t("opus.designDesc") },
-    { icon: Layers, title: t("opus.strategy"), description: t("opus.strategyDesc") },
-    { icon: Sparkles, title: t("opus.innovation"), description: t("opus.innovationDesc") },
+    { icon: Code2, title: tx("opus.development"), description: tx("opus.developmentDesc") },
+    { icon: Palette, title: tx("opus.design"), description: tx("opus.designDesc") },
+    { icon: Layers, title: tx("opus.strategy"), description: tx("opus.strategyDesc") },
+    { icon: Sparkles, title: tx("opus.innovation"), description: tx("opus.innovationDesc") },
   ]
   return (
     <PageTransition>
@@ -324,14 +332,14 @@ export default function OpusPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
             >
-              <span className="text-sm text-muted-foreground uppercase tracking-widest">{t("opus.tagline")}</span>
+              <span className="text-sm text-muted-foreground uppercase tracking-widest">{tx("opus.tagline")}</span>
               <h1 className="text-5xl md:text-7xl lg:text-8xl font-light text-foreground mt-4 mb-6 text-balance">
-                {t("opus.hero")}
+                {tx("opus.hero")}
                 <br />
-                <span className="italic">{t("opus.heroItalic")}</span>
+                <span className="italic">{tx("opus.heroItalic")}</span>
               </h1>
               <p className="text-xl text-muted-foreground max-w-xl">
-                {t("opus.description")}
+                {tx("opus.description")}
               </p>
             </motion.div>
           </section>
@@ -342,23 +350,23 @@ export default function OpusPage() {
             <BentoTile className="lg:col-span-2 p-8" delay={0.1}>
               <div className="h-full flex flex-col justify-between">
                 <div>
-                  <span className="text-sm text-muted-foreground uppercase tracking-wider">{t("opus.since")}</span>
+                  <span className="text-sm text-muted-foreground uppercase tracking-wider">{tx("opus.since")}</span>
                   <h3 className="text-3xl md:text-4xl font-light text-foreground mt-2">
-                    {t("opus.building")}
+                    {tx("opus.building")}
                   </h3>
                 </div>
                 <div className="grid grid-cols-3 gap-8 mt-8">
                   <div>
                     <span className="text-4xl md:text-5xl font-light text-foreground">127</span>
-                    <p className="text-sm text-muted-foreground mt-1">{t("opus.projects")}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{tx("opus.projects")}</p>
                   </div>
                   <div>
                     <span className="text-4xl md:text-5xl font-light text-foreground">98%</span>
-                    <p className="text-sm text-muted-foreground mt-1">{t("opus.satisfaction")}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{tx("opus.satisfaction")}</p>
                   </div>
                   <div>
                     <span className="text-4xl md:text-5xl font-light text-foreground">24</span>
-                    <p className="text-sm text-muted-foreground mt-1">{t("opus.countries")}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{tx("opus.countries")}</p>
                   </div>
                 </div>
               </div>
@@ -370,16 +378,16 @@ export default function OpusPage() {
                 <Sparkles className="w-5 h-5 text-foreground" />
               </div>
               <div>
-                <h4 className="text-xl font-medium text-foreground mb-2">{t("opus.startProject")}</h4>
+                <h4 className="text-xl font-medium text-foreground mb-2">{tx("opus.startProject")}</h4>
                 <p className="text-sm text-muted-foreground">
-                  {t("opus.startProjectDesc")}
+                  {tx("opus.startProjectDesc")}
                 </p>
               </div>
             </BentoTile>
 
             {/* Services tile */}
             <BentoTile className="lg:col-span-2 p-8" delay={0.3}>
-              <h3 className="text-2xl font-medium text-foreground mb-6">{t("opus.services")}</h3>
+              <h3 className="text-2xl font-medium text-foreground mb-6">{tx("opus.services")}</h3>
               <div className="space-y-2">
                 {services.map((service, i) => (
                   <ServiceItem key={service.title} service={service} index={i} />
@@ -389,11 +397,11 @@ export default function OpusPage() {
 
             {/* Philosophy tile */}
             <BentoTile className="p-8 min-h-[320px] flex flex-col justify-between" delay={0.4}>
-              <span className="text-sm text-muted-foreground uppercase tracking-wider">{t("opus.philosophy")}</span>
+              <span className="text-sm text-muted-foreground uppercase tracking-wider">{tx("opus.philosophy")}</span>
               <p className="text-2xl font-light text-foreground leading-relaxed">
-                &ldquo;{t("opus.quote")}&rdquo;
+                &ldquo;{tx("opus.quote")}&rdquo;
               </p>
-              <span className="text-sm text-muted-foreground">— {t("opus.quoteAuthor")}</span>
+              <span className="text-sm text-muted-foreground">— {tx("opus.quoteAuthor")}</span>
             </BentoTile>
           </section>
 
@@ -406,14 +414,14 @@ export default function OpusPage() {
               transition={{ delay: 0.5 }}
             >
               <div>
-                <span className="text-sm text-muted-foreground uppercase tracking-wider">{t("opus.portfolio")}</span>
-                <h2 className="text-4xl md:text-5xl font-light text-foreground mt-2">{t("opus.selectedWorks")}</h2>
+                <span className="text-sm text-muted-foreground uppercase tracking-wider">{tx("opus.portfolio")}</span>
+                <h2 className="text-4xl md:text-5xl font-light text-foreground mt-2">{tx("opus.selectedWorks")}</h2>
               </div>
               <motion.button
                 className="hidden md:flex items-center gap-2 text-foreground hover:opacity-70 transition-opacity"
                 whileHover={{ x: 5 }}
               >
-                {t("opus.viewAll")} <ArrowRight className="w-4 h-4" />
+                {tx("opus.viewAll")} <ArrowRight className="w-4 h-4" />
               </motion.button>
             </motion.div>
             <OpusHorizontalGallery />
@@ -427,12 +435,12 @@ export default function OpusPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <span className="text-sm text-muted-foreground uppercase tracking-wider">{t("opus.contact")}</span>
+              <span className="text-sm text-muted-foreground uppercase tracking-wider">{tx("opus.contact")}</span>
               <h2 className="text-4xl md:text-5xl font-light text-foreground mt-2 mb-4">
-                {t("opus.contactTitle")}
+                {tx("opus.contactTitle")}
               </h2>
               <p className="text-muted-foreground">
-                {t("opus.contactDesc")}
+                {tx("opus.contactDesc")}
               </p>
             </motion.div>
             <ContactForm />

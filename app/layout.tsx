@@ -3,81 +3,147 @@ import { Inter, Space_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/contexts/theme-context'
 import { LanguageProvider } from '@/contexts/language-context'
+import { AnimationsProvider } from '@/contexts/animations-context'
 import { PortfolioShell } from '@/components/portfolio-shell'
+import { getSiteUrl } from '@/lib/site-config'
 import './globals.css'
 
-const inter = Inter({ 
+const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
 })
 
-const spaceMono = Space_Mono({ 
+const spaceMono = Space_Mono({
   subsets: ["latin"],
   weight: ["400", "700"],
   variable: "--font-space-mono",
 })
 
-export const metadata: Metadata = {
-  title: 'Verrechia Alexandre | Engineering Student & OPUS Co‑founder',
-  description:
-    'Verrechia Alexandre — 19-year-old engineering student at ULiège and co-founder of OPUS, an AI-driven web design studio building complex, high-end web applications.',
-  keywords: [
-    'Verrechia Alexandre',
-    'Verrechia',
-    'Alexandre Verrechia',
-    'ULiège engineering',
-    'Venture Lab',
-    'OPUS',
-    'AI web design',
-    'AI-driven web applications',
-    'web design agency',
+const siteUrl = getSiteUrl()
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${siteUrl}/#person`,
+      name: "Verrechia Alexandre",
+      url: siteUrl,
+      jobTitle: "Engineering student & co-founder",
+      sameAs: [
+        "https://www.linkedin.com/in/verrechia-alexandre/",
+        "https://github.com/113xA",
+      ],
+      alumniOf: {
+        "@type": "EducationalOrganization",
+        name: "Université de Liège",
+        sameAs: "https://www.uliege.be/",
+      },
+      worksFor: { "@id": `${siteUrl}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: "OPUS",
+      description:
+        "AI-driven web design studio for complex, high-end web applications.",
+      url: `${siteUrl.replace(/\/$/, "")}/opus`,
+      founder: { "@id": `${siteUrl}/#person` },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: "Verrechia Alexandre — Portfolio",
+      description:
+        "Engineering student at ULiège, co-founder of OPUS, and music producer 113xA — portfolio, studio, and projects.",
+      publisher: { "@id": `${siteUrl}/#person` },
+      inLanguage: ["en", "fr"],
+    },
   ],
-  authors: [{ name: 'Verrechia Alexandre' }],
-  creator: 'Verrechia Alexandre',
-  generator: 'v0.app',
+}
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default:
+      "Verrechia Alexandre | Engineering student & OPUS co-founder",
+    template: "%s | Verrechia Alexandre",
+  },
+  description:
+    "Verrechia Alexandre — engineering student at ULiège, co-founder of OPUS (AI-driven web studio), and rawstyle producer 113xA.",
+  applicationName: "Verrechia Alexandre Portfolio",
+  keywords: [
+    "Verrechia Alexandre",
+    "Alexandre Verrechia",
+    "ULiège",
+    "engineering student",
+    "OPUS",
+    "web design studio",
+    "113xA",
+    "rawstyle",
+    "Venture Lab",
+    "Belgium",
+  ],
+  authors: [{ name: "Verrechia Alexandre", url: siteUrl }],
+  creator: "Verrechia Alexandre",
+  category: "technology",
   openGraph: {
-    title: 'Verrechia Alexandre | Engineering Student & OPUS Co‑founder',
+    type: "website",
+    locale: "en_US",
+    alternateLocale: ["fr_BE"],
+    title:
+      "Verrechia Alexandre | Engineering student & OPUS co-founder",
     description:
-      'Portfolio of Verrechia Alexandre, 19-year-old engineering student at ULiège and co-founder of OPUS, an AI-driven web design agency for complex web apps.',
-    url: 'https://verrechia-portfolio.example', // replace with your real domain when deployed
-    siteName: 'Verrechia Alexandre Portfolio',
-    images: ['/og-image.png'],
+      "Portfolio: engineering at ULiège, OPUS web studio, Venture Lab, and 113xA music.",
+    url: "/",
+    siteName: "Verrechia Alexandre",
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Verrechia Alexandre | Engineering Student & OPUS Co‑founder',
-    description: 'Portfolio of Verrechia Alexandre, 19-year-old engineering student at ULiège and co-founder of OPUS, an AI-driven web design agency for complex web apps.',
-    site: '@verrechiaalex',
-    creator: '@verrechiaalex',
-    images: ['/og-image.png'],
+    card: "summary_large_image",
+    title:
+      "Verrechia Alexandre | Engineering student & OPUS co-founder",
+    description:
+      "Portfolio: engineering at ULiège, OPUS web studio, Venture Lab, and 113xA music.",
+    site: "@verrechiaalex",
+    creator: "@verrechiaalex",
   },
   alternates: {
-    canonical: 'https://verrechia-portfolio.example',
-    languages: {
-      'en': 'https://verrechia-portfolio.example/en',
-      'fr': 'https://verrechia-portfolio.example/fr',
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
-  robots: 'index, follow',
   icons: {
     icon: [
-      { url: '/icon-light.svg', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark.svg', media: '(prefers-color-scheme: dark)' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: "/icon-light.svg", media: "(prefers-color-scheme: light)" },
+      { url: "/icon-dark.svg", media: "(prefers-color-scheme: dark)" },
+      { url: "/icon.svg", type: "image/svg+xml" },
     ],
-    apple: '/apple-icon.svg',
+    apple: "/apple-icon.svg",
   },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
 }
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
   ],
-  width: 'device-width',
+  width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  viewportFit: 'cover',
+  viewportFit: "cover",
 }
 
 export default function RootLayout({
@@ -86,52 +152,41 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className="dark" data-theme="hub" suppressHydrationWarning>
+    <html
+      lang="en"
+      className="dark"
+      data-theme="hub"
+      data-animate="on"
+      suppressHydrationWarning
+    >
       <head>
-        {/* Preconnect to font origin for faster font loading */}
         <link rel="preconnect" href="/__nextjs_font" crossOrigin="" />
-        {/* Structured Data: Person, Organization, BreadcrumbList */}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Person",
-          "name": "Verrechia Alexandre",
-          "url": "https://verrechia-portfolio.example",
-          "sameAs": [
-            "https://www.linkedin.com/in/verrechia-alexandre/",
-            "https://github.com/113xA"
-          ]
-        }) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          "name": "OPUS",
-          "url": "https://opus.example"
-        }) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://verrechia-portfolio.example"
-            }
-          ]
-        }) }} />
-        {/* Alternate language links */}
-        <link rel="alternate" href="https://verrechia-portfolio.example/en" hrefLang="en" />
-        <link rel="alternate" href="https://verrechia-portfolio.example/fr" hrefLang="fr" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </head>
-      <body className={`${inter.variable} ${spaceMono.variable} font-sans antialiased`}>
+      <body
+        className={`${inter.variable} ${spaceMono.variable} font-sans antialiased`}
+        suppressHydrationWarning
+      >
         <ThemeProvider>
           <LanguageProvider>
-            <PortfolioShell>
-              {children}
-            </PortfolioShell>
+            <AnimationsProvider>
+              <PortfolioShell>
+                {children}
+              </PortfolioShell>
+            </AnimationsProvider>
           </LanguageProvider>
         </ThemeProvider>
         <Analytics />
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{document.querySelectorAll('[data-cursor-ref]').forEach(function(e){e.removeAttribute('data-cursor-ref');});}catch(e){}",
+          }}
+        />
       </body>
     </html>
   )

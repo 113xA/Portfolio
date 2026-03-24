@@ -8,6 +8,7 @@ import { PageTransition } from "@/components/page-transition"
 import { useLanguage } from "@/contexts/language-context"
 import { useResponsiveAnimation } from "@/hooks/useResponsiveAnimation"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useCmsPage } from "@/hooks/useCmsPage"
 import { SPOTIFY_ARTIST_ID } from "@/components/artist-spotify-widget"
 
 const discography = [
@@ -105,9 +106,12 @@ function GlitchText({ children, className = "" }: { children: string; className?
 
 function SpotifyEmbedLoading() {
   const { t } = useLanguage()
+  const cms = useCmsPage("artist")
   return (
     <div className="border-2 border-primary/30 bg-card/50 p-8 animate-pulse h-[380px] flex items-center justify-center">
-      <div className="text-primary/50 font-mono text-sm">{t("artist.loadingSpotify")}</div>
+      <div className="text-primary/50 font-mono text-sm">
+        {cms("artist.loadingSpotify", t("artist.loadingSpotify"))}
+      </div>
     </div>
   )
 }
@@ -130,6 +134,8 @@ function CDStackItem({
   const y = useMotionValue(0)
   const springY = useSpring(y, { damping: 20, stiffness: 300 })
   const { t } = useLanguage()
+  const cms = useCmsPage("artist")
+  const tx = (key: string) => cms(key, t(key))
 
   return (
     <motion.div
@@ -181,7 +187,8 @@ function CDStackItem({
             </span>
           </div>
           <p className="text-xs font-mono text-muted-foreground">
-            {item.year} · {item.tracks} {item.tracks === 1 ? t("artist.track") : t("artist.tracks")}
+            {item.year} · {item.tracks}{" "}
+            {item.tracks === 1 ? tx("artist.track") : tx("artist.tracks")}
           </p>
         </div>
 
@@ -279,12 +286,14 @@ function StatsGrid() {
   }
 
   const { t } = useLanguage()
+  const cms = useCmsPage("artist")
+  const tx = (key: string) => cms(key, t(key))
 
   const displayStats = [
-    { label: t("artist.stats.releases"), value: stats.releases, suffix: "" },
-    { label: t("artist.stats.followers"), value: stats.followers, suffix: "" },
-    { label: t("artist.stats.popularity"), value: stats.popularity, suffix: "%" },
-    { label: t("artist.stats.yearsActive"), value: stats.years, suffix: "" },
+    { label: tx("artist.stats.releases"), value: stats.releases, suffix: "" },
+    { label: tx("artist.stats.followers"), value: stats.followers, suffix: "" },
+    { label: tx("artist.stats.popularity"), value: stats.popularity, suffix: "%" },
+    { label: tx("artist.stats.yearsActive"), value: stats.years, suffix: "" },
   ]
 
   return (
@@ -349,6 +358,8 @@ function getDeterministicValue(i: number, seed = 0): number {
 
 export default function ArtistPage() {
   const { t } = useLanguage()
+  const cms = useCmsPage("artist")
+  const tx = (key: string) => cms(key, t(key))
   const { overlayOpacity, particleCount, durationMultiplier } = useResponsiveAnimation()
   const isMobile = useIsMobile()
 
@@ -375,7 +386,7 @@ export default function ArtistPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
                 >
-                  {t("artist.taglineRaw")}
+                  {tx("artist.taglineRaw")}
                 </motion.span>
 
                 <h1 className="text-5xl md:text-7xl lg:text-8xl xl:text-[10rem] font-mono font-black text-foreground leading-[0.85] mb-6 md:mb-8 tracking-tight resize-smooth">
@@ -396,7 +407,7 @@ export default function ArtistPage() {
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.5, duration: 0.6 * durationMultiplier }}
                 >
-                  {t("artist.heroBio")}
+                  {tx("artist.heroBio")}
                 </motion.p>
               </motion.div>
 
@@ -408,11 +419,11 @@ export default function ArtistPage() {
               >
                 <RawButton href={`https://open.spotify.com/artist/${SPOTIFY_ARTIST_ID}`}>
                   <Headphones className="w-4 h-4" />
-                  {t("artist.listenSpotify")}
+                  {tx("artist.listenSpotify")}
                 </RawButton>
                 <RawButton variant="secondary" href="https://linktr.ee/113xA">
                   <ExternalLink className="w-4 h-4" />
-                  {t("artist.allPlatforms")}
+                  {tx("artist.allPlatforms")}
                 </RawButton>
               </motion.div>
             </section>
@@ -432,7 +443,7 @@ export default function ArtistPage() {
               >
                 <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                 <span className="text-[8px] md:text-[10px] font-mono text-muted-foreground uppercase tracking-[0.2em] md:tracking-[0.3em]">
-                  {t("artist.nowStreaming")}
+                  {tx("artist.nowStreaming")}
                 </span>
               </motion.div>
               <SpotifyEmbed />
@@ -448,14 +459,14 @@ export default function ArtistPage() {
               >
                 <div>
                   <span className="text-[8px] md:text-[10px] font-mono text-muted-foreground uppercase tracking-[0.2em] md:tracking-[0.3em] block mb-2 md:mb-3">
-                    {t("artist.archive")}
+                    {tx("artist.archive")}
                   </span>
                   <h2 className="text-2xl md:text-3xl lg:text-4xl font-mono font-bold text-primary">
-                    <GlitchText>{t("artist.discography")}</GlitchText>
+                    <GlitchText>{tx("artist.discography")}</GlitchText>
                   </h2>
                 </div>
                 <span className="text-xs font-mono text-muted-foreground hidden md:block">
-                  {discography.length} {t("artist.releases_count")}
+                  {discography.length} {tx("artist.releases_count")}
                 </span>
               </motion.div>
 
@@ -482,13 +493,13 @@ export default function ArtistPage() {
                 >
                   <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-3xl" />
                   <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em] block mb-6">
-                    {t("artist.about")}
+                    {tx("artist.about")}
                   </span>
                   <p className="font-mono text-foreground/80 leading-relaxed mb-4 text-sm">
-                    {t("artist.bio1")}
+                    {tx("artist.bio1")}
                   </p>
                   <p className="font-mono text-muted-foreground leading-relaxed text-sm">
-                    {t("artist.bio2")}
+                    {tx("artist.bio2")}
                   </p>
                 </motion.div>
 
@@ -499,30 +510,30 @@ export default function ArtistPage() {
                   transition={{ duration: 0.6, delay: 0.5 }}
                 >
                   <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em] block mb-6">
-                    {t("artist.connect")}
+                    {tx("artist.connect")}
                   </span>
                   <div className="space-y-4 font-mono text-sm">
                     <a href="https://linktr.ee/113xA" target="_blank" rel="noopener noreferrer" className="block group">
                       <span className="text-muted-foreground text-xs block mb-1">
-                        {t("artist.linkLabelLinktree")}
+                        {tx("artist.linkLabelLinktree")}
                       </span>
                       <span className="text-foreground/80 group-hover:text-primary transition-colors">linktr.ee/113xA</span>
                     </a>
                     <a href="mailto:music@music.113xa.live" className="block group">
                       <span className="text-muted-foreground text-xs block mb-1">
-                        {t("artist.linkLabelEmail")}
+                        {tx("artist.linkLabelEmail")}
                       </span>
                       <span className="text-foreground/80 group-hover:text-primary transition-colors">music@music.113xa.live</span>
                     </a>
                     <a href="https://soundcloud.com/music113xa" target="_blank" rel="noopener noreferrer" className="block group">
                       <span className="text-muted-foreground text-xs block mb-1">
-                        {t("artist.linkLabelSoundCloud")}
+                        {tx("artist.linkLabelSoundCloud")}
                       </span>
                       <span className="text-foreground/80 group-hover:text-primary transition-colors">soundcloud.com/music113xa</span>
                     </a>
                     <a href="https://instagram.com/music.113xa" target="_blank" rel="noopener noreferrer" className="block group">
                       <span className="text-muted-foreground text-xs block mb-1">
-                        {t("artist.linkLabelInstagram")}
+                        {tx("artist.linkLabelInstagram")}
                       </span>
                       <span className="text-foreground/80 group-hover:text-primary transition-colors">@music.113xa</span>
                     </a>
@@ -542,18 +553,18 @@ export default function ArtistPage() {
               >
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_hsl(var(--primary)/0.1)_0%,_transparent_70%)]" />
                 <h3 className="text-2xl md:text-4xl font-mono font-bold text-primary mb-4 relative z-10">
-                  <GlitchText>{t("artist.stayConnected")}</GlitchText>
+                  <GlitchText>{tx("artist.stayConnected")}</GlitchText>
                 </h3>
                 <p className="font-mono text-muted-foreground mb-8 max-w-md mx-auto text-sm relative z-10">
-                  {t("artist.newsletterDesc")}
+                  {tx("artist.newsletterDesc")}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center items-center relative z-10">
                   <input
                     type="email"
-                    placeholder={t("artist.newsletterPlaceholder")}
+                    placeholder={tx("artist.newsletterPlaceholder")}
                     className="w-full sm:w-64 px-5 py-3 border border-primary/30 bg-card/50 font-mono text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
                   />
-                  <RawButton>{t("artist.subscribe")}</RawButton>
+                  <RawButton>{tx("artist.subscribe")}</RawButton>
                 </div>
               </motion.div>
             </section>

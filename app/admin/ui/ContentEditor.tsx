@@ -3,53 +3,18 @@
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { Save, X, RefreshCw, Copy, AlertCircle, Check } from "lucide-react"
+import { cmsFieldConfigs, type CmsFieldConfig } from "@/lib/cms-fields"
+import type { Category } from "@/lib/database"
 
 interface ContentEditorProps {
-  category: string
+  category: Category
   language: "en" | "fr"
-  content: Record<string, any>
-  onSave: (data: Record<string, any>) => Promise<void>
+  content: Record<string, unknown>
+  onSave: (data: Record<string, unknown>) => Promise<void>
   onSync?: (targetLanguage: "en" | "fr") => Promise<void>
   isSyncing?: boolean
   lastSaved?: string
   unsavedCount?: number
-}
-
-interface FieldConfig {
-  name: string
-  label: string
-  type: "text" | "textarea" | "email"
-  maxLength?: number
-}
-
-const fieldConfigs: Record<string, FieldConfig[]> = {
-  hub: [
-    { name: "heroTagline", label: "Hero Tagline", type: "text", maxLength: 100 },
-    { name: "heroSubtitle", label: "Hero Subtitle", type: "textarea" },
-    { name: "hubSectionTitle", label: "Section Title", type: "text" },
-    { name: "hubSectionBody", label: "Section Body", type: "textarea" },
-    { name: "parcoursCtaLabel", label: "Parcours CTA Label", type: "text" },
-  ],
-  opus: [
-    { name: "title", label: "Page Title", type: "text" },
-    { name: "description", label: "Description", type: "textarea" },
-  ],
-  artist: [
-    { name: "title", label: "Artist Name", type: "text" },
-    { name: "bio", label: "Bio", type: "textarea" },
-  ],
-  studies: [
-    { name: "title", label: "Page Title", type: "text" },
-    { name: "description", label: "Description", type: "textarea" },
-  ],
-  "venture-lab": [
-    { name: "title", label: "Page Title", type: "text" },
-    { name: "description", label: "Description", type: "textarea" },
-  ],
-  parcours: [
-    { name: "title", label: "Page Title", type: "text" },
-    { name: "description", label: "Description", type: "textarea" },
-  ],
 }
 
 export function ContentEditor({
@@ -62,7 +27,7 @@ export function ContentEditor({
   lastSaved,
   unsavedCount = 0,
 }: ContentEditorProps) {
-  const [data, setData] = useState<Record<string, any>>(content)
+  const [data, setData] = useState<Record<string, unknown>>(content)
   const [isLoading, setIsLoading] = useState(false)
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle")
   const [error, setError] = useState<string | null>(null)
@@ -73,7 +38,7 @@ export function ContentEditor({
   }, [content, language])
 
   const handleChange = (field: string, value: string) => {
-    setData((prev) => ({
+    setData((prev: Record<string, unknown>) => ({
       ...prev,
       [field]: value,
     }))
@@ -102,7 +67,7 @@ export function ContentEditor({
     setError(null)
   }
 
-  const fields = fieldConfigs[category] || []
+  const fields: CmsFieldConfig[] = cmsFieldConfigs[category] ?? []
 
   return (
     <motion.div
@@ -167,7 +132,8 @@ export function ContentEditor({
       {/* Form Fields */}
       <div className="space-y-4">
         {fields.map((field) => {
-          const value = data[field.name] || ""
+          const raw = data[field.name]
+          const value = typeof raw === "string" ? raw : ""
 
           return (
             <div key={field.name} className="space-y-2">

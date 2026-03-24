@@ -1,9 +1,9 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+import type { RouteTheme } from "@/lib/route-theme"
 
 type Theme = "dark" | "light"
-type RouteTheme = "hub" | "opus" | "artist" | "studies" | "venturelab"
 
 interface ThemeContextType {
   theme: Theme
