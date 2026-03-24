@@ -9,6 +9,8 @@ import {
   Language,
 } from "@/lib/database"
 
+export const runtime = "nodejs"
+
 /**
  * Content API Handler
  *
@@ -84,23 +86,12 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    // Get specific content
+    // Get specific content (empty object when no row — CMS starts blank)
     const content = getContent(category, language)
-    if (!content) {
-      return NextResponse.json(
-        {
-          error: "Content not found",
-          category,
-          language,
-        },
-        { status: 404 }
-      )
-    }
-
     return NextResponse.json({
       category,
       language,
-      content,
+      content: content ?? {},
     })
   } catch (error) {
     console.error("Content GET error:", error)

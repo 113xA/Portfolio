@@ -3,50 +3,44 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { motion } from "framer-motion"
-import { useTheme } from "@/contexts/theme-context"
 import { useLanguage } from "@/contexts/language-context"
+import {
+  ROUTE_THEMES,
+  getRouteThemeFromPath,
+  type RouteTheme,
+} from "@/lib/route-theme"
 
 // Theme configuration for each section
 const sections = [
   {
     labelKey: "nav.hub",
     href: "/",
-    letter: "P",
-    themeKey: "hub" as const,
-    color: "oklch(0.98 0 0)",
-    glow: "oklch(0.7 0.15 250)",
+    themeKey: "hub" as RouteTheme,
   },
   {
     labelKey: "nav.opus",
     href: "/opus",
-    letter: "O",
-    themeKey: "opus" as const,
-    color: "oklch(0.75 0.18 200)",
-    glow: "oklch(0.75 0.18 200)",
+    themeKey: "opus" as RouteTheme,
   },
   {
     labelKey: "nav.artist",
     href: "/artist",
-    letter: "X",
-    themeKey: "artist" as const,
-    color: "oklch(0.65 0.22 145)",
-    glow: "oklch(0.65 0.22 145)",
+    themeKey: "artist" as RouteTheme,
   },
   {
     labelKey: "nav.studies",
     href: "/studies",
-    letter: "U",
-    themeKey: "studies" as const,
-    color: "oklch(0.75 0.15 65)",
-    glow: "oklch(0.75 0.15 65)",
+    themeKey: "studies" as RouteTheme,
   },
   {
     labelKey: "nav.venturelab",
     href: "/venture-lab",
-    letter: "V",
-    themeKey: "venturelab" as const,
-    color: "oklch(0.7 0.18 35)",
-    glow: "oklch(0.7 0.18 35)",
+    themeKey: "venturelab" as RouteTheme,
+  },
+  {
+    labelKey: "nav.parcours",
+    href: "/parcours",
+    themeKey: "parcours" as RouteTheme,
   },
 ]
 
@@ -71,27 +65,31 @@ function SectionButton({
     >
       <Link href={section.href}>
         <motion.div
-          className="relative flex items-center justify-center rounded-xl cursor-pointer transition-all w-[80px] h-[80px] md:w-[64px] md:h-[64px] lg:w-[56px] lg:h-[56px]"
+          className="relative flex items-center justify-center cursor-pointer transition-all w-[80px] h-[80px] md:w-[64px] md:h-[64px] lg:w-[56px] lg:h-[56px]"
           style={{
-            backgroundColor: section.color,
+            backgroundColor: ROUTE_THEMES[section.themeKey].accent,
+            borderRadius: ROUTE_THEMES[section.themeKey].cardRadius,
+            clipPath: ROUTE_THEMES[section.themeKey].cardClipPath,
           }}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
           animate={{
             boxShadow: isActive
-              ? `0 0 30px ${section.glow}, inset 0 0 20px ${section.glow}`
+              ? `0 0 30px ${ROUTE_THEMES[section.themeKey].glow}, inset 0 0 20px ${ROUTE_THEMES[section.themeKey].glow}`
               : "0 4px 20px rgba(0, 0, 0, 0.2)",
           }}
           transition={{ duration: 0.5, ease: "easeInOut" }}
         >
           {/* Animated border glow for active state */}
           <motion.div
-            className="absolute inset-0 rounded-xl pointer-events-none"
+            className="absolute inset-0 pointer-events-none"
             animate={{
               boxShadow: isActive
-                ? `0 0 30px ${section.glow}, inset 0 0 20px ${section.glow}`
+                ? `0 0 30px ${ROUTE_THEMES[section.themeKey].glow}, inset 0 0 20px ${ROUTE_THEMES[section.themeKey].glow}`
                 : "none",
               opacity: isActive ? 1 : 0,
+              borderRadius: ROUTE_THEMES[section.themeKey].cardRadius,
+              clipPath: ROUTE_THEMES[section.themeKey].cardClipPath,
             }}
             transition={{ duration: 0.5, ease: "easeInOut" }}
           />
@@ -104,13 +102,13 @@ function SectionButton({
             }}
             transition={{ duration: 0.4 }}
           >
-            {section.letter}
+            {ROUTE_THEMES[section.themeKey].logoLetter}
           </motion.span>
 
           {/* Active indicator dot */}
           <motion.div
             className="absolute bottom-2 right-2 w-2 h-2 rounded-full z-20"
-            style={{ backgroundColor: section.color }}
+            style={{ backgroundColor: ROUTE_THEMES[section.themeKey].accent }}
             animate={{
               scale: isActive ? 1.2 : 0.5,
               opacity: isActive ? 1 : 0.3,
@@ -125,7 +123,6 @@ function SectionButton({
 
 export function Footer() {
   const pathname = usePathname()
-  const { routeTheme } = useTheme()
   const { t } = useLanguage()
 
   // Don't render footer on admin pages
@@ -134,7 +131,10 @@ export function Footer() {
   }
 
   // Determine active section
-  const activeSection = sections.find((s) => s.href === pathname) || sections[0]
+  const pathTheme = getRouteThemeFromPath(pathname ?? "/")
+  const activeSection =
+    sections.find((s) => s.themeKey === pathTheme) || sections[0]
+  const activeTheme = ROUTE_THEMES[activeSection.themeKey]
 
   return (
     <motion.footer
@@ -147,7 +147,7 @@ export function Footer() {
       <motion.div
         className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"
         animate={{
-          boxShadow: `0 0 20px ${activeSection.glow}`,
+          boxShadow: `0 0 20px ${activeTheme.glow}`,
         }}
         transition={{ duration: 0.5, ease: "easeInOut" }}
       />
@@ -164,7 +164,7 @@ export function Footer() {
             <SectionButton
               key={section.href}
               section={section}
-              isActive={activeSection.href === section.href}
+              isActive={activeSection.themeKey === section.themeKey}
               index={index}
             />
           ))}
@@ -190,7 +190,7 @@ export function Footer() {
         >
           <motion.span
             className="text-xs tracking-widest uppercase text-muted-foreground"
-            animate={{ color: activeSection.color }}
+            animate={{ color: activeTheme.accent }}
             transition={{ duration: 0.5 }}
           >
             {t(activeSection.labelKey)}

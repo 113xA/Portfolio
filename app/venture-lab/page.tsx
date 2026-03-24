@@ -5,6 +5,7 @@ import { PageTransition } from "@/components/page-transition"
 import { Rocket, Target, Users, Lightbulb, TrendingUp, Zap, ArrowRight, CheckCircle2 } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useLanguage } from "@/contexts/language-context"
+import { useCmsPage } from "@/hooks/useCmsPage"
 
 type MilestoneType = { id: string; phase: string; title: string; body: string; icon: React.ElementType; status: string }
 type LearningType = { title: string; description: string }
@@ -13,6 +14,8 @@ function TimelineMilestone({ milestone, index, isLast }: { milestone: MilestoneT
   const [isHovered, setIsHovered] = useState(false)
   const Icon = milestone.icon
   const { t } = useLanguage()
+  const cms = useCmsPage("venture-lab")
+  const tx = (key: string) => cms(key, t(key))
 
   const statusColors = {
     completed: "bg-primary text-primary-foreground",
@@ -78,7 +81,7 @@ function TimelineMilestone({ milestone, index, isLast }: { milestone: MilestoneT
             transition={{ delay: 0.3 }}
           >
             <Zap className="w-4 h-4" />
-            {t("venturelab.currentlyInProgress")}
+            {tx("venturelab.currentlyInProgress")}
           </motion.div>
         )}
       </motion.div>
@@ -162,47 +165,49 @@ function ParticleField() {
 
 export default function VentureLabPage() {
   const { t } = useLanguage()
+  const cms = useCmsPage("venture-lab")
+  const tx = (key: string) => cms(key, t(key))
 
   const milestones: MilestoneType[] = [
     {
       id: "discovery",
-      phase: t("venturelab.phase1"),
-      title: t("venturelab.phase1Title"),
-      body: t("venturelab.phase1Desc"),
+      phase: tx("venturelab.phase1"),
+      title: tx("venturelab.phase1Title"),
+      body: tx("venturelab.phase1Desc"),
       icon: Lightbulb,
       status: "completed",
     },
     {
       id: "validation",
-      phase: t("venturelab.phase2"),
-      title: t("venturelab.phase2Title"),
-      body: t("venturelab.phase2Desc"),
+      phase: tx("venturelab.phase2"),
+      title: tx("venturelab.phase2Title"),
+      body: tx("venturelab.phase2Desc"),
       icon: Target,
       status: "completed",
     },
     {
       id: "execution",
-      phase: t("venturelab.phase3"),
-      title: t("venturelab.phase3Title"),
-      body: t("venturelab.phase3Desc"),
+      phase: tx("venturelab.phase3"),
+      title: tx("venturelab.phase3Title"),
+      body: tx("venturelab.phase3Desc"),
       icon: Rocket,
       status: "in-progress",
     },
     {
       id: "growth",
-      phase: t("venturelab.phase4"),
-      title: t("venturelab.phase4Title"),
-      body: t("venturelab.phase4Desc"),
+      phase: tx("venturelab.phase4"),
+      title: tx("venturelab.phase4Title"),
+      body: tx("venturelab.phase4Desc"),
       icon: TrendingUp,
       status: "upcoming",
     },
   ]
 
   const learnings: LearningType[] = [
-    { title: t("venturelab.learning1"), description: t("venturelab.learning1Desc") },
-    { title: t("venturelab.learning2"), description: t("venturelab.learning2Desc") },
-    { title: t("venturelab.learning3"), description: t("venturelab.learning3Desc") },
-    { title: t("venturelab.learning4"), description: t("venturelab.learning4Desc") },
+    { title: tx("venturelab.learning1"), description: tx("venturelab.learning1Desc") },
+    { title: tx("venturelab.learning2"), description: tx("venturelab.learning2Desc") },
+    { title: tx("venturelab.learning3"), description: tx("venturelab.learning3Desc") },
+    { title: tx("venturelab.learning4"), description: tx("venturelab.learning4Desc") },
   ]
 
   return (
@@ -226,7 +231,7 @@ export default function VentureLabPage() {
               >
                 <Rocket className="w-5 h-5 text-primary" />
               </motion.div>
-              <p className="text-muted-foreground text-xs md:text-sm tracking-[0.3em] uppercase">{t("venturelab.tagline")}</p>
+              <p className="text-muted-foreground text-xs md:text-sm tracking-[0.3em] uppercase">{tx("venturelab.tagline")}</p>
             </motion.div>
 
             <motion.h1
@@ -235,9 +240,9 @@ export default function VentureLabPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
             >
-              {t("venturelab.hero")}{" "}
-              <span className="italic text-primary">{t("venturelab.heroItalic")}</span>{" "}
-              {t("venturelab.heroSuffix")}
+              {tx("venturelab.hero")}{" "}
+              <span className="italic text-primary">{tx("venturelab.heroItalic")}</span>{" "}
+              {tx("venturelab.heroSuffix")}
             </motion.h1>
 
             <motion.p
@@ -246,7 +251,7 @@ export default function VentureLabPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
             >
-              {t("venturelab.description")}
+              {tx("venturelab.description")}
             </motion.p>
 
             {/* Progress indicator */}
@@ -258,17 +263,17 @@ export default function VentureLabPage() {
             >
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-primary" />
-                <span className="text-sm text-muted-foreground">{milestones.filter(m => m.status === "completed").length} {t("venturelab.completed")}</span>
+                <span className="text-sm text-muted-foreground">{milestones.filter(m => m.status === "completed").length} {tx("venturelab.completed")}</span>
               </div>
               <div className="w-px h-4 bg-border" />
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-primary/50 venture-pulse" />
-                <span className="text-sm text-muted-foreground">{milestones.filter(m => m.status === "in-progress").length} {t("venturelab.inProgress")}</span>
+                <span className="text-sm text-muted-foreground">{milestones.filter(m => m.status === "in-progress").length} {tx("venturelab.inProgress")}</span>
               </div>
               <div className="w-px h-4 bg-border" />
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-muted" />
-                <span className="text-sm text-muted-foreground">{milestones.filter(m => m.status === "upcoming").length} {t("venturelab.upcoming")}</span>
+                <span className="text-sm text-muted-foreground">{milestones.filter(m => m.status === "upcoming").length} {tx("venturelab.upcoming")}</span>
               </div>
             </motion.div>
           </section>
@@ -282,7 +287,7 @@ export default function VentureLabPage() {
               viewport={{ once: true }}
             >
               <Target className="w-6 h-6 text-primary" />
-              {t("venturelab.milestones")}
+              {tx("venturelab.milestones")}
             </motion.h2>
             <div className="space-y-8">
               {milestones.map((milestone, i) => (
@@ -305,7 +310,7 @@ export default function VentureLabPage() {
               viewport={{ once: true }}
             >
               <Users className="w-6 h-6 text-primary" />
-              {t("venturelab.keyLearnings")}
+              {tx("venturelab.keyLearnings")}
             </motion.h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {learnings.map((learning, i) => (

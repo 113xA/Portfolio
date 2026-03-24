@@ -5,6 +5,7 @@ import { PageTransition } from "@/components/page-transition"
 import { BookOpen, GraduationCap, Atom, Code2, Lightbulb, Calculator } from "lucide-react"
 import { useMemo } from "react"
 import { useLanguage } from "@/contexts/language-context"
+import { useCmsPage } from "@/hooks/useCmsPage"
 
 type CourseType = { category: string; icon: React.ElementType; items: string[] }
 type InsightType = { title: string; content: string; icon: React.ElementType }
@@ -113,39 +114,41 @@ function InsightCard({ insight, index }: { insight: InsightType; index: number }
 
 export default function StudiesPage() {
   const { t } = useLanguage()
+  const cms = useCmsPage("studies")
+  const tx = (key: string) => cms(key, t(key))
 
   const courses: CourseType[] = [
     {
-      category: t("studies.mathematics"),
+      category: tx("studies.mathematics"),
       icon: Calculator,
-      items: t("studies.mathematicsItems").split(", "),
+      items: tx("studies.mathematicsItems").split(", "),
     },
     {
-      category: t("studies.physics"),
+      category: tx("studies.physics"),
       icon: Atom,
-      items: t("studies.physicsItems").split(", "),
+      items: tx("studies.physicsItems").split(", "),
     },
     {
-      category: t("studies.cs"),
+      category: tx("studies.cs"),
       icon: Code2,
-      items: t("studies.csItems").split(", "),
+      items: tx("studies.csItems").split(", "),
     },
   ]
 
   const insights: InsightType[] = [
     {
-      title: t("studies.foundationsTitle"),
-      content: t("studies.foundationsDesc"),
+      title: tx("studies.foundationsTitle"),
+      content: tx("studies.foundationsDesc"),
       icon: Atom,
     },
     {
-      title: t("studies.theoryTitle"),
-      content: t("studies.theoryDesc"),
+      title: tx("studies.theoryTitle"),
+      content: tx("studies.theoryDesc"),
       icon: Lightbulb,
     },
     {
-      title: t("studies.researchTitle"),
-      content: t("studies.researchDesc"),
+      title: tx("studies.researchTitle"),
+      content: tx("studies.researchDesc"),
       icon: BookOpen,
     },
   ]
@@ -174,7 +177,7 @@ export default function StudiesPage() {
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                 <GraduationCap className="w-5 h-5 text-primary" />
               </div>
-              <p className="text-muted-foreground text-xs md:text-sm tracking-[0.3em] uppercase">{t("studies.tagline")}</p>
+              <p className="text-muted-foreground text-xs md:text-sm tracking-[0.3em] uppercase">{tx("studies.tagline")}</p>
             </motion.div>
 
             <motion.h1
@@ -183,8 +186,8 @@ export default function StudiesPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
             >
-              {t("studies.hero")}{" "}
-              <span className="italic text-primary">{t("studies.heroItalic")}</span>
+              {tx("studies.hero")}{" "}
+              <span className="italic text-primary">{tx("studies.heroItalic")}</span>
             </motion.h1>
 
             <motion.p
@@ -193,7 +196,7 @@ export default function StudiesPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
             >
-              {t("studies.description")}
+              {tx("studies.description")}
             </motion.p>
           </section>
 
@@ -206,7 +209,7 @@ export default function StudiesPage() {
               viewport={{ once: true }}
             >
               <BookOpen className="w-6 h-6 text-primary" />
-              {t("studies.coreDisciplines")}
+              {tx("studies.coreDisciplines")}
             </motion.h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {courses.map((course, i) => (
@@ -224,7 +227,7 @@ export default function StudiesPage() {
               viewport={{ once: true }}
             >
               <Lightbulb className="w-6 h-6 text-primary" />
-              {t("studies.howItShapes")}
+              {tx("studies.howItShapes")}
             </motion.h2>
             {insights.map((insight, i) => (
               <InsightCard key={i} insight={insight} index={i} />

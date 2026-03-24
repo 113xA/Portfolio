@@ -4,44 +4,15 @@ import { useState, useEffect } from "react"
 import { useParams, useSearchParams } from "next/navigation"
 import { ContentEditor } from "@/app/admin/ui/ContentEditor"
 import { motion } from "framer-motion"
-
-type Category = "hub" | "opus" | "artist" | "studies" | "venture-lab" | "parcours"
+import type { Category } from "@/lib/database"
 
 interface ContentData {
   [key: string]: unknown
-  createdAt?: string
-  updatedAt?: string
-  lastTranslatedAt?: string
 }
 
-const defaultContent: Record<Category, ContentData> = {
-  hub: {
-    heroTagline: "",
-    heroSubtitle: "",
-    hubSectionTitle: "",
-    hubSectionBody: "",
-    parcoursCtaLabel: "",
-  },
-  opus: {
-    title: "",
-    description: "",
-  },
-  artist: {
-    title: "",
-    bio: "",
-  },
-  studies: {
-    title: "",
-    description: "",
-  },
-  "venture-lab": {
-    title: "",
-    description: "",
-  },
-  parcours: {
-    title: "",
-    description: "",
-  },
+function stripMeta(entry: Record<string, unknown>): ContentData {
+  const { createdAt: _c, updatedAt: _u, lastTranslatedAt: _l, ...rest } = entry
+  return rest
 }
 
 export default function CategoryPage() {
@@ -50,7 +21,8 @@ export default function CategoryPage() {
   const category = params.category as Category
   const language = (searchParams.get("lang") || "en") as "en" | "fr"
 
-  const [content, setContent] = useState<ContentData>(defaultContent[category] || {})
+  const [content, setContent] = useState<ContentData>({})
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<string | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isSyncing, setIsSyncing] = useState(false)
@@ -62,7 +34,7 @@ export default function CategoryPage() {
         setError(null)
 
         const response = await fetch(
-          `/api/admin/content?category=${category}&language=${language}`
+          `/api/admin/content?category=${encodeURIComponent(category)}&language=${encodeURIComponent(language)}`
         )
 
         if (!response.ok) {
@@ -70,10 +42,18 @@ export default function CategoryPage() {
         }
 
         const data = await response.json()
-        setContent(data.data || defaultContent[category])
+        const raw = data.content
+        if (raw && typeof raw === "object") {
+          const o = raw as Record<string, unknown>
+          setContent(stripMeta(o))
+          setLastUpdatedAt(typeof o.updatedAt === "string" ? o.updatedAt : undefined)
+        } else {
+          setContent({})
+          setLastUpdatedAt(undefined)
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : "An error occurred")
-        setContent(defaultContent[category])
+        setContent({})
       } finally {
         setIsLoading(false)
       }
@@ -83,31 +63,46 @@ export default function CategoryPage() {
   }, [category, language])
 
   const handleSave = async (data: ContentData) => {
-    const response = await fetch("/api/admin/content", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        category,
-        language,
-        data,
-      }),
-    })
+    const payload: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(data)) {
+      if (k === "createdAt" || k === "updatedAt" || k === "lastTranslatedAt") continue
+      payload[k] = v
+    }
+
+    const response = await fetch(
+      `/api/admin/content?category=${encodeURIComponent(category)}&language=${encodeURIComponent(language)}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }
+    )
 
     if (!response.ok) {
       throw new Error("Failed to save content")
     }
 
     const result = await response.json()
-    setContent(result.data)
+    const saved = result.content
+    if (saved && typeof saved === "object") {
+      const o = saved as Record<string, unknown>
+      setContent(stripMeta(o))
+      setLastUpdatedAt(typeof o.updatedAt === "string" ? o.updatedAt : undefined)
+    }
   }
 
   const handleSync = async (targetLanguage: "en" | "fr") => {
     try {
       setIsSyncing(true)
 
-      // Get current content to translate
       const textToTranslate = Object.entries(content)
-        .filter(([key]) => !key.startsWith("_") && key !== "createdAt" && key !== "updatedAt" && key !== "lastTranslatedAt")
+        .filter(
+          ([key]) =>
+            !key.startsWith("_") &&
+            key !== "createdAt" &&
+            key !== "updatedAt" &&
+            key !== "lastTranslatedAt"
+        )
         .map(([, value]) => (typeof value === "string" ? value : ""))
         .filter(Boolean)
         .join(" | ")
@@ -116,7 +111,6 @@ export default function CategoryPage() {
         throw new Error("No content to translate")
       }
 
-      // Call translation API
       const translateResponse = await fetch("/api/admin/translate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -132,9 +126,8 @@ export default function CategoryPage() {
         throw new Error("Translation failed")
       }
 
-      const translations = await translateResponse.json()
+      await translateResponse.json()
 
-      // For now, show notification that manual review is needed
       alert(
         `Translation generated. Please review and save manually.\n\nNote: Feature for auto-applying translations will be added soon.`
       )
@@ -185,7 +178,7 @@ export default function CategoryPage() {
       onSave={handleSave}
       onSync={handleSync}
       isSyncing={isSyncing}
-      lastSaved={content.updatedAt}
+      lastSaved={lastUpdatedAt}
     />
   )
 }

@@ -3,6 +3,7 @@
 import { motion } from "framer-motion"
 import { PageTransition } from "@/components/page-transition"
 import { useLanguage } from "@/contexts/language-context"
+import { useCmsPage } from "@/hooks/useCmsPage"
 import {
   Briefcase,
   GraduationCap,
@@ -242,6 +243,8 @@ function ExperienceCard({ item, index }: { item: typeof experience.en[0]; index:
 function EducationCard({ item, index }: { item: typeof education.en[0]; index: number }) {
   const Icon = item.icon
   const { t } = useLanguage()
+  const cms = useCmsPage("parcours")
+  const tx = (key: string) => cms(key, t(key))
 
   return (
     <motion.div
@@ -271,7 +274,7 @@ function EducationCard({ item, index }: { item: typeof education.en[0]; index: n
           </p>
           {item.activities && (
             <p className="text-xs text-muted-foreground mb-3">
-              <span className="font-medium">{t("parcours.activities")}:</span> {item.activities}
+              <span className="font-medium">{tx("parcours.activities")}:</span> {item.activities}
             </p>
           )}
           <div className="flex flex-wrap gap-2">
@@ -292,48 +295,30 @@ function EducationCard({ item, index }: { item: typeof education.en[0]; index: n
 
 export default function ParcoursPage() {
   const { language, t } = useLanguage()
+  const cms = useCmsPage("parcours")
+  const tx = (key: string) => cms(key, t(key))
   const currentExperience = experience[language]
   const currentEducation = education[language]
 
-  const aboutText = language === "en"
-    ? "Why choose between freelance agility and agency excellence? At Opus, we break this compromise. As a Civil Engineer and co-founder, my mission is to transform technical complexity into fluid, robust, and aesthetic web solutions."
-    : "Pourquoi choisir entre l'agilité d'un freelance et l'excellence d'une agence ? Chez Opus, nous brisons ce compromis. En tant qu'Ingénieur Civil et co-fondateur, ma mission est de transformer la complexité technique en solutions web fluides, robustes et esthétiques."
+  const aboutText = tx("parcours.aboutText")
 
-  const valueProps = language === "en"
-    ? [
-        {
-          icon: Cpu,
-          title: "AI-Augmented Efficiency",
-          description: "We automate repetitive development tasks to focus on what matters: your solution's architecture and user experience.",
-        },
-        {
-          icon: Code2,
-          title: "Engineering Rigor",
-          description: "I approach every line of code with an analytical and structural mindset. No quick fixes, but systems designed to last and scale.",
-        },
-        {
-          icon: Sparkles,
-          title: "Technical & Creative Execution",
-          description: "Producing audio (113xA) in parallel, I see code as composition. Technical precision means nothing without a clear message or emotion.",
-        },
-      ]
-    : [
-        {
-          icon: Cpu,
-          title: "Efficacité Augmentée par l'IA",
-          description: "Nous automatisons les tâches répétitives du développement pour nous concentrer sur l'essentiel : l'architecture de votre solution et l'expérience utilisateur.",
-        },
-        {
-          icon: Code2,
-          title: "Rigueur d'Ingénieur",
-          description: "J'aborde chaque ligne de code avec une approche analytique et structurelle. Pas de quick fixes, mais des systèmes conçus pour durer et passer à l'échelle.",
-        },
-        {
-          icon: Sparkles,
-          title: "Exécution Technique & Créative",
-          description: "Produisant de l'audio (113xA) en parallèle, je vois le code comme une composition. La précision technique n'est rien sans un message ou une émotion claire.",
-        },
-      ]
+  const valueProps = [
+    {
+      icon: Cpu,
+      title: tx("parcours.aiEfficiency"),
+      description: tx("parcours.aiEfficiencyDesc"),
+    },
+    {
+      icon: Code2,
+      title: tx("parcours.engineeringRigor"),
+      description: tx("parcours.engineeringRigorDesc"),
+    },
+    {
+      icon: Sparkles,
+      title: tx("parcours.technicalCreative"),
+      description: tx("parcours.technicalCreativeDesc"),
+    },
+  ]
 
   return (
     <PageTransition>
@@ -347,7 +332,7 @@ export default function ParcoursPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
-              {t("parcours.tagline")}
+              {tx("parcours.tagline")}
             </motion.p>
             <motion.h1
               className="text-4xl md:text-6xl lg:text-7xl font-light text-foreground mb-6"
@@ -355,7 +340,7 @@ export default function ParcoursPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
             >
-              {t("parcours.hero")}
+              {tx("parcours.hero")}
             </motion.h1>
             <motion.p
               className="text-muted-foreground text-lg md:text-xl max-w-2xl"
@@ -363,7 +348,7 @@ export default function ParcoursPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
             >
-              {t("parcours.description")}
+              {tx("parcours.description")}
             </motion.p>
           </section>
 
@@ -376,11 +361,11 @@ export default function ParcoursPage() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <h2 className="text-2xl font-medium text-foreground mb-4">{t("parcours.about")}</h2>
+              <h2 className="text-2xl font-medium text-foreground mb-4">{tx("parcours.about")}</h2>
               <p className="text-muted-foreground text-lg leading-relaxed mb-8">
                 {aboutText}
               </p>
-              <h3 className="text-lg font-medium text-foreground mb-6">{t("parcours.whatIBring")}</h3>
+              <h3 className="text-lg font-medium text-foreground mb-6">{tx("parcours.whatIBring")}</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {valueProps.map((prop, i) => {
                   const Icon = prop.icon
@@ -414,7 +399,7 @@ export default function ParcoursPage() {
               viewport={{ once: true }}
             >
               <Briefcase className="w-6 h-6 text-primary" />
-              {t("parcours.experience")}
+              {tx("parcours.experience")}
             </motion.h2>
             <div className="space-y-6">
               {currentExperience.map((item, i) => (
@@ -432,7 +417,7 @@ export default function ParcoursPage() {
               viewport={{ once: true }}
             >
               <GraduationCap className="w-6 h-6 text-primary" />
-              {t("parcours.education")}
+              {tx("parcours.education")}
             </motion.h2>
             <div className="space-y-6">
               {currentEducation.map((item, i) => (
@@ -450,7 +435,7 @@ export default function ParcoursPage() {
               viewport={{ once: true }}
             >
               <Code2 className="w-6 h-6 text-primary" />
-              {t("parcours.skills")}
+              {tx("parcours.skills")}
             </motion.h2>
             <motion.div
               className="flex flex-wrap gap-3"

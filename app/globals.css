@@ -158,6 +158,34 @@
   --theme-accent: oklch(0.7 0.18 35);
 }
 
+/* Theme: Parcours - Distinct violet rounded-square */
+:root[data-theme="parcours"] {
+  --background: oklch(0.07 0.02 315);
+  --foreground: oklch(0.95 0.02 315);
+  --card: oklch(0.11 0.025 315);
+  --card-foreground: oklch(0.95 0.02 315);
+  --popover: oklch(0.11 0.025 315);
+  --popover-foreground: oklch(0.95 0.02 315);
+  --primary: oklch(0.72 0.12 315);
+  --primary-foreground: oklch(0.07 0.02 315);
+  --secondary: oklch(0.15 0.03 315);
+  --secondary-foreground: oklch(0.95 0.02 315);
+  --muted: oklch(0.2 0.03 315);
+  --muted-foreground: oklch(0.58 0.06 315);
+  --accent: oklch(0.72 0.12 315);
+  --accent-foreground: oklch(0.07 0.02 315);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.25 0.05 315);
+  --input: oklch(0.15 0.03 315);
+  --ring: oklch(0.72 0.12 315);
+  --radius: 0.9rem;
+
+  --theme-font: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --theme-radius: 0.9rem;
+  --theme-accent: oklch(0.72 0.12 315);
+}
+
 /* Light mode overrides */
 .light[data-theme="hub"],
 .light:root {
@@ -233,6 +261,21 @@
   --muted-foreground: oklch(0.45 0.05 35);
   --border: oklch(0.85 0.04 35);
   --input: oklch(0.95 0.015 35);
+}
+
+.light[data-theme="parcours"] {
+  --background: oklch(0.98 0.01 315);
+  --foreground: oklch(0.14 0.03 315);
+  --card: oklch(0.95 0.015 315);
+  --card-foreground: oklch(0.14 0.03 315);
+  --primary: oklch(0.58 0.12 315);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.92 0.02 315);
+  --secondary-foreground: oklch(0.14 0.03 315);
+  --muted: oklch(0.88 0.02 315);
+  --muted-foreground: oklch(0.45 0.06 315);
+  --border: oklch(0.85 0.04 315);
+  --input: oklch(0.95 0.015 315);
 }
 
 @theme inline {
@@ -335,6 +378,19 @@
   line-height: clamp(3.5rem, 11vw, 5rem);
 }
 
+/* Hub kinetic title: low min so “VERRECHIA” fits narrow phones (fluid-6xl min is too large) */
+.text-fluid-kinetic {
+  font-size: clamp(1.5rem, 7.2vw, 3.25rem);
+  line-height: 1.05;
+}
+
+@media (min-width: 480px) {
+  .text-fluid-kinetic {
+    font-size: clamp(1.75rem, 8vw, 4rem);
+    line-height: 1.08;
+  }
+}
+
 .text-fluid-6xl {
   font-size: clamp(3.75rem, 12vw, 5.5rem);
   line-height: clamp(4.25rem, 13vw, 6rem);
@@ -363,6 +419,41 @@
 
 .gap-fluid {
   gap: clamp(1rem, 4vw, 2rem);
+}
+
+/* Site “animations off” toggle (see AnimationsProvider) */
+html[data-animate="off"] *,
+html[data-animate="off"] *::before,
+html[data-animate="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+html[data-animate="off"] {
+  scroll-behavior: auto;
+}
+
+html[data-animate="off"] .glitch-text::before,
+html[data-animate="off"] .glitch-text::after {
+  animation: none !important;
+  display: none;
+}
+
+html[data-animate="off"] .liquid-button {
+  animation: none !important;
+}
+
+html[data-animate="off"] .page-hover:hover {
+  animation: none !important;
+}
+
+html[data-animate="off"] .cd-stack {
+  transition: none !important;
+}
+
+html[data-animate="off"] .cd-stack:hover {
+  transform: none !important;
 }
 
 /* Prefers reduced motion - disable all animations */

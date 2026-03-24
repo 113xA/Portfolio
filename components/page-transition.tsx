@@ -2,8 +2,9 @@
 
 import { motion, AnimatePresence } from "framer-motion"
 import { usePathname } from "next/navigation"
-import { useEffect, type ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { useTheme } from "@/contexts/theme-context"
+import { getRouteThemeFromPath } from "@/lib/route-theme"
 
 const pageVariants = {
   initial: {
@@ -31,21 +32,17 @@ const pageVariants = {
   },
 }
 
-const routeThemeMap: Record<string, "hub" | "opus" | "artist" | "studies" | "venturelab"> = {
-  "/": "hub",
-  "/opus": "opus",
-  "/artist": "artist",
-  "/studies": "studies",
-  "/venture-lab": "venturelab",
-  "/parcours": "studies",
-}
-
 export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const { setRouteTheme } = useTheme()
+  const isFirstMount = useRef(true)
 
   useEffect(() => {
-    const theme = routeThemeMap[pathname] || "hub"
+    isFirstMount.current = false
+  }, [])
+
+  useEffect(() => {
+    const theme = getRouteThemeFromPath(pathname)
     setRouteTheme(theme)
   }, [pathname, setRouteTheme])
 
@@ -53,7 +50,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
     <AnimatePresence mode="sync">
       <motion.div
         key={pathname}
-        initial="initial"
+        initial={isFirstMount.current ? false : "initial"}
         animate="enter"
         exit="exit"
         variants={pageVariants}
