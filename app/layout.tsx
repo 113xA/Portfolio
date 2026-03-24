@@ -179,6 +179,7 @@ export default function RootLayout({
             </AnimationsProvider>
           </LanguageProvider>
         </ThemeProvider>
+        {/* Vercel Web Analytics — https://vercel.com/docs/analytics/quickstart */}
         <Analytics />
         <script
           suppressHydrationWarning
