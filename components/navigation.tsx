@@ -22,7 +22,7 @@ import { ROUTE_THEMES, type RouteTheme } from "@/lib/route-theme"
 
 const navItems = [
   { href: "/", labelKey: "nav.hub", icon: Home, theme: "hub" as RouteTheme },
-  { href: "/opus", labelKey: "nav.opus", icon: Briefcase, theme: "opus" as RouteTheme },
+  { href: "/frog-tech", labelKey: "nav.opus", icon: Briefcase, theme: "opus" as RouteTheme },
   { href: "/artist", labelKey: "nav.artist", icon: Music, theme: "artist" as RouteTheme },
   { href: "/studies", labelKey: "nav.studies", icon: GraduationCap, theme: "studies" as RouteTheme },
   { href: "/venture-lab", labelKey: "nav.venturelab", icon: Rocket, theme: "venturelab" as RouteTheme },
@@ -42,7 +42,7 @@ export function Navigation() {
     routeTheme === "opus"
       ? t("nav.brandOpusStudio")
       : routeTheme === "artist"
-        ? "113xA"
+        ? "Axiom"
         : routeTheme === "studies"
           ? t("nav.studies")
           : routeTheme === "venturelab"
@@ -67,20 +67,30 @@ export function Navigation() {
               whileTap={{ scale: 0.95 }}
               className="flex min-w-0 max-w-[100%] items-center gap-2"
             >
-              <div className="relative h-8 w-8">
-                <motion.div
-                  className="absolute inset-0 rounded-lg bg-foreground"
-                  animate={{
-                    borderRadius: currentTheme.logoRadius,
-                  }}
-                  style={{
-                    clipPath: currentTheme.logoClipPath,
-                  }}
-                  transition={{ duration: 0.5 }}
-                />
-                <span className="absolute inset-0 flex items-center justify-center text-background font-bold text-sm">
-                  {currentTheme.logoLetter}
-                </span>
+              <div className="relative h-8 w-8 overflow-hidden">
+                {routeTheme === "artist" ? (
+                  <img
+                    src="/axiom-mark.png"
+                    alt=""
+                    className="h-8 w-8 object-contain"
+                  />
+                ) : (
+                  <>
+                    <motion.div
+                      className="absolute inset-0 rounded-lg bg-foreground"
+                      animate={{
+                        borderRadius: currentTheme.logoRadius,
+                      }}
+                      style={{
+                        clipPath: currentTheme.logoClipPath,
+                      }}
+                      transition={{ duration: 0.5 }}
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center text-background font-bold text-sm">
+                      {currentTheme.logoLetter}
+                    </span>
+                  </>
+                )}
               </div>
               <AnimatePresence mode="wait">
                 <motion.span

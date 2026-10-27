@@ -25,7 +25,7 @@ export const cmsFieldConfigs: Record<Category, CmsFieldConfig[]> = {
     field("hub.explore", "Card “Explore” label", "text"),
     field("hub.heroTagline", "Hero tagline", "text"),
     field("hub.heroSubtitle", "Hero subtitle", "textarea"),
-    field("hub.cardSubtitle.opus", "Card subtitle — Opus", "textarea"),
+    field("hub.cardSubtitle.opus", "Card subtitle — Frog Tech", "textarea"),
     field("hub.cardSubtitle.artist", "Card subtitle — Artist", "textarea"),
     field("hub.cardSubtitle.studies", "Card subtitle — Studies", "textarea"),
     field("hub.cardSubtitle.venturelab", "Card subtitle — Venture Lab", "textarea"),

@@ -5,37 +5,41 @@ import { AdminLogin } from "./ui/AdminLogin"
 import { useRouter } from "next/navigation"
 
 export default function AdminPage() {
-  const [isAuthed, setIsAuthed] = useState(false)
   const [ready, setReady] = useState(false)
+  const [showLogin, setShowLogin] = useState(true)
   const router = useRouter()
 
   useEffect(() => {
-    if (typeof document === "undefined") return
-    const cookieHeader = document.cookie || ""
-    const cookiesArray = cookieHeader
-      .split(";")
-      .map((c) => c.trim())
-      .filter(Boolean)
-
-    const adminCookie = cookiesArray.find((c) => c.startsWith("admin_auth="))
-    const token = adminCookie ? adminCookie.split("=", 2)[1] : undefined
-
-    const authed = token === "1"
-    setIsAuthed(authed)
-    setReady(true)
-
-    // Redirect to dashboard if authenticated
-    if (authed) {
-      router.push("/admin/dashboard")
-      return
+    let cancelled = false
+    fetch("/api/admin/session", { credentials: "same-origin" })
+      .then((r) => r.json())
+      .then((data: { authenticated?: boolean }) => {
+        if (cancelled) return
+        if (data.authenticated) {
+          router.replace("/admin/dashboard")
+          setShowLogin(false)
+        } else {
+          setShowLogin(true)
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setShowLogin(true)
+      })
+      .finally(() => {
+        if (!cancelled) setReady(true)
+      })
+    return () => {
+      cancelled = true
     }
   }, [router])
 
   if (!ready) {
-    return null
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      </div>
+    )
   }
 
-  return isAuthed ? null : <AdminLogin />
+  return showLogin ? <AdminLogin /> : null
 }
-
-

@@ -1,20 +1,20 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Venture Lab & building OPUS",
+  title: "Venture Lab — entrepreneurial parcours",
   description:
-    "Entrepreneurial journey through Venture Lab: validating OPUS as an AI-driven web studio, from customer discovery to execution and growth.",
+    "Entrepreneurial journey through Venture Lab: customer discovery, execution, and the path toward contributing at Frog Tech.",
   alternates: { canonical: "/venture-lab" },
   openGraph: {
-    title: "Venture Lab & building OPUS",
+    title: "Venture Lab — entrepreneurial parcours",
     description:
-      "Structured startup track turning OPUS from an idea into a serious studio — milestones, learnings, and vision.",
+      "Structured startup track — milestones, learnings, and the next chapter at Frog Tech.",
     url: "/venture-lab",
   },
   twitter: {
-    title: "Venture Lab & building OPUS",
+    title: "Venture Lab — entrepreneurial parcours",
     description:
-      "Structured startup track turning OPUS from an idea into a serious studio — milestones, learnings, and vision.",
+      "Structured startup track — milestones, learnings, and the next chapter at Frog Tech.",
   },
 }
 

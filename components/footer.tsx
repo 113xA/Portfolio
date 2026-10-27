@@ -19,7 +19,7 @@ const sections = [
   },
   {
     labelKey: "nav.opus",
-    href: "/opus",
+    href: "/frog-tech",
     themeKey: "opus" as RouteTheme,
   },
   {

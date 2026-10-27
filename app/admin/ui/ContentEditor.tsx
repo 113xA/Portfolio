@@ -1,8 +1,8 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { motion } from "framer-motion"
-import { Save, X, RefreshCw, Copy, AlertCircle, Check } from "lucide-react"
+import { Save, X, RefreshCw, AlertCircle, Check } from "lucide-react"
 import { cmsFieldConfigs, type CmsFieldConfig } from "@/lib/cms-fields"
 import type { Category } from "@/lib/database"
 
@@ -14,7 +14,6 @@ interface ContentEditorProps {
   onSync?: (targetLanguage: "en" | "fr") => Promise<void>
   isSyncing?: boolean
   lastSaved?: string
-  unsavedCount?: number
 }
 
 export function ContentEditor({
@@ -25,17 +24,39 @@ export function ContentEditor({
   onSync,
   isSyncing,
   lastSaved,
-  unsavedCount = 0,
 }: ContentEditorProps) {
   const [data, setData] = useState<Record<string, unknown>>(content)
   const [isLoading, setIsLoading] = useState(false)
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle")
   const [error, setError] = useState<string | null>(null)
 
+  const fields: CmsFieldConfig[] = cmsFieldConfigs[category] ?? []
+
+  const dirtyCount = useMemo(() => {
+    let n = 0
+    for (const f of fields) {
+      const a = typeof data[f.name] === "string" ? data[f.name] : ""
+      const b = typeof content[f.name] === "string" ? content[f.name] : ""
+      if (String(a) !== String(b)) n++
+    }
+    return n
+  }, [data, content, fields])
+
   useEffect(() => {
     setData(content)
     setStatus("idle")
   }, [content, language])
+
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (dirtyCount > 0) {
+        e.preventDefault()
+        e.returnValue = ""
+      }
+    }
+    window.addEventListener("beforeunload", onBeforeUnload)
+    return () => window.removeEventListener("beforeunload", onBeforeUnload)
+  }, [dirtyCount])
 
   const handleChange = (field: string, value: string) => {
     setData((prev: Record<string, unknown>) => ({
@@ -67,15 +88,12 @@ export function ContentEditor({
     setError(null)
   }
 
-  const fields: CmsFieldConfig[] = cmsFieldConfigs[category] ?? []
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="space-y-6"
     >
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground capitalize">
@@ -88,7 +106,6 @@ export function ContentEditor({
           )}
         </div>
 
-        {/* Status Indicator */}
         <div className="flex items-center gap-2">
           {status === "saved" && (
             <motion.div
@@ -100,9 +117,9 @@ export function ContentEditor({
               Saved
             </motion.div>
           )}
-          {unsavedCount > 0 && status !== "saved" && (
+          {dirtyCount > 0 && status !== "saved" && (
             <div className="flex items-center gap-1 bg-amber-500/10 text-amber-600 px-3 py-1 rounded-lg text-xs">
-              {unsavedCount} unsaved
+              {dirtyCount} unsaved
             </div>
           )}
           {status === "saving" && (
@@ -117,7 +134,6 @@ export function ContentEditor({
         </div>
       </div>
 
-      {/* Error Alert */}
       {error && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -129,7 +145,6 @@ export function ContentEditor({
         </motion.div>
       )}
 
-      {/* Form Fields */}
       <div className="space-y-4">
         {fields.map((field) => {
           const raw = data[field.name]
@@ -168,11 +183,11 @@ export function ContentEditor({
         })}
       </div>
 
-      {/* Actions */}
       <div className="flex gap-3 flex-wrap">
         <button
+          type="button"
           onClick={handleSave}
-          disabled={isLoading || status === "saved"}
+          disabled={isLoading || dirtyCount === 0}
           className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors"
         >
           <Save className="w-4 h-4" />
@@ -180,9 +195,10 @@ export function ContentEditor({
         </button>
 
         <button
+          type="button"
           onClick={handleReset}
-          disabled={isLoading}
-          className="flex items-center gap-2 px-4 py-2 border border-border/50 text-foreground rounded-lg hover:bg-foreground/5 transition-colors"
+          disabled={isLoading || dirtyCount === 0}
+          className="flex items-center gap-2 px-4 py-2 border border-border/50 text-foreground rounded-lg hover:bg-foreground/5 transition-colors disabled:opacity-50"
         >
           <X className="w-4 h-4" />
           Reset
@@ -190,6 +206,7 @@ export function ContentEditor({
 
         {onSync && (
           <button
+            type="button"
             onClick={() => onSync(language === "en" ? "fr" : "en")}
             disabled={isSyncing || isLoading}
             className="flex items-center gap-2 px-4 py-2 border border-border/50 text-foreground rounded-lg hover:bg-foreground/5 transition-colors"
