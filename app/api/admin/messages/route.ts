@@ -6,10 +6,13 @@ import {
   deleteMessage,
   unreadCount,
 } from "@/lib/messages-store"
+import { requireAdmin } from "@/lib/admin-api-guard"
 
 export const runtime = "nodejs"
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     const messages = listMessages(500)
     return NextResponse.json({ messages, unreadCount: unreadCount() })
@@ -20,6 +23,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: NextRequest) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     const body = await request.json()
     if (body?.markAllRead === true) {
@@ -40,6 +45,8 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     const id = request.nextUrl.searchParams.get("id")
     if (!id) {

@@ -39,7 +39,7 @@ export const ROUTE_THEMES: Record<RouteTheme, RouteThemeVisual> = {
     logoRadius: "10px",
     logoClipPath:
       "polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0% 50%)",
-    logoLetter: "O",
+    logoLetter: "F",
   },
   artist: {
     accent: "oklch(0.65 0.22 145)",
@@ -47,7 +47,7 @@ export const ROUTE_THEMES: Record<RouteTheme, RouteThemeVisual> = {
     selectorRadius: 0,
     cardRadius: "0",
     logoRadius: "0px",
-    logoLetter: "X",
+    logoLetter: "Λ",
   },
   studies: {
     accent: "oklch(0.75 0.15 65)",
@@ -80,6 +80,7 @@ export const ROUTE_THEMES: Record<RouteTheme, RouteThemeVisual> = {
 
 export const ROUTE_THEME_BY_PATH: Record<string, RouteTheme> = {
   "/": "hub",
+  "/frog-tech": "opus",
   "/opus": "opus",
   "/artist": "artist",
   "/studies": "studies",

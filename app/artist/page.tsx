@@ -389,9 +389,14 @@ export default function ArtistPage() {
                   {tx("artist.taglineRaw")}
                 </motion.span>
 
-                <h1 className="text-5xl md:text-7xl lg:text-8xl xl:text-[10rem] font-mono font-black text-foreground leading-[0.85] mb-6 md:mb-8 tracking-tight resize-smooth">
-                  <GlitchText>113xA</GlitchText>
-                </h1>
+                <h1 className="sr-only">{tx("artist.hero")}</h1>
+                <div className="mb-6 md:mb-8 max-w-2xl">
+                  <img
+                    src="/axiom-logo.png"
+                    alt={tx("artist.hero")}
+                    className="w-full h-auto"
+                  />
+                </div>
 
                 <motion.div
                   className="h-px w-20 md:w-24 bg-gradient-to-r from-primary to-transparent mb-6 md:mb-8"

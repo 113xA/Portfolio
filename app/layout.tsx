@@ -29,7 +29,7 @@ const jsonLd = {
       "@id": `${siteUrl}/#person`,
       name: "Verrechia Alexandre",
       url: siteUrl,
-      jobTitle: "Engineering student & co-founder",
+      jobTitle: "Engineering student",
       sameAs: [
         "https://www.linkedin.com/in/verrechia-alexandre/",
         "https://github.com/113xA",
@@ -44,11 +44,10 @@ const jsonLd = {
     {
       "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
-      name: "OPUS",
+      name: "Frog Tech",
       description:
-        "AI-driven web design studio for complex, high-end web applications.",
-      url: `${siteUrl.replace(/\/$/, "")}/opus`,
-      founder: { "@id": `${siteUrl}/#person` },
+        "Liège ASBL helping small organizations adopt practical digital tools.",
+      url: "https://frog-tech.be/",
     },
     {
       "@type": "WebSite",
@@ -56,7 +55,7 @@ const jsonLd = {
       url: siteUrl,
       name: "Verrechia Alexandre — Portfolio",
       description:
-        "Engineering student at ULiège, co-founder of OPUS, and music producer 113xA — portfolio, studio, and projects.",
+        "Engineering student at ULiège, member of Frog Tech, and music producer Axiom — portfolio and projects.",
       publisher: { "@id": `${siteUrl}/#person` },
       inLanguage: ["en", "fr"],
     },
@@ -67,20 +66,19 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default:
-      "Verrechia Alexandre | Engineering student & OPUS co-founder",
+      "Verrechia Alexandre | Engineering student & Frog Tech",
     template: "%s | Verrechia Alexandre",
   },
   description:
-    "Verrechia Alexandre — engineering student at ULiège, co-founder of OPUS (AI-driven web studio), and rawstyle producer 113xA.",
+    "Verrechia Alexandre — engineering student at ULiège, member of Frog Tech, and rawstyle producer Axiom.",
   applicationName: "Verrechia Alexandre Portfolio",
   keywords: [
     "Verrechia Alexandre",
     "Alexandre Verrechia",
     "ULiège",
     "engineering student",
-    "OPUS",
-    "web design studio",
-    "113xA",
+    "Frog Tech",
+    "Axiom",
     "rawstyle",
     "Venture Lab",
     "Belgium",
@@ -93,18 +91,18 @@ export const metadata: Metadata = {
     locale: "en_US",
     alternateLocale: ["fr_BE"],
     title:
-      "Verrechia Alexandre | Engineering student & OPUS co-founder",
+      "Verrechia Alexandre | Engineering student & Frog Tech",
     description:
-      "Portfolio: engineering at ULiège, OPUS web studio, Venture Lab, and 113xA music.",
+      "Portfolio: engineering at ULiège, Frog Tech, Venture Lab, and Axiom music.",
     url: "/",
     siteName: "Verrechia Alexandre",
   },
   twitter: {
     card: "summary_large_image",
     title:
-      "Verrechia Alexandre | Engineering student & OPUS co-founder",
+      "Verrechia Alexandre | Engineering student & Frog Tech",
     description:
-      "Portfolio: engineering at ULiège, OPUS web studio, Venture Lab, and 113xA music.",
+      "Portfolio: engineering at ULiège, Frog Tech, Venture Lab, and Axiom music.",
     site: "@verrechiaalex",
     creator: "@verrechiaalex",
   },

@@ -6,6 +6,10 @@ const dataDir = path.join(process.cwd(), "data")
 const dbPath =
   process.env.PORTFOLIO_DB_PATH || path.join(dataDir, "portfolio.sqlite")
 
+export function getPortfolioDbPath(): string {
+  return dbPath
+}
+
 let dbInstance: Database.Database | null = null
 
 export function getPortfolioDb(): Database.Database {

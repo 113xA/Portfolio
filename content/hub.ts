@@ -9,8 +9,8 @@ export const hubCards: readonly {
   /** `t(titleKey)` when set */
   titleKey?: string
 }[] = [
-  { id: "opus", href: "/opus", displayTitle: "OPUS" },
-  { id: "artist", href: "/artist", displayTitle: "113xA" },
+  { id: "opus", href: "/frog-tech", displayTitle: "Frog Tech" },
+  { id: "artist", href: "/artist", displayTitle: "Axiom" },
   { id: "studies", href: "/studies", titleKey: "hub.cardTitle.studies" },
   { id: "venturelab", href: "/venture-lab", titleKey: "hub.cardTitle.venturelab" },
 ]

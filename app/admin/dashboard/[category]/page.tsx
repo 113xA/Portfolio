@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from "next/navigation"
 import { ContentEditor } from "@/app/admin/ui/ContentEditor"
 import { motion } from "framer-motion"
 import type { Category } from "@/lib/database"
+import { toast } from "sonner"
 
 interface ContentData {
   [key: string]: unknown
@@ -14,6 +15,8 @@ function stripMeta(entry: Record<string, unknown>): ContentData {
   const { createdAt: _c, updatedAt: _u, lastTranslatedAt: _l, ...rest } = entry
   return rest
 }
+
+const META = new Set(["createdAt", "updatedAt", "lastTranslatedAt"])
 
 export default function CategoryPage() {
   const params = useParams()
@@ -34,8 +37,14 @@ export default function CategoryPage() {
         setError(null)
 
         const response = await fetch(
-          `/api/admin/content?category=${encodeURIComponent(category)}&language=${encodeURIComponent(language)}`
+          `/api/admin/content?category=${encodeURIComponent(category)}&language=${encodeURIComponent(language)}`,
+          { credentials: "same-origin" }
         )
+
+        if (response.status === 401) {
+          window.location.href = "/admin"
+          return
+        }
 
         if (!response.ok) {
           throw new Error("Failed to fetch content")
@@ -74,9 +83,15 @@ export default function CategoryPage() {
       {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify(payload),
       }
     )
+
+    if (response.status === 401) {
+      window.location.href = "/admin"
+      throw new Error("Session expired")
+    }
 
     if (!response.ok) {
       throw new Error("Failed to save content")
@@ -95,44 +110,98 @@ export default function CategoryPage() {
     try {
       setIsSyncing(true)
 
-      const textToTranslate = Object.entries(content)
-        .filter(
-          ([key]) =>
-            !key.startsWith("_") &&
-            key !== "createdAt" &&
-            key !== "updatedAt" &&
-            key !== "lastTranslatedAt"
-        )
-        .map(([, value]) => (typeof value === "string" ? value : ""))
-        .filter(Boolean)
-        .join(" | ")
+      const entries = Object.entries(content)
+        .filter(([key]) => !key.startsWith("_") && !META.has(key))
+        .map(([key, value]) => ({
+          key,
+          text: typeof value === "string" ? value : "",
+        }))
+        .filter((e) => e.text.trim().length > 0)
 
-      if (!textToTranslate) {
-        throw new Error("No content to translate")
+      if (entries.length === 0) {
+        toast.error("No text content to translate — fill some fields first.")
+        return
       }
 
       const translateResponse = await fetch("/api/admin/translate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({
-          text: textToTranslate,
+          entries,
           sourceLanguage: language === "en" ? "EN" : "FR",
           targetLanguage: targetLanguage === "en" ? "EN" : "FR",
           context: `Portfolio website content for ${category} section`,
         }),
       })
 
-      if (!translateResponse.ok) {
-        throw new Error("Translation failed")
+      if (translateResponse.status === 401) {
+        window.location.href = "/admin"
+        return
       }
 
-      await translateResponse.json()
+      if (!translateResponse.ok) {
+        const err = await translateResponse.json().catch(() => ({}))
+        throw new Error(
+          typeof err.error === "string" ? err.error : "Translation failed"
+        )
+      }
 
-      alert(
-        `Translation generated. Please review and save manually.\n\nNote: Feature for auto-applying translations will be added soon.`
+      const translated = (await translateResponse.json()) as {
+        results?: { key: string; translated: string }[]
+      }
+      const results = translated.results ?? []
+
+      const payload: Record<string, unknown> = {}
+      for (const { key, translated: t } of results) {
+        payload[key] = t
+      }
+
+      const saveRes = await fetch(
+        `/api/admin/content?category=${encodeURIComponent(category)}&language=${encodeURIComponent(targetLanguage)}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify(payload),
+        }
       )
+
+      if (saveRes.status === 401) {
+        window.location.href = "/admin"
+        return
+      }
+
+      if (!saveRes.ok) {
+        throw new Error("Failed to save translated content")
+      }
+
+      const preview = results
+        .filter((r) => r.translated && r.translated !== content[r.key])
+        .slice(0, 5)
+        .map((r) => `• ${r.key}`)
+        .join("\n")
+
+      toast.success(
+        `Saved ${results.length} field(s) to ${targetLanguage.toUpperCase()}.`,
+        {
+          description:
+            preview || "Open the other language tab to review and edit.",
+          duration: 8000,
+        }
+      )
+
+      if (targetLanguage === language) {
+        const saveJson = await saveRes.json()
+        const saved = saveJson.content
+        if (saved && typeof saved === "object") {
+          const o = saved as Record<string, unknown>
+          setContent(stripMeta(o))
+          setLastUpdatedAt(typeof o.updatedAt === "string" ? o.updatedAt : undefined)
+        }
+      }
     } catch (err) {
-      throw err
+      toast.error(err instanceof Error ? err.message : "Sync failed")
     } finally {
       setIsSyncing(false)
     }

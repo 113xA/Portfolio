@@ -1,17 +1,22 @@
 export const ventureLabContent = {
   tagline: "Venture Lab",
   hero: "Building",
-  heroItalic: "OPUS",
-  heroSuffix: "with Venture Lab",
-  description: "A structured entrepreneurial parcours helping me shape OPUS into a serious studio — from first ideas to real collaborations and long-term vision.",
+  heroItalic: "with mentors",
+  heroSuffix: "at Venture Lab",
+  description:
+    "A structured entrepreneurial parcours: turning an idea into a real project, then taking those skills into Frog Tech — from first interviews to execution.",
   phase1Title: "Discovering Venture Lab",
-  phase1Desc: "Joining the Venture Lab parcours to turn OPUS from an idea into a concrete project, surrounded by mentors and other founders.",
-  phase2Title: "Validating OPUS",
-  phase2Desc: "Testing value propositions with real clients, refining the positioning of OPUS as an AI-driven web design studio for complex applications.",
+  phase1Desc:
+    "Joining the Venture Lab parcours to shape a concrete project, surrounded by mentors and other founders.",
+  phase2Title: "Testing the market",
+  phase2Desc:
+    "Testing value propositions with real users, refining positioning around AI-assisted web work for complex applications.",
   phase3Title: "From Concept to Execution",
-  phase3Desc: "Translating workshops, feedback, and coaching into real deliverables: design systems, web apps, and product experiments built with OPUS.",
-  phase4Title: "Scaling & Growth",
-  phase4Desc: "Expanding OPUS capabilities, building a client portfolio, and establishing sustainable business operations with the skills gained.",
+  phase3Desc:
+    "Translating workshops, feedback, and coaching into real deliverables: design systems, web apps, and product experiments.",
+  phase4Title: "Next chapter",
+  phase4Desc:
+    "Closing the studio chapter and joining Frog Tech — bringing engineering, product, and entrepreneurial skills into a Liège ASBL.",
   learning1: "Customer Discovery",
   learning1Desc: "Understanding user needs through interviews and validation",
   learning2: "Business Model Canvas",

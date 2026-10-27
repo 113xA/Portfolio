@@ -8,6 +8,7 @@ import {
   Category,
   Language,
 } from "@/lib/database"
+import { requireAdmin } from "@/lib/admin-api-guard"
 
 export const runtime = "nodejs"
 
@@ -50,6 +51,8 @@ function isValidLanguage(value: unknown): value is Language {
 }
 
 export async function GET(request: NextRequest) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     const searchParams = request.nextUrl.searchParams
     const category = searchParams.get("category") as Category | null
@@ -106,6 +109,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     const searchParams = request.nextUrl.searchParams
     const category = searchParams.get("category") as Category | null
@@ -172,6 +177,8 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const denied = requireAdmin(request)
+  if (denied) return denied
   try {
     const searchParams = request.nextUrl.searchParams
     const category = searchParams.get("category") as Category | null

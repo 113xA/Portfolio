@@ -1,0 +1,5 @@
+1:"$Sreact.fragment"
+2:"$Sreact.suspense"
+3:I[39756,["/_next/static/chunks/ff1a16fafef87110.js","/_next/static/chunks/d2be314c3ece3fbe.js"],"default"]
+4:I[37457,["/_next/static/chunks/ff1a16fafef87110.js","/_next/static/chunks/d2be314c3ece3fbe.js"],"default"]
+0:{"buildId":"ctXvHMAcl8gxgIC4cL5rj","rsc":["$","$1","c",{"children":[null,["$","$2",null,{"fallback":["$","div",null,{"className":"p-6 text-sm text-muted-foreground","children":"Loading…"}],"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]}]]}],"loading":null,"isPartial":false}

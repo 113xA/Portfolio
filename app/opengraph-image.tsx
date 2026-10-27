@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og"
 
+export const dynamic = "force-static"
+
 export const alt = "Verrechia Alexandre — portfolio"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
@@ -40,7 +42,7 @@ export default function OpenGraphImage() {
             lineHeight: 1.35,
           }}
         >
-          Engineering student · OPUS co-founder · 113xA
+          Engineering student · Frog Tech · Axiom
         </div>
       </div>
     ),

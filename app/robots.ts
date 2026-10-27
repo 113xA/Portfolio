@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next"
 import { getSiteUrl } from "@/lib/site-config"
 
+export const dynamic = "force-static"
+
 export default function robots(): MetadataRoute.Robots {
   const site = getSiteUrl().replace(/\/$/, "")
   let host: string | undefined

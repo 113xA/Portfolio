@@ -1,7 +1,5 @@
 "use client"
 
-export const dynamic = "force-dynamic"
-
 import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
 import { motion } from "framer-motion"
@@ -25,6 +23,17 @@ import {
 } from "lucide-react"
 import { useLanguage } from "@/contexts/language-context"
 import type { Category } from "@/lib/database"
+import { toast } from "sonner"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 interface ContactMessage {
   id: string
@@ -43,8 +52,8 @@ interface DatabaseStats {
 
 const categories: { name: string; href: string; icon: typeof Home; publicPath: string }[] = [
   { name: "Hub", href: "/admin/dashboard/hub", icon: Home, publicPath: "/" },
-  { name: "Opus", href: "/admin/dashboard/opus", icon: Briefcase, publicPath: "/opus" },
-  { name: "Artist (113xA)", href: "/admin/dashboard/artist", icon: Music, publicPath: "/artist" },
+  { name: "Frog Tech", href: "/admin/dashboard/opus", icon: Briefcase, publicPath: "/frog-tech" },
+  { name: "Artist (Axiom)", href: "/admin/dashboard/artist", icon: Music, publicPath: "/artist" },
   { name: "Studies", href: "/admin/dashboard/studies", icon: GraduationCap, publicPath: "/studies" },
   {
     name: "Venture Lab",
@@ -136,10 +145,11 @@ function QuickLinksSection() {
 function MessagesSection({ t }: { t: (key: string) => string }) {
   const [messages, setMessages] = useState<ContactMessage[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
+  const [deleteId, setDeleteId] = useState<string | null>(null)
 
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/messages")
+      const res = await fetch("/api/admin/messages", { credentials: "same-origin" })
       if (!res.ok) return
       const data = await res.json()
       const list = (data.messages ?? []) as ContactMessage[]
@@ -158,24 +168,34 @@ function MessagesSection({ t }: { t: (key: string) => string }) {
     await fetch("/api/admin/messages", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
       body: JSON.stringify({ id, read }),
     })
     await refresh()
   }
 
   const handleDelete = async (id: string) => {
-    await fetch(`/api/admin/messages?id=${encodeURIComponent(id)}`, {
+    const res = await fetch(`/api/admin/messages?id=${encodeURIComponent(id)}`, {
       method: "DELETE",
+      credentials: "same-origin",
     })
-    await refresh()
+    if (res.ok) {
+      toast.success("Message deleted")
+      setDeleteId(null)
+      await refresh()
+    } else {
+      toast.error("Could not delete message")
+    }
   }
 
   const handleMarkAllAsRead = async () => {
     await fetch("/api/admin/messages", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
       body: JSON.stringify({ markAllRead: true }),
     })
+    toast.success("All messages marked as read")
     await refresh()
   }
 
@@ -186,20 +206,28 @@ function MessagesSection({ t }: { t: (key: string) => string }) {
       transition={{ delay: 0.2 }}
       className="border border-border/50 rounded-xl p-6 bg-card/50"
     >
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-6 flex-wrap gap-2">
         <h2 className="text-sm font-semibold text-foreground uppercase tracking-[0.2em]">
           {t("admin.recentMessages")} {unreadCount > 0 && `(${unreadCount})`}
         </h2>
-        {unreadCount > 0 && (
-          <button
-            type="button"
-            onClick={handleMarkAllAsRead}
-            className="text-xs text-primary hover:text-primary/80 font-medium flex items-center gap-1"
+        <div className="flex items-center gap-3">
+          <Link
+            href="/admin/messages"
+            className="text-xs text-muted-foreground hover:text-primary font-medium"
           >
-            <CheckCheck className="w-3 h-3" />
-            Mark all read
-          </button>
-        )}
+            View all
+          </Link>
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={handleMarkAllAsRead}
+              className="text-xs text-primary hover:text-primary/80 font-medium flex items-center gap-1"
+            >
+              <CheckCheck className="w-3 h-3" />
+              Mark all read
+            </button>
+          )}
+        </div>
       </div>
 
       {messages.length === 0 ? (
@@ -254,7 +282,7 @@ function MessagesSection({ t }: { t: (key: string) => string }) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(message.id)}
+                    onClick={() => setDeleteId(message.id)}
                     className="p-1 rounded hover:bg-red-500/10 transition-colors"
                     title="Delete"
                   >
@@ -266,6 +294,35 @@ function MessagesSection({ t }: { t: (key: string) => string }) {
           ))}
         </div>
       )}
+
+      <AlertDialog
+        open={deleteId !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteId(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this message?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 hover:bg-red-700"
+              onClick={(e) => {
+                e.preventDefault()
+                const id = deleteId
+                if (id) void handleDelete(id)
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </motion.section>
   )
 }
@@ -275,7 +332,7 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState<DatabaseStats | null>(null)
 
   useEffect(() => {
-    fetch("/api/admin/stats")
+    fetch("/api/admin/stats", { credentials: "same-origin" })
       .then((r) => r.json())
       .then((data) => {
         if (data.error) return
