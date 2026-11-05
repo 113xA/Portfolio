@@ -93,7 +93,7 @@ export function Header({ ui, name }: { ui: UiContent; name: string }) {
           href={localePath(otherLocale, path)}
           hrefLang={otherLocale}
           lang={otherLocale}
-          aria-label={ui.switchLanguage}
+          title={ui.switchLanguage}
           className="nav-link uppercase"
         >
           {otherLocale}

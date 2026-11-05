@@ -1,3 +1,8 @@
+/** Same text on server and browser, so hydration always matches. */
+export function formatTime(time: number): string {
+  return `${new Date(time).toISOString().slice(0, 16).replace("T", " ")} UTC`
+}
+
 type Result =
   | { ok: true; data: Record<string, unknown>; error: "" }
   | { ok: false; data: Record<string, unknown>; error: string }

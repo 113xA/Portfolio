@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import type { ContactMessageRow } from "@/lib/messages-store"
-import { adminFetch } from "./api"
+import { adminFetch, formatTime } from "./api"
 
 export function MessagesList({ initial }: { initial: ContactMessageRow[] }) {
   const [items, setItems] = useState(initial)
@@ -37,7 +37,7 @@ export function MessagesList({ initial }: { initial: ContactMessageRow[] }) {
               <span className={item.read ? "" : "font-medium"}>
                 {item.name} · <a className="underline" href={`mailto:${encodeURIComponent(item.email)}`}>{item.email}</a>
               </span>
-              <time className="text-xs text-muted-foreground">{new Date(item.timestamp).toLocaleString()}</time>
+              <time className="text-xs text-muted-foreground">{formatTime(item.timestamp)}</time>
             </div>
             <p className="mt-2 whitespace-pre-wrap text-sm">{item.message}</p>
             <div className="mt-3 flex gap-2">
