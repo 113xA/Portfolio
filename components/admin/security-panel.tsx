@@ -1,12 +1,10 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
-import { adminFetch } from "./api"
+import { adminFetch, formatTime as when } from "./api"
 
 type Session = { created_at: number; last_seen_at: number; user_agent: string; ip: string; current: boolean }
 type AuditEntry = { id: number; at: number; action: string; detail: string; ip: string }
-
-const when = (time: number) => new Date(time).toLocaleString()
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

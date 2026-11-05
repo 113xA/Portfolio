@@ -28,8 +28,9 @@ function sectionFor(path: string): string {
 }
 
 /**
- * Serves English without a prefix and French under /fr, so each language has its
- * own indexable address, and gives every response a fresh CSP nonce.
+ * Tells pages their language and section (the /en rewrite itself is in next.config.mjs),
+ * removes a typed /en prefix so each page has one address, and gives every response a
+ * fresh CSP nonce.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -41,7 +42,6 @@ export function proxy(request: NextRequest) {
   }
 
   const isFrench = pathname === "/fr" || pathname.startsWith("/fr/")
-  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/")
   const localeFree = isFrench ? pathname.slice(3) || "/" : pathname
 
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64")
@@ -52,14 +52,7 @@ export function proxy(request: NextRequest) {
   headers.set("x-locale", isFrench ? "fr" : "en")
   headers.set("x-section", sectionFor(localeFree))
 
-  let response: NextResponse
-  if (isAdmin || isFrench) {
-    response = NextResponse.next({ request: { headers } })
-  } else {
-    const url = request.nextUrl.clone()
-    url.pathname = `/en${pathname === "/" ? "" : pathname}`
-    response = NextResponse.rewrite(url, { request: { headers } })
-  }
+  const response = NextResponse.next({ request: { headers } })
   response.headers.set("Content-Security-Policy", csp)
   return response
 }

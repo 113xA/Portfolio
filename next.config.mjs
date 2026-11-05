@@ -8,6 +8,8 @@ const nextConfig = {
   // Self-contained Node server for the VPS (see scripts/build-standalone.mjs).
   output: process.env.DEPLOY_TARGET === "standalone" ? "standalone" : undefined,
   poweredByHeader: false,
+  // Never ship the local database, uploads or backups inside the deploy bundle.
+  outputFileTracingExcludes: { "*": ["data/**"] },
   images: {
     formats: ["image/avif", "image/webp"],
   },
@@ -17,6 +19,18 @@ const nextConfig = {
       ...old("/venture-lab", "/parcours"),
       ...old("/artist", "/axiom"),
     ]
+  },
+  async rewrites() {
+    // English has no prefix: /studies is served by app/[locale] with locale "en".
+    return {
+      beforeFiles: [
+        { source: "/", destination: "/en" },
+        {
+          source: "/:path((?!fr(?:/|$)|en(?:/|$)|admin(?:/|$)|api/|_next/|media/|og/|.*\\.).+)",
+          destination: "/en/:path",
+        },
+      ],
+    }
   },
   async headers() {
     return [

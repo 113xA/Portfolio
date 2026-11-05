@@ -37,7 +37,7 @@ function TextInput({
     <textarea
       aria-label={label}
       className="admin-input"
-      rows={Math.min(10, Math.max(3, Math.ceil(value.length / 70) + 1))}
+      rows={Math.min(12, Math.max(3, value.split("\n").length + 1, Math.ceil(value.length / 70) + 1))}
       value={value}
       onChange={(event) => onChange(event.target.value)}
     />
@@ -111,8 +111,7 @@ function TranslatedText({ field, path, value, issues, onChange }: Props & { fiel
   )
 }
 
-const fromLines = (text: string) => text.split("\n").map((line) => line.trimEnd())
-const cleanLines = (lines: string[]) => lines.filter((line, index) => line !== "" || index === lines.length - 1)
+const fromLines = (text: string) => text.split("\n")
 
 function ListEditor({ field, path, value, issues, onChange }: Props & { field: Extract<Field, { kind: "list" }> }) {
   const items = value as Record<string, unknown>[]
@@ -229,7 +228,7 @@ export function FieldEditor(props: Props) {
         return (
           <div>
             <Heading field={field} />
-            <TextInput label={field.label} multiline value={(value as string[]).join("\n")} onChange={(text) => onChange(cleanLines(fromLines(text)))} />
+            <TextInput label={field.label} multiline value={(value as string[]).join("\n")} onChange={(text) => onChange(fromLines(text))} />
           </div>
         )
       }
@@ -240,11 +239,11 @@ export function FieldEditor(props: Props) {
           <div className="grid gap-3 md:grid-cols-2">
             <div>
               <p className="text-xs text-muted-foreground">English</p>
-              <TextInput label={`${field.label} (English)`} multiline value={current.en.join("\n")} onChange={(text) => onChange({ ...current, en: cleanLines(fromLines(text)) })} />
+              <TextInput label={`${field.label} (English)`} multiline value={current.en.join("\n")} onChange={(text) => onChange({ ...current, en: fromLines(text) })} />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">French</p>
-              <TextInput label={`${field.label} (French)`} multiline value={current.fr.join("\n")} onChange={(text) => onChange({ ...current, fr: cleanLines(fromLines(text)) })} />
+              <TextInput label={`${field.label} (French)`} multiline value={current.fr.join("\n")} onChange={(text) => onChange({ ...current, fr: fromLines(text) })} />
             </div>
           </div>
         </div>

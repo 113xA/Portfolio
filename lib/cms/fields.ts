@@ -21,7 +21,11 @@ function fieldValidator(field: Field): ZodTypeAny {
       return field.translated ? z.object({ en: base, fr: base }) : base
     }
     case "strings": {
-      const base = z.array(z.string().max(500)).max(200)
+      // Blank lines and stray spaces from the one-per-line editor are cleaned up on save.
+      const base = z
+        .array(z.string().max(500))
+        .max(200)
+        .transform((items) => items.map((item) => item.trim()).filter(Boolean))
       return field.translated ? z.object({ en: base, fr: base }) : base
     }
     case "url":

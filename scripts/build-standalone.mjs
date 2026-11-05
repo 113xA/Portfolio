@@ -1,6 +1,6 @@
 /**
  * Production bundle for Node.js: `.next/standalone` plus static assets.
- * After this, upload `.next/standalone/` and run `node server.js` (see repo instructions).
+ * Upload `.next/standalone/` and run `node server.js`. See the README.
  */
 import fs from "fs"
 import { spawnSync } from "child_process"
@@ -45,9 +45,15 @@ function copyTree(src, dest) {
 
 copyTree(staticSrc, staticDest)
 copyTree(publicSrc, publicDest)
+// Command-line tools run on the server: password setup and backups.
+for (const file of ["scripts/set-admin-password.mjs", "scripts/backup.mjs", "lib/db-schema.mjs", "lib/auth/scrypt.mjs"]) {
+  const dest = path.join(root, ".next", "standalone", file)
+  fs.mkdirSync(path.dirname(dest), { recursive: true })
+  fs.copyFileSync(path.join(root, file), dest)
+}
 
 console.log(
-  "\nStandalone bundle ready under .next/standalone/ — run: node server.js (from that folder), or upload the whole folder to your Node host."
+  "\nStandalone bundle ready in .next/standalone/. See the README for deployment."
 )
 
 process.exit(0)

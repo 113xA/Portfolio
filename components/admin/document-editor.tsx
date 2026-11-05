@@ -2,14 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react"
 import type { DocumentDefinition } from "@/content/schema"
-import { adminFetch } from "./api"
+import { adminFetch, formatTime as when } from "./api"
 import { FieldEditor } from "./field-editor"
 
 type Status = { hasDraft: boolean; draftUpdatedAt: number | null; publishedAt: number | null }
 type Version = { id: number; created_at: number }
 type Issue = { path: string; message: string }
-
-const when = (time: number) => new Date(time).toLocaleString()
 
 export function DocumentEditor({
   definition,
