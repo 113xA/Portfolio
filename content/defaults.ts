@@ -56,7 +56,6 @@ export const DEFAULTS: Record<DocumentId, Record<string, unknown>> = {
       "Rawstyle, self-taught and made in Belgium.",
       "Du rawstyle, en autodidacte, depuis la Belgique."
     ),
-    axiomImage: "/axiom-banner.jpg",
     contactTitle: t("Write to me", "M'écrire"),
     contactBody: t(
       "A question, a project or a booking. I read every message myself.",
@@ -84,6 +83,7 @@ export const DEFAULTS: Record<DocumentId, Record<string, unknown>> = {
           "Going from raw data to a model, and checking whether its results hold up.",
           "Passer de données brutes à un modèle, et vérifier que ses résultats tiennent."
         ),
+        figure: "regression",
       },
       {
         title: t("Quantum mechanics", "Mécanique quantique"),
@@ -91,6 +91,7 @@ export const DEFAULTS: Record<DocumentId, Record<string, unknown>> = {
           "The physics of quantum systems and the mathematics used to describe them.",
           "La physique des systèmes quantiques et les mathématiques qui les décrivent."
         ),
+        figure: "packet",
       },
     ],
     foundationsHeading: t("The courses behind them", "Les cours de base"),
@@ -205,6 +206,8 @@ export const DEFAULTS: Record<DocumentId, Record<string, unknown>> = {
           "Développement logiciel dans une ASBL qui aide les petites structures et les organisations étudiantes à utiliser des outils numériques."
         ),
         href: "/frog-tech",
+        startYear: "2026",
+        endYear: "",
       },
       {
         role: t("Entrepreneurship programme", "Parcours entrepreneurial"),
@@ -216,6 +219,8 @@ export const DEFAULTS: Record<DocumentId, Record<string, unknown>> = {
           "Apprentissage des entretiens clients, des modèles économiques et du pitch à l'incubateur VentureLab."
         ),
         href: "",
+        startYear: "2024",
+        endYear: "?",
       },
       {
         role: t("Volunteer", "Bénévole"),
@@ -227,6 +232,8 @@ export const DEFAULTS: Record<DocumentId, Record<string, unknown>> = {
           "Vie étudiante et soutien académique à la Faculté des Sciences Appliquées."
         ),
         href: "",
+        startYear: "2023",
+        endYear: "",
       },
       {
         role: t("Producer and DJ", "Producteur et DJ"),
@@ -238,6 +245,8 @@ export const DEFAULTS: Record<DocumentId, Record<string, unknown>> = {
           "Production rawstyle et sound design sur FL Studio, et sets live."
         ),
         href: "/axiom",
+        startYear: "2020",
+        endYear: "",
       },
     ],
     educationHeading: t("Education", "Formation"),
@@ -250,12 +259,16 @@ export const DEFAULTS: Record<DocumentId, Record<string, unknown>> = {
           "Options in data science and quantum mechanics.",
           "Options science des données et mécanique quantique."
         ),
+        startYear: "2024",
+        endYear: "",
       },
       {
         school: t("Institut Sainte-Marie, Huy", "Institut Sainte-Marie, Huy"),
         degree: t("Secondary school diploma (CESS), mathematical sciences", "CESS, sciences mathématiques"),
         period: t("2018 to 2024", "2018 à 2024"),
         body: t("", ""),
+        startYear: "2018",
+        endYear: "2024",
       },
     ],
     skillsHeading: t("Skills", "Compétences"),
@@ -335,6 +348,62 @@ export const DEFAULTS: Record<DocumentId, Record<string, unknown>> = {
       "For dates and interviews, get in touch.",
       "Pour une date ou une interview, contactez-moi."
     ),
+  },
+  figures: {
+    orbitalCaption: t(
+      "Probability density |ψ₃,₂,₀|² of a hydrogen electron. Each point is drawn from the equation.",
+      "Densité de probabilité |ψ₃,₂,₀|² d'un électron de l'atome d'hydrogène. Chaque point est tiré de l'équation."
+    ),
+    orbitalAlt: t(
+      "A cloud of fine points forming two lobes above and below a central ring: the 3d orbital of hydrogen.",
+      "Un nuage de points fins formant deux lobes au-dessus et en dessous d'un anneau central : l'orbitale 3d de l'hydrogène."
+    ),
+    packetCaption: t(
+      "A Gaussian wave packet in a box: |ψ|² and the real part of ψ, computed from the box's eigenstates. Move across it to change the moment.",
+      "Un paquet d'ondes gaussien dans une boîte : |ψ|² et la partie réelle de ψ, calculés à partir des états propres de la boîte. Déplacez la souris pour changer l'instant."
+    ),
+    packetAlt: t(
+      "A narrow peak in a box, with a faster oscillation drawn around it.",
+      "Un pic étroit dans une boîte, avec une oscillation plus rapide tracée autour."
+    ),
+    regressionCaption: t(
+      "Least-squares fit on 40 synthetic points. Hover to see the residuals.",
+      "Ajustement par moindres carrés sur 40 points synthétiques. Survolez pour voir les résidus."
+    ),
+    regressionAlt: t(
+      "Scattered points rising from left to right, with a straight line fitted through them.",
+      "Des points dispersés qui montent de gauche à droite, avec une droite ajustée qui les traverse."
+    ),
+    networkCaption: t(
+      "Illustrative diagram of a small organization's network, the kind of setup Frog Tech helps with.",
+      "Schéma illustratif du réseau d'une petite structure, le type d'installation que Frog Tech accompagne."
+    ),
+    networkAlt: t(
+      "The internet connects to a router, then a switch, which serves a server, Wi-Fi and workstations.",
+      "Internet relié à un routeur puis à un commutateur, qui dessert un serveur, le Wi-Fi et des postes."
+    ),
+    networkLabels: {
+      en: ["Internet", "Router", "Switch", "Server", "Wi-Fi", "Workstations"],
+      fr: ["Internet", "Routeur", "Commutateur", "Serveur", "Wi-Fi", "Postes"],
+    },
+    timelineCaption: t(
+      "Everything below, on one axis. A dashed bar has no end date set.",
+      "Tout ce qui suit, sur un même axe. Une barre en pointillé n'a pas de date de fin renseignée."
+    ),
+    timelineAlt: t(
+      "Horizontal bars by year for each experience and school listed below.",
+      "Des barres horizontales par année pour chaque expérience et formation listée ci-dessous."
+    ),
+    kickCaption: t(
+      "A rawstyle-type kick, synthesized for this page: a falling frequency sweep, then clipping. Move across it to read the frequency. Not taken from a track.",
+      "Un kick de type rawstyle, synthétisé pour cette page : un balayage de fréquence descendant, puis un écrêtage. Déplacez la souris pour lire la fréquence. Il ne provient pas d'un morceau."
+    ),
+    kickAlt: t(
+      "A waveform with tight, squared-off cycles that widen and shrink over time.",
+      "Une forme d'onde aux cycles serrés et écrêtés, qui s'élargissent et diminuent avec le temps."
+    ),
+    zeroCaption: t("Amplitude at this address: zero.", "Amplitude à cette adresse : zéro."),
+    zeroAlt: t("A flat line.", "Une ligne plate."),
   },
   settings: {
     fullName: "Alexandre Verrechia",

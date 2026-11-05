@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "admin:set-password": "node scripts/set-admin-password.mjs",
-    "backup": "node scripts/backup.mjs"
+    "backup": "node scripts/backup.mjs",
+    "figures": "node scripts/generate-figures.mjs"
   },
   "dependencies": {
     "better-sqlite3": "^12.8.0",

@@ -9,7 +9,6 @@ export type HomeContent = Seo & {
   engineeringBody: string
   axiomTitle: string
   axiomBody: string
-  axiomImage: string
   contactTitle: string
   contactBody: string
 }
@@ -28,7 +27,7 @@ export type StudiesContent = Seo & {
   title: string
   intro: string
   optionsHeading: string
-  options: Array<{ title: string; body: string }>
+  options: Array<{ title: string; body: string; figure: string }>
   foundationsHeading: string
   foundations: Array<{ title: string; items: string[] }>
   projectsHeading: string
@@ -61,9 +60,11 @@ export type ParcoursContent = Seo & {
     location: string
     body: string
     href: string
+    startYear: string
+    endYear: string
   }>
   educationHeading: string
-  education: Array<{ school: string; degree: string; period: string; body: string }>
+  education: Array<{ school: string; degree: string; period: string; body: string; startYear: string; endYear: string }>
   skillsHeading: string
   skills: string[]
 }
@@ -109,6 +110,24 @@ export type PressContent = Seo & {
   documents: Array<{ label: string; file: string }>
   bookingHeading: string
   bookingBody: string
+}
+
+export type FiguresContent = {
+  orbitalCaption: string
+  orbitalAlt: string
+  packetCaption: string
+  packetAlt: string
+  regressionCaption: string
+  regressionAlt: string
+  networkCaption: string
+  networkAlt: string
+  networkLabels: string[]
+  timelineCaption: string
+  timelineAlt: string
+  kickCaption: string
+  kickAlt: string
+  zeroCaption: string
+  zeroAlt: string
 }
 
 export type SettingsContent = {
@@ -178,6 +197,7 @@ export type ContentMap = {
   axiom: AxiomContent
   releases: ReleasesContent
   press: PressContent
+  figures: FiguresContent
   settings: SettingsContent
   ui: UiContent
 }

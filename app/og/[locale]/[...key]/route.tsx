@@ -1,17 +1,20 @@
+import fs from "node:fs/promises"
+import path from "node:path"
 import { ImageResponse } from "next/og"
 import { DOCUMENTS } from "@/content/schema"
 import type { ReleasesContent, SettingsContent, UiContent } from "@/content/types"
 import { localize } from "@/lib/cms/fields"
 import { getPublished } from "@/lib/cms/store"
+import { kickWave, linePath } from "@/lib/figures/math.mjs"
 import { isLocale, type Locale } from "@/lib/i18n"
 
 export const dynamic = "force-dynamic"
 
-const ACCENTS: Record<string, string> = {
-  home: "#e8e4da",
-  studies: "#e0b265",
-  "frog-tech": "#7fc98f",
-  parcours: "#d99a78",
+const INKS: Record<string, string> = {
+  home: "#ecebe6",
+  studies: "#e3b264",
+  "frog-tech": "#86cf97",
+  parcours: "#dd9f7d",
   axiom: "#ffffff",
   press: "#ffffff",
   release: "#ffffff",
@@ -52,6 +55,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
   if (!title) return new Response("Not found", { status: 404 })
 
   const isAxiom = ["axiom", "press", "release"].includes(key[0])
+  const ink = INKS[key[0]]
+  const display = isAxiom ? null : await fs.readFile(path.join(process.cwd(), "public", "figures", "newsreader-display-light.ttf"))
+  const orbital = isAxiom
+    ? null
+    : `data:image/png;base64,${(await fs.readFile(path.join(process.cwd(), "public", "figures", "orbital-share.png"))).toString("base64")}`
+  const kick = linePath(kickWave(500), (value: number, index: number) => [(index / 499) * 1200, 65 - value * 60])
+
   return new ImageResponse(
     (
       <div
@@ -61,16 +71,37 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: 72,
-          background: isAxiom ? "#141414" : "#191816",
-          color: "#f2efe8",
+          padding: 64,
+          background: "#0d0e10",
+          color: "#ecebe6",
+          position: "relative",
         }}
       >
-        <div style={{ display: "flex", width: 96, height: 4, background: ACCENTS[key[0]] }} />
-        <div style={{ display: "flex", fontSize: 92, lineHeight: 1.05, maxWidth: 1000, textTransform: isAxiom ? "uppercase" : "none" }}>
+        {orbital && (
+          // Satori renders plain images only.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={orbital} width={630} height={630} alt="" style={{ position: "absolute", right: -40, top: 0 }} />
+        )}
+        {isAxiom && (
+          <svg width="1200" height="130" viewBox="0 0 1200 130" style={{ position: "absolute", left: 0, top: 96 }}>
+            <path d={kick} fill="none" stroke={ink} strokeWidth="1.5" />
+          </svg>
+        )}
+        <div style={{ display: "flex", width: 72, height: 2, background: ink }} />
+        <div
+          style={{
+            display: "flex",
+            fontSize: 88,
+            lineHeight: 1.05,
+            maxWidth: 820,
+            fontWeight: isAxiom ? 800 : 300,
+            ...(isAxiom ? { marginTop: 150 } : { fontFamily: "Newsreader", letterSpacing: "-0.02em" }),
+            textTransform: isAxiom ? "uppercase" : "none",
+          }}
+        >
           {title}
         </div>
-        <div style={{ display: "flex", fontSize: 28, color: "#b4b0a6", maxWidth: 1000 }}>
+        <div style={{ display: "flex", fontSize: 26, color: "#a3a29c", maxWidth: 760 }}>
           {isAxiom ? `${settings.artistName} · Rawstyle` : settings.summary}
         </div>
       </div>
@@ -78,6 +109,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
     {
       width: 1200,
       height: 630,
+      ...(display ? { fonts: [{ name: "Newsreader", data: display, weight: 300, style: "normal" as const }] } : {}),
       headers: { "Cache-Control": "public, max-age=86400" },
     }
   )
