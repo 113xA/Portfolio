@@ -1,9 +1,20 @@
-import { Archivo, Newsreader, Schibsted_Grotesk } from "next/font/google"
+import { Archivo, Newsreader } from "next/font/google"
+import localFont from "next/font/local"
 
-const body = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-body" })
-const display = Newsreader({
-  subsets: ["latin"],
+// A single cut (optical size 72, weight 300, Latin) of Newsreader made for the big titles.
+// The full optical-size font is 130 KB; this is 19 KB. Newsreader is under the SIL OFL.
+const display = localFont({
+  src: "../app/fonts/newsreader-display-light.woff2",
+  weight: "300",
   variable: "--font-display",
+})
+const text = Newsreader({ subsets: ["latin"], variable: "--font-text" })
+// Only captions use italics, so a slow connection never waits for them.
+const italic = Newsreader({
+  subsets: ["latin"],
+  style: "italic",
+  preload: false,
+  variable: "--font-italic",
 })
 // Only the Axiom pages use it, so it isn't preloaded everywhere.
 const axiom = Archivo({
@@ -13,4 +24,4 @@ const axiom = Archivo({
   variable: "--font-axiom",
 })
 
-export const fontClasses = `${body.variable} ${display.variable} ${axiom.variable}`
+export const fontClasses = `${display.variable} ${text.variable} ${italic.variable} ${axiom.variable}`

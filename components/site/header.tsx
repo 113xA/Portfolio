@@ -68,7 +68,7 @@ export function Header({ ui, name }: { ui: UiContent; name: string }) {
 
   return (
     <header className="site-gutter flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 pt-6 pb-4">
-      <Link href={localePath(locale, "/")} className="font-display text-lg tracking-tight">
+      <Link href={localePath(locale, "/")} className="text-lg">
         {name}
       </Link>
       <nav aria-label="Main" className="order-3 w-full overflow-x-auto sm:order-none sm:w-auto">

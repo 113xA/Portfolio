@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { Figure } from "@/components/figures/figure"
+import { Network } from "@/components/figures/network"
 import { JsonLd } from "@/components/site/json-ld"
 import { Prose, SmartLink } from "@/components/site/prose"
 import { getContent } from "@/lib/cms/content"
@@ -28,7 +30,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function FrogTechPage({ params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const [page, ui] = await Promise.all([getContent("frogTech", locale), getContent("ui", locale)])
+  const [page, ui, figures] = await Promise.all([
+    getContent("frogTech", locale),
+    getContent("ui", locale),
+    getContent("figures", locale),
+  ])
 
   return (
     <div className="site-gutter">
@@ -43,14 +49,15 @@ export default async function FrogTechPage({ params }: Props) {
         )}
       </header>
 
-      <section className="border-t border-border py-12">
-        <h2 className="section-title">{page.roleHeading}</h2>
-        <Prose text={page.roleBody} className="mt-3 max-w-2xl text-lg" />
+      <section className="option border-t border-border">
+        <div>
+        <h2 className="title-l">{page.roleHeading}</h2>
+        <Prose text={page.roleBody} className="mt-3 max-w-md text-lg" />
         {page.myWork.length > 0 && (
-          <ul className="mt-8 grid gap-8 md:grid-cols-2">
+          <ul className="mt-8 grid gap-6">
             {page.myWork.map((work) => (
               <li key={work.title}>
-                <h3 className="font-medium">
+                <h3 className="entry-title">
                   {work.url ? <SmartLink className="text-link" href={work.url}>{work.title}</SmartLink> : work.title}
                 </h3>
                 <Prose text={work.summary} className="mt-1 text-muted-foreground" />
@@ -58,14 +65,18 @@ export default async function FrogTechPage({ params }: Props) {
             ))}
           </ul>
         )}
+        </div>
+        <Figure name="network" caption={figures.networkCaption}>
+          <Network alt={figures.networkAlt} labels={figures.networkLabels} />
+        </Figure>
       </section>
 
       <section className="border-t border-border py-12">
-        <h2 className="section-title">{page.servicesHeading}</h2>
+        <h2 className="margin-label">{page.servicesHeading}</h2>
         <dl className="mt-8 grid gap-x-16 gap-y-8 md:grid-cols-2">
           {page.services.map((service) => (
             <div key={service.title}>
-              <dt className="font-medium">{service.title}</dt>
+              <dt className="entry-title">{service.title}</dt>
               <dd className="mt-1 text-muted-foreground">{service.body}</dd>
             </div>
           ))}
@@ -74,7 +85,7 @@ export default async function FrogTechPage({ params }: Props) {
 
       {page.organizationProjects.length > 0 && (
         <section className="border-t border-border pt-12">
-          <h2 className="section-title">{page.organizationHeading}</h2>
+          <h2 className="margin-label">{page.organizationHeading}</h2>
           <Prose text={page.organizationNote} className="mt-2 text-sm text-muted-foreground" />
           <ul className="mt-6">
             {page.organizationProjects.map((project) => (

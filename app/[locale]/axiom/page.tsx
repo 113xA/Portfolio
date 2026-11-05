@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { SpotifyPlayer } from "@/components/axiom/spotify-player"
+import { Figure } from "@/components/figures/figure"
+import { Kick } from "@/components/figures/kick"
 import { JsonLd } from "@/components/site/json-ld"
 import { CmsImage, Prose, SmartLink } from "@/components/site/prose"
 import { getContent } from "@/lib/cms/content"
@@ -30,11 +32,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AxiomPage({ params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const [page, releases, settings, ui] = await Promise.all([
+  const [page, releases, settings, ui, figures] = await Promise.all([
     getContent("axiom", locale),
     getContent("releases", locale),
     getContent("settings", locale),
     getContent("ui", locale),
+    getContent("figures", locale),
   ])
 
   const links = [
@@ -55,6 +58,10 @@ export default async function AxiomPage({ params }: Props) {
       {page.banner && (
         <CmsImage src={page.banner} alt="" width={1024} height={435} sizes="100vw" priority className="axiom-banner" />
       )}
+
+      <Figure name="kick" caption={figures.kickCaption} className="kick-figure">
+        <Kick alt={figures.kickAlt} />
+      </Figure>
 
       <div className="site-gutter">
         <section className="grid gap-6 py-12 md:grid-cols-2 md:py-16">

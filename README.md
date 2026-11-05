@@ -19,6 +19,7 @@ npm run dev
 | `npm run build:standalone` | Builds the production bundle |
 | `npm run admin:set-password` | Sets the admin password |
 | `npm run backup` | Backs up the database and uploads |
+| `npm run figures` | Redraws the still images of the figures |
 
 ## How it's organised
 
@@ -31,6 +32,9 @@ npm run dev
 - `lib/auth/` covers passwords, sessions, two-step login and rate limits.
 - `lib/cms/` covers content storage and media.
 - `lib/seo/` covers metadata and structured data.
+- `lib/figures/math.mjs` computes the numbered figures, and `components/figures/` draws them. Captions are edited in the admin.
+
+The display font in `app/fonts/` and `public/figures/` is a single cut of Newsreader, under the SIL Open Font License.
 
 Pages render per request, so a published edit is live immediately with no rebuild.
 
