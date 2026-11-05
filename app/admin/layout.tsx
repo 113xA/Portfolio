@@ -1,4 +1,6 @@
 import type { Metadata } from "next"
+import { fontClasses } from "@/lib/fonts"
+import "../globals.css"
 
 export const metadata: Metadata = {
   title: "Admin",
@@ -8,5 +10,11 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic"
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <div className="admin min-h-dvh bg-background text-foreground">{children}</div>
+  return (
+    <html lang="en" className={`dark ${fontClasses}`} data-theme="hub">
+      <body>
+        <div className="admin min-h-dvh">{children}</div>
+      </body>
+    </html>
+  )
 }

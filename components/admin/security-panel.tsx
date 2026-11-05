@@ -136,6 +136,8 @@ function TransferSection() {
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
+      {/* A file download from a route handler, so not a client-side link. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a className="admin-button" href="/api/admin/transfer">Export content</a>
       <label className="admin-button cursor-pointer">
         Import content
