@@ -63,10 +63,11 @@ export async function saveUpload(upload: File, now = Date.now()): Promise<MediaR
     }
     const pipeline = sharp(input).rotate().resize({ width: MAX_IMAGE_WIDTH, withoutEnlargement: true })
     // PNGs stay PNG: they're usually logos that people download.
-    const encoded =
-      format === "png"
-        ? await pipeline.png({ compressionLevel: 9 }).toBuffer({ resolveWithObject: true })
-        : await pipeline.webp({ quality: 82 }).toBuffer({ resolveWithObject: true })
+    const encoded = await (format === "png" ? pipeline.png({ compressionLevel: 9 }) : pipeline.webp({ quality: 82 }))
+      .toBuffer({ resolveWithObject: true })
+      .catch(() => {
+        throw new UploadError("This image file is damaged and can't be read.")
+      })
     output = encoded.data
     width = encoded.info.width
     height = encoded.info.height
