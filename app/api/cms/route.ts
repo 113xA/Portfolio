@@ -5,10 +5,9 @@ export const runtime = "nodejs"
 
 const categories: Category[] = [
   "hub",
-  "opus",
+  "frogtech",
   "artist",
   "studies",
-  "venture-lab",
   "parcours",
 ]
 

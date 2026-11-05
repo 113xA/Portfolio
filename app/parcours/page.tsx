@@ -22,7 +22,7 @@ import Link from "next/link"
 const experience = {
   en: [
     {
-      id: "opus",
+      id: "frogtech",
       role: "Member",
       company: "Frog Tech",
       type: "ASBL",
@@ -71,7 +71,7 @@ const experience = {
   ],
   fr: [
     {
-      id: "opus",
+      id: "frogtech",
       role: "Membre",
       company: "Frog Tech",
       type: "ASBL",

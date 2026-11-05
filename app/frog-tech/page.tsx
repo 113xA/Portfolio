@@ -12,7 +12,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 
 type ServiceType = { icon: React.ElementType; title: string; description: string }
 
-const OpusHorizontalGallery = dynamic(() => import("@/components/opus-horizontal-gallery"), {
+const FrogTechGallery = dynamic(() => import("@/components/frogtech-gallery"), {
   ssr: false,
   loading: () => (
     <div className="relative overflow-hidden py-8">
@@ -163,7 +163,7 @@ function ContactForm() {
   const [formState, setFormState] = useState({ name: "", email: "", message: "" })
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle")
   const { t } = useLanguage()
-  const cms = useCmsPage("opus")
+  const cms = useCmsPage("frogtech")
   const tx = (key: string) => cms(key, t(key))
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -215,7 +215,7 @@ function ContactForm() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
         >
-          <label className="block text-sm text-muted-foreground mb-2">{tx("opus.formName")}</label>
+          <label className="block text-sm text-muted-foreground mb-2">{tx("frogtech.formName")}</label>
           <input
             type="text"
             value={formState.name}
@@ -231,7 +231,7 @@ function ContactForm() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
         >
-          <label className="block text-sm text-muted-foreground mb-2">{tx("opus.formEmail")}</label>
+          <label className="block text-sm text-muted-foreground mb-2">{tx("frogtech.formEmail")}</label>
           <input
             type="email"
             value={formState.email}
@@ -248,14 +248,14 @@ function ContactForm() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.7 }}
       >
-        <label className="block text-sm text-muted-foreground mb-2">{tx("opus.formMessage")}</label>
+        <label className="block text-sm text-muted-foreground mb-2">{tx("frogtech.formMessage")}</label>
         <textarea
           value={formState.message}
           onChange={(e) => setFormState({ ...formState, message: e.target.value })}
           disabled={status === "sending"}
           rows={4}
           className="w-full px-4 py-3 rounded-xl bg-foreground/5 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground/30 transition-colors resize-none disabled:opacity-50"
-          placeholder={tx("opus.formPlaceholder")}
+          placeholder={tx("frogtech.formPlaceholder")}
           required
         />
       </motion.div>
@@ -269,17 +269,17 @@ function ContactForm() {
           {status === "sending" ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              {tx("opus.sending")}
+              {tx("frogtech.sending")}
             </>
           ) : status === "success" ? (
             <>
               <Check className="w-4 h-4" />
-              {tx("opus.messageSent")}
+              {tx("frogtech.messageSent")}
             </>
           ) : (
             <>
               <Send className="w-4 h-4" />
-              {tx("opus.sendMessage")}
+              {tx("frogtech.sendMessage")}
             </>
           )}
         </LiquidButton>
@@ -292,7 +292,7 @@ function ContactForm() {
               exit={{ opacity: 0 }}
               className="text-sm text-green-500"
             >
-              {tx("opus.successMessage")}
+              {tx("frogtech.successMessage")}
             </motion.p>
           )}
           {status === "error" && (
@@ -302,7 +302,7 @@ function ContactForm() {
               exit={{ opacity: 0 }}
               className="text-sm text-red-500"
             >
-              {tx("opus.errorMessage")}
+              {tx("frogtech.errorMessage")}
             </motion.p>
           )}
         </AnimatePresence>
@@ -313,13 +313,13 @@ function ContactForm() {
 
 export default function FrogTechPage() {
   const { t } = useLanguage()
-  const cms = useCmsPage("opus")
+  const cms = useCmsPage("frogtech")
   const tx = (key: string) => cms(key, t(key))
   const services: ServiceType[] = [
-    { icon: Code2, title: tx("opus.development"), description: tx("opus.developmentDesc") },
-    { icon: Network, title: tx("opus.design"), description: tx("opus.designDesc") },
-    { icon: LifeBuoy, title: tx("opus.strategy"), description: tx("opus.strategyDesc") },
-    { icon: GraduationCap, title: tx("opus.innovation"), description: tx("opus.innovationDesc") },
+    { icon: Code2, title: tx("frogtech.development"), description: tx("frogtech.developmentDesc") },
+    { icon: Network, title: tx("frogtech.design"), description: tx("frogtech.designDesc") },
+    { icon: LifeBuoy, title: tx("frogtech.strategy"), description: tx("frogtech.strategyDesc") },
+    { icon: GraduationCap, title: tx("frogtech.innovation"), description: tx("frogtech.innovationDesc") },
   ]
   return (
     <PageTransition>
@@ -332,14 +332,14 @@ export default function FrogTechPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
             >
-              <span className="text-sm text-muted-foreground uppercase tracking-widest">{tx("opus.tagline")}</span>
+              <span className="text-sm text-muted-foreground uppercase tracking-widest">{tx("frogtech.tagline")}</span>
               <h1 className="text-5xl md:text-7xl lg:text-8xl font-light text-foreground mt-4 mb-6 text-balance">
-                {tx("opus.hero")}
+                {tx("frogtech.hero")}
                 <br />
-                <span className="italic">{tx("opus.heroItalic")}</span>
+                <span className="italic">{tx("frogtech.heroItalic")}</span>
               </h1>
               <p className="text-xl text-muted-foreground max-w-xl">
-                {tx("opus.description")}
+                {tx("frogtech.description")}
               </p>
             </motion.div>
           </section>
@@ -350,23 +350,23 @@ export default function FrogTechPage() {
             <BentoTile className="lg:col-span-2 p-8" delay={0.1}>
               <div className="h-full flex flex-col justify-between">
                 <div>
-                  <span className="text-sm text-muted-foreground uppercase tracking-wider">{tx("opus.since")}</span>
+                  <span className="text-sm text-muted-foreground uppercase tracking-wider">{tx("frogtech.since")}</span>
                   <h3 className="text-3xl md:text-4xl font-light text-foreground mt-2">
-                    {tx("opus.building")}
+                    {tx("frogtech.building")}
                   </h3>
                 </div>
                 <div className="grid grid-cols-3 gap-8 mt-8">
                   <div>
                     <span className="text-3xl md:text-4xl font-light text-foreground">Liège</span>
-                    <p className="text-sm text-muted-foreground mt-1">{tx("opus.projects")}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{tx("frogtech.projects")}</p>
                   </div>
                   <div>
                     <span className="text-3xl md:text-4xl font-light text-foreground">ASBL</span>
-                    <p className="text-sm text-muted-foreground mt-1">{tx("opus.satisfaction")}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{tx("frogtech.satisfaction")}</p>
                   </div>
                   <div>
                     <span className="text-3xl md:text-4xl font-light text-foreground">ULiège</span>
-                    <p className="text-sm text-muted-foreground mt-1">{tx("opus.countries")}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{tx("frogtech.countries")}</p>
                   </div>
                 </div>
               </div>
@@ -379,9 +379,9 @@ export default function FrogTechPage() {
                 <ExternalLink className="w-5 h-5 text-foreground" />
               </div>
               <div>
-                <h4 className="text-xl font-medium text-foreground mb-2">{tx("opus.startProject")}</h4>
+                <h4 className="text-xl font-medium text-foreground mb-2">{tx("frogtech.startProject")}</h4>
                 <p className="text-sm text-muted-foreground">
-                  {tx("opus.startProjectDesc")}
+                  {tx("frogtech.startProjectDesc")}
                 </p>
               </div>
             </BentoTile>
@@ -389,7 +389,7 @@ export default function FrogTechPage() {
 
             {/* Services tile */}
             <BentoTile className="lg:col-span-2 p-8" delay={0.3}>
-              <h3 className="text-2xl font-medium text-foreground mb-6">{tx("opus.services")}</h3>
+              <h3 className="text-2xl font-medium text-foreground mb-6">{tx("frogtech.services")}</h3>
               <div className="space-y-2">
                 {services.map((service, i) => (
                   <ServiceItem key={service.title} service={service} index={i} />
@@ -399,11 +399,11 @@ export default function FrogTechPage() {
 
             {/* Philosophy tile */}
             <BentoTile className="p-8 min-h-[320px] flex flex-col justify-between" delay={0.4}>
-              <span className="text-sm text-muted-foreground uppercase tracking-wider">{tx("opus.philosophy")}</span>
+              <span className="text-sm text-muted-foreground uppercase tracking-wider">{tx("frogtech.philosophy")}</span>
               <p className="text-2xl font-light text-foreground leading-relaxed">
-                &ldquo;{tx("opus.quote")}&rdquo;
+                &ldquo;{tx("frogtech.quote")}&rdquo;
               </p>
-              <span className="text-sm text-muted-foreground">— {tx("opus.quoteAuthor")}</span>
+              <span className="text-sm text-muted-foreground">— {tx("frogtech.quoteAuthor")}</span>
             </BentoTile>
           </section>
 
@@ -416,8 +416,8 @@ export default function FrogTechPage() {
               transition={{ delay: 0.5 }}
             >
               <div>
-                <span className="text-sm text-muted-foreground uppercase tracking-wider">{tx("opus.portfolio")}</span>
-                <h2 className="text-4xl md:text-5xl font-light text-foreground mt-2">{tx("opus.selectedWorks")}</h2>
+                <span className="text-sm text-muted-foreground uppercase tracking-wider">{tx("frogtech.portfolio")}</span>
+                <h2 className="text-4xl md:text-5xl font-light text-foreground mt-2">{tx("frogtech.selectedWorks")}</h2>
               </div>
               <motion.a
                 href="https://frog-tech.be/"
@@ -426,10 +426,10 @@ export default function FrogTechPage() {
                 className="hidden md:flex items-center gap-2 text-foreground hover:opacity-70 transition-opacity"
                 whileHover={{ x: 5 }}
               >
-                {tx("opus.viewAll")} <ArrowRight className="w-4 h-4" />
+                {tx("frogtech.viewAll")} <ArrowRight className="w-4 h-4" />
               </motion.a>
             </motion.div>
-            <OpusHorizontalGallery />
+            <FrogTechGallery />
           </section>
 
           {/* Contact Section */}
@@ -440,12 +440,12 @@ export default function FrogTechPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <span className="text-sm text-muted-foreground uppercase tracking-wider">{tx("opus.contact")}</span>
+              <span className="text-sm text-muted-foreground uppercase tracking-wider">{tx("frogtech.contact")}</span>
               <h2 className="text-4xl md:text-5xl font-light text-foreground mt-2 mb-4">
-                {tx("opus.contactTitle")}
+                {tx("frogtech.contactTitle")}
               </h2>
               <p className="text-muted-foreground">
-                {tx("opus.contactDesc")}
+                {tx("frogtech.contactDesc")}
               </p>
             </motion.div>
             <ContactForm />

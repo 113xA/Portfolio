@@ -1,7 +1,0 @@
-# Apache (typical shared hosting + FTP). Copied into `out/` on static export.
-
-# Prevent directory listings (stops exposed file lists under /admin/, /_next/, etc.)
-Options -Indexes
-
-# Serve index.html inside each route folder (e.g. /admin/ maps to admin/index.html)
-DirectoryIndex index.html

@@ -3,10 +3,9 @@ import { getPortfolioDb } from "./portfolio-db"
 export type Language = "en" | "fr"
 export type Category =
   | "hub"
-  | "opus"
+  | "frogtech"
   | "artist"
   | "studies"
-  | "venture-lab"
   | "parcours"
 
 export interface ContentEntry {
@@ -173,10 +172,9 @@ export function countContentRows(): number {
 
 const ALL_CATEGORIES: Category[] = [
   "hub",
-  "opus",
+  "frogtech",
   "artist",
   "studies",
-  "venture-lab",
   "parcours",
 ]
 

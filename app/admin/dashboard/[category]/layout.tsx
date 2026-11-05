@@ -3,10 +3,9 @@ import type { Category } from "@/lib/database"
 
 const CATEGORIES: Category[] = [
   "hub",
-  "opus",
+  "frogtech",
   "artist",
   "studies",
-  "venture-lab",
   "parcours",
 ]
 

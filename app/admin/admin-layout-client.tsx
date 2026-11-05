@@ -39,15 +39,9 @@ const categories: NavItem[] = [
     site: null,
   },
   { name: "Hub", href: "/admin/dashboard/hub", icon: Home, site: "/" },
-  { name: "Frog Tech", href: "/admin/dashboard/opus", icon: Briefcase, site: "/frog-tech" },
+  { name: "Frog Tech", href: "/admin/dashboard/frogtech", icon: Briefcase, site: "/frog-tech" },
   { name: "Artist (Axiom)", href: "/admin/dashboard/artist", icon: Music, site: "/artist" },
   { name: "Studies", href: "/admin/dashboard/studies", icon: GraduationCap, site: "/studies" },
-  {
-    name: "Venture Lab",
-    href: "/admin/dashboard/venture-lab",
-    icon: Rocket,
-    site: "/venture-lab",
-  },
   { name: "Parcours", href: "/admin/dashboard/parcours", icon: Route, site: "/parcours" },
 ]
 

@@ -52,15 +52,9 @@ interface DatabaseStats {
 
 const categories: { name: string; href: string; icon: typeof Home; publicPath: string }[] = [
   { name: "Hub", href: "/admin/dashboard/hub", icon: Home, publicPath: "/" },
-  { name: "Frog Tech", href: "/admin/dashboard/opus", icon: Briefcase, publicPath: "/frog-tech" },
+  { name: "Frog Tech", href: "/admin/dashboard/frogtech", icon: Briefcase, publicPath: "/frog-tech" },
   { name: "Artist (Axiom)", href: "/admin/dashboard/artist", icon: Music, publicPath: "/artist" },
   { name: "Studies", href: "/admin/dashboard/studies", icon: GraduationCap, publicPath: "/studies" },
-  {
-    name: "Venture Lab",
-    href: "/admin/dashboard/venture-lab",
-    icon: Rocket,
-    publicPath: "/venture-lab",
-  },
   { name: "Parcours", href: "/admin/dashboard/parcours", icon: Route, publicPath: "/parcours" },
 ]
 

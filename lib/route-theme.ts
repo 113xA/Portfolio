@@ -1,9 +1,8 @@
 export type RouteTheme =
   | "hub"
-  | "opus"
+  | "frogtech"
   | "artist"
   | "studies"
-  | "venturelab"
   | "parcours"
 
 export type RouteThemeVisual = {
@@ -27,7 +26,7 @@ export const ROUTE_THEMES: Record<RouteTheme, RouteThemeVisual> = {
     logoRadius: "8px",
     logoLetter: "P",
   },
-  opus: {
+  frogtech: {
     accent: "oklch(0.75 0.18 200)",
     glow: "oklch(0.75 0.18 200)",
     selectorRadius: 10,
@@ -57,17 +56,6 @@ export const ROUTE_THEMES: Record<RouteTheme, RouteThemeVisual> = {
     logoRadius: "9999px",
     logoLetter: "U",
   },
-  venturelab: {
-    accent: "oklch(0.7 0.18 35)",
-    glow: "oklch(0.7 0.18 35)",
-    selectorRadius: 5,
-    selectorClipPath: "polygon(50% 4%, 96% 38%, 78% 96%, 22% 96%, 4% 38%)",
-    cardRadius: "0.35rem",
-    cardClipPath: "polygon(50% 4%, 96% 38%, 78% 96%, 22% 96%, 4% 38%)",
-    logoRadius: "5px",
-    logoClipPath: "polygon(50% 4%, 96% 38%, 78% 96%, 22% 96%, 4% 38%)",
-    logoLetter: "V",
-  },
   parcours: {
     accent: "oklch(0.72 0.12 315)",
     glow: "oklch(0.72 0.12 315)",
@@ -80,11 +68,10 @@ export const ROUTE_THEMES: Record<RouteTheme, RouteThemeVisual> = {
 
 export const ROUTE_THEME_BY_PATH: Record<string, RouteTheme> = {
   "/": "hub",
-  "/frog-tech": "opus",
-  "/opus": "opus",
+  "/frog-tech": "frogtech",
+  "/frogtech": "frogtech",
   "/artist": "artist",
   "/studies": "studies",
-  "/venture-lab": "venturelab",
   "/parcours": "parcours",
 }
 
