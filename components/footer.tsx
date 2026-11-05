@@ -18,9 +18,9 @@ const sections = [
     themeKey: "hub" as RouteTheme,
   },
   {
-    labelKey: "nav.opus",
+    labelKey: "nav.frogtech",
     href: "/frog-tech",
-    themeKey: "opus" as RouteTheme,
+    themeKey: "frogtech" as RouteTheme,
   },
   {
     labelKey: "nav.artist",
@@ -31,11 +31,6 @@ const sections = [
     labelKey: "nav.studies",
     href: "/studies",
     themeKey: "studies" as RouteTheme,
-  },
-  {
-    labelKey: "nav.venturelab",
-    href: "/venture-lab",
-    themeKey: "venturelab" as RouteTheme,
   },
   {
     labelKey: "nav.parcours",

@@ -1,4 +1,4 @@
-export type HubCardId = "opus" | "artist" | "studies" | "venturelab"
+export type HubCardId = "frogtech" | "artist" | "studies" | "parcours"
 
 /** Hub cards: titles use i18n keys where noted; subtitles always use `hub.cardSubtitle.{id}`. */
 export const hubCards: readonly {
@@ -9,8 +9,8 @@ export const hubCards: readonly {
   /** `t(titleKey)` when set */
   titleKey?: string
 }[] = [
-  { id: "opus", href: "/frog-tech", displayTitle: "Frog Tech" },
+  { id: "frogtech", href: "/frog-tech", displayTitle: "Frog Tech" },
   { id: "artist", href: "/artist", displayTitle: "Axiom" },
   { id: "studies", href: "/studies", titleKey: "hub.cardTitle.studies" },
-  { id: "venturelab", href: "/venture-lab", titleKey: "hub.cardTitle.venturelab" },
+  { id: "parcours", href: "/parcours", displayTitle: "Parcours" },
 ]

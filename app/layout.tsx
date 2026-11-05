@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, Space_Mono } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/contexts/theme-context'
 import { LanguageProvider } from '@/contexts/language-context'
 import { AnimationsProvider } from '@/contexts/animations-context'
@@ -80,7 +79,6 @@ export const metadata: Metadata = {
     "Frog Tech",
     "Axiom",
     "rawstyle",
-    "Venture Lab",
     "Belgium",
   ],
   authors: [{ name: "Verrechia Alexandre", url: siteUrl }],
@@ -158,7 +156,6 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link rel="preconnect" href="/__nextjs_font" crossOrigin="" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -177,15 +174,6 @@ export default function RootLayout({
             </AnimationsProvider>
           </LanguageProvider>
         </ThemeProvider>
-        {/* Vercel Web Analytics — https://vercel.com/docs/analytics/quickstart */}
-        <Analytics />
-        <script
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{document.querySelectorAll('[data-cursor-ref]').forEach(function(e){e.removeAttribute('data-cursor-ref');});}catch(e){}",
-          }}
-        />
       </body>
     </html>
   )

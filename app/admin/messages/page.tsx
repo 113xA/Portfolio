@@ -13,7 +13,6 @@ import {
   ExternalLink,
   RefreshCw,
 } from "lucide-react"
-import { formatDistanceToNow } from "date-fns"
 import { toast } from "sonner"
 import { useLanguage } from "@/contexts/language-context"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -259,7 +258,7 @@ export default function AdminMessagesPage() {
                     <span className="font-medium text-foreground">{message.name}</span>
                     <span className="text-xs text-muted-foreground flex items-center gap-1">
                       <Clock className="w-3 h-3" />
-                      {formatDistanceToNow(message.timestamp, { addSuffix: true })}
+                      {new Date(message.timestamp).toLocaleString()}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 mt-1">

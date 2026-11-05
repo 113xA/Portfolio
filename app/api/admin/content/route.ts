@@ -35,10 +35,9 @@ export const runtime = "nodejs"
 function isValidCategory(value: unknown): value is Category {
   const validCategories: Category[] = [
     "hub",
-    "opus",
+    "frogtech",
     "artist",
     "studies",
-    "venture-lab",
     "parcours",
   ]
   return validCategories.includes(value as Category)

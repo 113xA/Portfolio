@@ -10,7 +10,6 @@ import {
   Briefcase,
   Music,
   GraduationCap,
-  Rocket,
   Languages,
   Sparkles,
 } from "lucide-react"
@@ -22,10 +21,9 @@ import { ROUTE_THEMES, type RouteTheme } from "@/lib/route-theme"
 
 const navItems = [
   { href: "/", labelKey: "nav.hub", icon: Home, theme: "hub" as RouteTheme },
-  { href: "/frog-tech", labelKey: "nav.opus", icon: Briefcase, theme: "opus" as RouteTheme },
+  { href: "/frog-tech", labelKey: "nav.frogtech", icon: Briefcase, theme: "frogtech" as RouteTheme },
   { href: "/artist", labelKey: "nav.artist", icon: Music, theme: "artist" as RouteTheme },
   { href: "/studies", labelKey: "nav.studies", icon: GraduationCap, theme: "studies" as RouteTheme },
-  { href: "/venture-lab", labelKey: "nav.venturelab", icon: Rocket, theme: "venturelab" as RouteTheme },
   { href: "/parcours", labelKey: "nav.parcours", icon: GraduationCap, theme: "parcours" as RouteTheme },
 ]
 
@@ -39,14 +37,12 @@ export function Navigation() {
   const currentTheme = ROUTE_THEMES[routeTheme]
 
   const logoLabel =
-    routeTheme === "opus"
-      ? t("nav.brandOpusStudio")
+    routeTheme === "frogtech"
+      ? t("nav.brandFrogTech")
       : routeTheme === "artist"
         ? "Axiom"
         : routeTheme === "studies"
           ? t("nav.studies")
-          : routeTheme === "venturelab"
-            ? t("nav.brandVentureLab")
             : routeTheme === "parcours"
               ? t("nav.parcours")
               : t("nav.brandPortfolio")

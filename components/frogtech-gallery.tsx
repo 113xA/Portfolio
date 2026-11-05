@@ -42,7 +42,7 @@ const projects = [
   },
 ]
 
-export default function OpusHorizontalGallery() {
+export default function FrogTechGallery() {
   const containerRef = useRef<HTMLDivElement>(null)
 
   return (
