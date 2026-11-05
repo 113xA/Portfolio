@@ -1,207 +1,34 @@
-import { NextRequest, NextResponse } from "next/server"
-import { requireAdmin } from "@/lib/admin-api-guard"
+import { NextResponse } from "next/server"
+import { z } from "zod"
+import { adminRoute } from "@/lib/auth/guard"
 
-const DEEPL_API_URL = "https://api-free.deepl.com/v2/translate"
-const DEEPL_API_KEY = process.env.DEEPL_API_KEY
+const body = z.object({
+  text: z.string().min(1).max(20_000),
+  target: z.enum(["EN", "FR"]),
+})
 
-/**
- * Translate text using DeepL API
- * POST /api/admin/translate
- *
- * Body:
- * {
- *   text: string,
- *   sourceLanguage: "EN" | "FR",
- *   targetLanguage: "EN" | "FR",
- *   context?: string
- * }
- */
-export async function POST(request: NextRequest) {
-  const denied = requireAdmin(request)
-  if (denied) return denied
-  try {
-    // Check if API key is configured
-    if (!DEEPL_API_KEY) {
-      return NextResponse.json(
-        { error: "DeepL API key not configured" },
-        { status: 500 }
-      )
-    }
+export const POST = adminRoute(async (request) => {
+  const key = process.env.DEEPL_API_KEY
+  if (!key) return NextResponse.json({ error: "DEEPL_API_KEY isn't set on the server." }, { status: 503 })
 
-    const body = await request.json()
+  const parsed = body.safeParse(await request.json().catch(() => null))
+  if (!parsed.success) return NextResponse.json({ error: "Bad request" }, { status: 400 })
 
-    // Batch mode: { entries: { key, text }[], sourceLanguage, targetLanguage, context? }
-    if (
-      body &&
-      Array.isArray(body.entries) &&
-      body.entries.length > 0
-    ) {
-      const sourceLanguage = body.sourceLanguage as string
-      const targetLanguage = body.targetLanguage as string
-      const context =
-        typeof body.context === "string" ? body.context : undefined
-
-      if (!sourceLanguage || !targetLanguage) {
-        return NextResponse.json(
-          {
-            error:
-              "Missing required fields: entries, sourceLanguage, targetLanguage",
-          },
-          { status: 400 }
-        )
-      }
-      if (sourceLanguage === targetLanguage) {
-        return NextResponse.json(
-          { error: "Source and target languages must be different" },
-          { status: 400 }
-        )
-      }
-
-      const results: { key: string; translated: string }[] = []
-      for (const entry of body.entries) {
-        const key = typeof entry?.key === "string" ? entry.key : ""
-        const text = typeof entry?.text === "string" ? entry.text : ""
-        if (!key) continue
-        if (!text.trim()) {
-          results.push({ key, translated: "" })
-          continue
-        }
-
-        const formData = new URLSearchParams()
-        formData.append("text", text)
-        formData.append("source_lang", sourceLanguage.toUpperCase())
-        formData.append("target_lang", targetLanguage.toUpperCase())
-        formData.append("auth_key", DEEPL_API_KEY!)
-        if (context) formData.append("context", context)
-
-        const response = await fetch(DEEPL_API_URL, {
-          method: "POST",
-          body: formData,
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-        })
-
-        if (!response.ok) {
-          const errorText = await response.text()
-          console.error("DeepL API error:", errorText)
-          return NextResponse.json(
-            {
-              error: "Translation service error",
-              details: errorText,
-            },
-            { status: response.status }
-          )
-        }
-
-        const result = await response.json()
-        const translatedText =
-          result.translations?.[0]?.text != null
-            ? String(result.translations[0].text)
-            : ""
-        results.push({ key, translated: translatedText })
-      }
-
-      return NextResponse.json({
-        success: true,
-        results,
-        sourceLanguage,
-        targetLanguage,
-        timestamp: new Date().toISOString(),
-      })
-    }
-
-    const { text, sourceLanguage, targetLanguage, context } = body
-
-    // Validate input
-    if (!text || !sourceLanguage || !targetLanguage) {
-      return NextResponse.json(
-        { error: "Missing required fields: text, sourceLanguage, targetLanguage" },
-        { status: 400 }
-      )
-    }
-
-    if (sourceLanguage === targetLanguage) {
-      return NextResponse.json(
-        { error: "Source and target languages must be different" },
-        { status: 400 }
-      )
-    }
-
-    // Call DeepL API
-    const formData = new URLSearchParams()
-    formData.append("text", text)
-    formData.append("source_lang", sourceLanguage.toUpperCase())
-    formData.append("target_lang", targetLanguage.toUpperCase())
-    formData.append("auth_key", DEEPL_API_KEY)
-
-    // Add context if provided (useful for consistent terminology)
-    if (context) {
-      formData.append("context", context)
-    }
-
-    const response = await fetch(DEEPL_API_URL, {
-      method: "POST",
-      body: formData,
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-    })
-
-    if (!response.ok) {
-      const errorText = await response.text()
-      console.error("DeepL API error:", errorText)
-      return NextResponse.json(
-        {
-          error: "Translation service error",
-          details: errorText,
-        },
-        { status: response.status }
-      )
-    }
-
-    const result = await response.json()
-
-    // Extract translated text from DeepL response
-    if (!result.translations || !result.translations[0]) {
-      return NextResponse.json(
-        { error: "Unexpected response format from DeepL" },
-        { status: 500 }
-      )
-    }
-
-    const translatedText = result.translations[0].text
-
-    return NextResponse.json({
-      success: true,
-      originalText: text,
-      translatedText: translatedText,
-      sourceLanguage,
-      targetLanguage,
-      timestamp: new Date().toISOString(),
-    })
-  } catch (error) {
-    console.error("Translation error:", error)
-    return NextResponse.json(
-      {
-        error: "Internal server error during translation",
-        details: error instanceof Error ? error.message : String(error),
-      },
-      { status: 500 }
-    )
-  }
-}
-
-/**
- * Health check / verify DeepL connection
- * GET /api/admin/translate
- */
-export async function GET(request: NextRequest) {
-  const denied = requireAdmin(request)
-  if (denied) return denied
-  return NextResponse.json({
-    status: "ok",
-    deepLConfigured: Boolean(DEEPL_API_KEY),
-    message: "DeepL translation API endpoint ready",
+  // Free-plan keys end in ":fx" and use a separate host.
+  const host = key.endsWith(":fx") ? "api-free.deepl.com" : "api.deepl.com"
+  const response = await fetch(`https://${host}/v2/translate`, {
+    method: "POST",
+    headers: { Authorization: `DeepL-Auth-Key ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text: [parsed.data.text],
+      target_lang: parsed.data.target === "EN" ? "EN-GB" : "FR",
+      source_lang: parsed.data.target === "EN" ? "FR" : "EN",
+    }),
   })
-}
+  if (!response.ok) {
+    console.error("DeepL error", response.status)
+    return NextResponse.json({ error: "The translation service returned an error." }, { status: 502 })
+  }
+  const data = (await response.json()) as { translations: Array<{ text: string }> }
+  return NextResponse.json({ text: data.translations[0]?.text ?? "" })
+})

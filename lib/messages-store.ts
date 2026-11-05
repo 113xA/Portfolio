@@ -1,4 +1,4 @@
-import { getPortfolioDb } from "./portfolio-db"
+import { getDb } from "./db"
 
 export interface ContactMessageRow {
   id: string
@@ -10,7 +10,7 @@ export interface ContactMessageRow {
 }
 
 export function listMessages(limit = 500): ContactMessageRow[] {
-  const db = getPortfolioDb()
+  const db = getDb()
   const rows = db
     .prepare(
       `SELECT id, name, email, message, read, created_at FROM contact_messages ORDER BY created_at DESC LIMIT ?`
@@ -38,7 +38,7 @@ export function addContactMessage(data: {
   email: string
   message: string
 }): ContactMessageRow {
-  const db = getPortfolioDb()
+  const db = getDb()
   const id = crypto.randomUUID()
   const created_at = Date.now()
   db.prepare(
@@ -55,7 +55,7 @@ export function addContactMessage(data: {
 }
 
 export function markMessageRead(id: string, read: boolean): boolean {
-  const db = getPortfolioDb()
+  const db = getDb()
   const r = db.prepare(`UPDATE contact_messages SET read = ? WHERE id = ?`).run(
     read ? 1 : 0,
     id
@@ -64,18 +64,18 @@ export function markMessageRead(id: string, read: boolean): boolean {
 }
 
 export function markAllMessagesRead(): void {
-  const db = getPortfolioDb()
+  const db = getDb()
   db.prepare(`UPDATE contact_messages SET read = 1`).run()
 }
 
 export function deleteMessage(id: string): boolean {
-  const db = getPortfolioDb()
+  const db = getDb()
   const r = db.prepare(`DELETE FROM contact_messages WHERE id = ?`).run(id)
   return r.changes > 0
 }
 
 export function unreadCount(): number {
-  const db = getPortfolioDb()
+  const db = getDb()
   const row = db
     .prepare(`SELECT COUNT(*) as c FROM contact_messages WHERE read = 0`)
     .get() as { c: number }
