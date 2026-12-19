@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
     ]
   },
   images: {
+    // The static copy (scripts/static-export.mjs) has no image server.
+    unoptimized: process.env.STATIC_EXPORT === '1',
     localPatterns: [
       { pathname: '/api/media/file/**' },
       { pathname: '/covers/**' },
