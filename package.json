@@ -21,8 +21,13 @@
     "export:static": "cross-env STATIC_EXPORT=1 NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build && node scripts/static-export.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/host-grotesk": "5.3.1",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@payloadcms/db-postgres": "3.97.0",
+    "@payloadcms/db-sqlite": "3.97.0",
     "@payloadcms/next": "3.97.0",
     "@payloadcms/richtext-lexical": "3.97.0",
+    "@payloadcms/storage-vercel-blob": "3.97.0",
     "@payloadcms/ui": "3.97.0",
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",
@@ -32,11 +37,7 @@
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "sharp": "0.35.4",
-    "@payloadcms/db-sqlite": "3.97.0",
-    "@payloadcms/db-postgres": "3.97.0",
-    "@payloadcms/storage-vercel-blob": "3.97.0",
-    "@fontsource-variable/host-grotesk": "5.3.1",
-    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "three": "0.187.0",
     "zod": "^4.0.0"
   },
   "devDependencies": {
@@ -45,6 +46,7 @@
     "@types/node": "22.19.9",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "@types/three": "0.187.0",
     "@vitejs/plugin-react": "4.5.2",
     "eslint": "^9.16.0",
     "eslint-config-next": "16.5.3",

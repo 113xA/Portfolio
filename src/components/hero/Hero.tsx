@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Scramble } from '../Scramble'
-import type { Hero as HeroApi } from './engine'
+import type { Scene, World } from './scene'
 import styles from './hero.module.css'
 
 export type Door = { href: string; n: string; title: string; sub: string; world: 'ingenieur' | 'axiom' }
@@ -11,15 +11,13 @@ export type Door = { href: string; n: string; title: string; sub: string; world:
 type Props = { name: string; hint: string; doors: Door[] }
 
 /**
- * The front door: one screen, two ways in. The particle cloud stays an orbital
- * while Ingénieur is pointed at and turns into ΛXIØM for Axiom. The links paint
- * first; the WebGL engine loads once the browser is idle.
+ * The front door: one screen, two ways in, over a real-time 3D crystal. The
+ * links paint first; three.js and the scene load once the browser is idle.
  */
 export function Hero({ name, hint, doors }: Props) {
   const section = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const api = useRef<HeroApi | null>(null)
-  const [label, setLabel] = useState('')
+  const api = useRef<Scene | null>(null)
   const [live, setLive] = useState(false)
   const [focus, setFocus] = useState<Door['world'] | null>(null)
 
@@ -27,16 +25,10 @@ export function Hero({ name, hint, doors }: Props) {
     let cancelled = false
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     const start = async () => {
-      const { createHero } = await import('./engine')
-      await document.fonts?.load('700 100px "Host Grotesk Variable"').catch(() => undefined)
+      const { createScene } = await import('./scene')
       if (cancelled || !canvas.current) return
       try {
-        api.current = createHero({
-          canvas: canvas.current,
-          font: '"Host Grotesk Variable", sans-serif',
-          reducedMotion: reduced,
-          onOrbital: setLabel,
-        })
+        api.current = createScene({ canvas: canvas.current, reducedMotion: reduced })
       } catch {
         api.current = null
       }
@@ -66,9 +58,9 @@ export function Hero({ name, hint, doors }: Props) {
     }
   }, [])
 
-  const point = (world: Door['world'] | null) => {
+  const point = (world: World) => {
     setFocus(world)
-    api.current?.setProgress(world === 'axiom' ? 1 : 0)
+    api.current?.setFocus(world)
   }
 
   return (
@@ -99,7 +91,7 @@ export function Hero({ name, hint, doors }: Props) {
       </nav>
       {live && (
         <p className={styles.hint} aria-hidden="true">
-          {label} · {hint}
+          {hint}
         </p>
       )}
     </section>

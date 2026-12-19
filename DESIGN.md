@@ -15,7 +15,7 @@ Axiom is always dark (`.night`). Type: Host Grotesk (300 to 700), large sizes wi
 
 ## Moments
 
-- **Home:** one screen, two ways in. A hydrogen orbital drawn with up to 42,000 particles sampled from $|\psi|^2$ sits behind two large links. Pointing at Axiom turns the cloud into ΛXIØM; pointing at Ingénieur brings the orbital back. A click excites the atom to the next orbital. The name is not drawn on screen; it stays in the page title and for screen readers.
+- **Home:** one screen, two ways in, over a real-time 3D scene: a crystal of dark glass made of shards, with electrons on three orbits. At load the shards fly in from the dark and weld together in a flash. Pointing at Axiom cracks the crystal open; pointing at Ingénieur calms it and sharpens the orbits; a click shatters it and it pulls itself back together. Phones get a lighter version (polished black metal, no post-processing). The name is not drawn on screen; it stays in the page title and for screen readers.
 - **Ingénieur:** a line grid bent by the cursor like a potential field; headings decode from mathematical glyphs.
 - **Axiom:** the white page tears open along a jagged edge; a wall of sleeves where the record slides out and spins while the preview plays.
 

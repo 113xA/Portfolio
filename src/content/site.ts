@@ -18,7 +18,7 @@ export const ui = {
   close: t('Fermer', 'Close'),
   theme: t('Changer de thème', 'Switch theme'),
   scroll: t('Défiler', 'Scroll'),
-  heroHint: t('Cliquer pour exciter l’atome', 'Click to excite the atom'),
+  heroHint: t('Cliquer pour briser le cristal', 'Click to shatter the crystal'),
   footer: t('Liège, Belgique', 'Liège, Belgium'),
   notFound: t('Cette page n’existe pas.', 'This page does not exist.'),
   backHome: t('Retour à l’accueil', 'Back home'),
