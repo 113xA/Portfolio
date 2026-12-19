@@ -18,7 +18,8 @@ export const ui = {
   close: t('Fermer', 'Close'),
   theme: t('Changer de thème', 'Switch theme'),
   scroll: t('Défiler', 'Scroll'),
-  heroHint: t('Cliquer pour briser le cristal', 'Click to shatter the crystal'),
+  enter: t('Entrer', 'Enter'),
+  heroHint: t('Cliquer pour faire éclater le monolithe', 'Click to burst the monolith'),
   footer: t('Liège, Belgique', 'Liège, Belgium'),
   notFound: t('Cette page n’existe pas.', 'This page does not exist.'),
   backHome: t('Retour à l’accueil', 'Back home'),
@@ -39,8 +40,8 @@ export const home = {
 export const ingenieur = {
   title: t('Ingénieur', 'Engineer'),
   lede: t(
-    'Étudiant en 3e bachelier ingénieur civil à l’ULiège. Master en science des données dès 2027. Développeur chez Frog Tech, à Liège. Je cherche un stage de Master 2, à l’international.',
-    'Third-year civil engineering student at ULiège. Master’s in data science from 2027. Developer at Frog Tech, in Liège. Looking for a Master’s internship, abroad.',
+    'Étudiant en 3e bachelier ingénieur civil à l’ULiège. Master en science des données dès 2027. Développeur chez Frog Tech, à Liège.',
+    'Third-year civil engineering student at ULiège. Master’s in data science from 2027. Developer at Frog Tech, in Liège.',
   ),
   projectsTitle: t('Projets', 'Projects'),
   pastTitle: t('Avant', 'Before'),
@@ -102,8 +103,8 @@ export const past = [
 export const axiom = {
   title: 'Axiom',
   lede: t(
-    'Rawstyle, made in Belgium. DJ et producteur autodidacte, basé à Liège. Tous les genres hard, sur CDJ et XDJ. Se déplace en train.',
-    'Rawstyle, made in Belgium. Self-taught DJ and producer based in Liège. Every hard genre, on CDJ and XDJ. Travels by train.',
+    'Rawstyle, made in Belgium. DJ et producteur autodidacte, basé à Liège. Tous les genres hard, sur CDJ et XDJ.',
+    'Rawstyle, made in Belgium. Self-taught DJ and producer based in Liège. Every hard genre, on CDJ and XDJ.',
   ),
   wallTitle: t('Le mur', 'The wall'),
   wallHint: t('Choisir une pochette', 'Pick a sleeve'),
@@ -114,8 +115,8 @@ export const axiom = {
   riftHint: t('Défiler pour passer de l’autre côté', 'Scroll to cross over'),
   booking: t('Booker Axiom', 'Book Axiom'),
   bookingText: t(
-    'Clubs, festivals, soirées étudiantes. Belgique et pays voisins, en train. Le promo set est envoyé sur demande.',
-    'Clubs, festivals, student nights. Belgium and nearby countries, by train. The promo set is sent on request.',
+    'Clubs, festivals, soirées étudiantes. Belgique et pays voisins. Le promo set est envoyé sur demande.',
+    'Clubs, festivals, student nights. Belgium and nearby countries. The promo set is sent on request.',
   ),
   write: t('Écrire', 'Write'),
   dm: t('Message sur Instagram', 'Message on Instagram'),

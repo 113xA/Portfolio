@@ -11,8 +11,10 @@ import styles from './layout.module.css'
 
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://verral.net'
 
-// Runs before paint, so the page never flashes the wrong theme.
-const themeScript = `try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){}`
+// Runs before paint, so the page never flashes the wrong theme. The browser's
+// setting wins (dark when it has none) and is followed live; the header button
+// overrides it for the visit only.
+const themeScript = `(function(){var d=document.documentElement,m=matchMedia('(prefers-color-scheme: light)');function own(){try{var t=sessionStorage.getItem('theme');return t==='light'||t==='dark'?t:null}catch(e){return null}}d.dataset.theme=own()||(m.matches?'light':'dark');m.addEventListener('change',function(){if(own())return;d.dataset.theme=m.matches?'light':'dark';dispatchEvent(new Event('themechange'))})})()`
 
 export const dynamicParams = false
 

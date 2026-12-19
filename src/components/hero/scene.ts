@@ -7,17 +7,17 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 /**
- * The home scene: a crystal of dark glass built from hundreds of shards, with
- * electrons on three orbits around it. At load the shards fly in from the dark
- * and weld together in a flash. Pointing at Axiom cracks it open; pointing at
- * Ingénieur calms it and sharpens the orbits; a click shatters it and it
- * pulls itself back together.
+ * The home scene, driven by scroll ("Monolithe tranché"). A black monolith is
+ * built slice by slice at load. Scrolling cuts it apart like a scanner: the
+ * slices spread and twist, a ring of light sweeps through them, dimension
+ * lines and a floor grid draw in (Ingénieur). Further down the slices close up,
+ * face the camera and beat like a loudspeaker membrane at 150 BPM (Axiom).
+ * A click bursts the slices apart and they come back together.
  */
 
-export type World = 'ingenieur' | 'axiom' | null
-
 export type Scene = {
-  setFocus: (world: World) => void
+  /** Scroll progress through the home, 0 to 1. */
+  setProgress: (p: number) => void
   setPointer: (x: number, y: number) => void
   jump: () => void
   setVisible: (visible: boolean) => void
@@ -34,83 +34,66 @@ function pickTier(): Tier {
   return small || weak ? 'low' : 'high'
 }
 
-// A stable pseudo-random value per position, so shared corners move together
-// and the crystal stays closed.
-const hash = (x: number, y: number, z: number) => {
-  const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453
-  return s - Math.floor(s)
+// The monolith, in scene units.
+const W = 1.3
+const H = 2.9
+const D = 0.34
+// How far the slices spread apart for the scan.
+const SPREAD = 0.36
+const BPM = 150
+
+const ss = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
 }
 
-function crystalGeometry(detail: number) {
-  const ico = new THREE.IcosahedronGeometry(1, detail).toNonIndexed()
-  const src = ico.getAttribute('position')
-  const tris = src.count / 3
-  const pos: number[] = []
-  const center: number[] = []
-  const rand: number[] = []
-  const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
-  const c = new THREE.Vector3()
-  let seed = 11
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+const VERTEX_HEAD = /* glsl */ `
+  uniform float uIntro, uScan, uPulse, uBeat, uBeatT, uKick, uSliceH;
+  attribute vec4 aSlice; // x: -1 bottom to 1 top, y: side it slides in from, z w: random
+  varying float vY;
 
-  for (let t = 0; t < tris; t++) {
-    for (let k = 0; k < 3; k++) {
-      v[k].fromBufferAttribute(src, t * 3 + k)
-      // Squash into a long cut gem and roughen the surface a little.
-      const r = 1 + (hash(v[k].x, v[k].y, v[k].z) - 0.5) * 0.22
-      v[k].multiplyScalar(r)
-      v[k].y *= 1.35
-    }
-    c.copy(v[0]).add(v[1]).add(v[2]).divideScalar(3)
-    const apex = c.clone().multiplyScalar(0.18)
-    const faces = [
-      [v[0], v[1], v[2]],
-      [v[0], apex, v[1]],
-      [v[1], apex, v[2]],
-      [v[2], apex, v[0]],
-    ]
-    const r4 = [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5, rnd()]
-    for (const f of faces) {
-      for (const p of f) {
-        pos.push(p.x, p.y, p.z)
-        center.push(c.x, c.y, c.z)
-        rand.push(...r4)
-      }
-    }
+  // The loudspeaker: a cone push on the beat and a ripple running out from the centre.
+  float membrane(vec2 q) {
+    float r = length(q * vec2(1.0, 0.8));
+    float cone = 0.26 * uBeat * (1.0 - smoothstep(0.0, 1.6, r));
+    float ripple = 0.045 * exp(-uBeatT * 4.0) * cos(r * 11.0 - uBeatT * 34.0) * exp(-r * 0.45);
+    return uPulse * (cone + ripple);
   }
-  const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-  g.setAttribute('aCenter', new THREE.Float32BufferAttribute(center, 3))
-  g.setAttribute('aRand', new THREE.Float32BufferAttribute(rand, 4))
-  g.computeVertexNormals()
-  ico.dispose()
-  return g
-}
 
-const SHARD_VERTEX = /* glsl */ `
-  vec3 axis = normalize(aRand.xyz + 1e-4);
-  float own = 0.45 + aRand.w * 1.3;
-  float arrive = 1.0 - smoothstep(aRand.w * 0.55, aRand.w * 0.55 + 0.45, uIntro);
-  float spread = uExplode * own + arrive * (5.0 + aRand.w * 6.0);
-  float ang = spread * (1.2 + aRand.w * 2.0) + arrive * 6.0;
-  mat3 R = rotAxis(axis, ang);
-  vec3 dir = normalize(aCenter + 1e-4);
-  vec3 rel = position - aCenter;
-  vec3 transformed = aCenter + R * rel + dir * spread;
-  transformed += vec3(sin(uTime * 0.9 + aRand.x * 30.0), cos(uTime * 0.7 + aRand.y * 30.0), sin(uTime * 0.8 + aRand.z * 30.0)) * 0.035 * uExplode;
+  void sliceXform(vec3 pos, vec3 nor, out vec3 outPos, out vec3 outNor) {
+    float s = aSlice.x;
+    float k = s * 0.5 + 0.5;
+    float arrive = smoothstep(k * 0.55, k * 0.55 + 0.45, uIntro);
+    float away = 1.0 - arrive;
+    // Each slice runs a little behind the one above it, so the cut ripples down.
+    float sc = smoothstep(0.0, 1.0, clamp(uScan * 1.6 - (1.0 - k) * 0.6, 0.0, 1.0));
+    float y = s * (${(H / 2).toFixed(3)} - uSliceH * 0.5) * (1.0 + ${SPREAD.toFixed(2)} * sc + uPulse * (0.035 + uBeat * 0.05));
+
+    vec3 p = pos;
+    vec2 q = vec2(p.x, y + p.y);
+    float e = 0.01;
+    float fx = (membrane(q + vec2(e, 0.0)) - membrane(q - vec2(e, 0.0))) / (2.0 * e);
+    float fy = (membrane(q + vec2(0.0, e)) - membrane(q - vec2(0.0, e))) / (2.0 * e);
+    p.z += membrane(q);
+    vec3 n = normalize(vec3(nor.x - nor.z * fx, nor.y - nor.z * fy, nor.z));
+
+    float twist = sc * s * 0.85 + away * aSlice.y * 1.6 + uKick * (aSlice.z - 0.5) * 2.4;
+    float c = cos(twist), si = sin(twist);
+    mat3 R = mat3(c, 0.0, -si, 0.0, 1.0, 0.0, si, 0.0, c);
+    p = R * p;
+    n = R * n;
+    p.y += y;
+    p.x += away * aSlice.y * 4.5 + uKick * (aSlice.z - 0.5) * 1.8;
+    p.z += away * (aSlice.w - 0.5) * 2.0 + uKick * (aSlice.w - 0.5) * 2.2;
+    p.y += uKick * s * 0.45;
+    outPos = p;
+    outNor = n;
+  }
 `
 
-const ROT_AXIS = /* glsl */ `
-  uniform float uExplode, uIntro, uTime;
-  attribute vec3 aCenter;
-  attribute vec4 aRand;
-  mat3 rotAxis(vec3 a, float r) {
-    float s = sin(r), c = cos(r), o = 1.0 - c;
-    return mat3(
-      o*a.x*a.x + c,     o*a.x*a.y + a.z*s, o*a.z*a.x - a.y*s,
-      o*a.x*a.y - a.z*s, o*a.y*a.y + c,     o*a.y*a.z + a.x*s,
-      o*a.z*a.x + a.y*s, o*a.y*a.z - a.x*s, o*a.z*a.z + c);
-  }
+const FRAGMENT_HEAD = /* glsl */ `
+  uniform float uScan, uScanY, uGlow;
+  varying float vY;
 `
 
 const FINISH = {
@@ -133,17 +116,66 @@ const FINISH = {
     }`,
 }
 
+/** Lines that fade along their length, for the floor grid. */
+function fadingLines() {
+  return new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(0xffffff) }, uOpacity: { value: 0 } },
+    vertexShader: /* glsl */ `attribute float aAlpha; varying float vA; void main(){ vA = aAlpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */ `uniform vec3 uColor; uniform float uOpacity; varying float vA; void main(){ gl_FragColor = vec4(uColor, vA * uOpacity); }`,
+    transparent: true,
+    depthWrite: false,
+  })
+}
+
+function floorGrid(material: THREE.Material) {
+  const n = 14
+  const step = 0.5
+  const L = n * step
+  const pos: number[] = []
+  const alpha: number[] = []
+  for (let i = -n; i <= n; i++) {
+    const a = Math.pow(1 - Math.abs(i) / n, 1.6)
+    const o = i * step
+    // Each line goes dark at both ends and is brightest in the middle.
+    pos.push(-L, 0, o, 0, 0, o, 0, 0, o, L, 0, o)
+    pos.push(o, 0, -L, o, 0, 0, o, 0, 0, o, 0, L)
+    alpha.push(0, a, a, 0, 0, a, a, 0)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('aAlpha', new THREE.Float32BufferAttribute(alpha, 1))
+  return new THREE.LineSegments(g, material)
+}
+
+/** A small mono label, drawn once into a texture and tinted by the ink colour. */
+function label(text: string) {
+  const c = document.createElement('canvas')
+  c.width = 256
+  c.height = 64
+  const ctx = c.getContext('2d')!
+  ctx.fillStyle = '#fff'
+  ctx.font = '400 30px "JetBrains Mono Variable", ui-monospace, monospace'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(text, 8, 32)
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false })
+  const sprite = new THREE.Sprite(mat)
+  sprite.scale.set(0.64, 0.16, 1)
+  return sprite
+}
+
 export function createScene({ canvas, reducedMotion }: { canvas: HTMLCanvasElement; reducedMotion: boolean }): Scene | null {
   if (!canvas.getContext('webgl2')) return null
   const tier = pickTier()
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: tier === 'high', powerPreference: 'high-performance' })
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.05
+  renderer.toneMappingExposure = 1
   renderer.outputColorSpace = THREE.SRGBColorSpace
 
   const scene = new THREE.Scene()
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100)
-  camera.position.set(0, 0, 7.2)
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100)
+  camera.position.set(0, 0, 8)
 
   const pmrem = new THREE.PMREMGenerator(renderer)
   const room = new RoomEnvironment()
@@ -151,67 +183,115 @@ export function createScene({ canvas, reducedMotion }: { canvas: HTMLCanvasEleme
   scene.environment = env
   room.dispose()
 
-  // The crystal.
-  const uniforms = { uExplode: { value: 0 }, uIntro: { value: reducedMotion ? 1 : 0 }, uTime: { value: 0 } }
+  // The monolith: one instanced box per slice, moved in the vertex shader.
+  const N = tier === 'high' ? 28 : 18
+  const sliceH = H / N
+  const uniforms = {
+    uIntro: { value: reducedMotion ? 1 : 0 },
+    uScan: { value: 0 },
+    uPulse: { value: 0 },
+    uBeat: { value: 0 },
+    uBeatT: { value: 10 },
+    uKick: { value: 0 },
+    uSliceH: { value: sliceH },
+    uScanY: { value: 0 },
+    uGlow: { value: 2.2 },
+  }
   const material =
     tier === 'high'
       ? new THREE.MeshPhysicalMaterial({
-          color: 0xffffff,
-          metalness: 0,
-          roughness: 0.06,
-          transmission: 1,
-          thickness: 1.4,
-          ior: 1.55,
+          color: 0x050505,
+          metalness: 0.3,
+          roughness: 0.14,
           clearcoat: 1,
-          clearcoatRoughness: 0.05,
-          envMapIntensity: 1.4,
-          flatShading: true,
+          clearcoatRoughness: 0.04,
+          envMapIntensity: 1,
         })
-      : new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.95, roughness: 0.12, envMapIntensity: 2.2, flatShading: true })
+      : new THREE.MeshStandardMaterial({ color: 0x0c0c0c, metalness: 0.45, roughness: 0.18, envMapIntensity: 1.6 })
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\n${ROT_AXIS}`)
-      .replace('#include <begin_vertex>', SHARD_VERTEX)
+      .replace('#include <common>', `#include <common>\n${VERTEX_HEAD}`)
+      .replace(
+        '#include <beginnormal_vertex>',
+        `vec3 objectNormal; vec3 slicePos;\nsliceXform(position, normal, slicePos, objectNormal);\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3(tangent.xyz);\n#endif`,
+      )
+      .replace('#include <begin_vertex>', 'vec3 transformed = slicePos;\nvY = slicePos.y;')
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${FRAGMENT_HEAD}`)
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(uScan * uGlow * exp(-pow((vY - uScanY) * 24.0, 2.0)));`,
+      )
   }
-  const crystal = new THREE.Mesh(crystalGeometry(tier === 'high' ? 3 : 2), material)
+  const sliceGeo = new THREE.BoxGeometry(W, sliceH * 0.994, D, tier === 'high' ? 24 : 14, 2, 1)
+  const slices = new Float32Array(N * 4)
+  let seed = 7
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (let i = 0; i < N; i++) slices.set([(i / (N - 1)) * 2 - 1, i % 2 ? 1 : -1, rnd(), rnd()], i * 4)
+  sliceGeo.setAttribute('aSlice', new THREE.InstancedBufferAttribute(slices, 4))
+  const monolith = new THREE.InstancedMesh(sliceGeo, material, N)
+  monolith.frustumCulled = false
   const holder = new THREE.Group()
-  holder.add(crystal)
-  holder.scale.setScalar(0.86)
+  holder.add(monolith)
   scene.add(holder)
 
-  // Three electron orbits, nodding to the orbitals of the earlier version.
-  const orbits = new THREE.Group()
-  const ringMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })
-  const electronMat = new THREE.PointsMaterial({
-    color: 0xffffff,
-    size: tier === 'high' ? 0.05 : 0.07,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  })
-  const electrons: { pts: THREE.Points; speed: number; phase: number; ring: THREE.EllipseCurve }[] = []
-  ;[
-    [2.3, 1.0, 0.35, 0.0, 0.9],
-    [2.05, 0.85, -0.5, 1.1, -1.25],
-    [2.55, 0.7, 1.15, -0.6, 0.7],
-  ].forEach(([a, b, rx, ry, speed], i) => {
-    const ring = new THREE.EllipseCurve(0, 0, a, b, 0, Math.PI * 2, false, 0)
-    const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ring.getPoints(160)), ringMat)
-    const trail = new Float32Array(48 * 3)
-    const pts = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(trail, 3)), electronMat)
-    const g = new THREE.Group()
-    g.add(line, pts)
-    g.rotation.set(rx, ry, i * 0.4)
-    orbits.add(g)
-    electrons.push({ pts, speed, phase: i * 2.1, ring })
-  })
-  orbits.scale.setScalar(0.9)
-  scene.add(orbits)
+  // The scanner: a ring of light that sweeps up and down through the slices.
+  const ink = new THREE.Color(0xffffff)
+  const ringMat = new THREE.LineBasicMaterial({ color: ink, transparent: true, opacity: 0, depthWrite: false })
+  const ring = new THREE.Group()
+  for (const r of [0.98, 1.06]) {
+    const curve = new THREE.EllipseCurve(0, 0, r, r, 0, Math.PI * 2, false, 0)
+    const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(curve.getPoints(128)), ringMat)
+    loop.rotation.x = Math.PI / 2
+    ring.add(loop)
+  }
+  holder.add(ring)
+
+  // Dimension lines, drawn like an engineering drawing next to the stack.
+  const dimMat = new THREE.LineBasicMaterial({ color: ink, transparent: true, opacity: 0, depthWrite: false })
+  const dimCount = (N + 8) * 2
+  const dimPos = new Float32Array(dimCount * 3)
+  const dims = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(dimPos, 3)), dimMat)
+  dims.frustumCulled = false
+  holder.add(dims)
+  const heightLabel = label(`N ${N}`)
+  const countLabel = label(`Δ ${SPREAD.toFixed(2)}`)
+  holder.add(heightLabel, countLabel)
+  const drawDims = (scan: number) => {
+    const half = (H / 2 - sliceH / 2) * (1 + SPREAD * scan) + sliceH / 2
+    const x = 1.32
+    let i = 0
+    const seg = (ax: number, ay: number, bx: number, by: number) => {
+      dimPos.set([ax, ay, 0, bx, by, 0], i)
+      i += 6
+    }
+    seg(x, -half, x, half)
+    seg(0.78, half, x + 0.1, half)
+    seg(0.78, -half, x + 0.1, -half)
+    // Arrow heads.
+    seg(x, half, x - 0.035, half - 0.1)
+    seg(x, half, x + 0.035, half - 0.1)
+    seg(x, -half, x - 0.035, -half + 0.1)
+    for (let k = 0; k < N; k++) {
+      const y = ((k / (N - 1)) * 2 - 1) * (H / 2 - sliceH / 2) * (1 + SPREAD * scan)
+      seg(x, y, x + (k % 5 === 0 ? 0.09 : 0.045), y)
+    }
+    seg(x, -half, x + 0.035, -half + 0.1)
+    dims.geometry.getAttribute('position').needsUpdate = true
+    heightLabel.position.set(x + 0.42, 0.12, 0)
+    countLabel.position.set(x + 0.42, -0.08, 0)
+  }
+  drawDims(0)
+
+  // A floor grid that fades into the dark.
+  const gridMat = fadingLines()
+  const grid = floorGrid(gridMat)
+  grid.position.y = -2.35
+  scene.add(grid)
 
   // Deep dust for depth.
-  const dustCount = tier === 'high' ? 1800 : 700
+  const dustCount = tier === 'high' ? 1400 : 600
   const dust = new Float32Array(dustCount * 3)
   for (let i = 0; i < dustCount; i++) {
     const r = 4 + Math.random() * 14
@@ -220,16 +300,18 @@ export function createScene({ canvas, reducedMotion }: { canvas: HTMLCanvasEleme
     // Keep every speck well behind the camera's near field.
     dust.set([r * Math.sin(p) * Math.cos(t), r * Math.sin(p) * Math.sin(t), Math.min(1.5, r * Math.cos(p) - 6)], i * 3)
   }
-  const dustMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.02, transparent: true, opacity: 0.35, depthWrite: false })
+  const dustMat = new THREE.PointsMaterial({ color: ink, size: 0.02, transparent: true, opacity: 0.3, depthWrite: false })
   const dustPts = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(dust, 3)), dustMat)
   scene.add(dustPts)
 
-  // Lights: a key that follows the pointer, a hard rim from behind.
-  const key = new THREE.DirectionalLight(0xffffff, 1.3)
+  // Lights: a key that follows the pointer, a hard rim from behind and above.
+  const key = new THREE.DirectionalLight(0xffffff, 1.6)
   key.position.set(3, 3, 4)
-  const rim = new THREE.DirectionalLight(0xffffff, 2.4)
-  rim.position.set(-3, 1, -4)
-  scene.add(key, rim)
+  const rim = new THREE.DirectionalLight(0xffffff, 3)
+  rim.position.set(-3, 2.5, -4)
+  const top = new THREE.DirectionalLight(0xffffff, 1.2)
+  top.position.set(0.5, 6, 1)
+  scene.add(key, rim, top)
 
   // Post: bloom, grain, vignette. Skipped on the light tier.
   let composer: EffectComposer | null = null
@@ -238,7 +320,7 @@ export function createScene({ canvas, reducedMotion }: { canvas: HTMLCanvasEleme
   if (tier === 'high') {
     composer = new EffectComposer(renderer)
     composer.addPass(new RenderPass(scene, camera))
-    bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.4, 0.45, 0.86)
+    bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.5, 0.82)
     composer.addPass(bloom)
     finish = new ShaderPass(FINISH)
     composer.addPass(finish)
@@ -248,18 +330,27 @@ export function createScene({ canvas, reducedMotion }: { canvas: HTMLCanvasEleme
   let dark = true
   const applyInk = () => {
     scene.background = new THREE.Color(dark ? 0x000000 : 0xffffff)
-    const ink = dark ? 0xffffff : 0x000000
-    ringMat.color.set(ink)
-    electronMat.color.set(ink)
-    dustMat.color.set(ink)
-    electronMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending
-    electronMat.needsUpdate = true
-    if (tier === 'low') (material as THREE.MeshStandardMaterial).color.set(dark ? 0x2a2a2a : 0x1a1a1a)
-    if (finish) finish.uniforms.uGrain.value = dark ? 0.06 : 0.035
-    if (finish) finish.uniforms.uVignette.value = dark ? 0.35 : 0.08
+    // Tone mapping would turn the white page grey: the light theme goes without.
+    renderer.toneMapping = dark ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping
+    material.needsUpdate = true
+    // Bloom on a white page washes everything grey.
+    if (bloom) bloom.enabled = dark
+    ink.set(dark ? 0xffffff : 0x000000)
+    ringMat.color.copy(ink)
+    dimMat.color.copy(ink)
+    dustMat.color.copy(ink)
+    gridMat.uniforms.uColor.value.copy(ink)
+    ;(heightLabel.material as THREE.SpriteMaterial).color.copy(ink)
+    ;(countLabel.material as THREE.SpriteMaterial).color.copy(ink)
+    // On white, the scan line reads as a dark cut rather than a glow.
+    uniforms.uGlow.value = dark ? 2.2 : 1.2
+    if (finish) finish.uniforms.uGrain.value = dark ? 0.06 : 0.03
+    if (finish) finish.uniforms.uVignette.value = dark ? 0.35 : 0
   }
   applyInk()
 
+  let baseZ = 8
+  let wide = true
   const resize = () => {
     const w = canvas.clientWidth
     const h = canvas.clientHeight
@@ -269,10 +360,9 @@ export function createScene({ canvas, reducedMotion }: { canvas: HTMLCanvasEleme
     composer?.setPixelRatio(dpr)
     composer?.setSize(w, h)
     camera.aspect = w / Math.max(1, h)
-    // Keep the crystal whole on narrow screens.
-    camera.position.z = camera.aspect < 0.8 ? 7.2 / Math.max(0.55, camera.aspect * 1.15) : 7.2
-    // Lift the scene a little so the links below have room.
-    camera.setViewOffset(w, h, 0, h * (camera.aspect < 0.8 ? 0.14 : 0.06), w, h)
+    wide = camera.aspect > 1.1
+    // Keep the stack whole on narrow screens.
+    baseZ = camera.aspect < 0.8 ? 8 / Math.max(0.6, camera.aspect * 1.2) : 8
     camera.updateProjectionMatrix()
   }
   resize()
@@ -280,9 +370,9 @@ export function createScene({ canvas, reducedMotion }: { canvas: HTMLCanvasEleme
   ro.observe(canvas)
 
   // State, eased every frame.
-  let focus: World = null
+  let progress = 0
   let pointer = { x: 0, y: 0 }
-  const smooth = { x: 0, y: 0, explode: 0, rings: 0, flash: 0 }
+  const smooth = { x: 0, y: 0, p: 0, kick: 0, flash: 0 }
   let kick = 0
   let intro = reducedMotion ? 1 : 0
   let visible = true
@@ -298,51 +388,73 @@ export function createScene({ canvas, reducedMotion }: { canvas: HTMLCanvasEleme
     const motion = reducedMotion ? 0 : 1
 
     const wasIntro = intro
-    intro = Math.min(1, intro + dt / 2.8)
-    if (wasIntro < 0.92 && intro >= 0.92) smooth.flash = 1
-    smooth.flash = Math.max(0, smooth.flash - dt * 1.4)
-    kick = Math.max(0, kick - dt * 0.9)
+    intro = Math.min(1, intro + dt / 3)
+    if (wasIntro < 0.96 && intro >= 0.96) smooth.flash = 1
+    smooth.flash = Math.max(0, smooth.flash - dt * 1.6)
+    kick = Math.max(0, kick - dt * 0.8)
+    smooth.kick += (kick - smooth.kick) * Math.min(1, dt * (kick > smooth.kick ? 10 : 3))
 
-    const target = focus === 'axiom' ? 0.16 + 0.06 * Math.pow(Math.max(0, Math.sin(time * 7.3)), 8) * motion : 0
-    smooth.explode += (target + kick * 2.6 - smooth.explode) * Math.min(1, dt * (kick > 0 ? 9 : 4))
-    smooth.rings += ((focus === 'ingenieur' ? 1 : focus === 'axiom' ? 0.08 : 0.35) * intro - smooth.rings) * Math.min(1, dt * 3)
+    // Scroll, eased so a flick still reads as a movement.
+    smooth.p += (progress - smooth.p) * Math.min(1, dt * 2.6)
+    const p = smooth.p
+    const scan = ss(0.1, 0.42, p) * (1 - ss(0.68, 0.86, p))
+    const pulse = ss(0.74, 0.93, p)
+    const away = Math.max(scan, pulse)
+
+    // 150 BPM kick: a sharp attack and a quick decay.
+    const beatT = motion ? time % (60 / BPM) : 10
+    const beat = motion ? Math.exp(-beatT * 9) : 0
+
     smooth.x += (pointer.x - smooth.x) * Math.min(1, dt * 3)
     smooth.y += (pointer.y - smooth.y) * Math.min(1, dt * 3)
 
-    uniforms.uExplode.value = smooth.explode
     uniforms.uIntro.value = intro
-    uniforms.uTime.value = time * motion
+    uniforms.uScan.value = scan
+    uniforms.uPulse.value = pulse * motion
+    uniforms.uBeat.value = beat
+    uniforms.uBeatT.value = beatT
+    uniforms.uKick.value = smooth.kick
+    const reach = (H / 2) * (1 + SPREAD * scan)
+    const scanY = motion ? Math.sin(time * 0.8) * reach * 0.92 : 0
+    uniforms.uScanY.value = scanY
 
-    holder.rotation.y = time * 0.18 * motion + smooth.x * 0.6
-    holder.rotation.x = -smooth.y * 0.35 + 0.12
-    holder.rotation.z = Math.sin(time * 0.3) * 0.05 * motion
-    orbits.rotation.y = smooth.x * 0.3
-    orbits.rotation.x = -smooth.y * 0.2
+    // Three-quarter view at rest, turned for the scan, square for the membrane.
+    const sway = Math.sin(time * 0.25) * 0.16 * motion * (1 - pulse)
+    holder.rotation.y = (0.55 + 0.1 * scan) * (1 - pulse) + 0.22 * pulse + sway + smooth.x * (0.45 - 0.25 * pulse)
+    holder.rotation.x = -smooth.y * 0.18
+    // The object makes room for the text: right of Ingénieur, left of Axiom.
+    const side = wide ? 0.95 * scan - 0.95 * pulse : 0
+    holder.position.x = side
+    holder.position.y = wide ? 0 : 0.42 * away
+    camera.position.x = side * 0.25
+    camera.position.y = 1 * scan + 0.15 * (1 - away)
+    camera.position.z = baseZ * (1 + 0.22 * scan - 0.06 * pulse)
+    camera.lookAt(side * 0.6, holder.position.y * 0.6 + 0.1 * scan, 0)
+    // Facing the camera, the slices would mirror the whole room: dim it.
+    material.envMapIntensity = (tier === 'high' ? 1 : 1.6) * (1 - 0.6 * pulse) * (dark ? 1 : 0.45)
+
+    ring.position.y = scanY
+    ringMat.opacity = scan * (dark ? 0.7 : 0.6)
+    ring.scale.setScalar(1 + 0.02 * Math.sin(time * 3) * motion)
+    if (scan > 0.001) drawDims(scan)
+    dimMat.opacity = ss(0.3, 0.8, scan) * (dark ? 0.55 : 0.65)
+    ;(heightLabel.material as THREE.SpriteMaterial).opacity = dimMat.opacity
+    ;(countLabel.material as THREE.SpriteMaterial).opacity = dimMat.opacity * 0.7
+    gridMat.uniforms.uOpacity.value = scan * (dark ? 0.32 : 0.22)
+    grid.position.x = side
+
     dustPts.rotation.y = time * 0.01 * motion
+    dustPts.scale.setScalar(1 + beat * pulse * 0.025)
     key.position.set(smooth.x * 2.5 + 2, smooth.y * 2 + 3, 4)
+    rim.intensity = 3 + beat * pulse * 4
 
-    ringMat.opacity = smooth.rings * (dark ? 0.32 : 0.45)
-    electronMat.opacity = Math.min(1, smooth.rings * 1.6 + 0.15 * intro)
-    electrons.forEach((e) => {
-      const arr = (e.pts.geometry.getAttribute('position') as THREE.BufferAttribute).array as Float32Array
-      const head = (time * e.speed * 0.25 * motion + e.phase) % 1
-      for (let i = 0; i < 48; i++) {
-        const u = (head - i * 0.0025 + 2) % 1
-        const p = e.ring.getPoint(u)
-        arr[i * 3] = p.x
-        arr[i * 3 + 1] = p.y
-        arr[i * 3 + 2] = 0
-      }
-      e.pts.geometry.getAttribute('position').needsUpdate = true
-    })
-
-    renderer.toneMappingExposure = 0.95 + smooth.flash * 1.4
-    if (bloom) bloom.strength = (dark ? 0.4 : 0.1) + smooth.flash * 1.2 + (focus === 'axiom' ? 0.15 : 0)
+    renderer.toneMappingExposure = 1 + smooth.flash * 1.2 + (dark ? beat * pulse * 0.3 : 0)
+    if (bloom) bloom.strength = (dark ? 0.45 - 0.2 * pulse : 0.08) + smooth.flash * 1.1 + (dark ? beat * pulse * 0.35 : 0)
     if (finish) finish.uniforms.uTime.value = time
     if (composer) composer.render()
     else renderer.render(scene, camera)
 
-    const settled = reducedMotion && intro >= 1 && kick === 0 && Math.abs(smooth.explode - target) < 1e-3
+    const settled = reducedMotion && intro >= 1 && kick === 0 && smooth.kick < 1e-3 && Math.abs(progress - smooth.p) < 1e-4
     if (visible && !document.hidden && !settled) raf = requestAnimationFrame(frame)
   }
   const wake = () => {
@@ -356,8 +468,8 @@ export function createScene({ canvas, reducedMotion }: { canvas: HTMLCanvasEleme
   wake()
 
   return {
-    setFocus: (w) => {
-      focus = w
+    setProgress: (p) => {
+      progress = Math.min(1, Math.max(0, p))
       wake()
     },
     setPointer: (x, y) => {
@@ -385,11 +497,10 @@ export function createScene({ canvas, reducedMotion }: { canvas: HTMLCanvasEleme
       scene.traverse((o) => {
         const m = o as THREE.Mesh
         m.geometry?.dispose()
+        const mat = m.material as THREE.Material | undefined
+        if (mat && 'map' in mat) (mat as THREE.SpriteMaterial).map?.dispose()
+        mat?.dispose?.()
       })
-      material.dispose()
-      ringMat.dispose()
-      electronMat.dispose()
-      dustMat.dispose()
       env.dispose()
       pmrem.dispose()
       composer?.dispose()
