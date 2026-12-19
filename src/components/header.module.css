@@ -1,0 +1,133 @@
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 var(--gutter);
+  font: var(--mono-m);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  mix-blend-mode: difference;
+  transition: transform 0.5s var(--ease);
+}
+
+.header[data-hidden='true'] {
+  transform: translateY(-100%);
+}
+
+.brand,
+.nav a,
+.tools a,
+.tools button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav {
+  display: flex;
+  gap: clamp(20px, 3vw, 44px);
+}
+
+.nav a[aria-current='page'] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tools button {
+  background: none;
+  border: 0;
+  padding: 0 6px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.menuButton {
+  display: none !important;
+}
+
+@media (max-width: 760px) {
+  .nav {
+    display: none;
+  }
+  .menuButton {
+    display: inline-flex !important;
+  }
+}
+
+.sheet {
+  width: 100vw;
+  height: 100svh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--gutter);
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  mix-blend-mode: normal;
+}
+
+.sheet[open] {
+  animation: sheet 0.5s var(--ease) both;
+}
+
+@keyframes sheet {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.sheetTop {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sheetTop button {
+  min-height: 44px;
+  background: none;
+  border: 1px solid var(--line);
+  color: inherit;
+  font: var(--mono-m);
+  padding: 0 16px;
+}
+
+.sheet ul {
+  list-style: none;
+  margin: 12svh 0 0;
+  padding: 0;
+}
+
+.sheet li a {
+  display: block;
+  padding: 12px 0;
+  font: 300 clamp(48px, 14vw, 88px) / 1 var(--sans);
+  letter-spacing: -0.05em;
+  text-transform: none;
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .sheet[open] {
+    transition: none;
+    animation: none;
+  }
+}

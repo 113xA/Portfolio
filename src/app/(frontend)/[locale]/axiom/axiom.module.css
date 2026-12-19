@@ -1,0 +1,107 @@
+.mark {
+  width: min(72vw, 1100px);
+  margin: 0;
+}
+
+.mark img {
+  width: 100%;
+  height: auto;
+}
+
+.intro {
+  display: grid;
+  gap: 32px;
+  padding: 120px var(--gutter) 96px;
+}
+
+.lede {
+  max-width: 22ch;
+  margin: 0;
+  font-size: clamp(32px, 4.4vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.block {
+  padding: 96px var(--gutter);
+  border-top: 1px solid var(--line);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.h2 {
+  margin: 0;
+  font-size: clamp(40px, 5vw, 80px);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+}
+
+.booking {
+  display: grid;
+  gap: 32px;
+  min-height: 90svh;
+  align-content: center;
+  padding: 120px var(--gutter);
+  border-top: 1px solid var(--line);
+}
+
+.big {
+  margin: 0;
+  font-size: clamp(64px, 12vw, 200px);
+  font-weight: 400;
+  line-height: 0.84;
+  letter-spacing: -0.06em;
+}
+
+.text {
+  max-width: 44ch;
+  margin: 0;
+  font-size: clamp(18px, 1.6vw, 22px);
+  color: var(--mute);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cta {
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 24px;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font: var(--mono-m);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background 0.4s var(--ease),
+    color 0.4s var(--ease);
+}
+
+.cta[data-ghost='true'] {
+  background: transparent;
+  color: #fff;
+}
+
+.cta:hover {
+  background: transparent;
+  color: #fff;
+}
+
+.cta[data-ghost='true']:hover {
+  background: #fff;
+  color: #000;
+}

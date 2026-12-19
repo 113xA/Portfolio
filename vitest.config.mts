@@ -1,8 +1,13 @@
-import path from "node:path"
-import { fileURLToPath } from "node:url"
-import { defineConfig } from "vitest/config"
+import { defineConfig } from 'vitest/config'
+import react from '@vitejs/plugin-react'
+import tsconfigPaths from 'vite-tsconfig-paths'
 
 export default defineConfig({
-  resolve: { alias: { "@": path.dirname(fileURLToPath(import.meta.url)) } },
-  test: { include: ["tests/**/*.test.ts"], pool: "forks" },
+  plugins: [tsconfigPaths(), react()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./vitest.setup.ts'],
+    include: ['tests/unit/**/*.spec.ts'],
+    passWithNoTests: false,
+  },
 })

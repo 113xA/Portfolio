@@ -1,0 +1,63 @@
+.hero {
+  position: relative;
+  height: 320svh;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease);
+}
+
+.canvas[data-live='true'] {
+  opacity: 1;
+}
+
+/* The real heading. Without WebGL it is the hero; with it, it steps back. */
+.title {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 18svh;
+  margin: 0;
+  font-weight: 300;
+  font-size: clamp(56px, 11vw, 176px);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease);
+}
+
+.title[data-live='true'] {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+
+.foot {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 28px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font: var(--mono-s);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+  pointer-events: none;
+}

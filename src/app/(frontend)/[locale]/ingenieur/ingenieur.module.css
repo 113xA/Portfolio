@@ -1,0 +1,141 @@
+.top {
+  position: relative;
+  min-height: 92svh;
+  display: grid;
+  align-content: end;
+  gap: 32px;
+  padding: 140px var(--gutter) 72px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(72px, 15vw, 248px);
+  font-weight: 400;
+  line-height: 0.84;
+  letter-spacing: -0.06em;
+}
+
+.lede {
+  max-width: 34ch;
+  margin: 0;
+  font-size: clamp(20px, 2.1vw, 30px);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.block {
+  padding: 96px var(--gutter);
+  border-top: 1px solid var(--line);
+}
+
+.block > h2 {
+  margin: 0 0 40px;
+}
+
+.list,
+.past {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
+  gap: 24px;
+  align-items: baseline;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.n {
+  font: var(--mono-m);
+  color: var(--mute);
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(26px, 2.8vw, 42px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.name a {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.6s var(--ease);
+}
+
+.name a:hover {
+  background-size: 100% 1px;
+}
+
+.summary {
+  margin: 0;
+  color: var(--mute);
+}
+
+.meta {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font: var(--mono-m);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.meta span:first-child {
+  color: var(--mute);
+}
+
+@media (max-width: 800px) {
+  .row {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 10px 16px;
+  }
+  .summary,
+  .meta {
+    grid-column: 2;
+  }
+}
+
+.past li > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pastName {
+  font-size: clamp(22px, 2.2vw, 32px);
+  letter-spacing: -0.03em;
+}
+
+.more {
+  display: flex;
+  gap: 32px;
+  margin: 48px 0 0;
+  font: var(--mono-m);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.more a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
