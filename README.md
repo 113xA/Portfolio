@@ -6,7 +6,7 @@ Personal site of Alexandre Verrechia: two worlds, **Ingénieur** (studies, proje
 
 - Next.js 16.5 (App Router, `src/proxy.ts` for the language redirect), React 19.2
 - Payload 3.97 as the CMS, at `/admin` (SQLite in development, Postgres in production)
-- Raw WebGL2 for the hero, Canvas 2D for the grid, plain CSS modules. No animation library.
+- three.js for the home scene (loaded after idle), Canvas 2D for the grid, plain CSS modules. No animation library.
 - Fonts self-hosted through Fontsource: Host Grotesk and JetBrains Mono (both OFL)
 
 ## Run it
