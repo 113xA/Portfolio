@@ -35,6 +35,18 @@ export function Header({ locale, labels }: { locale: Locale; labels: Labels }) {
     dialog.current?.close()
   }, [pathname])
 
+  // Safety net for pages where the inline theme script could not run (the 404 of an unknown path).
+  useEffect(() => {
+    const root = document.documentElement
+    if (root.dataset.theme) return
+    let own: string | null = null
+    try {
+      own = sessionStorage.getItem('theme')
+    } catch {}
+    root.dataset.theme = own === 'light' || own === 'dark' ? own : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    dispatchEvent(new Event('themechange'))
+  }, [])
+
   const toggleTheme = () => {
     const root = document.documentElement
     const next = root.dataset.theme === 'light' ? 'dark' : 'light'

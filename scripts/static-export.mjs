@@ -7,7 +7,8 @@ import { dirname, join } from 'node:path'
 
 const app = '.next/server/app'
 const out = 'out'
-const pages = ['fr', 'en', 'fr/ingenieur', 'en/ingenieur', 'fr/axiom', 'en/axiom']
+const routes = ['', '/ingenieur', '/axiom', '/confidentialite', '/mentions-legales', '/merci', '/introuvable']
+const pages = ['fr', 'en'].flatMap((l) => routes.map((r) => `${l}${r}`))
 
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
@@ -19,7 +20,9 @@ for (const page of pages) {
   mkdirSync(dirname(dest), { recursive: true })
   cpSync(src, dest)
 }
-cpSync(join(app, '_not-found.html'), join(out, '404.html'))
+cpSync(join(app, 'fr/introuvable.html'), join(out, '404.html'))
+// Metadata routes: robots.txt, sitemap.xml and the web manifest.
+for (const file of ['robots.txt', 'sitemap.xml', 'manifest.webmanifest']) cpSync(join(app, `${file}.body`), join(out, file))
 cpSync('.next/static', join(out, '_next/static'), { recursive: true })
 cpSync('public', out, { recursive: true })
 

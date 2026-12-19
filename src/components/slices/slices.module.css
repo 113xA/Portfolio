@@ -1,0 +1,27 @@
+.stack {
+  display: grid;
+  gap: 3px;
+  width: clamp(120px, 16vw, 220px);
+  aspect-ratio: 1 / 2.2;
+  grid-auto-rows: 1fr;
+}
+
+.stack i {
+  display: block;
+  background: var(--ink);
+  animation: in 1.1s var(--ease) both;
+  animation-delay: calc((13 - var(--i)) * 55ms + 120ms);
+}
+
+@keyframes in {
+  from {
+    transform: translateX(calc(var(--side) * 140%)) rotate(calc(var(--side) * 8deg));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack i {
+    animation: none;
+  }
+}

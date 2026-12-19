@@ -17,5 +17,5 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     },
     { href: `/${locale}/axiom`, n: '02', title: 'Axiom', sub: home.doors.axiom[locale], cta: ui.enter[locale], world: 'axiom' },
   ]
-  return <Hero name={home.title[locale]} scrollLabel={ui.scroll[locale]} hint={ui.heroHint[locale]} chapters={chapters} />
+  return <Hero name={home.title[locale]} scrollLabel={ui.scroll[locale]} hint={ui.heroHint[locale]} loading={ui.loading[locale]} chapters={chapters} />
 }

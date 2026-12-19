@@ -5,8 +5,11 @@ import { RecordWall } from '@/components/RecordWall'
 import { Reveal } from '@/components/Reveal'
 import { Rift } from '@/components/Rift'
 import { Scramble } from '@/components/Scramble'
-import { axiom, links, tracks } from '@/content/site'
+import { StickyCta } from '@/components/StickyCta'
+import { BookingForm } from '@/components/booking/BookingForm'
+import { axiom, booking, links, tracks, ui } from '@/content/site'
 import { isLocale } from '@/lib/i18n'
+import { shareMeta } from '@/lib/meta'
 import styles from './axiom.module.css'
 
 type Props = { params: Promise<{ locale: string }> }
@@ -18,14 +21,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: 'Axiom',
     description: axiom.lede[locale],
     alternates: { canonical: `/${locale}/axiom`, languages: { fr: '/fr/axiom', en: '/en/axiom' } },
+    ...shareMeta(locale, '/axiom', 'Axiom · Rawstyle', axiom.lede[locale], 'axiom'),
   }
 }
 
 export default async function Axiom({ params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const email = process.env.CONTACT_EMAIL
-  const subject = encodeURIComponent(locale === 'fr' ? 'Booking Axiom' : 'Axiom booking')
   return (
     <div>
       <Rift hint={axiom.riftHint[locale]}>
@@ -59,6 +61,8 @@ export default async function Axiom({ params }: Props) {
             idle: axiom.idle[locale],
             soundcloudOnly: axiom.soundcloudOnly[locale],
             listenOn: axiom.listenOn[locale],
+            sleeve: axiom.sleeve[locale],
+            loading: ui.loading[locale],
           }}
         />
       </section>
@@ -67,19 +71,45 @@ export default async function Axiom({ params }: Props) {
         <Scramble as="h2" id="booking-title" text={axiom.booking[locale]} glyphs="hard" className={styles.big} onView />
         <p className={styles.text}>{axiom.bookingText[locale]}</p>
         <div className={styles.ctas}>
-          {email ? (
-            <a className={styles.cta} href={`mailto:${email}?subject=${subject}`}>
-              {axiom.write[locale]} →
-            </a>
-          ) : null}
-          <a className={styles.cta} data-ghost={!!email} href={links.instagram} target="_blank" rel="noreferrer">
+          <a className={styles.cta} href={`mailto:${links.email}?subject=${encodeURIComponent(booking.subject[locale])}`}>
+            {links.email}
+          </a>
+          <a className={styles.cta} data-ghost="true" href={links.instagram} target="_blank" rel="noreferrer">
             {axiom.dm[locale]} ↗
           </a>
           <a className={styles.cta} data-ghost="true" href={links.soundcloud} target="_blank" rel="noreferrer">
             SoundCloud ↗
           </a>
         </div>
+        <BookingForm
+          to={links.email}
+          thanksHref={`/${locale}/merci`}
+          labels={{
+            title: booking.formTitle[locale],
+            intro: booking.intro[locale],
+            name: booking.name[locale],
+            email: booking.email[locale],
+            date: booking.date[locale],
+            place: booking.place[locale],
+            kind: booking.kind[locale],
+            kinds: Object.entries(booking.kinds).map(([value, l]) => ({ value, label: l[locale] })),
+            message: booking.message[locale],
+            messageHint: booking.messageHint[locale],
+            send: booking.send[locale],
+            sending: booking.sending[locale],
+            subject: booking.subject[locale],
+            errors: {
+              summary: booking.errors.summary[locale],
+              name: booking.errors.name[locale],
+              email: booking.errors.email[locale],
+              date: booking.errors.date[locale],
+              place: booking.errors.place[locale],
+              message: booking.errors.message[locale],
+            },
+          }}
+        />
       </section>
+      <StickyCta href="#booking" label={booking.sticky[locale]} target="booking" />
     </div>
   )
 }

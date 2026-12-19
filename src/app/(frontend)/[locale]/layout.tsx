@@ -2,14 +2,16 @@ import '@fontsource-variable/host-grotesk'
 import '@fontsource-variable/jetbrains-mono'
 import '../globals.css'
 import type { Metadata, Viewport } from 'next'
+import { Analytics } from '@vercel/analytics/next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { Header } from '@/components/Header'
 import { home, links, ui } from '@/content/site'
 import { isLocale, locales } from '@/lib/i18n'
+import { shareMeta } from '@/lib/meta'
+import { siteUrl as site } from '@/lib/site-url'
 import styles from './layout.module.css'
-
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://verral.net'
 
 // Runs before paint, so the page never flashes the wrong theme. The browser's
 // setting wins (dark when it has none) and is followed live; the header button
@@ -30,7 +32,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: home.title[locale], template: `%s · ${home.title[locale]}` },
     description: home.description[locale],
     alternates: { canonical: `/${locale}`, languages: { fr: '/fr', en: '/en', 'x-default': '/fr' } },
-    openGraph: { type: 'website', siteName: 'verral.net', locale: locale === 'fr' ? 'fr_BE' : 'en_GB' },
+    icons: {
+      icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/icon.svg', type: 'image/svg+xml' }],
+      apple: '/apple-touch-icon.png',
+    },
+    manifest: '/manifest.webmanifest',
+    ...shareMeta(locale, '', home.title[locale], home.description[locale]),
   }
 }
 
@@ -68,7 +75,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <footer className={styles.footer}>
           <span>© {new Date().getFullYear()} Alexandre Verrechia</span>
           <span>{ui.footer[locale]}</span>
-          <nav aria-label="Liens">
+          <a href={`mailto:${links.email}`}>{links.email}</a>
+          <nav aria-label={locale === 'fr' ? 'Pages légales' : 'Legal pages'}>
+            <Link href={`/${locale}/confidentialite`}>{ui.privacy[locale]}</Link>
+            <Link href={`/${locale}/mentions-legales`}>{ui.legal[locale]}</Link>
+          </nav>
+          <nav aria-label={locale === 'fr' ? 'Réseaux' : 'Elsewhere'}>
             <a href={links.github} rel="me noreferrer" target="_blank">
               GitHub
             </a>
@@ -83,6 +95,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             </a>
           </nav>
         </footer>
+        {/* Cookieless audience measurement, only where Vercel serves the site. */}
+        {process.env.STATIC_EXPORT === '1' ? null : <Analytics />}
       </body>
     </html>
   )
