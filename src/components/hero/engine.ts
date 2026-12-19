@@ -3,7 +3,7 @@ import { orbitals, rng, sampleOrbital, sampleText } from './shapes'
 /**
  * The hero: one WebGL2 point cloud. It forms out of a spiral at load, breathes
  * like a probability field, jumps between orbitals on click and morphs into the
- * name, then the Axiom wordmark, as the page scrolls.
+ * Axiom wordmark as the page scrolls.
  */
 
 const VS = `#version 300 es
@@ -120,8 +120,10 @@ export function createHero(opts: HeroOptions): Hero | null {
   const textShapes = () => {
     const asp = canvas.width / canvas.height
     const width = Math.min(asp * 1.9, 3.3)
-    attr('aB', sampleText(['Alexandre', 'Verrechia'], N, { font: opts.font, weight: 500, width }), 3)
-    attr('aC', sampleText(['ΛXIØM'], N, { font: opts.font, weight: 700, width: width * 0.92, tracking: 0.14 }), 3)
+    // One target only: the cloud settles into the Axiom wordmark.
+    const mark = sampleText(['ΛXIØM'], N, { font: opts.font, weight: 700, width: width * 0.92, tracking: 0.14 })
+    attr('aB', mark, 3)
+    attr('aC', mark, 3)
   }
   attr('aA', shapes[0], 3)
   attr('aA2', shapes[0], 3)
@@ -176,7 +178,7 @@ export function createHero(opts: HeroOptions): Hero | null {
       slow = 0
     }
     const k = reducedMotion ? 1 : 1 - Math.pow(0.001, dt)
-    morph += (progress * 2 - morph) * k
+    morph += (progress - morph) * k
     intro = Math.min(1, intro + dt / 2.6)
     jump = Math.min(1, jump + dt / 1.6)
     pulse += dt
@@ -199,7 +201,7 @@ export function createHero(opts: HeroOptions): Hero | null {
     gl.uniform3f(U.uC, dark ? 1 : 0, dark ? 1 : 0, dark ? 1 : 0)
     gl.uniform1f(U.uGain, dark ? 0.8 : 1.1)
     gl.drawArrays(gl.POINTS, 0, drawn)
-    if (reducedMotion && intro >= 1 && jump >= 1 && Math.abs(progress * 2 - morph) < 1e-3) {
+    if (reducedMotion && intro >= 1 && jump >= 1 && Math.abs(progress - morph) < 1e-3) {
       cancelAnimationFrame(raf)
       raf = 0
     }
