@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isLocale, negotiateLocale, switchLocalePath } from '@/lib/i18n'
+import { isLocale, localeFromVisitor, negotiateLocale, switchLocalePath } from '@/lib/i18n'
 
 describe('negotiateLocale', () => {
   it('falls back to French without a header', () => {
@@ -46,5 +46,23 @@ describe('isLocale', () => {
     expect(isLocale('en')).toBe(true)
     expect(isLocale('de')).toBe(false)
     expect(isLocale(undefined)).toBe(false)
+  })
+})
+
+describe('localeFromVisitor', () => {
+  it('speaks French in French-speaking countries', () => {
+    expect(localeFromVisitor('BE', 'en')).toBe('fr')
+    expect(localeFromVisitor('fr', null)).toBe('fr')
+  })
+
+  it('speaks English everywhere else', () => {
+    expect(localeFromVisitor('DE', 'fr')).toBe('en')
+    expect(localeFromVisitor('US', null)).toBe('en')
+  })
+
+  it('falls back to the browser without a country', () => {
+    expect(localeFromVisitor(null, 'en-US,en;q=0.9')).toBe('en')
+    expect(localeFromVisitor('', 'fr')).toBe('fr')
+    expect(localeFromVisitor('XX1', 'en')).toBe('en')
   })
 })

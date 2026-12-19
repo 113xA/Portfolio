@@ -27,10 +27,11 @@ export default async function Axiom({ params }: Props) {
   const email = process.env.CONTACT_EMAIL
   const subject = encodeURIComponent(locale === 'fr' ? 'Booking Axiom' : 'Axiom booking')
   return (
-    <div className="night">
+    <div>
       <Rift hint={axiom.riftHint[locale]}>
         <h1 className={styles.mark}>
-          <Image src="/brand/axiom-white.svg" alt="Axiom" width={1200} height={300} priority />
+          <Image className="only-dark" src="/brand/axiom-white.svg" alt="Axiom" width={1200} height={300} priority />
+          <Image className="only-light" src="/brand/axiom-black.svg" alt="Axiom" width={1200} height={300} priority />
         </h1>
       </Rift>
 

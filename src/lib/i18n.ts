@@ -26,6 +26,22 @@ export function negotiateLocale(header: string | null | undefined): Locale {
   return hit ? (hit.lang as Locale) : defaultLocale
 }
 
+// Countries and territories where French is the main language of daily life.
+const FRENCH_COUNTRIES = new Set(
+  'FR BE LU MC RE GP MQ GF YT NC PF PM BL MF WF SN CI CM CD CG BJ BF ML NE TG GA GN MG TD CF DJ KM HT'.split(' '),
+)
+
+/**
+ * Picks the visitor's language from where they are: French in a French-speaking
+ * country, English elsewhere. Without a known country, falls back to the
+ * browser's languages.
+ */
+export function localeFromVisitor(country: string | null | undefined, acceptLanguage: string | null | undefined): Locale {
+  const code = country?.trim().toUpperCase()
+  if (code && /^[A-Z]{2}$/.test(code)) return FRENCH_COUNTRIES.has(code) ? 'fr' : 'en'
+  return negotiateLocale(acceptLanguage)
+}
+
 /** Swaps the locale prefix of a path, keeping the rest. */
 export function switchLocalePath(pathname: string, to: Locale): string {
   const parts = pathname.split('/')

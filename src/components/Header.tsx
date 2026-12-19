@@ -40,7 +40,7 @@ export function Header({ locale, labels }: { locale: Locale; labels: Labels }) {
     const next = root.dataset.theme === 'light' ? 'dark' : 'light'
     root.dataset.theme = next
     try {
-      localStorage.setItem('theme', next)
+      sessionStorage.setItem('theme', next)
     } catch {}
     dispatchEvent(new Event('themechange'))
   }

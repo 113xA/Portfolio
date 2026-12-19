@@ -26,10 +26,10 @@ cpSync('public', out, { recursive: true })
 writeFileSync(
   join(out, 'index.html'),
   `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Alexandre Verrechia</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<script>var c=document.cookie.match(/(?:^|; )locale=(fr|en)/),l=c?c[1]:((navigator.languages||[navigator.language||'fr']).map(function(x){return x.slice(0,2)}).find(function(x){return x==='fr'||x==='en'})||'fr');location.replace('/'+l)</script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light">
+<script>var c=document.cookie.match(/(?:^|; )locale=(fr|en)/),z='',l;try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}if(c)l=c[1];else if(/^(Europe\/(Paris|Brussels|Luxembourg|Monaco)|Indian\/(Reunion|Mayotte|Antananarivo|Comoro)|America\/(Guadeloupe|Martinique|Cayenne|Miquelon|St_Barthelemy|Marigot|Port-au-Prince)|Pacific\/(Noumea|Tahiti|Marquesas|Gambier|Wallis)|Africa\/(Dakar|Abidjan|Douala|Kinshasa|Lubumbashi|Brazzaville|Porto-Novo|Ouagadougou|Bamako|Niamey|Lome|Libreville|Conakry|Ndjamena|Bangui|Djibouti))$/.test(z))l='fr';else if(z)l='en';else l=(navigator.language||'fr').slice(0,2)==='en'?'en':'fr';location.replace('/'+l)</script>
 <noscript><meta http-equiv="refresh" content="0;url=/fr"></noscript></head>
-<body style="background:#000;color:#fff;font-family:sans-serif"><a href="/fr">Français</a> · <a href="/en">English</a></body></html>\n`,
+<body style="font-family:sans-serif"><a href="/fr">Français</a> · <a href="/en">English</a></body></html>\n`,
 )
 
 writeFileSync(

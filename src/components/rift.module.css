@@ -8,8 +8,8 @@
   top: 0;
   height: 100svh;
   overflow: hidden;
-  background: #fff;
-  color: #555;
+  background: var(--ink);
+  color: var(--mute);
 }
 
 .hint {
@@ -29,8 +29,8 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: #000;
-  color: #fff;
+  background: var(--bg);
+  color: var(--ink);
   clip-path: polygon(0 50%, 100% 50%, 100% 50%, 0 50%);
   will-change: clip-path;
 }

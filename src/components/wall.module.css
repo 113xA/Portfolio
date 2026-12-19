@@ -37,6 +37,10 @@
   box-shadow: 0 30px 60px rgb(0 0 0 / 0.6);
 }
 
+:global(:root[data-theme='light']) .sleeve {
+  box-shadow: 0 24px 48px rgb(0 0 0 / 0.22);
+}
+
 .sleeve img {
   display: block;
   width: 100%;
@@ -72,7 +76,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: repeating-radial-gradient(circle, #1a1a1a 0 2px, #070707 2px 4px);
-  box-shadow: 0 0 0 1px #2a2a2a;
+  box-shadow: 0 0 0 1px var(--line);
   transition: transform 0.9s var(--ease);
 }
 
@@ -81,7 +85,7 @@
   position: absolute;
   inset: 36%;
   border-radius: 50%;
-  background: #fff;
+  background: #f2f2f2;
 }
 
 .rec[data-on='true'] .disc {
@@ -107,8 +111,8 @@
   top: 10px;
   left: 10px;
   padding: 5px 8px;
-  background: #fff;
-  color: #000;
+  background: var(--ink);
+  color: var(--bg);
   font: var(--mono-s);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -142,8 +146,8 @@
   height: 48px;
   border-radius: 50%;
   border: 0;
-  background: #fff;
-  color: #000;
+  background: var(--ink);
+  color: var(--bg);
   cursor: pointer;
 }
 
@@ -157,12 +161,12 @@
 
 .wave i {
   flex: 1;
-  background: #3a3a3a;
+  background: var(--line-strong);
   transition: background 0.2s;
 }
 
 .wave i[data-p='true'] {
-  background: #fff;
+  background: var(--ink);
 }
 
 .now {

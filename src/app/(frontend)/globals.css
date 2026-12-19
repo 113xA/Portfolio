@@ -25,16 +25,10 @@
   color-scheme: light;
 }
 
-/* Axiom is always night. */
-.night {
-  --bg: #000;
-  --ink: #f2f2f2;
-  --mute: #8c8c8c;
-  --line: #262626;
-  --line-strong: #3d3d3d;
-  background: var(--bg);
-  color: var(--ink);
-  color-scheme: dark;
+/* Shows an element in one theme only (e.g. the white or black logo). */
+:root[data-theme='light'] .only-dark,
+:root:not([data-theme='light']) .only-light {
+  display: none !important;
 }
 
 *,
