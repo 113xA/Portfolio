@@ -2,9 +2,11 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Reveal } from '@/components/Reveal'
 import { Scramble } from '@/components/Scramble'
+import { StickyCta } from '@/components/StickyCta'
 import { WarpedGrid } from '@/components/WarpedGrid'
-import { ingenieur, links, past, projects } from '@/content/site'
+import { contactCta, ingenieur, links, past, projects } from '@/content/site'
 import { isLocale } from '@/lib/i18n'
+import { shareMeta } from '@/lib/meta'
 import styles from './ingenieur.module.css'
 
 type Props = { params: Promise<{ locale: string }> }
@@ -16,6 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: ingenieur.title[locale],
     description: ingenieur.lede[locale],
     alternates: { canonical: `/${locale}/ingenieur`, languages: { fr: '/fr/ingenieur', en: '/en/ingenieur' } },
+    ...shareMeta(locale, '/ingenieur', `${ingenieur.title[locale]} · Alexandre Verrechia`, ingenieur.lede[locale], 'ingenieur'),
   }
 }
 
@@ -29,6 +32,14 @@ export default async function Ingenieur({ params }: Props) {
         <p className="label">01 · {locale === 'fr' ? 'Ingénierie, données' : 'Engineering, data'}</p>
         <Scramble as="h1" text={ingenieur.title[locale]} glyphs="math" className={styles.title} onView />
         <p className={styles.lede}>{ingenieur.lede[locale]}</p>
+        <p className={styles.ctas}>
+          <a className={styles.cta} href={`mailto:${links.email}`}>
+            {contactCta.ingenieur[locale]} →
+          </a>
+          <a className={styles.cta} data-ghost="true" href={links.linkedin} target="_blank" rel="noreferrer">
+            LinkedIn ↗
+          </a>
+        </p>
       </header>
 
       <section className={styles.block} aria-labelledby="projets">
@@ -76,7 +87,8 @@ export default async function Ingenieur({ params }: Props) {
             </li>
           ))}
         </ul>
-        <p className={styles.more}>
+        <p id="liens" className={styles.more}>
+          <a href={`mailto:${links.email}`}>{links.email}</a>
           <a href={links.linkedin} target="_blank" rel="noreferrer">
             LinkedIn ↗
           </a>
@@ -85,6 +97,7 @@ export default async function Ingenieur({ params }: Props) {
           </a>
         </p>
       </section>
+      <StickyCta href={`mailto:${links.email}`} label={contactCta.ingenieur[locale]} target="liens" />
     </>
   )
 }

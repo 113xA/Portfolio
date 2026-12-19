@@ -8,7 +8,7 @@ import styles from './hero.module.css'
 
 export type Chapter = { href: string; n: string; title: string; sub: string; cta: string; world: 'ingenieur' | 'axiom' }
 
-type Props = { name: string; scrollLabel: string; hint: string; chapters: [Chapter, Chapter] }
+type Props = { name: string; scrollLabel: string; hint: string; loading: string; chapters: [Chapter, Chapter] }
 
 // Where each chapter's text is fully shown, as scroll progress through the home.
 const WINDOWS = { ingenieur: [0.42, 0.5, 0.64, 0.72], axiom: [0.86, 0.93, 1.01, 1.02] } as const
@@ -21,13 +21,14 @@ const fade = (p: number, [a, b, c, d]: readonly number[]) => (p < a || p > d ? 0
  * like a loudspeaker for Axiom. The links are real links from the first paint;
  * three.js and the scene load once the browser is idle.
  */
-export function Hero({ name, scrollLabel, hint, chapters }: Props) {
+export function Hero({ name, scrollLabel, hint, loading, chapters }: Props) {
   const section = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const intro = useRef<HTMLDivElement>(null)
   const panels = useRef<Record<string, HTMLDivElement | null>>({})
   const api = useRef<Scene | null>(null)
-  const [live, setLive] = useState(false)
+  const [state, setState] = useState<'loading' | 'live' | 'off'>('loading')
+  const live = state === 'live'
 
   useEffect(() => {
     let cancelled = false
@@ -41,7 +42,11 @@ export function Hero({ name, scrollLabel, hint, chapters }: Props) {
     const onScroll = () => {
       const p = progress()
       api.current?.setProgress(p)
-      if (intro.current) intro.current.style.opacity = String(Math.max(0, 1 - p / 0.08))
+      if (intro.current) {
+        const o = Math.max(0, 1 - p / 0.08)
+        intro.current.style.opacity = String(o)
+        intro.current.style.visibility = o === 0 ? 'hidden' : ''
+      }
       for (const c of chapters) {
         const el = panels.current[c.world]
         if (!el) continue
@@ -52,6 +57,7 @@ export function Hero({ name, scrollLabel, hint, chapters }: Props) {
       }
     }
     const start = async () => {
+      if (cancelled) return
       await document.fonts?.load('400 30px "JetBrains Mono Variable"').catch(() => undefined)
       const { createScene } = await import('./scene')
       if (cancelled || !canvas.current) return
@@ -61,10 +67,11 @@ export function Hero({ name, scrollLabel, hint, chapters }: Props) {
         console.error(e)
         api.current = null
       }
-      if (!api.current) return
+      // Without WebGL the page stays a plain, working typographic page.
+      if (!api.current) return setState('off')
       api.current.setInk(document.documentElement.dataset.theme !== 'light')
       api.current.setProgress(progress())
-      setLive(true)
+      setState('live')
     }
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return
@@ -101,9 +108,25 @@ export function Hero({ name, scrollLabel, hint, chapters }: Props) {
           {name}
         </h1>
 
-        <div ref={intro} className={styles.intro} aria-hidden="true">
-          <span>{scrollLabel} ↓</span>
-          {live && <span>{hint}</span>}
+        {state === 'loading' ? (
+          <div className={styles.loader} role="status">
+            <span>{loading}</span>
+            <i aria-hidden="true" />
+          </div>
+        ) : null}
+
+        <div ref={intro} className={styles.intro}>
+          <nav className={styles.quick} aria-label={name}>
+            {chapters.map((c) => (
+              <Link key={c.world} href={c.href} data-world={c.world}>
+                <span>{c.n}</span> {c.title} <span aria-hidden="true">↗</span>
+              </Link>
+            ))}
+          </nav>
+          <p className={styles.scroll} aria-hidden="true">
+            <span>{scrollLabel} ↓</span>
+            {live && <span>{hint}</span>}
+          </p>
         </div>
 
         {chapters.map((c) => (

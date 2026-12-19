@@ -1,0 +1,216 @@
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 32px;
+  margin-top: 56px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+
+.head {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 12px;
+}
+
+.head h3 {
+  margin: 0;
+}
+
+.intro {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--mute);
+}
+
+.summary {
+  grid-column: 1 / -1;
+  font: var(--mono-m);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.summary[data-on='true'] {
+  padding: 14px 16px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  animation: shake 0.42s var(--ease);
+}
+
+.field {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.field[data-wide='true'] {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  font: var(--mono-s);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  transition: border-color 0.3s var(--ease);
+  appearance: none;
+}
+
+.field select {
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 8px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+.field select option {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 140px;
+  line-height: 1.4;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.field input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+:global(:root:not([data-theme='light'])) .field input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+/* An error: a thick line, a striped edge and the message under the field. */
+.field[data-invalid='true'] input,
+.field[data-invalid='true'] textarea {
+  border-bottom: 2px solid var(--ink);
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--line) 6px 7px) bottom / 100% 6px no-repeat;
+}
+
+.error,
+.hint {
+  margin: 0;
+  font: var(--mono-s);
+  letter-spacing: 0.06em;
+}
+
+.error {
+  color: var(--ink);
+}
+
+.error::before {
+  content: '✕ ';
+}
+
+.hint {
+  color: var(--mute);
+}
+
+.submit {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 56px;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 28px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font: var(--mono-m);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 0.4s var(--ease),
+    color 0.4s var(--ease);
+}
+
+.submit:hover,
+.submit:focus-visible {
+  background: transparent;
+  color: var(--ink);
+}
+
+.submit[aria-busy='true'] {
+  cursor: progress;
+}
+
+.submit[aria-busy='true'] .arrow {
+  animation: slide 0.8s var(--ease) infinite;
+}
+
+@keyframes slide {
+  0% {
+    transform: translateX(-6px);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(8px);
+    opacity: 0;
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+@media (max-width: 760px) {
+  .form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summary[data-on='true'],
+  .submit[aria-busy='true'] .arrow {
+    animation: none;
+  }
+}

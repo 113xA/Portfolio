@@ -1,15 +1,96 @@
 .lost {
-  min-height: 80svh;
+  min-height: 100svh;
   display: grid;
-  align-content: center;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(40px, 8vw, 140px);
+  padding: 140px var(--gutter) 96px;
+}
+
+.text {
+  display: grid;
   gap: 24px;
-  padding: 120px var(--gutter);
+}
+
+.code {
+  margin: 0;
+  font-size: clamp(96px, 20vw, 320px);
+  line-height: 0.8;
+  letter-spacing: -0.07em;
 }
 
 .lost h1 {
   margin: 0;
-  font-size: clamp(40px, 6vw, 96px);
+  font-size: clamp(32px, 4.4vw, 72px);
   font-weight: 400;
   letter-spacing: -0.045em;
   line-height: 0.95;
+}
+
+.sub {
+  max-width: 40ch;
+  margin: 0;
+  color: var(--mute);
+}
+
+.ways {
+  display: grid;
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.ways a {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(20px, 2vw, 28px);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: padding 0.5s var(--ease);
+}
+
+.ways a:hover,
+.ways a:focus-visible {
+  padding-left: 16px;
+}
+
+.ways span {
+  font: var(--mono-s);
+  letter-spacing: 0.08em;
+  color: var(--mute);
+}
+
+/* The monolith, knocked out of line. */
+.broken i:nth-child(4) {
+  translate: 18% 0;
+}
+
+.broken i:nth-child(6) {
+  translate: -24% 0;
+  rotate: -4deg;
+}
+
+.broken i:nth-child(7) {
+  opacity: 0;
+}
+
+.broken i:nth-child(9) {
+  translate: 30% 6px;
+  rotate: 6deg;
+}
+
+.broken i:nth-child(12) {
+  translate: -10% 0;
+}
+
+@media (max-width: 760px) {
+  .lost {
+    grid-template-columns: 1fr;
+    padding-top: 112px;
+  }
+  .broken {
+    width: 72px;
+  }
 }

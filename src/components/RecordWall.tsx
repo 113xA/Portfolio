@@ -8,7 +8,7 @@ import styles from './wall.module.css'
 // A fixed waveform silhouette: decorative, the same on server and client.
 const BARS = Array.from({ length: 96 }, (_, i) => 14 + Math.abs(Math.sin(i * 0.37) * Math.cos(i * 0.11)) * 86)
 
-type Labels = { unreleased: string; extract: string; soon: string; play: string; pause: string; idle: string; soundcloudOnly: string; listenOn: string }
+type Labels = { unreleased: string; extract: string; soon: string; play: string; pause: string; idle: string; soundcloudOnly: string; listenOn: string; sleeve: string; loading: string }
 
 /**
  * Four sleeves. A click pulls the record out and plays the preview when the
@@ -19,6 +19,7 @@ export function RecordWall({ tracks, labels, soundcloud }: { tracks: Track[]; la
   const [active, setActive] = useState(-1)
   const [playing, setPlaying] = useState(false)
   const [progress, setProgress] = useState(0)
+  const [buffering, setBuffering] = useState(false)
   const audio = useRef<HTMLAudioElement>(null)
 
   useEffect(() => {
@@ -26,11 +27,23 @@ export function RecordWall({ tracks, labels, soundcloud }: { tracks: Track[]; la
     if (!a) return
     const time = () => setProgress(a.duration ? a.currentTime / a.duration : 0)
     const end = () => setPlaying(false)
+    const wait = () => setBuffering(true)
+    const go = () => setBuffering(false)
     a.addEventListener('timeupdate', time)
     a.addEventListener('ended', end)
+    a.addEventListener('waiting', wait)
+    a.addEventListener('loadstart', wait)
+    a.addEventListener('playing', go)
+    a.addEventListener('canplay', go)
+    a.addEventListener('error', go)
     return () => {
       a.removeEventListener('timeupdate', time)
       a.removeEventListener('ended', end)
+      a.removeEventListener('waiting', wait)
+      a.removeEventListener('loadstart', wait)
+      a.removeEventListener('playing', go)
+      a.removeEventListener('canplay', go)
+      a.removeEventListener('error', go)
     }
   }, [])
 
@@ -100,7 +113,7 @@ export function RecordWall({ tracks, labels, soundcloud }: { tracks: Track[]; la
               <span className={styles.sleeve}>
                 {t.unreleased && <span className={styles.tag}>{labels.unreleased}</span>}
                 {t.cover ? (
-                  <Image src={t.cover} alt="" width={800} height={800} sizes="(max-width: 800px) 50vw, 25vw" />
+                  <Image src={t.cover} alt={`${labels.sleeve} ${t.title}`} width={800} height={800} sizes="(max-width: 800px) 50vw, 25vw" />
                 ) : (
                   <span className={styles.blank}>
                     {t.title}
@@ -120,8 +133,15 @@ export function RecordWall({ tracks, labels, soundcloud }: { tracks: Track[]; la
         ))}
       </ul>
       <div className={styles.player} role="group" aria-label={current ? current.title : labels.idle}>
-        <button type="button" onClick={toggle} aria-label={playing ? labels.pause : labels.play} className={styles.play}>
-          {playing ? '❚❚' : '▶'}
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={buffering ? labels.loading : playing ? labels.pause : labels.play}
+          aria-busy={buffering}
+          data-loading={buffering}
+          className={styles.play}
+        >
+          {buffering ? <span className={styles.spin} aria-hidden="true" /> : playing ? '❚❚' : '▶'}
         </button>
         <div className={styles.wave} aria-hidden="true">
           {BARS.map((h, i) => (
