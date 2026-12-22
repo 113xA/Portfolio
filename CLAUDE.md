@@ -9,3 +9,5 @@ Read `README.md` for the stack and scripts and `DESIGN.md` for the visual rules.
 - Every animation must respect `prefers-reduced-motion` and must not delay the first paint: heavy code loads after idle.
 - Never invent facts about Alexandre. Missing information is written `[[À COMPLÉTER : …]]`.
 - Before a PR: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`.
+- Before you start, tell the user in a sentence or two what you plan to do. While you work, give the user a short update alongside your next tool call whenever you start a major new part of the work, change your plan, or launch something slow.
+- On visual work (pages, 3D scenes, animations, illustrations), make visuals look better than a simple first version. Within the rules in `DESIGN.md`, that means better materials, light, edges and motion, not more effects.
