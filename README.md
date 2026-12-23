@@ -23,3 +23,5 @@ node tools/serve_public.mjs 8771 public
 Pushing to `main` puts it live on Vercel. For 113xa.net, upload the content of `public/` and `apache/.htaccess` to the folder `www`.
 
 The site before December 2026 (Next.js with a CMS) is on the branch `old-site`.
+
+The design and its reasons are in `docs/design.md`.
