@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alexandre Verrechia</title>
+<meta name="claude:search" content="Portfolio mockup for verral.net, version 3: a live 3D device that opens as the page is scrolled. The camera stops at five parts, each a chapter with something that works: code projects, studies, Axiom (music), Unifestival and earlier experience. Then the device closes beside the links. Light and dark mode, English and French.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b9bec1">
+<script>{let t=null;try{t=localStorage.getItem('lights')}catch{}if(t?t==='off':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('night')}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="site.css?v=16">
+<script type="module" src="site.js?v=16"></script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" role="application"></canvas>
+<img id="still" alt="" hidden>
+<div id="load" role="progressbar" aria-label="Loading the 3D device" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+<header>
+  <a id="name" href="#">Alexandre Verrechia</a><button type="button" id="back"></button>
+  <button type="button" id="more" aria-expanded="false" aria-controls="bar"></button>
+  <div id="bar">
+    <nav id="menu"></nav>
+    <div id="tools">
+      <button type="button" id="spd" aria-pressed="false" aria-controls="speed"></button>
+      <div id="lang" role="group"><button type="button" data-l="en" lang="en" aria-label="English">EN</button><button type="button" data-l="fr" lang="fr" aria-label="Français">FR</button></div>
+      <button type="button" id="lights" role="switch"><i></i></button>
+    </div>
+  </div>
+</header>
+<main id="path"></main>
+<dl id="speed" hidden><dt>Images per second</dt><dd id="s-fps">-</dd><dt>Graphics time</dt><dd id="s-ms">-</dd><dt>Sharpness</dt><dd id="s-scale">-</dd></dl>
+<noscript>This page needs JavaScript.</noscript>
+</body>
+</html>

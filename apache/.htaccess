@@ -1,0 +1,50 @@
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+AddType application/javascript .js
+AddType font/woff2 .woff2
+AddType image/webp .webp
+AddType audio/mpeg .mp3
+
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# addresses of the site before December 2026
+RewriteRule ^fr/axiom/?$ /?lang=fr#/axiom [L,NE,R=302]
+RewriteRule ^fr/ingenieur/?$ /?lang=fr#/studies [L,NE,R=302]
+RewriteRule ^fr/engineer/?$ /?lang=fr#/studies [L,NE,R=302]
+RewriteRule ^fr/projects/?$ /?lang=fr#/code [L,NE,R=302]
+RewriteRule ^fr/projets/?$ /?lang=fr#/code [L,NE,R=302]
+RewriteRule ^fr/contact/?$ /?lang=fr#contact [L,NE,R=302]
+RewriteRule ^fr(/.*)?$ /?lang=fr [L,R=302]
+RewriteRule ^en/axiom/?$ /?lang=en#/axiom [L,NE,R=302]
+RewriteRule ^en/ingenieur/?$ /?lang=en#/studies [L,NE,R=302]
+RewriteRule ^en/engineer/?$ /?lang=en#/studies [L,NE,R=302]
+RewriteRule ^en/projects/?$ /?lang=en#/code [L,NE,R=302]
+RewriteRule ^en/projets/?$ /?lang=en#/code [L,NE,R=302]
+RewriteRule ^en/contact/?$ /?lang=en#contact [L,NE,R=302]
+RewriteRule ^en(/.*)?$ /?lang=en [L,R=302]
+RewriteRule ^axiom(/.*)?$ /#/axiom [L,NE,R=302]
+RewriteRule ^studies(/.*)?$ /#/studies [L,NE,R=302]
+RewriteRule ^parcours(/.*)?$ /#/studies [L,NE,R=302]
+RewriteRule ^frog-tech(/.*)?$ /#/code [L,NE,R=302]
+# the contact form of the old site is gone, so its script is switched off
+RewriteRule ^api(/|$) - [G,L]
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript image/svg+xml
+</IfModule>
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-aQf5r2UYKoz/rXFvNIPlyeWVieCkCE3l6GtZiuFI1UI=' 'sha256-MgVD5ELzruL88sKoWZrK1LFdbdiq/QluWQWYMi7EGbU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "DENY"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  <FilesMatch "\.(html|js|css)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(woff2|webp|jpg|svg|mp3|txt)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>

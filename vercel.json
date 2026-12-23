@@ -1,0 +1,139 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "redirects": [
+    {
+      "source": "/fr/axiom",
+      "destination": "/?lang=fr#/axiom",
+      "permanent": false
+    },
+    {
+      "source": "/fr/ingenieur",
+      "destination": "/?lang=fr#/studies",
+      "permanent": false
+    },
+    {
+      "source": "/fr/engineer",
+      "destination": "/?lang=fr#/studies",
+      "permanent": false
+    },
+    {
+      "source": "/fr/projects",
+      "destination": "/?lang=fr#/code",
+      "permanent": false
+    },
+    {
+      "source": "/fr/projets",
+      "destination": "/?lang=fr#/code",
+      "permanent": false
+    },
+    {
+      "source": "/fr/contact",
+      "destination": "/?lang=fr#contact",
+      "permanent": false
+    },
+    {
+      "source": "/fr/:rest*",
+      "destination": "/?lang=fr",
+      "permanent": false
+    },
+    {
+      "source": "/en/axiom",
+      "destination": "/?lang=en#/axiom",
+      "permanent": false
+    },
+    {
+      "source": "/en/ingenieur",
+      "destination": "/?lang=en#/studies",
+      "permanent": false
+    },
+    {
+      "source": "/en/engineer",
+      "destination": "/?lang=en#/studies",
+      "permanent": false
+    },
+    {
+      "source": "/en/projects",
+      "destination": "/?lang=en#/code",
+      "permanent": false
+    },
+    {
+      "source": "/en/projets",
+      "destination": "/?lang=en#/code",
+      "permanent": false
+    },
+    {
+      "source": "/en/contact",
+      "destination": "/?lang=en#contact",
+      "permanent": false
+    },
+    {
+      "source": "/en/:rest*",
+      "destination": "/?lang=en",
+      "permanent": false
+    },
+    {
+      "source": "/axiom",
+      "destination": "/#/axiom",
+      "permanent": false
+    },
+    {
+      "source": "/studies",
+      "destination": "/#/studies",
+      "permanent": false
+    },
+    {
+      "source": "/parcours",
+      "destination": "/#/studies",
+      "permanent": false
+    },
+    {
+      "source": "/frog-tech",
+      "destination": "/#/code",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-aQf5r2UYKoz/rXFvNIPlyeWVieCkCE3l6GtZiuFI1UI=' 'sha256-MgVD5ELzruL88sKoWZrK1LFdbdiq/QluWQWYMi7EGbU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/(assets|fonts|lib)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}

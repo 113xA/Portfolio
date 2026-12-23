@@ -1,16 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="currentColor" class="icon-bg"/>
-  <path d="M8 24L16 8L24 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="icon-fg" fill="none"/>
-  <path d="M10.5 19H21.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="icon-fg"/>
-  <path d="M20 24L16 16L12 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="icon-fg" fill="none"/>
-  <style>
-    @media (prefers-color-scheme: dark) {
-      .icon-bg { fill: #fafafa; }
-      .icon-fg { stroke: #0a0a0a; }
-    }
-    @media (prefers-color-scheme: light) {
-      .icon-bg { fill: #0a0a0a; }
-      .icon-fg { stroke: #fafafa; }
-    }
-  </style>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="15" fill="#1b1f22"/><rect x="4" y="4" width="56" height="56" rx="14" fill="none" stroke="#59636a" stroke-width="2"/><circle cx="32" cy="34" r="19" fill="#060708" stroke="#8b959b" stroke-width="2.5"/><path d="M22 34v0M27 29v10M32 25v18M37 29v10M42 34v0" stroke="#ffb574" stroke-width="3" stroke-linecap="round"/><circle cx="51" cy="13" r="3" fill="#ff2a1c"/></svg>
