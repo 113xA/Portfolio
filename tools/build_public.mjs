@@ -8,7 +8,9 @@ for (const d of ['lib', 'fonts', 'assets']) await mkdir(join(out, d), {recursive
 
 // the page itself
 for (const f of await readdir('site')) if (/\.(js|css)$/.test(f)) await cp(join('site', f), join(out, f));
-await cp('site/assets', join(out, 'assets'), {recursive: true});
+const DATA = ['device', 'mask'];      // 3D data: ends in .bin here, because an FTP program sends .txt as text and damages it
+for (const f of await readdir('site/assets')) await cp(join('site/assets', f), join(out, 'assets', DATA.includes(f.replace('.txt', '')) ? f.replace('.txt', '.bin') : f));
+{ const f = join(out, 'device.js'); let s = await readFile(f, 'utf8'); for (const d of DATA) { if (!s.includes(d + '.txt')) throw new Error(d + '.txt is not named in device.js'); s = s.replaceAll(d + '.txt', d + '.bin'); } await writeFile(f, s); }
 await cp('tools/public', out, {recursive: true});
 await cp(join(three, 'build/three.module.min.js'), join(out, 'lib/three.module.min.js')); await cp(join(three, 'LICENSE'), join(out, 'lib/three.LICENSE.txt'));
 for (const f of ['RectAreaLightUniformsLib.js', 'RectAreaLightTexturesLib.js']) await cp(join(three, 'examples/jsm/lights', f), join(out, 'lib/lights', f));
@@ -50,7 +52,7 @@ const HEAD = {'Content-Security-Policy': CSP, 'Strict-Transport-Security': 'max-
 // old address -> place on the new page
 const OLD = {axiom: '#/axiom', ingenieur: '#/studies', engineer: '#/studies', projects: '#/code', projets: '#/code', contact: '#contact', '': ''};
 const redirects = [], rules = []; for (const l of ['fr', 'en']) { for (const k in OLD) if (k) { redirects.push({source: `/${l}/${k}`, destination: `/?lang=${l}${OLD[k]}`, permanent: false}); rules.push(`RewriteRule ^${l}/${k}/?$ /?lang=${l}${OLD[k]} [L,NE,R=302]`); } redirects.push({source: `/${l}/:rest*`, destination: `/?lang=${l}`, permanent: false}); rules.push(`RewriteRule ^${l}(/.*)?$ /?lang=${l} [L,R=302]`); }
-for (const [k, to] of [['axiom', '#/axiom'], ['studies', '#/studies'], ['parcours', '#/studies'], ['frog-tech', '#/code']]) { redirects.push({source: `/${k}`, destination: `/${to}`, permanent: false}); rules.push(`RewriteRule ^${k}(/.*)?$ /${to} [L,NE,R=302]`); }
+for (const [k, to] of [['axiom', '#/axiom'], ['studies', '#/studies'], ['parcours', '#/studies'], ['frog-tech', '#/code'], ['figures', '']]) { redirects.push({source: `/${k}`, destination: `/${to}`, permanent: false}); rules.push(`RewriteRule ^${k}(/.*)?$ /${to} [L,NE,R=302]`); }
 rules.push('# the contact form of the old site is gone, so its script is switched off', 'RewriteRule ^api(/|$) - [G,L]');
 const LONG = 'public, max-age=31536000, immutable', entries = o => Object.entries(o).map(([key, value]) => ({key, value}));
 await writeFile('vercel.json', JSON.stringify({$schema: 'https://openapi.vercel.sh/vercel.json', framework: null, installCommand: '', buildCommand: '', outputDirectory: 'public', redirects, headers: [{source: '/(.*)', headers: entries(HEAD)}, {source: '/(assets|fonts|lib)/(.*)', headers: entries({'Cache-Control': LONG})}]}, null, 2) + '\n');
@@ -76,7 +78,7 @@ ${Object.entries(HEAD).map(([k, v]) => `  Header always set ${k} "${v}"`).join('
   <FilesMatch "\\.(html|js|css)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
-  <FilesMatch "\\.(woff2|webp|jpg|svg|mp3|txt)$">
+  <FilesMatch "\\.(woff2|webp|jpg|svg|mp3|txt|bin)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
 </IfModule>

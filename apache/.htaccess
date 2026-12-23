@@ -28,6 +28,7 @@ RewriteRule ^axiom(/.*)?$ /#/axiom [L,NE,R=302]
 RewriteRule ^studies(/.*)?$ /#/studies [L,NE,R=302]
 RewriteRule ^parcours(/.*)?$ /#/studies [L,NE,R=302]
 RewriteRule ^frog-tech(/.*)?$ /#/code [L,NE,R=302]
+RewriteRule ^figures(/.*)?$ / [L,NE,R=302]
 # the contact form of the old site is gone, so its script is switched off
 RewriteRule ^api(/|$) - [G,L]
 
@@ -44,7 +45,7 @@ RewriteRule ^api(/|$) - [G,L]
   <FilesMatch "\.(html|js|css)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
-  <FilesMatch "\.(woff2|webp|jpg|svg|mp3|txt)$">
+  <FilesMatch "\.(woff2|webp|jpg|svg|mp3|txt|bin)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
 </IfModule>

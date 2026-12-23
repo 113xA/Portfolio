@@ -94,6 +94,11 @@
       "source": "/frog-tech",
       "destination": "/#/code",
       "permanent": false
+    },
+    {
+      "source": "/figures",
+      "destination": "/",
+      "permanent": false
     }
   ],
   "headers": [
