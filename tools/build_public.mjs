@@ -1,4 +1,4 @@
-// Makes the public site from site/: no request to any other server (three.js and the fonts are copied in),
+// Makes the public site from site/: nothing is loaded from another server until a visitor asks for it (three.js and the fonts are copied in; Spotify's player loads on a click),
 // page head for search engines and shared links, 404 page, and the redirects from the old addresses for Vercel and for Apache.
 // usage: node tools/build_public.mjs <folder with the unpacked npm packages> <output folder>
 import {readFile, writeFile, mkdir, cp, readdir} from 'node:fs/promises'; import {createHash} from 'node:crypto'; import {join} from 'node:path';
@@ -38,6 +38,7 @@ swap(/<meta name="claude:search"[^>]*>\n/, `<meta name="description" content="${
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 `);
+swap(/<link rel="icon" type="image\/svg\+xml" href="data:[^>]*>\n/, '');      // the test page carries its icon in itself
 swap(/<script type="importmap">.*<\/script>/, '<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script>');
 swap(/<link rel="preconnect"[^>]*>\n<link rel="preconnect"[^>]*>\n<link rel="stylesheet" href="https:[^>]*>/, '<link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="stylesheet" href="fonts.css">');
 swap(/<noscript>.*<\/noscript>/, '<noscript><p>Alexandre Verrechia. Engineering student in Liège. I write software, run the technical side of a festival and make rawstyle as Axiom. This page needs JavaScript. <a href="https://github.com/113xA">GitHub</a> · <a href="https://www.linkedin.com/in/alexverr/">LinkedIn</a></p></noscript>');
@@ -46,14 +47,14 @@ await writeFile(join(out, 'index.html'), h);
 
 // what the browser may load: only this site, and the two small scripts of the page itself, named by their fingerprint
 const sums = [...h.matchAll(/<script(?: type="importmap")?>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' ');
-const CSP = `default-src 'self'; script-src 'self' ${sums}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+const CSP = `default-src 'self'; script-src 'self' ${sums}; frame-src https://open.spotify.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data: https://113xa.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
 const HEAD = {'Content-Security-Policy': CSP, 'Strict-Transport-Security': 'max-age=63072000; includeSubDomains', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'};
 
 // old address -> place on the new page
 const OLD = {axiom: '#/axiom', ingenieur: '#/studies', engineer: '#/studies', projects: '#/code', projets: '#/code', contact: '#contact', '': ''};
 const redirects = [], rules = []; for (const l of ['fr', 'en']) { for (const k in OLD) if (k) { redirects.push({source: `/${l}/${k}`, destination: `/?lang=${l}${OLD[k]}`, permanent: false}); rules.push(`RewriteRule ^${l}/${k}/?$ /?lang=${l}${OLD[k]} [L,NE,R=302]`); } redirects.push({source: `/${l}/:rest*`, destination: `/?lang=${l}`, permanent: false}); rules.push(`RewriteRule ^${l}(/.*)?$ /?lang=${l} [L,R=302]`); }
 for (const [k, to] of [['axiom', '#/axiom'], ['studies', '#/studies'], ['parcours', '#/studies'], ['frog-tech', '#/code'], ['figures', '']]) { redirects.push({source: `/${k}`, destination: `/${to}`, permanent: false}); rules.push(`RewriteRule ^${k}(/.*)?$ /${to} [L,NE,R=302]`); }
-rules.push('# the contact form of the old site is gone, so its script is switched off', 'RewriteRule ^api(/|$) - [G,L]');
+rules.push('# only the contact script answers under api/ (apache/api/contact.php, to be uploaded to www/api/)', 'RewriteCond %{REQUEST_URI} !^/api/contact\\.php$', 'RewriteRule ^api(/|$) - [G,L]');
 const LONG = 'public, max-age=31536000, immutable', entries = o => Object.entries(o).map(([key, value]) => ({key, value}));
 await writeFile('vercel.json', JSON.stringify({$schema: 'https://openapi.vercel.sh/vercel.json', framework: null, installCommand: '', buildCommand: '', outputDirectory: 'public', redirects, headers: [{source: '/(.*)', headers: entries(HEAD)}, {source: '/(assets|fonts|lib)/(.*)', headers: entries({'Cache-Control': LONG})}]}, null, 2) + '\n');
 await writeFile('apache/.htaccess', `Options -Indexes

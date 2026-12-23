@@ -1,11 +1,12 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
-import { UI, CHAPTERS, LINKS } from './content.js?v=10';
+import { UI, CHAPTERS, LINKS } from './content.js?v=20';
 import { STOPS, FIRST, END, flipped } from './path.js?v=7';
 
-import { build, speaker } from './chapters.js?v=10';
+import { build, speaker } from './chapters.js?v=25';
+import * as sound from './sound.js?v=9';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
-const spd = $('spd');      // the speed readout stands at the end of the page, away from the main controls
+const spd = $('spd'); spd.hidden = !/[?&]fps\b/.test(location.search);      // the speed readout stands at the end of the page, away from the main controls, and only for who asks for it with ?fps in the address
 const tall = matchMedia('(max-aspect-ratio: 4/5)'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch {} return null; };
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -17,6 +18,38 @@ let lang = store('lang') || (navigator.language || 'en').slice(0, 2); if (lang !
 const t = v => typeof v === 'string' ? v : v[lang];
 const button = (text, act, cls) => { const b = el('button', text, cls); b.type = 'button'; b.onclick = act; return b; };
 const outside = (text, href) => { const a = el('a', text); a.href = href; if (!href.startsWith('mailto:')) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
+
+// ---------------------------------------------------------------- the contact form, at the very end. Built once: what is typed stays when the language changes.
+const local = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(location.hostname);      // never a real message from a test
+const SEND = local || /^(www\.)?113xa\.net$/.test(location.hostname) ? '/api/contact.php' : 'https://113xa.net/api/contact.php';
+let contact;
+function contactForm() {
+  if (contact) { contact.relabel(); return contact.form; }
+  const form = el('form', '', 'contact'), button_ = el('button', '', 'solid'), note = el('p', '', 'small'), status = el('p', '', 'status'); let said = null, sending = false;
+  form.noValidate = true; button_.type = 'submit'; status.setAttribute('role', 'status'); status.tabIndex = -1;
+  const fields = [['name', 'input', 200, 'name', v => v], ['email', 'input', 320, 'email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)], ['message', 'textarea', 20000, 'off', v => v]].map(([key, tag, max, auto, ok]) => {
+    const input = el(tag), label = el('label'), error = el('p', '', 'err'), box = el('div', '', 'field');
+    Object.assign(input, { id: 'f-' + key, name: key, maxLength: max, required: true }); input.setAttribute('autocomplete', auto); if (key === 'email') { input.type = 'email'; input.spellcheck = false; } if (tag === 'textarea') input.rows = 4;
+    label.htmlFor = input.id; error.id = input.id + '-err'; error.hidden = true; input.setAttribute('aria-describedby', error.id); box.append(label, input, error);
+    const f = { key, input, label, error, box, check() { const good = !!ok(input.value.trim()); input.setAttribute('aria-invalid', !good); error.hidden = good; return good; } };
+    input.oninput = () => { if (!error.hidden) f.check(); };
+    return f;
+  });
+  const trap = el('input'), hidden = el('div', '', 'trap'); Object.assign(trap, { name: 'website', tabIndex: -1 }); trap.setAttribute('autocomplete', 'off'); trap.setAttribute('aria-label', 'website'); hidden.setAttribute('aria-hidden', 'true'); hidden.append(trap);
+  const say = key => { said = key; status.className = 'status' + (key === 'failed' || key === 'limited' ? ' bad' : ''); status.replaceChildren(); if (!key) return; status.append(t(UI.form[key])); if (key === 'failed' || key === 'limited') status.append(' ', outside(LINKS[0][0], LINKS[0][1])); };
+  const relabel = () => { form.setAttribute('aria-label', t(UI.contact)); for (const f of fields) { f.label.textContent = t(UI.form[f.key]); f.error.textContent = t(UI.form[f.key + 'Error']); } button_.textContent = t(UI.form[sending ? 'sending' : 'send']); note.textContent = t(UI.form.note); say(said); };
+  form.onsubmit = async e => {
+    e.preventDefault(); if (sending) return;
+    const bad = fields.filter(f => !f.check()); say(null); if (bad.length) return bad[0].input.focus();
+    const data = Object.fromEntries([...fields.map(f => [f.key, f.input.value.trim()]), ['website', trap.value]]);
+    sending = true; button_.disabled = true; relabel(); let result = 'failed';
+    try { const r = await fetch(SEND, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: AbortSignal.timeout(20000) }); if (r.status === 429) result = 'limited'; else if (r.ok && (await r.json()).ok === true) result = 'sent'; } catch { }
+    sending = false; button_.disabled = false; if (result === 'sent') form.reset(); relabel(); say(result); (result === 'sent' ? status : button_).focus({ preventScroll: true });
+  };
+  form.addEventListener('wheel', e => { const a = e.target.closest('textarea'); if (a && (e.deltaY < 0 ? a.scrollTop > 0 : a.scrollTop + a.clientHeight < a.scrollHeight - 1)) e.stopPropagation(); });      // a long message scrolls in its box, not the page
+  form.append(...fields.map(f => f.box), hidden, button_, note, status); contact = { form, relabel }; relabel();
+  return form;
+}
 
 // ---------------------------------------------------------------- the places: closed, open, five parts, closed again
 const places = [];      // {box, inner}, in the order of path.js
@@ -31,7 +64,7 @@ function drawPlaces() {
     make('home', text('hero', el('h1', UI.h1), el('p', t(UI.lead))), el('p', t(matchMedia('(pointer: coarse)').matches ? UI.hintTall : UI.hint), 'hint')),
     make('inside', labels, el('p', t(UI.inside), 'hint')),
     ...CHAPTERS.map((c, i) => { const go = el('a', t(UI.openIt), 'go'); go.href = '#/' + c.slug; const m = make(c.slug, text('stop c-' + c.key + (flipped(i) ? ' flip' : ''), el('h2', t(c.name)), el('p', t(c.intro)), go, el('p', t(UI.toys[c.key]), 'toy'))); return m; }),
-    make('contact', text('hero', el('h2', t(UI.last)), links, foot)));
+    make('contact', text('hero', el('h2', t(UI.last)), links, contactForm(), foot)));
   main.replaceChildren(...places.map(p => p.box)); if (sheet) attach();
   places.forEach(({ inner }, i) => inner.addEventListener('focusin', () => { if (Math.abs(where(scrollY) - i) > .3) go(i, false); }));
   measure(); window.scrollTo({ top: y, behavior: 'instant' }); show(where(scrollY));
@@ -50,10 +83,11 @@ let put = 0; const jump = y => { window.scrollTo({ top: y, behavior: 'instant' }
 
 // ---------------------------------------------------------------- how the page moves. Free: the wheel pushes it, it rolls out slowly, and stays where it stops. Only when it comes to rest close to an anchor, the anchor draws it in, gently.
 // Trip: the page scrolls to another place in one smooth movement. A turn of the wheel the other way takes over at any moment.
-const DRAG = 2.1, PULL = 2.6, CATCH = .3, REACH = .13;      // friction per second; strength of the magnet; speed in screens per second below which it takes hold; how close the page must come to rest, in screens
-const ride = { on: false, y: 0, v: 0, push: 0, t: 0, last: 0, to: null, pull: 0, trip: null }, finger = matchMedia('(pointer: coarse)').matches;
+// The device is heavy: the first push hardly moves it, the next ones do, and then it rolls for long. The page of a chapter is light, like any page.
+const HEAVY = { drag: 1.3, grip: 4.6, gain: 1.5 }, LIGHT = { drag: 1.75, grip: 7.5, gain: 1.25 }, HEAVE = 180, PULL = 2, CATCH = .3, LEAN = .2;      // friction per second; how fast a push gets hold of the page; pixels moved per pixel pushed; how many pixels of push it takes to get the device going; strength of the magnet; speed in screens per second below which it takes hold; how far on the way to the next anchor the reader must be to be drawn there and not back
+const ride = { on: false, y: 0, v: 0, push: 0, t: 0, last: 0, to: null, pull: 0, heave: 0, dir: 0, lean: 0, back: 0, backAt: 0, trip: null }, finger = matchMedia('(pointer: coarse)').matches;
 let via = null, want = '', idle = 0, touching = false;      // via: the places whose text may show during a trip; want: the part that performs as soon as it is in view
-const here_ = () => ride.on ? ride.y : scrollY, limit = () => root.scrollHeight - innerHeight, screens = d => Math.abs(d) / innerHeight;
+const feel = () => shown >= 0 && here_() >= top - 1 ? LIGHT : HEAVY, here_ = () => ride.on ? ride.y : scrollY, limit = () => root.scrollHeight - innerHeight, screens = d => Math.abs(d) / innerHeight;
 function start() {
   clearTimeout(idle); if (!ride.on) { put = scrollY; Object.assign(ride, { on: true, y: scrollY, v: 0, push: 0, t: performance.now(), to: null, pull: 0 }); if (device) device.wake(); else requestAnimationFrame(ticks); } root.classList.add('riding');
 }
@@ -65,53 +99,110 @@ function trip(to, time, done, near = 0) {      // near: this many pixels before 
 function ticks(now) { step(now); if (!device && ride.on) requestAnimationFrame(ticks); }
 function step(now) {      // called at the start of every picture of the device, so that page and device move together
   if (want && device?.part === want && device.perform()) want = ''; if (landing && now >= landAt && (!device || device.way > .9)) { const f = landing; landing = null; f(); }
-  if (!ride.on) return;
+  if (out.on) leaving(now); if (!ride.on) return;
   if (Math.abs(scrollY - put) > 4) { halt(); moved(); later(170); return; }      // the scrollbar was pulled: it wins
-  const dt = clamp((now - ride.t) / 1000, 0, .05), q = ride.trip; ride.t = now; let end = false;
+  const dt = clamp((now - ride.t) / 1000, 0, .05), q = ride.trip; ride.t = now; let end = false; const { drag, grip } = feel();
   if (q) {
     q.t += dt; const k = Math.min(1, q.t / q.T), [c1, c3, c4, c5] = q.c; end = k === 1; ride.y = end ? q.to : q.from + k * (c1 + k * k * (c3 + k * (c4 + k * c5))); ride.v = end ? 0 : (c1 + k * k * (3 * c3 + k * (4 * c4 + k * 5 * c5))) / q.T;
     if (!end && q.near && Math.abs(q.to - ride.y) < q.near) { jump(ride.y); moved(); const f = q.done; q.near = 0; q.done = null; return f(); }
   } else {
-    if (ride.to === null && now - ride.last > 140 && Math.abs(ride.v) < CATCH * innerHeight) { const to = closest(ride.y + ride.v / DRAG); if (to !== null) { ride.to = to; ride.pull = 0; } else if (Math.abs(ride.v) < 5) end = true; }
+    if (ride.to === null && now - ride.last > 140 && Math.abs(ride.v + ride.push) < CATCH * innerHeight) { const to = closest(ride.y + (ride.v + ride.push) / drag, ride.dir, ride.lean || LEAN); if (to !== null) { ride.to = to; ride.pull = 0; const short = (to - ride.y) * ride.dir < 0; ride.back = short ? ride.dir : 0; ride.backAt = now; } else if (Math.abs(ride.v) + Math.abs(ride.push) < 5) end = true; }
     for (let n = Math.ceil(dt / .004), h = dt / n; n-- > 0;) {
-      const f = ride.push * (1 - Math.exp(-24 * h)); ride.push -= f; ride.v += f;
-      if (ride.to === null) ride.v *= Math.exp(-DRAG * h); else { ride.pull = Math.min(1, ride.pull + h / .7); const w = PULL * ride.pull; ride.v += (w * w * (ride.to - ride.y) - Math.max(DRAG, 2 * w) * ride.v) * h; }
+      const f = ride.push * (1 - Math.exp(-grip * h)); ride.push -= f; ride.v += f;
+      if (ride.to === null) ride.v *= Math.exp(-drag * h); else { ride.pull = Math.min(1, ride.pull + h / .7); const w = PULL * ride.pull; ride.v += (w * w * (ride.to - ride.y) - Math.max(drag, 2 * w) * ride.v) * h; }
       ride.y += ride.v * h;
     }
-    const max = limit(); if (ride.y < 0 || ride.y > max) { ride.y = clamp(ride.y, 0, max); ride.v = ride.push = 0; } if (ride.to !== null && Math.abs(ride.y - ride.to) < .6 && Math.abs(ride.v) < 12) { ride.y = ride.to; end = true; }
+    const max = limit(); if (ride.y < 0 || ride.y > max) { ride.y = clamp(ride.y, 0, max); const v = ride.v + .5 * ride.push; ride.v = ride.push = 0; if (ride.y === max) { out.since = now; roll(v); } } if (ride.to !== null && Math.abs(ride.y - ride.to) < .6 && Math.abs(ride.v) < 12) { ride.y = ride.to; end = true; }
   }
   if (end) { ride.trip = null; via = null; } jump(ride.y); moved(); if (end) { ride.on = false; ride.v = 0; q?.done?.(); if (!ride.on) arrived(); }      // done may set off again
 }
-function halt() { landing = null; ride.on = false; ride.v = ride.push = 0; ride.trip = null; via = null; want = ''; root.classList.remove('riding'); }
+function halt() { if (out.on) stay(); endTour(); landing = null; ride.on = false; ride.v = ride.push = 0; ride.trip = null; via = null; want = ''; root.classList.remove('riding'); }
 function arrived() { root.classList.remove('riding'); if (shown >= 0 && here_() <= marks[shown + FIRST][0] + 1) unmount(true); follow(); keep(); }
 
 const anchors = () => shown >= 0 ? [...marks.slice(0, shown + FIRST + 1).map(m => m[0]), top] : marks.map(m => m[0]);
-const closest = y => { if (shown >= 0 && y >= top - 1) return null; const a = anchors().reduce((a, b) => Math.abs(b - y) < Math.abs(a - y) ? b : a); return screens(a - y) < REACH ? a : null; };      // null: nothing near, the page stays where the reader leaves it, and always so inside a chapter
+const closest = (y, dir, lean = LEAN) => {      // null: the page stays where the reader leaves it: while the device is not fully open, inside a chapter, and after the last anchor
+  if (shown >= 0 ? y >= top - 1 : y < marks[1][0] || y >= marks[END][0]) return null;
+  const all = shown >= 0 ? [marks[shown + FIRST][0], top] : marks.slice(1).map(m => m[0]); let i = 0; while (i < all.length - 2 && y >= all[i + 1]) i++;
+  const k = (y - all[i]) / (all[i + 1] - all[i]); return all[k > (dir > 0 ? lean : dir < 0 ? 1 - lean : .5) ? i + 1 : i];
+};
 function settle() {      // the page was moved by something else than the wheel and is still now
-  if (ride.on) return; if (device?.busy || touching) { idle = setTimeout(settle, 120); return; }
-  const to = closest(scrollY); if (to === null || Math.abs(to - scrollY) < 1) return arrived(); if (reduce.matches) return trip(to); start(); ride.last = 0;
+  if (ride.on || out.dir || tour) return; if (device?.busy || touching) { idle = setTimeout(settle, 120); return; }
+  const to = reduce.matches ? null : closest(scrollY, ride.dir); if (to === null || Math.abs(to - scrollY) < 1) return arrived(); start(); ride.last = 0;
 }
 const later = ms => { clearTimeout(idle); idle = setTimeout(settle, ms); };
 addEventListener('wheel', e => {
-  if (e.ctrlKey || e.shiftKey || reduce.matches || root.classList.contains('menu')) return; e.preventDefault();
+  if (e.ctrlKey || e.shiftKey || root.classList.contains('menu')) return; if (reduce.matches) { const n = performance.now(), run = n - calm < 250; if (run) calm = n; if (run || e.deltaY > 0 && atEnd()) e.preventDefault(); if (!run && e.deltaY > 0 && atEnd()) tug(e.deltaY * (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? innerHeight : 1)); return; } e.preventDefault();
   const d = e.deltaY * (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? innerHeight : 1); if (!d || Math.abs(d) < 4 && (ride.trip || ride.to !== null)) return;      // the last breath of a touchpad does not disturb the magnet
+  if (out.dir || tour) { if (d < 0) { if (d < -3) turnBack(); } else { if (out.dir) out.dir = 1; if (landing) landAt = 0; } return; }      // on the way to the next chapter: scrolling on changes nothing, scrolling back turns the journey round
   if (landing) { if (d > 0) { landAt = 0; return; } landing = null; want = ''; device?.rest(); }      // on the way to a chapter: scrolling on changes nothing, scrolling back stops at the part
   if (ride.trip && d * (ride.trip.to - ride.y) > 0) return;      // the same way as the trip: it goes on
-  start(); if (ride.trip) { ride.trip = null; via = null; want = ''; ride.v = clamp(ride.v, -1.5 * innerHeight, 1.5 * innerHeight); } if (d * ride.v < 0) ride.v *= .3; if (d * ride.push < 0) ride.push = 0;
-  ride.to = null; ride.push += d * (shown >= 0 && ride.y >= top - 1 ? 1.25 : 1.5) * DRAG; if (Math.abs(d) >= 4) ride.last = performance.now();
+  if (d > 0 && atEnd()) return tug(d); const f = feel(), t_ = performance.now(), slow = Math.abs(ride.v) + Math.abs(ride.push) < .2 * innerHeight;
+  if (d < 0) out.held = -1e4; if (d * ride.v < 0) ride.heave = 0; else if (slow) ride.heave *= Math.exp(-2 * Math.max(0, t_ - ride.last - 150) / 1000); const was = ride.heave; ride.heave = Math.min(1, was + Math.abs(d) / HEAVE); const g = (was + ride.heave) / 2, hold = f === LIGHT ? 1 : .3 + .7 * g * g * (3 - 2 * g); ride.dir = Math.sign(d); ride.lean = ride.back === ride.dir && t_ - ride.backAt < 8000 ? .03 : LEAN;      // drawn back once: the next push the same way goes on, however slowly the wheel is turned
+  start(); if (ride.trip) { ride.trip = null; via = null; want = ''; ride.v = clamp(ride.v, -1.5 * innerHeight, 1.5 * innerHeight); } if (d * ride.v < 0) ride.v *= .5; if (d * ride.push < 0) ride.push = 0;
+  ride.to = null; ride.push += d * f.gain * hold * f.drag; if (Math.abs(d) >= 4) ride.last = performance.now();
 }, { passive: false });
 function hop(n) { const all = anchors(), y = ride.trip ? ride.trip.to : here_(); let i = 0; all.forEach((a, k) => { if (Math.abs(a - y) < Math.abs(all[i] - y)) i = k; }); trip(all[clamp(i + n, 0, all.length - 1)], .9); }
 addEventListener('keydown', e => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || root.classList.contains('menu') || e.target.closest?.('input,textarea,select')) return; const n = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key]; if (!n || e.key === ' ' && e.target.closest?.('a,button')) return;
+  if (tour || out.dir) { e.preventDefault(); if (n < 0) turnBack(); return; }
+  if (n > 0 && atEnd()) { e.preventDefault(); if (!e.repeat) tug(NEED * .6, true); return; }
   const y = ride.trip ? ride.trip.to : here_(); if (shown >= 0 && (y > top + 1 || n > 0 && y > top - 1)) return;      // inside a chapter the keys scroll as they always do
   e.preventDefault(); if (e.target.getAttribute?.('role') === 'application' && e.target.id !== 'gl') return; hop(n);
 });
-addEventListener('touchstart', () => { touching = true; halt(); }, { passive: true });
-for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { if (!e.touches.length) { touching = false; later(160); } }, { passive: true });
+// ---------------------------------------------------------------- the way out of a chapter. The page stops at its end; scrolling on pulls against it and the last piece begins to move. Past the point it flies back into the device, the camera goes on to the next part, and that chapter opens.
+// The end is soft: the page rolls a little past it, and comes back up together with the bar. Pulled until the bar is full, it snaps further down, and only then the piece flies home.
+const NEED = 680, SWIPE = 260, GIVE = .14, HOMEWARD = .92, SLACK = 600, SOFT = .20, SNAP = .3, DROP = .3;      // pixels of wheel, pixels of finger to pass the point; how much of the flight the pull already shows; its seconds; ms without a push before it goes back; how far the page goes past its end, in screens; seconds and screens of the snap
+const stiff = () => 1.15 - .55 * out.e;      // the further it is pulled, the less a push moves it
+const out = { on: false, e: 0, v: 0, s: 0, h: 0, snap: 0, b: 0, dir: 0, since: 0, last: 0, held: 0, prev: 0, roll: false, live: false, sent: false, t: 0 };      // e: how far it is pulled, v: the speed of its way back, s: the same, smoothed; h: the flight, 0 to 1; snap: seconds of the snap; b: seconds of the way back; held: the last push that counted; roll: it only rolled past the end; since: when the page came to its end; live: this push began after that: after a short pause, or by insisting for a second; sent: the address is already the next one
+const past_ = () => { if (!device || reduce.matches || !out.on) return 0; const k = clamp(out.snap / SNAP); return innerHeight * (SOFT * out.s + DROP * (1 - (1 - k) ** 3)); };      // how far the page is past its end, in pixels
+function roll(v) {      // the page came to its end at this speed: it does not stop dead
+  if (!device || reduce.matches || shown < 0 || out.dir || tour || out.e || v < 60) return; const now = performance.now(); const far = 4.6 * SOFT * innerHeight; Object.assign(out, { on: true, roll: true, held: -1e4, v: far * Math.tanh(1.2 * v / far) / (SOFT * innerHeight), t: now }); device.wake();
+}
+const atEnd = () => shown >= 0 && !ride.trip && here_() >= limit() - 2, onward = () => CHAPTERS[shown + 1] ? '#/' + CHAPTERS[shown + 1].slug : '#contact';
+function tug(d, key) {
+  const now = performance.now(), fresh = now - Math.max(out.last, ride.last) > 200, firm = now > out.since + 1000 && d >= 8 && d >= out.prev * .98; out.last = now; out.prev = d;
+  if (!key) { if (now < out.since + 250) { out.live = false; return; } if (fresh || firm) out.live = true; if (!out.live) return; }      // what is left of the scroll that brought the reader here does not count
+  if (!out.on) out.t = now; out.on = true; out.roll = false; out.held = now; out.e = clamp(out.e + Math.min(key ? .42 : .2, d / NEED) * stiff()); paint(); if (device && !reduce.matches) device.wake(); else if (out.e >= 1) return cross(); else { clearTimeout(idle); idle = setTimeout(still_, 700); }
+}
+function paint() { if (!sheet) return; sheet.box.style.setProperty('--pull', (reduce.matches || !device ? out.e : Math.max(out.s, out.dir > 0 ? 1 : 0)).toFixed(3)); { const o = past_(); sheet.box.style.transform = o > .05 ? `translateY(${-o.toFixed(2)}px)` : ''; } const more = sheet.box.querySelector('.pull'); more.classList.toggle('idle', !out.e && !out.dir); more.firstChild.textContent = t(touching && out.e >= 1 ? UI.release : UI.keepOn); }
+let tour = null;      // the journey from one chapter to the next, after the part is home: i, j; back: turned round
+const endTour = () => { tour = null; root.classList.remove('flying'); };
+function turnBack() {      // at any moment, back to the end of the chapter it came from, the way it came
+  if (out.dir) { out.dir = -1; return; } if (!tour || tour.back) return; const { i, j } = tour; tour.back = true; landing = null; want = ''; device.rest();
+  const inside = () => { mount(i); sheet.box.classList.add('gone'); jump(limit()); endTour(); root.classList.add('flying'); Object.assign(out, { on: true, e: 1, s: 1, h: .999, snap: SNAP, dir: -1, sent: true, t: performance.now() }); moved(); };
+  const over = () => { trip(yOf(i + FIRST), .9, inside); via = [-1]; }; if (shown >= 0) { trip(yOf(j + FIRST), .6, over, .015 * innerHeight); via = [-1]; } else over();
+}
+function still_() { if (!tour) root.classList.remove('flying'); Object.assign(out, { on: false, e: 0, v: 0, s: 0, h: 0, snap: 0, b: 0, roll: false, dir: 0, live: false, prev: 0, sent: false }); if (sheet) { sheet.box.classList.remove('gone'); paint(); } }
+function stay() { if (out.sent) write('replaceState', history.state, '#/' + CHAPTERS[shown].slug); still_(); if (sheet) { moved(); if (document.activeElement === document.body) focusIn(); } }
+function abandon() { if (tour) halt(); if (out.on) { still_(); if (sheet) moved(); } }      // the reader chose another way: the address is theirs
+let calm = -1e4;      // when a chapter was last changed without movement: the rest of that same push must not scroll the new page
+function cross(sent = false) {
+  if (!device || reduce.matches) { const to = onward(); still_(); calm = performance.now(); return sent ? route(false) : visit(to); }
+  const next = CHAPTERS[shown + 1]; sound.latch(); turn++; ride.on = false; ride.v = ride.push = 0; keep(); if (next) device.ready(next.key); device.rest(); Object.assign(out, { on: true, e: 1, v: 0, b: 0, dir: 1, sent, ...(out.on ? {} : { t: performance.now() }) }); root.classList.add('flying'); device.wake();
+}
+function leaving(now) {
+  const dt = clamp((now - out.t) / 1000, 0, .05); out.t = now;
+  if (!out.dir) {
+    if (!touching && now - out.held > SLACK && out.e < 1) { const [k, c] = out.roll ? [16, 8] : [58, 19]; for (let n = 5, h = dt / 5; n--;) { out.v += (-k * out.e - c * out.v) * h; out.e += out.v * h; } if (out.e < 0 || out.e < .003 && Math.abs(out.v) < .05) out.e = out.v = 0; } else out.v = 0;      // let go, it comes back up without a knock, and the bar with it
+    out.s += (out.e - out.s) * (1 - Math.exp(-(out.roll ? 45 : 10) * dt)); if (!touching && out.e >= 1 && out.s > .965) return cross(); out.h = GIVE * out.s; if (!out.e && !out.v && out.s < .003) still_(); else paint(); return moved();
+  }
+  if (out.dir > 0 && out.snap < SNAP) { out.snap += dt; out.s += (1 - out.s) * (1 - Math.exp(-16 * dt)); if (out.snap > SNAP * .4) sheet.box.classList.add('gone'); paint(); return moved(); }
+  if (out.dir < 0 && out.h < .45) { sheet.box.classList.remove('gone'); out.b += dt; const r = 9 * clamp(out.b / .22) * dt; out.snap *= Math.exp(-r); out.s *= Math.exp(-r); }      // the page comes back softly from where it was
+  out.h = Math.max(0, out.h + out.dir * dt / HOMEWARD); paint(); if (out.dir < 0 && out.h <= 0) return past_() < .6 ? stay() : moved(); if (out.h < 1) return moved();
+  const i = shown, { sent } = out, to = onward(); out.sent = false; unmount(); if (!sent) write('pushState', { from: here() }, to); else if (here() !== to) write('replaceState', history.state, to); tour = { i, j: i + 1 }; root.classList.add('flying'); ride.dir = 1; via = [-1]; jump(yOf(i + FIRST)); moved();
+  if (CHAPTERS[i + 1]) trip(yOf(i + 1 + FIRST), 1.2, () => into(i + 1, 170, 1.35), .03 * innerHeight); else { trip(yOf(END), 1.9, () => { endTour(); const h = places[END].inner.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); }); via = [END]; }
+}
+let finger_ = 0, from_ = 0, extra = false;      // extra: the finger came down when the page was already at its end
+addEventListener('touchstart', e => { touching = true; finger_ = from_ = e.touches[0].clientY; extra = atEnd(); if (!out.dir && !tour) halt(); }, { passive: true });
+addEventListener('touchmove', e => {      // at the end of a chapter the finger pulls the next one in; it goes when the finger lets go
+  const y = e.touches[0].clientY, d = finger_ - y; finger_ = y; if (out.dir || tour) { if (y - from_ > 40) turnBack(); return; } if (!extra || root.classList.contains('menu') || e.touches.length > 1 || !out.e && !atEnd() || !d || d < 0 && !out.e) return; if (!out.on) out.t = performance.now(); out.on = true; out.roll = false; out.last = out.held = performance.now(); out.e = clamp(out.e + d / SWIPE * stiff()); paint(); device?.wake();
+}, { passive: true });
+for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { if (!e.touches.length) { touching = false; if (e.type === 'touchend' && out.e >= 1 && !out.dir) return cross(); if (!tour && !out.dir) { out.last = out.held = performance.now() - SLACK; later(160); } } }, { passive: true });
 
 // the page moved, by the glide or by hand
+let lastY = 0, lastT = 0, ended = false;      // ended: the page stood at its end, to keep it there when the window changes
 function moved() {
-  const y = here_(); if (shown >= 0) { const m = marks[shown + FIRST][0], to = ride.trip ? ride.trip.to : ride.to; if (y < m - 1 && !(ride.trip && to > m - 1) || ride.on && to === m && y < m + .02 * innerHeight) unmount(true); }      // scrolled back past the part: the chapter is closed
+  const y = here_(), now = performance.now(), dt = now - lastT; ended = shown >= 0 && y >= limit() - 2; if (dt > 4) { if (!ride.on && !touching && dt < 120 && shown >= 0 && y >= limit() - 2 && lastY < limit() - 2 && y - lastY < .6 * innerHeight) { out.since = now; roll((y - lastY) / dt * 1000); } if (!ride.on && Math.abs(y - lastY) > .5) ride.dir = Math.sign(y - lastY); if (dt < 120) device?.load((y - lastY) / innerHeight * 1000 / dt); lastY = y; lastT = now; } if (shown >= 0) { const m = marks[shown + FIRST][0], to = ride.trip ? ride.trip.to : ride.to; if (y < m - 1 && !(ride.trip && to > m - 1) || ride.on && to === m && y < m + .02 * innerHeight) unmount(true); }      // scrolled back past the part: the chapter is closed
   const u = where(y); if (device) device.at = u; else show(u); if (failed) still(); if (shown < 0) return;
   const k = clamp((y - marks[shown + FIRST][0]) / (top - marks[shown + FIRST][0])); places[shown + FIRST].inner.classList.toggle('away', k > .04); root.classList.toggle('paged', k > .97); studio(y, k);
 }
@@ -121,7 +212,16 @@ const placeOf = el => { if (!el.offsetWidth) return null; let x = 0, y = 0; for 
 // an open chapter stands in the studio itself: the device goes up with the page and its part turns away; the places in the page (slots) are filled with the pieces of that part
 function studio(y, k) {
   if (!device) return; const H = innerHeight, s = (y - marks[shown + FIRST][0]) / H, g = clamp((k - .04) / .5), key = CHAPTERS[shown].key, late = 1 - clamp((k - .42) / .5), wait = late * late * (3 - 2 * late);      // the first pieces come in from below while the device leaves above
-  device.page({ key, gone: g * g * (3 - 2 * g), rise: Math.max(0, s - .04), heat: k, items: k < .42 ? [] : sheet.slots.map(({ id, set, close, flip, at }, n) => at && { id, key, set, close, flip, x: at.x, y: at.y - y + (n ? 0 : wait * H * .7), w: at.w, h: at.h, p: (y + H - at.y) / (H + at.h) }).filter(Boolean) });
+  const h = out.h * out.h * (3 - 2 * out.h), over = past_(), rise = Math.max(0, s - .04), end = sheet.slots.length - 1;      // h: how far the last piece has flown back into the device
+  device.page({ key, home: h, gone: g * g * (3 - 2 * g) * (1 - h), rise: h ? Math.min(rise, 1.15 * (1 - h)) : rise, heat: k * (1 - h), items: k < .42 ? [] : sheet.slots.map(({ id, set, close, flip, at }, n) => at && { id, key, set, close, flip, home: n === end ? h : 0, x: at.x, y: at.y - y + (n ? 0 : wait * H * .7) - over - (n === end ? 0 : Math.max(0, h - GIVE * GIVE * (3 - 2 * GIVE)) * H * .8), w: at.w, h: at.h, p: (y + H - at.y) / (H + at.h) }).filter(Boolean) });
+}
+
+// The needle of the dial: between two chapters it stands between their marks, before the first one it is not there.
+let dial = null, tuned = '';
+function tune(u) {
+  const box = $('menu'), across = innerWidth > 1180; if (!dial || dial.w !== innerWidth || dial.n !== lang) { const m = [...box.querySelectorAll('a')].map(a => across ? a.offsetLeft + a.offsetWidth / 2 : a.offsetTop + a.offsetHeight / 2); if (!m.length || !m.at(-1)) return; dial = { w: innerWidth, n: lang, m: [across ? m[0] * .12 : 0, ...m] }; }
+  const k = clamp(u - FIRST + 1, 0, dial.m.length - 1), i = Math.min(Math.floor(k), dial.m.length - 2), x = (dial.m[i] + (dial.m[i + 1] - dial.m[i]) * (k - i)).toFixed(1) + 'px';
+  if (x !== tuned) { box.style.setProperty('--x', tuned = x); box.style.setProperty('--on', clamp(k * 4).toFixed(2)); }
 }
 
 // how much of each place's text is there
@@ -132,16 +232,44 @@ function show(u, arrived = 1) {
     if (seen[i] === v) return; seen[i] = v; inner.style.opacity = v; inner.classList.toggle('on', v > .5);
   });
   const at = Math.round(u) - FIRST;
-  for (const a of $('menu').children) a.toggleAttribute('aria-current', a.dataset.key === (at === END - FIRST ? 'contact' : STOPS[at]) && Math.abs(u - at - FIRST) < .35);
+  for (const a of $('menu').querySelectorAll('a')) a.toggleAttribute('aria-current', a.dataset.key === (at === END - FIRST ? 'contact' : STOPS[at]) && Math.abs(u - at - FIRST) < .35);
+  tune(u);
 }
+// The names of the parts. Seen from the side they hang under the device; seen from an end, where the parts stand behind each other, they stand beside it. They never cover each other.
+const ROW = ['front', ...STOPS.slice(0, 5), 'shell']; let sized = '', sizes = [], beside = null;
 function placeLabels(u) {
-  if (u < .8 || u > 1.3) return;
-  [...$('labels').children].forEach((a, i) => {
-    if (!tall.matches) { const [x, y] = device.spot(STOPS[i], -1.05, 0); a.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(calc(-1*var(--at,50%)),var(--drop))`; return; }
-    const left = i > 2, [x, y] = device.spot(STOPS[i], left ? .3 : -.3, left ? 1 : -1); a.className = left ? 'left' : ''; a.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(${left ? 'calc(-100% - 22px)' : '22px'},calc(-1*var(--y,50%)))`;      // a narrow screen: the name stands beside its part, on the free side
-  });
+  const none = u < .8 || u > 1.3; $('labels').style.visibility = none ? 'hidden' : ''; if (none) return;      // before they have a place they would all lie in the corner
+  const names = [...$('labels').children], key = innerWidth + names[0].textContent; if (key !== sized) { sized = key; sizes = names.map(a => [a.offsetWidth, a.offsetHeight]); }
+  const box = ROW.map(p => { const c = [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => device.spot(p, x, y)), X = c.map(v => v[0]), Y = c.map(v => v[1]); return { l: Math.min(...X), r: Math.max(...X), t: Math.min(...Y), b: Math.max(...Y) }; });
+  const foot = names.map((_, i) => device.spot(STOPS[i], -1.05, 0)), span = Math.abs(foot[4][0] - foot[0][0]), need = sizes.reduce((s, v) => s + v[0], 0); const all = o => Math.max(...box.map(b => b[o])), most = o => Math.min(...box.map(b => b[o])), flat = (all('r') - most('l')) / (all('b') - most('t')); beside = span < need * (beside ? .52 : .44) && flat < (tall.matches ? 1.25 : 1.9) * (beside ? 1.08 : 1);
+  const put = (i, side, x, y, dx, dy) => { const a = names[i]; if (a.className !== side) a.className = side; a.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; a.style.translate = `${dx.toFixed(1)}px ${dy}px`; };
+  if (!beside) {
+    const done = [], low = innerHeight < 500, set = (i, x, y, d) => { const a = names[i], w = sizes[i][0], at = clamp(foot[i][0] - x, 4, w - 4); a.style.setProperty('--drop', d + 'px'); a.style.setProperty('--at', at.toFixed(1) + 'px'); put(i, '', x, y, 0, d); }; let tight = false;
+    for (const i of [0, 2, 4, 1, 3]) {
+      const [w, h] = sizes[i], [at, y] = foot[i], first = i % 2 ? (tall.matches || low ? 58 : 90) : (tall.matches || low ? 22 : 34); let x = 0, d = 0;
+      const free = strict => { for (let n = 0; n < 6; n++) for (const f of [.5, .22, .78]) {      // lower and lower, hanging by its middle or by an end, until nothing is in the way
+        x = clamp(at + (.5 - f) * w, w / 2 + 8, innerWidth - w / 2 - 8); d = first + n * (h + 8); if (at < x - w / 2 + 6 || at > x + w / 2 - 6) continue; const l = x - w / 2, r = x + w / 2, t = y + d, b = t + h;
+        if (b < innerHeight - 60 && !done.some(o => l < o.r + 6 && r > o.l - 6 && t < o.b + 6 && b > o.t - 6 || at > o.l - 4 && at < o.r + 4 && t > o.t && y < o.b || o.at > l - 4 && o.at < r + 4 && o.t > t && o.y < b) && !(strict && foot.some(([X, Y], j) => j !== i && X > l - 6 && X < r + 6 && Y < b))) return true;
+      } return false; };
+      if (!free(true) && !free(false)) { tight = true; break; }
+      done.push({ i, d, l: x - w / 2, r: x + w / 2, t: y + d, b: y + d + h, at, y });
+    }
+    if (!tight) for (const o of done) set(o.i, o.l, o.y, o.d);
+    else {      // no room: a staircase, all names hang towards the side with the most space, so no line crosses a name
+      const byX = [0, 1, 2, 3, 4].sort((a, b) => foot[a][0] - foot[b][0]), slope = foot[byX[4]][1] - foot[byX[0]][1], left = Math.abs(slope) > 60 ? slope > 0 : foot[2][0] > innerWidth / 2; let from = 0;
+      for (const i of left ? byX : byX.reverse()) { const [w, h] = sizes[i], [at, y] = foot[i], ty = Math.max(y + 20, from); from = ty + h + 7; set(i, clamp(left ? at - w + 10 : at - 10, 8, innerWidth - w - 8), y, ty - y); }
+    }
+    return;
+  }
+  const near = box[0].b - box[0].t > box[6].b - box[6].t ? -1 : 1;      // which neighbour stands in front of a part
+  const spots = names.map((_, i) => { const b = box[i + 1], n = box[i + 1 + near], end = n.t > b.t ? Math.min(b.b, n.t) : b.b; return (b.t + Math.max(end, b.t + 12)) / 2; });
+  for (const left of [true, false]) {
+    const list = [0, 1, 2, 3, 4].filter(i => i > 2 === left).sort((a, b) => spots[a] - spots[b]), high = i => sizes[i][1] + 7, top = list.map(i => Math.max(spots[i] - sizes[i][1] / 2, 76)); for (let k = 1; k < top.length; k++) top[k] = Math.max(top[k], top[k - 1] + high(list[k - 1]));
+    const over = Math.min(0, innerHeight - 90 - (top[top.length - 1] + high(list.at(-1)))); list.forEach((i, k) => { const y = top[k] + over, [w, hh] = sizes[i], hit = box.filter(b => b.b > y - 4 && b.t < y + hh + 4), own = box[i + 1], edge = left ? Math.min(own.l, ...hit.map(b => b.l)) : Math.max(own.r, ...hit.map(b => b.r)); put(i, left ? 'side left' : 'side', left ? Math.max(edge - w - 22, 8) : Math.min(edge + 22, innerWidth - w - 8), y, 0, 0); });
+  }
 }
-addEventListener('scroll', () => { if (ride.on) return; moved(); later(170); }, { passive: true });
+let there = false;      // the page has come to the end of a chapter
+addEventListener('scroll', () => { if (ride.on) return; const e = atEnd(); if (e && !there) out.since = performance.now(); there = e; moved(); later(170); }, { passive: true });
 
 // go to a place: the camera flies straight there, past nothing in between; the page is already at its new position. Before the first picture, and with reduced motion, it is there at once.
 const instant = () => !device && !failed || reduce.matches;
@@ -162,10 +290,12 @@ addEventListener('pagehide', keep);
 const follow = () => { if (shown >= 0 || ride.trip || landing) return; const i = Math.round(where(here_())), h = i === END ? '#contact' : i >= FIRST ? '#' + CHAPTERS[i - FIRST].slug : ''; if (h !== here()) write('replaceState', history.state, h); };
 let rest = 0; addEventListener('scroll', () => { clearTimeout(rest); rest = setTimeout(() => { if (!ride.on) { follow(); keep(); } }, 200); }, { passive: true });      // a browser may drop what is saved while it leaves the page
 function visit(hash) {      // a link of our own
-  menu(false); keep(); if (hash !== here()) write('pushState', { from: here() }, hash); route(false);
+  menu(false); if (out.dir > 0 && hash === onward() || tour && !tour.back && hash === here()) return; abandon(); keep(); if (hash !== here()) write('pushState', { from: here() }, hash); route(false);
 }
 async function route(back) {
+  if (back) abandon();
   const { i, open } = parse(), y = history.state?.y;
+  if (!back && device && !reduce.matches && shown >= 0 && here() === onward() && here_() > limit() - .6 * innerHeight) return cross(true);
   if (open) return enter(i, back ? 'jump' : 'play', back ? y : undefined);
   if (shown >= 0) { if (i === shown) return trip(yOf(i + FIRST)); if (!await clear()) return; }
   if (here() === '#contact') { if (Math.abs(where(scrollY) - END) > .02) go(END); }
@@ -180,47 +310,48 @@ document.addEventListener('click', e => { const a = e.target.closest('a[href^="#
 let shown = -1, turn = 0;      // turn: a new order cancels the one before
 async function clear() { const id = ++turn; halt(); sheet?.box.classList.add('gone'); await new Promise(r => setTimeout(r, reduce.matches ? 0 : 220)); if (id !== turn) return false; const at = shown + FIRST; unmount(); jump(yOf(at)); moved(); return true; }      // the page stands at the part again, so the way to the next place starts there
 
+function into(i, wait, time) { via = [-1]; want = c_(i).key; landAt = performance.now() + wait; landing = () => { mount(i); sound.slide(1); trip(top, time, () => { endTour(); focusIn(); }); via = [-1]; }; device?.wake(); if (!device) { const f = landing; landing = null; f(); } }      // the part performs, then the page goes down into its chapter
 async function enter(i, how, y) {
   menu(false); if (shown === i) { if (here_() < top - 1) trip(top, 0, focusIn); return; }
   if (shown >= 0 && !await clear()) return; turn++; const at = i + FIRST;
   if (how === 'jump' || failed || instant()) { go(at, true); mount(i); follow(); jump(Math.max(top, y || 0)); moved(); return focusIn(); }
-  device?.ready(c_(i).key); const into = () => { want = c_(i).key; landAt = performance.now() + 420; landing = () => { mount(i); trip(top, 1.9, focusIn); via = [-1]; }; device?.wake(); if (!device) { const f = landing; landing = null; f(); } };
-  if (Math.abs(yOf(at) - here_()) < .3 * innerHeight) { halt(); if (Math.abs(yOf(at) - here_()) < 2) return into(); trip(yOf(at), .5, into, .02 * innerHeight); via = [-1]; return; } go(at); via = [-1]; landing = into;
+  device?.ready(c_(i).key); const go_ = () => into(i, 420, 1.9);
+  if (Math.abs(yOf(at) - here_()) < .3 * innerHeight) { halt(); if (Math.abs(yOf(at) - here_()) < 2) return go_(); trip(yOf(at), .5, go_, .02 * innerHeight); via = [-1]; return; } go(at); via = [-1]; landing = go_;
 }
 const c_ = i => CHAPTERS[i], focusIn = () => sheet?.box.focus({ preventScroll: true });
 
 function mount(i) {      // the chapter hangs below its place; the places after it wait until it is closed
   const c = CHAPTERS[i], next = CHAPTERS[i + 1], box = el('section'), lede = el('div', '', 'lede'), body = el('div', '', 'body'); shown = i;
   tool = build(c, { t, lang, device: () => device, calm: reduce.matches }); const h = el('h2', t(c.name)); h.id = 'ch'; lede.append(h, el('p', t(c.intro), 'intro'), ...(tool.lede || []));
-  const end = el('div', '', 'end'), n = el('a', '', 'next'); n.href = next ? '#/' + next.slug : '#contact'; n.append(el('span', next ? t(UI.next) : t(UI.contact)), el('b', t(next ? next.name : UI.last))); end.append(n, button(t(UI.home), leave, 'again'));
-  body.append(...tool.page(lede, end)); box.id = 'chapter'; box.tabIndex = -1; box.setAttribute('aria-labelledby', 'ch'); box.className = 'c-' + c.key; box.append(body); sheet = { box, slots: [...body.querySelectorAll('.slot')].map((el, n) => ({ el, id: c.key + n, ...el.dataset })) }; attach(); measure(); root.classList.add('reading');
+  const end = el('div', '', 'end'), n = el('a', '', 'next'); n.href = next ? '#/' + next.slug : '#contact'; n.append(el('span', next ? t(UI.next) : t(UI.contact)), el('b', t(next ? next.name : UI.last))); const more = el('span', '', 'pull idle'); more.setAttribute('aria-hidden', 'true'); more.append(el('span', t(UI.keepOn)), el('i')); n.append(more); end.append(n, button(t(UI.home), leave, 'again'));
+  body.append(...tool.page(lede, end)); box.id = 'chapter'; box.tabIndex = -1; box.setAttribute('aria-labelledby', 'ch'); box.className = 'c-' + c.key; { const rule = el('div', '', 'rule'); rule.setAttribute('aria-hidden', 'true'); rule.append(...Array.from({ length: 40 }, (_, n) => el('span', String((n + 1) * 25)))); box.append(rule); } box.append(body); sheet = { box, slots: [...body.querySelectorAll('.slot')].map((el, n) => ({ el, id: c.key + n, ...el.dataset })) }; attach(); measure(); root.classList.add('reading');
   if (tool.step && !ticking) { ticking = true; last = performance.now(); requestAnimationFrame(tick); }
 }
 function attach() { places.forEach(({ box }, k) => { box.hidden = k > shown + FIRST; box.inert = true; }); places[shown + FIRST].box.after(sheet.box); }
 function unmount(home) {      // home: the page is back at the part
-  if (shown < 0) return; const i = shown, held = sheet.box.contains(document.activeElement); tool?.end?.(); tool = null; shown = -1; sheet.box.remove(); sheet = null; root.classList.remove('reading', 'paged'); places.forEach(({ box, inner }) => { box.hidden = false; box.inert = false; inner.classList.remove('away'); }); measure(); device?.page(null); device?.rest();
+  if (shown < 0) return; still_(); const i = shown, held = sheet.box.contains(document.activeElement); tool?.end?.(); tool = null; shown = -1; sheet.box.remove(); sheet = null; root.classList.remove('reading', 'paged'); places.forEach(({ box, inner }) => { box.hidden = false; box.inert = false; inner.classList.remove('away'); }); measure(); device?.page(null); device?.rest();
   if (home && !(ride.trip && ride.trip.to < marks[i + FIRST][0] - 1)) { if (parse().open) write('replaceState', {}, '#' + CHAPTERS[i].slug); if (held || document.activeElement === document.body) places[i + FIRST].inner.querySelector('.go').focus({ preventScroll: true }); }
 }
 function redraw() { const y = scrollY, i = shown; tool?.end?.(true); sheet.box.remove(); mount(i); jump(y); moved(); }
 // what moves in an open chapter: the deck, the light desk, the wheel's year
 let tool = null, ticking = false, last = 0;
 function tick(now) { if (!tool?.step) { ticking = false; return; } tool.step(clamp((now - last) / 1000, 0, .05)); last = now; requestAnimationFrame(tick); }
-function leave() { if (shown < 0) return; turn++; const stop = '#' + CHAPTERS[shown].slug; if (own === null && history.state?.from === stop) history.back(); else { write('replaceState', {}, stop); trip(yOf(shown + FIRST)); } }
+function leave() { if (shown < 0) return; sound.slide(-1); abandon(); turn++; const stop = '#' + CHAPTERS[shown].slug; if (own === null && history.state?.from === stop) history.back(); else { write('replaceState', {}, stop); trip(yOf(shown + FIRST)); } }
 
 // ---------------------------------------------------------------- menu, language, lights
-function menu(on) { root.classList.toggle('menu', on); $('more').setAttribute('aria-expanded', on); $('more').textContent = t(on ? UI.close : UI.menu); }
+function menu(on) { root.classList.toggle('menu', on); $('more').setAttribute('aria-expanded', on); $('more').setAttribute('aria-label', t(on ? UI.close : UI.menu)); $('more').title = t(on ? UI.close : UI.menu); if (on) { dial = null; tune(where(scrollY)); } }
 $('more').onclick = () => menu(!root.classList.contains('menu'));
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (root.classList.contains('menu')) { menu(false); $('more').focus(); } else if (shown >= 0) leave(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (root.classList.contains('menu')) { menu(false); $('more').focus(); } else if (tour || out.dir) turnBack(); else if (shown >= 0) leave(); });
 function drawTexts() {
   root.lang = lang; for (const b of $('lang').children) b.setAttribute('aria-pressed', b.dataset.l === lang);
-  $('lang').setAttribute('aria-label', t(UI.language)); $('menu').setAttribute('aria-label', t(UI.chapters)); $('lights').setAttribute('aria-label', t(UI.lights)); $('gl').setAttribute('aria-label', t(UI.canvas)); spd.textContent = t(UI.speed);
-  $('menu').replaceChildren(...CHAPTERS.map(c => { const a = el('a', t(c.name)); a.href = '#/' + c.slug; a.dataset.key = c.key; return a; }), Object.assign(el('a', t(UI.contact)), { href: '#contact' })); $('menu').lastChild.dataset.key = 'contact';
+  $('lang').setAttribute('aria-label', t(UI.language)); $('menu').setAttribute('aria-label', t(UI.chapters)); $('lights').setAttribute('aria-label', t(UI.lights)); $('sound').setAttribute('aria-label', t(UI.sound)); $('lights').title = t(UI.lights); $('sound').title = t(UI.sound); $('gl').setAttribute('aria-label', t(UI.canvas)); spd.textContent = t(UI.speed);
+  $('menu').replaceChildren(...CHAPTERS.map(c => { const a = el('a', t(c.name)); a.href = '#/' + c.slug; a.dataset.key = c.key; return a; }), Object.assign(el('a', t(UI.contact)), { href: '#contact' })); $('menu').lastChild.dataset.key = 'contact'; $('menu').append(el('i')); dial = null; document.fonts?.ready.then(() => { dial = null; });
   seen = []; menu(root.classList.contains('menu')); $('back').textContent = t(UI.home); drawPlaces(); if (shown >= 0) redraw(); if (failed) still();
 }
 $('lang').onclick = e => { const l = e.target.dataset.l; if (!l || l === lang) return; lang = l; store('lang', l); drawTexts(); };
 function setDay(on, byHand) {
   day = on ? 1 : 0; root.classList.toggle('night', !day); document.querySelector('meta[name=theme-color]').content = day ? '#b9bec1' : '#0a0c0e'; $('lights').setAttribute('aria-checked', !!day);
-  if (byHand) store('lights', day ? 'on' : 'off'); if (device) device.day = day; if (failed) still();
+  if (byHand) { store('lights', day ? 'on' : 'off'); sound.start(); sound.relay(!!day); } if (device) device.day = day; if (failed) still();
 }
 $('back').onclick = leave;
 $('lights').onclick = () => setDay(!day, true);
@@ -236,10 +367,29 @@ $('gl').addEventListener('keydown', e => {
   else return; e.preventDefault();
 });
 
+// ---------------------------------------------------------------- sound. Browsers allow it only after a click, a tap or a key: the first one, wherever it lands, starts the ambiance
+const hear = () => $('sound').setAttribute('aria-checked', sound.playing());
+$('sound').onclick = () => { if (sound.playing()) sound.setMuted(true); else { sound.setMuted(false); sound.start(); } hear(); };
+for (const e of ['pointerup', 'keydown', 'click']) addEventListener(e, x => { if (x.isTrusted === false || /^(Escape|Tab|Shift|Control|Alt|Meta)$/.test(x.key) || x.target.closest?.('#sound')) return; sound.start(); hear(); }, true);
+document.addEventListener('click', e => { if (e.target.closest?.('a,button') && !e.target.closest('#sound,#lights,.pp')) sound.tick(); });
+hear(); let ear = null;
+{ const still_ = matchMedia('(prefers-reduced-motion: reduce)'), k = $('sound'); let was = ''; setInterval(() => { if (document.hidden || still_.matches || !sound.playing()) return; const l = sound.levels().map(x => (.22 + .95 * x).toFixed(2)), s = l + ''; if (s !== was) { was = s; l.forEach((x, i) => k.style.setProperty('--l' + (i + 1), x)); } }, 110); }
+sound.follow(dt => {      // what the studio does right now, in numbers for the ambiance
+  const h = device?.hands, now = { y: scrollY, open: device?.open ?? 0, at: device?.at ?? 0, wheel: h?.wheel.a ?? 0, rail: h ? h.off[h.held || h.focus]?.x ?? 0 : 0, held: h?.held }, a = ear || now, per = (x, y) => Math.abs(x - y) / Math.max(dt, .02); ear = now;
+  if (a.open > .012 && now.open <= .012) sound.latch(); else if (a.open <= .012 && now.open > .012) sound.unlatch();
+  if (a.held && !now.held && Math.abs(a.rail) > .3) sound.latch();      // a part that was pulled out is let go
+  const at = shown >= 0 ? CHAPTERS[shown].key : h?.focus || (now.at > FIRST + CHAPTERS.length - .5 ? 'shell' : 'front');
+  return { scroll: per(now.y, a.y) / innerHeight, open: now.open, move: per(now.open, a.open) + .18 * Math.min(2, per(now.at, a.at)), rail: a.held === now.held ? per(now.rail, a.rail) : 0, wheel: h?.wheel.held || !h?.lose ? per(now.wheel, a.wheel) / 6.28 : 0, part: at, page: shown >= 0 && here_() > top - innerHeight * .4, day };
+});
+let tooth = 0;
+function teeth() { const h = device.hands, n = Math.round(h.wheel.a / (Math.PI / 9)); if (n !== tooth) { if (h.focus === 'study' && !h.lose) sound.wheel(Math.min(1, Math.abs(h.wheel.v) / 9)); tooth = n; } }      // the wheel of the studies clicks as it turns
+const TOY = { code: () => sound.tick(), fest: toy => sound.lamp(!!toy.set), past: toy => sound.slide(device.hands.module_ < 0 ? -1 : 1) };
+
 // ---------------------------------------------------------------- resize: stay at the same place. Height-only changes (a phone toolbar) leave the scroll alone.
 addEventListener('resize', () => {
-  const y = here_(), u = where(y), into = shown >= 0 && y > marks[shown + FIRST][0] ? y - top : null, wide = innerWidth !== width; width = innerWidth; measure();
-  if (wide || !finger) { if (wide) menu(false); halt(); jump(into !== null ? top + into : yOf(u)); } moved(); if (failed) still();
+  const y = here_(), u = where(y), keepEnd = ended, into = shown >= 0 && y > marks[shown + FIRST][0] ? y - top : null, wide = innerWidth !== width; width = innerWidth; measure();
+  if (tour && !tour.back && (wide || !finger)) { const { j } = tour; halt(); if (CHAPTERS[j]) enter(j, 'jump'); else go(END, true); return; }      // a new size of the window ends the journey at its goal
+  if (wide || !finger) { if (wide) menu(false); halt(); jump(keepEnd && shown >= 0 ? limit() : into !== null ? top + into : yOf(u)); } moved(); if (failed) still();
 });
 
 // ---------------------------------------------------------------- speed readout (only while this is a test)
@@ -259,14 +409,14 @@ drawTexts(); setDay(day);
 const first = parse(); if (first.i < 0 && here() !== '#contact' && history.state?.y) jump(history.state.y); else if (first.i >= 0 || here() === '#contact') route(true);
 document.fonts?.ready.then(() => { const into = shown >= 0 ? scrollY - top : 0, u = where(scrollY); measure(); if (ride.on) return; jump(shown >= 0 && into >= 0 ? top + into : yOf(u)); moved(); });
 try {
-  const { createDevice } = await import('./device.js?v=14'), d = await createDevice($('gl'), { day, onLoad: loaded });
+  const { createDevice } = await import('./device.js?v=78'), d = await createDevice($('gl'), { day, onLoad: loaded });
   d.onPower = () => setDay(!day, true);
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part
-  d.onPart = p => { if (shown < 0 && (p || d.way >= 1)) follow(); };
-  d.onToy = toy => { if (toy.p === 'axiom') speaker(); tool?.toy?.(toy); };
-  d.onDial = v => { halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
+  d.onPart = p => { if (p === 'axiom') sound.ready(); if (shown < 0 && (p || d.way >= 1)) follow(); };
+  d.onToy = toy => { if (toy.p === 'axiom') speaker(); else TOY[toy.p]?.(toy); tool?.toy?.(toy); };
+  let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
   d.onTick = step;
-  d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); };
-  d.jump(where(scrollY), day); device = d; window.__device = d; moved(); $('load').classList.add('done');
+  d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); teeth(); };
+  setTimeout(sound.prepare, 2500); d.jump(where(scrollY), day); device = d; window.__device = d; moved(); $('load').classList.add('done');
 } catch (err) { fail(err); }

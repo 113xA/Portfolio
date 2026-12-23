@@ -5,17 +5,22 @@ import * as THREE from 'three';
 // colour, metal, roughness, then: pattern, strength, wear, change of gloss
 const M = {
   alu: [[.70, .71, .72], 1, .30, 'BRUSHED', .7, 1, .16], face: [[.70, .71, .72], 1, .28, 'TURNED', .4, 1, .16], alu2: [[.62, .635, .65], 1, .24, 'GRAIN', .5, 0, .08],
-  dark: [[.035, .038, .042], .85, .40, 'POWDER', .9, .8, .16], steel: [[.72, .73, .74], 1, .12], titan: [[.50, .485, .465], 1, .25, 'POWDER', .55, .9, .16],
-  rubber: [[.012, .012, .013], 0, .62], chip: [[.022, .023, .026], 0, .48], ceram: [[.46, .36, .25], 0, .4], tin: [[.82, .82, .80], 1, .22], gold: [[.95, .66, .30], 1, .22],
+  dark: [[.035, .038, .042], .85, .40, 'POWDER', .9, .8, .16], steel: [[.72, .73, .74], 1, .12, 'GRAIN', 0, 0, .10], titan: [[.50, .485, .465], 1, .25, 'POWDER', .55, .9, .16],
+  rubber: [[.012, .012, .013], 0, .62, 'MOULD', 1.2, 0, .16], chip: [[.022, .023, .026], 0, .48, 'MOULD', .8, 0, .12], ceram: [[.46, .36, .25], 0, .4], tin: [[.82, .82, .80], 1, .22], gold: [[.95, .66, .30], 1, .22],
+  cabr: [[.62, .035, .012], 0, .40, 'BRAID', 1, 0, 0], cabk: [[.022, .023, .026], 0, .42, 'GRAIN', 0, 0, .14], caby: [[.85, .40, .02], 0, .42, 'GRAIN', 0, 0, .14], cabb: [[.05, .16, .42], 0, .42, 'GRAIN', 0, 0, .14], braid: [[.055, .057, .062], .1, .46, 'BRAID', 1, 0, 0],      // cables
   copper: [[.93, .47, .26], 1, .22], rib: [[.03, .032, .036], .9, .36], red: [[.80, .012, .006], 0, .38, 'WEAVE', 1.6, .5, .08], redm: [[.85, .02, .012], 1, .26],
+  tape: [[.42, .13, .014], 0, .36, 'TAPE'], ivory: [[.66, .63, .55], 0, .45], cabs: [[.60, .026, .010], 0, .40, 'GRAIN', 0, 0, .10],      // the flat cables and the lock of their plugs, red wire
+  edge: [[.016, .016, .018], 0, .50, 'GRAIN', 0, 0, .14], cloth: [[.70, .010, .004], 0, .46, 'CLOTH', 1], cap: [[.72, .014, .008], .55, .40, 'TURNED', 1.1, .25, .05], trim: [[.80, .52, .30], 1, .24], tube: [[.46, .20, .05], 0, .42], spider: [[.50, .27, .07], 0, .80, 'CLOTH', .35],      // the loudspeaker
   btn: [[.85, .02, .012], .3, .3], lamp: [[1, 1, 1], 0, .4], dot: [[1, 1, 1], 0, .4], led: [[.9, .5, .2], 0, .4], ink: [[.02, .022, .025], 0, .5], print: [[.62, .64, .66], 0, .5],
-  glow: [[.9, .9, .9], 0, .5], label: [[.03, .032, .036], 0, .30], cable: [[.015, .015, .017], 0, .42], pcb: [[.8, .8, .8], 0, .34, 'BOARD'], flex: [[.55, .17, .02], 0, .26, 'FLEX'], pla: [[.50, .50, .49], 0, .52, 'LAYERS', .8, 0, .05],
+  glow: [[.9, .9, .9], 0, .5], label: [[.03, .032, .036], 0, .30], cable: [[.015, .015, .017], 0, .42, 'GRAIN', 0, 0, .14], pcb: [[.8, .8, .8], 0, .34, 'BOARD'], flex: [[.55, .17, .02], 0, .26, 'FLEX'], pla: [[.50, .50, .49], 0, .52, 'LAYERS', .8, 0, .05],
 };
+// how much of the wear picture each one carries
+const WORN = {alu: 1, face: 1, alu2: .7, dark: 1, steel: .5, titan: .8, rubber: .8, chip: .5, rib: .6, edge: .6, pla: .5, cabk: .4, cable: .4, redm: .5, label: .5, ivory: .5};
 // light the material gives by itself: colour, by day, by night
 const EMIT = {btn: [[1, .03, .01], .12, 5], lamp: [[1, .93, .82], 9, 16], dot: [[1, .60, .22], 7, 7], led: [[1, .52, .16], 3, 26], glow: [[1, .97, .92], .1, .1]};
 // very bright points are pressed together before the edges are smoothed, and pulled apart again in the last pass
 export const SOFT = 'gl_FragColor.rgb /= 1.+max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));';
-export const shared = {uNoise: {value: null}, uNight: {value: 0}, uBounce: {value: 0}, uGlowK: {value: .34}, uPcb: {value: null}, uPcbN: {value: null}, uTune: {value: new THREE.Vector4(1, 1, 1, 1)}, uLens: {value: new THREE.Vector4(0, 0, 0, 0)}, uSlice: {value: new THREE.Vector4(0, 0, 0, 99)},
+export const shared = {uNoise: {value: null}, uNight: {value: 0}, uBounce: {value: 0}, uGlowK: {value: .34}, uPcb: {value: null}, uPcbN: {value: null}, uWear: {value: null}, uPush: {value: new THREE.Vector2()}, uTune: {value: new THREE.Vector4(1, 1, 1, 1)},
   uPulse: {value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 9, 0))}, uBulb: {value: new Float32Array(19)}, uBulbAt: {value: Array.from({length: 19}, () => new THREE.Vector2())}};
 
 /** Soft noise in a small cube that repeats, 16 waves per side. */
@@ -30,7 +35,7 @@ export function noiseCube() {
 }
 
 const HEAD = /* glsl */`
-uniform highp sampler3D uNoise; uniform float uNight, uBounce, uGlowK, uShade, uInner, uGlowP, uGone, uCut, uFree; uniform vec3 uEmitK; uniform vec4 uSurf, uTune, uLens, uSlice; uniform highp mat3 normalMatrix;
+uniform highp sampler3D uNoise; uniform float uNight, uBounce, uGlowK, uShade, uInner, uGlowP, uGone, uFree; uniform vec3 uEmitK; uniform vec4 uSurf, uTune; uniform highp mat3 normalMatrix;
 varying vec3 vPart; varying vec3 vSky; varying vec3 vGlow; varying vec2 vBake;
 #ifdef BIG
 uniform sampler2D uBake;
@@ -42,9 +47,30 @@ uniform sampler2D uPcb, uPcbN; uniform vec4 uPulse[3];
 uniform float uBulb[19]; uniform vec2 uBulbAt[19];
 #endif
 float n3(vec3 p){ return texture(uNoise, p/16.).r; }
+#ifdef WEAR
+uniform sampler2D uWear;      // red: scratches, green: dust and lint, blue: smudges and wipes, alpha: grain of a coat
+vec4 wearTex = vec4(0.), wearFine = vec4(0.); float bare = 0., scuffs = 0., brush = 0., dustAt = 0.; vec3 upIn = vec3(0.);
+#endif
 float fbm(vec3 p){ return n3(p)*.52+n3(p*2.03+3.1)*.27+n3(p*4.1+7.7)*.14+n3(p*8.3+1.3)*.07; }
 vec3 bumped(vec3 n, float h){ vec3 x = dFdx(-vViewPosition), y = dFdy(-vViewPosition), a = cross(y,n), b = cross(n,x); float d = dot(x,a); return normalize(abs(d)*n-sign(d)*(dFdx(h)*a+dFdy(h)*b)); }
+#ifdef CLOTH
+vec2 slope = vec2(0.); float seen = 0., warp = .5;
+// height of a plain weave: two sets of round threads, each going over and under the other. No gap is left between them.
+vec2 threads(vec2 q){ vec2 s = mod(floor(q),2.)*2.-1., f = fract(q)-.5, a = sqrt(1.-3.4*f*f)*.62; return vec2(a.x+s.x*sin(PI*q.y)*.38, a.y-s.y*sin(PI*q.x)*.38); }
+float cloth(vec2 q){ vec2 t = threads(q); return max(t.x,t.y); }
+#endif
 vec3 skyDir; float skyAmt, skyCos;
+#if defined(BRUSHED) || defined(TURNED)
+#define GROOVES
+vec3 groove; float grooved = 0.;
+// Metal brushed in one direction mirrors a lamp as a long streak across the lines: the normal leans towards the lamp, but only across them
+vec3 across(vec3 n, vec3 l, vec3 v){ if(grooved <= 0.) return n; vec3 h = l+v; h -= groove*dot(h,groove); h = normalize(h); return normalize(mix(n,h,grooved*smoothstep(0.,.5,dot(h,n)))); }
+#endif
+#ifdef KIN
+uniform vec4 uKin[4];      // the neighbours: before (middle and distance, rim), behind (the same)
+#endif
+// one finger, once: arched ridges in an oval. x: how much grease, y: the ridges
+vec2 finger(vec2 q, float turn, float px){ float c = cos(turn), s = sin(turn); q = mat2(c,s,-s,c)*q/vec2(.056,.076); float r = dot(q,q); if(r > 1.6) return vec2(0.); float a = length(q*vec2(1.,.72)+vec2(0.,.42)+(n3(vec3(q*2.3,turn*5.))-.5)*.55); float far_ = clamp(px*230.,0.,1.); return vec2(smoothstep(1.25,.55,r+n3(vec3(q*3.,7.))*.5), mix(smoothstep(-.35,.35,sin(a*62.)),.5,far_)); }
 // depth below the outer skin of the shell, a square of 2 with corners of .4
 float skin(){ vec2 q = abs(vPart.xy)-.60; return length(max(q,0.))+min(max(q.x,q.y),0.)-.40; }
 float deepIn(){
@@ -60,18 +86,22 @@ void skyRead(vec3 s){ s = s*2.-1.; skyAmt = clamp(length(s)*1.02,0.,1.)*uShade; 
 #ifdef SHELL
   skyAmt *= 1.-.985*step(vPart.z,-1.722)*step(-1.918,vPart.z)*step(skin(),.004);      // the body between the fins
 #endif
-  skyAmt = mix(skyAmt, .93, uFree); skyDir = normalize(normalMatrix*(s+1e-4)); skyCos = sqrt(1.-skyAmt); }
+  #if defined(MOVE) && !defined(TURNED)
+  skyAmt = mix(skyAmt, .95*(1.-.72*smoothstep(.06,-.27,vPart.z)), uFree);      // a cone is a hollow, also when it stands free
+  #else
+  skyAmt = mix(skyAmt, .93, uFree);
+  #endif
+  skyDir = normalize(normalMatrix*(s+1e-4)); skyCos = sqrt(1.-skyAmt); }
 float skySees(vec3 d, float soft){ return smoothstep(skyCos-soft, skyCos+.02, dot(d, skyDir))*min(1., skyAmt*7.); }
+float openSees(vec3 d, float soft){
+#if defined(TURNED) && !defined(MOVE)
+  { float b = smoothstep(-.34,-.02,vPart.z)*.24; return mix(skySees(d,soft), 1., smoothstep(.62-b,.86-b,skyAmt)); }
+#endif
+  return mix(skySees(d,soft), 1., smoothstep(.62,.86,skyAmt)); }      // what lies fully open needs no baked direction: its coarse steps would show in a long highlight
 `;
 const SURFACE = /* glsl */`
-float roughnessFactor = roughness, high = 0., mx = 0., mn = 0., tr = 0., rim_ = 0.; vec3 P = vPart;
+float roughnessFactor = roughness, high = 0., mx = 0., mn = 0., tr = 0.; vec3 P = vPart;
 if(uGone > 0.){ float g = smoothstep(.22,.78,n3(P*4.))*.62+fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.38; if(g < uGone*1.01) discard; }      // the rest of the device dissolves while a chapter is open
-bool inside_ = uCut < .5 && uLens.z > 1. && distance(gl_FragCoord.xy,uLens.xy) < uLens.z;
-#ifndef FLEX
-if(!gl_FrontFacing && (!inside_ || uSlice.w > 90.)) discard;      // back faces only serve as the cut faces of a section
-#endif
-if(inside_ && dot(-vViewPosition,uSlice.xyz) > uSlice.w) discard;      // seen from the side, the lens shows a section through the middle of the parts
-if(uCut > .5 && uLens.z > 1. && vViewPosition.z < uLens.w){ float d = distance(gl_FragCoord.xy,uLens.xy)-uLens.z, w = uLens.z*.012+1.; if(d < 0.) discard; rim_ = exp(-d*d/(w*w))+.10*exp(-d/(w*7.)); }      // the lens: looks through the near side of the shell
 {
 #if defined(BRUSHED) || defined(TURNED) || defined(POWDER) || defined(WEAVE) || defined(LAYERS)
   float fine = n3(P*210.), h;
@@ -87,16 +117,89 @@ if(uCut > .5 && uLens.z > 1. && vViewPosition.z < uLens.w){ float d = distance(g
   #else
     h = n3(P*65.)*.6+fine*.4;
   #endif
-  float s1 = smoothstep(.80,.86,n3(vec3(P.x*17.+P.y*5.,P.y*.5,P.z*.6))), s2 = smoothstep(.80,.86,n3(vec3(P.x*.4,P.y*14.+P.z*6.,P.z*.5+3.))), scr = max(s1,s2)*smoothstep(.012,.002,fwidth(P.x)+fwidth(P.y)+fwidth(P.z));
-  float smudge = smoothstep(.42,.66,fbm(P*2.6));
-  roughnessFactor = roughness-.08+smudge*uSurf.z*uSurf.y+h*.16*uSurf.x-scr*.10*uSurf.y+uTune.x*.04;
+  float scr, lg = n3(vec3(P.x*3.+P.z*.8,P.y*3.-P.z*.6,floor(P.z*2.)*.7)), sq = (P.z*1.7+P.y*.9+P.x*.7)*2.3+lg*.55, sw = abs(fract(sq)-.5), wd = min(fwidth(sq),.05), hair = smoothstep(.010+wd,.002,sw)*.010/(.010+wd)*smoothstep(.60,.72,n3(P*5.+3.))*smoothstep(.010,.002,fwidth(P.x)+fwidth(P.y)+fwidth(P.z)); scr = hair;      // long fine scratches from being carried around
+  diffuseColor.rgb *= 1.+(n3(P*9.)-.5)*.10*uSurf.x-(1.-uFree)*.10*smoothstep(.60,.78,n3(P*2.1+6.))*uSurf.y;
+  roughnessFactor = roughness-.08+.28*uSurf.z*uSurf.y+h*.16*uSurf.x-scr*.10*uSurf.y+uTune.x*.04;
   high = (h-.8*scr*uSurf.y)*.0012*uSurf.x*(1.-.72*uFree);
+  #if defined(TURNED) && !defined(MOVE)
+  { float px = fwidth(P.x)+fwidth(P.y); vec2 a = finger(P.xy-vec2(-.60,-.70),.5,px), b = finger(P.xy-vec2(-.71,.66),-.9,px), c = finger(P.xy-vec2(.74,-.42),1.3,px); vec2 g = a.x > b.x ? a : b; g = c.x > g.x ? c : g; roughnessFactor += (.035+.150*g.y)*g.x*step(-.03,P.z)*(1.-uFree); }      // where it is held: on the face, beside the dial and near the button
+  #endif
+  #if defined(POWDER) || defined(BRUSHED)
+  {      // every sharp edge has lost some of its coat
+    vec3 vn = normalize(vNormal); float dn = length(fwidth(vn)), cv = dn/max(length(fwidth(vViewPosition)),1e-5), worn = smoothstep(14.,46.,cv)*smoothstep(.55,.20,dn)*smoothstep(.28,.80,n3(P*7.)*.7+n3(P*31.+3.)*.3)*step(.01,uSurf.y)*(1.-.6*uFree);
+    #ifdef POWDER
+    diffuseColor.rgb = mix(diffuseColor.rgb, max(diffuseColor.rgb,vec3(.40,.405,.41)), worn*.12);
+    #endif
+    roughnessFactor = mix(roughnessFactor, .22, worn*.6); }
+  #endif
+#elif defined(MOULD)
+  { float px = fwidth(P.x)+fwidth(P.y)+fwidth(P.z), fine = n3(P*240.)*.6+n3(P*120.+5.)*.4, near_ = smoothstep(.012,.003,px); roughnessFactor = roughness+(fbm(P*4.3)-.45)*uSurf.z+(fine-.5)*.10*near_; high = fine*.0007*uSurf.x*near_; diffuseColor.rgb *= 1.+(n3(P*13.)-.5)*.16; }      // moulded: a fine skin like leather
 #elif defined(GRAIN)
   roughnessFactor = roughness+(fbm(P*3.1)-.4)*uSurf.z;
 #elif defined(BOARD)
   vec2 bu = P.xy/1.84+.5; vec3 bc = texture(uPcb, bu).rgb; diffuseColor.rgb = bc; mx = max(bc.r,max(bc.g,bc.b)), mn = min(bc.r,min(bc.g,bc.b));
+#elif defined(BRAID)
+  { float u = vBake.x*6.*6.28318, v = pow(vBake.y,1.35)*620., a = sin(u+v), b = sin(u-v), far = clamp(max(fwidth(v),fwidth(u))*.40,0.,1.); float h = mix(max(abs(a)*step(0.,sin(u*.5)*sin(v*.5)),abs(b)*step(sin(u*.5)*sin(v*.5),0.)), .62, far); diffuseColor.rgb *= mix(.45,1.35,h); roughnessFactor += .12*(1.-h); high = h*.0035*(1.-far); }
+#elif defined(CLOTH)
+  { vec2 q = mat2(.7071,.7071,-.7071,.7071)*P.xy*37.; float w = max(fwidth(q.x),fwidth(q.y)), e = max(.05,w*.5); seen = 1.-smoothstep(.30,.95,w);
+    if(seen > 0.) { slope = vec2(cloth(q+vec2(e,0.))-cloth(q-vec2(e,0.)), cloth(q+vec2(0.,e))-cloth(q-vec2(0.,e)))/(2.*e)*seen; slope = mat2(.7071,-.7071,.7071,.7071)*slope; { vec2 t = threads(q); warp = mix(.5,smoothstep(-.10,.10,t.x-t.y),seen); } diffuseColor.rgb *= mix(1.,mix(.74,1.08,smoothstep(.10,.80,cloth(q))),seen); }
+    diffuseColor.rgb *= .94+.12*n3(P*7.); roughnessFactor = roughness+(1.-seen)*.10+(fbm(P*4.)-.5)*.10; }
+#elif defined(TAPE)
+  float e = vBake.y, fx = vBake.x*15., fw = fwidth(fx), st = smoothstep(.112,.106,e), rim = step(1.5,vBake.x); tr = mix(smoothstep(.50-fw,.50+fw,abs(fract(fx)-.5)*2.), .48, clamp(fw*.9,0.,1.))*(1.-rim)*step(.02,vBake.x)*step(vBake.x,.98);
+  diffuseColor.rgb = mix(vec3(.30,.066,.005), vec3(.80,.27,.055), tr); if(rim > .5){ float y = vBake.x-2.; diffuseColor.rgb = mix(vec3(.62,.24,.045), vec3(.95,.52,.20), smoothstep(.30,.42,y)*smoothstep(.70,.58,y)); }      // the edge shows the copper between two sheets
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012,.055,.24), st); tr *= 1.-st; roughnessFactor = roughness+st*.14+(fbm(P*vec3(3.,3.,6.))-.45)*.14; high = (.5+.5*cos(6.2832*fx))*(1.-rim)*(1.-st)*.0016*clamp(1.-fw*4.,0.,1.);      // round ridges: a sharp step breaks up into dots in the reflections
 #elif defined(FLEX)
   float fx = vBake.x*15., fw = fwidth(fx); tr = mix(smoothstep(.52-fw,.52+fw,fract(fx)), .48, clamp(fw,0.,1.)); diffuseColor.rgb = mix(vec3(.50,.15,.018), vec3(.93,.42,.12), tr);
+#endif
+#ifdef INKED
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.63,.64), uNight*step(.119,P.z)*step(.76,length(P.xy)));      // the lettering of the front is filled with a light paint that shows in the dark
+#endif
+#ifdef WEAR
+{      // a machine that has travelled. Every point takes the wear picture from the side it faces
+  upIn = normalize(vNormal)*normalMatrix; vec3 on = abs(upIn), pX = dFdx(P), pY = dFdy(P); int ax = on.z > max(on.x,on.y) ? 2 : on.x > on.y ? 0 : 1;
+  #define SIDE(p) (ax == 2 ? (p).xy : ax == 0 ? (p).zy : (p).zx)
+  const mat2 AWAY = mat2(.819,.574,-.574,.819); vec2 at_ = vec2(.37,.61)*float(ax)+sign(dot(upIn,vec3(1.)))*.21; vec2 gX = SIDE(pX), gY = SIDE(pY);
+  wearTex = textureGrad(uWear, SIDE(P)*.83+at_, gX*.83, gY*.83); wearFine = textureGrad(uWear, AWAY*SIDE(P)*2.9+at_, AWAY*gX*2.9, AWAY*gY*2.9);
+  float near_ = smoothstep(.010,.002,length(gX)+length(gY)), hot = 0., grease = 0., arc = 0., keep = 1.-.55*uFree;
+  // where hands and tools have been: around the screws, at the holes of the rods, around the dial
+  #ifdef SHELL
+  { float d = min(length(vec2(P.x-clamp(floor(P.x*2.+.5)*.5,-.5,.5),P.z+.09)), length(vec2(abs(P.x)-.5,P.z+1.80))); float s = step(.98,abs(P.y)); hot = smoothstep(.15,.03,d)*s; arc = smoothstep(.50,.80,n3(vec3(d*230.,atan(P.z+.09,P.x*2.)*2.4,3.)))*smoothstep(.050,.032,d)*s; }
+  #else
+  { float d = length(abs(P.xy)-.745); hot = smoothstep(.20,.05,d)*step(on.x+on.y,1.); arc = smoothstep(.52,.80,n3(vec3(d*230.,P.x*22.,P.y*22.)))*smoothstep(.085,.050,d)*.6; }
+  #endif
+  #if defined(TURNED) && !defined(MOVE)
+  { float r_ = length(P.xy), a_ = atan(P.y,P.x), by = smoothstep(.96,.75,r_)*smoothstep(.72,.735,r_); hot = max(hot,by*.75); arc = max(arc, smoothstep(.56,.78,n3(vec3(r_*250.,a_*2.6,5.)))*by*smoothstep(.35,.62,n3(vec3(a_*2.2,1.,8.)))); grease = by*(.35+.65*smoothstep(-.3,.7,-P.x)); }
+  #endif
+  float patch_ = smoothstep(.34,.70,n3(P*2.3+4.)*.7+n3(P*6.)*.3);
+  scuffs = clamp(wearTex.r*mix(.45+.75*patch_,1.7,hot)+wearFine.r*(.10+.30*patch_+.60*hot)*near_+arc*.55*near_, 0., 1.)*WEAR*keep;
+  float smear = smoothstep(.05,.95,wearTex.b)+grease*.5*wearFine.b;
+  #if defined(BRUSHED) || defined(TURNED)
+  {      // the lines of the brush: long and thin, along the body, or around the middle on a turned face
+    #ifdef BRUSHED
+    float over = ax == 0 ? P.y : ax == 1 ? P.x : P.x+P.y, along_ = P.z*.0055;
+    #else
+    float over = length(P.xy), along_ = abs(atan(P.y,P.x))*.010;
+    #endif
+    float oX = dFdx(over), oY = dFdy(over); brush = (textureGrad(uWear, vec2(along_,over*2.1), vec2(0.,oX*2.1), vec2(0.,oY*2.1)).a-.5)*.6+(textureGrad(uWear, vec2(along_*2.3+.4,over*.61), vec2(0.,oX*.61), vec2(0.,oY*.61)).a-.5)*.7; }
+  roughnessFactor += (smear-.45)*uSurf.z*.10+brush*.17*(1.-.5*uFree)+scuffs*.22+grease*.09; diffuseColor.rgb *= 1.+brush*.10-.26*scuffs-.025*smear-.12*grease*smear; high += (-scuffs*.0008+brush*.00014+(wearFine.a-.5)*.00010*near_)*WEAR;
+  #elif defined(POWDER)
+  high = ((wearFine.a-.5)*.00045-scuffs*.00040)*near_; roughnessFactor += (smear-.45)*.02+scuffs*.05;
+  { vec3 vn = normalize(vNormal); float dn = length(fwidth(vn)), cv = dn/max(length(fwidth(vViewPosition)),1e-5), edge_ = smoothstep(25.,70.,cv)*smoothstep(.55,.20,dn)*smoothstep(.998,.985,max(on.x,max(on.y,on.z))); bare = smoothstep(.55,.74,edge_*(.10+.75*wearTex.b+.55*wearFine.g)+hot*.16+scuffs*.42)*keep*WEAR; }      // the coat has come off the sharp edges in small chips, and where a scratch goes deep
+  diffuseColor.rgb = mix(diffuseColor.rgb*(1.+.9*scuffs), vec3(.34,.345,.35), bare*.8); roughnessFactor = mix(roughnessFactor,.30,bare); high -= bare*.0005*near_;
+  #elif defined(MOULD)
+  high += ((wearFine.a-.5)*.00055-scuffs*.0003)*near_; roughnessFactor += (smear-.45)*.16-scuffs*.10; diffuseColor.rgb += vec3(.030)*scuffs*step(max(diffuseColor.r,diffuseColor.b),.2);
+  #elif defined(PAPER)
+  roughnessFactor += (smear-.45)*.20; diffuseColor.rgb = mix(diffuseColor.rgb*(1.-.12*smear), vec3(.62,.61,.58), smoothstep(.30,.55,scuffs+wearFine.r*.35)*.8);      // where the print is scratched the paper shows
+  #else
+  roughnessFactor += (smear-.45)*.015*step(.05,roughness)+scuffs*.12; diffuseColor.rgb *= 1.-.10*scuffs; high -= scuffs*.00025*near_;
+  #endif
+  // dust settles on what faces up; it is laid on after the baked light is known, because it stays in closed corners too
+  dustAt = smoothstep(.30,.98,upIn.x)*.62*WEAR*(1.-.75*uFree);
+  #ifdef SHELL
+  { float wall = step(.98,abs(P.y)), d = min(length(vec2(P.x-clamp(floor(P.x*2.+.5)*.5,-.5,.5),P.z+.09)), length(vec2(abs(P.x)-.5,P.z+1.80))); vec2 q = abs(vec2(P.z+.53,P.x-.10))-vec2(.33,.25); float rim = length(max(q,0.)); dustAt = max(dustAt, wall*max(.85*smoothstep(.040,.026,d), step(P.y,0.)*smoothstep(.026,.003,rim)*mix(.55,1.,step(.34,P.x)))); }      // around the screws and along the socket panel
+  #endif
+  roughnessFactor = clamp(roughnessFactor,.05,1.);
+}
 #endif
 }
 `;
@@ -105,8 +208,11 @@ float metalnessFactor = metalness;
 #ifdef BOARD
 metalnessFactor = smoothstep(.30,.40,(mx-mn)/max(mx,.001));
 #endif
-#ifdef FLEX
+#if defined(FLEX) || defined(TAPE)
 metalnessFactor = tr*.85;
+#endif
+#if defined(WEAR) && defined(POWDER)
+metalnessFactor = mix(metalnessFactor, 1., bare);
 #endif
 `;
 const NORMAL = /* glsl */`
@@ -117,9 +223,23 @@ if(dot(normal, vViewPosition) < 0.) normal = -normal;
 { vec3 t = texture(uPcbN, P.xy/1.84+.5).xyz*2.-1.; if(abs(dot(normal, normalize(normalMatrix*vec3(0,0,1))))>.9) normal = normalize(normal+normalMatrix*vec3(t.xy*.45,0.)); }
 #else
 if(high != 0.) normal = bumped(normal, high);
+#ifdef CLOTH
+{ vec3 g = normalMatrix*vec3(slope*mix(.24,.17,uFree)*uSurf.x,0.); vec3 n0 = normal, eye = normalize(vViewPosition); normal = normalize(normal-(g-normal*dot(g,normal)));
+  // a thread shines along its sides: the two directions of the weave change places as the cone turns away
+  vec3 a = normalize(normalMatrix*vec3(.7071,.7071,0.)), b = normalize(normalMatrix*vec3(-.7071,.7071,0.)); a = normalize(a-n0*dot(a,n0)); b = normalize(b-n0*dot(b,n0)); float sa = 1.-pow(dot(a,eye),2.), sb = 1.-pow(dot(b,eye),2.); diffuseColor.rgb *= mix(1., mix(sa*.86,sb*1.16,warp)*1.12, uSurf.x*.85); }
+#endif
+#endif
+#ifdef GROOVES
+#ifdef BRUSHED
+groove = normalMatrix*vec3(0.,0.,1.); grooved = .46;
+#else
+groove = normalMatrix*vec3(-vPart.y,vPart.x,0.); grooved = .50*smoothstep(.02,.12,length(vPart.xy));
+#endif
+{ float gv = length(groove); vec3 g0 = groove-normal*dot(groove,normal); float gs = length(g0)/max(gv,1e-4); grooved *= smoothstep(.5,.9,gs)*min(1.,uSurf.x*2.2)*(1.-.5*uFree); groove = g0/max(length(g0),1e-4); }      // no lines on the sides that are cut across them
 #endif
 #ifdef BIG
-skyRead(texture(uBake, vec2(vBake.x*.5, 1.-vBake.y)).rgb); vec3 inner = pow(texture(uBake, vec2(vBake.x*.5+.5, 1.-vBake.y)).rgb, vec3(3.))*8.;
+vec2 bq = vec2(vBake.x*.5, 1.-vBake.y), be = 1.1/vec2(textureSize(uBake,0)); skyRead((texture(uBake,bq+be*vec2(1.,.4)).rgb+texture(uBake,bq+be*vec2(-.4,1.)).rgb+texture(uBake,bq+be*vec2(-1.,-.4)).rgb+texture(uBake,bq+be*vec2(.4,-1.)).rgb)*.25);      // the picture stores its colours at half size: one reading alone shows steps
+  vec3 inner = pow(texture(uBake, vec2(vBake.x*.5+.5, 1.-vBake.y)).rgb, vec3(3.))*8.;
 #else
 skyRead(vSky); vec3 inner = pow(vGlow, vec3(3.))*8.;
 #endif
@@ -127,46 +247,79 @@ if(uFree > 0.) skyDir = normalize(mix(skyDir, normal, uFree*.8));
 #ifdef FLEX
 skyAmt = .9; skyCos = .2; skyDir = normalize(normalMatrix*vec3(sign(vPart.x),.0,0.));      // between two parts, open to the side
 #endif
+#ifdef TAPE
+skyAmt = .92*(.22+.78*smoothstep(0.,.26,vBake.y)); skyCos = sqrt(1.-skyAmt); skyDir = normalize(normalMatrix*vec3(sign(vPart.x)*.55,0.,0.)+nonPerturbedNormal*.65);      // open to the side it hangs on, dark where it goes into its plug
+#endif
+#ifdef WEAR
+{ float shut = smoothstep(.72,.24,skyAmt)*(1.-uFree), a = max(dustAt, shut*.22*WEAR);
+  #if defined(TURNED) && !defined(MOVE)
+  { float r_ = length(P.xy); a = max(a, .80*smoothstep(.757,.733,r_)*smoothstep(.722,.730,r_)*step(P.z,.13)); }      // the groove around the dial
+  #endif
+  float film = a*smoothstep(.05,.70,wearTex.g*.35+wearFine.g*.65)*.36, grains = a*smoothstep(.62,.92,max(wearTex.g,wearFine.g*.9)); float dust = clamp(film+grains*.85,0.,.9);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.34,.325,.30), dust); roughnessFactor = mix(roughnessFactor, 1., dust); metalnessFactor *= 1.-dust; }
+#endif
 #ifdef SHELL
 { float d = skin(); inner += vec3(1.,.72,.42)*(1.8+8.4*uInner)*smoothstep(-.002,-.014,d)*step(-.047,d)*step(vPart.z,-.3)*step(-1.70,vPart.z); }
 #endif
 `;
 
 /** Adds the baked light and the surface pattern to a standard material. */
-export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glow = 1, bake = null, gone = {value: 0}, free = {value: 0}, cut = 0, emit = [0, 0, 0], surf = [1, 0, 0, 0]}) {
+let BEGIN = null, MAPS = null;      // the lamps' part of the shader text: the same for all materials, so it is put together once
+export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glow = 1, bake = null, gone = {value: 0}, free = {value: 0}, emit = [0, 0, 0], surf = [1, 0, 0, 0], kin = null}) {
   m.defines = {...m.defines, ...defs}; m.customProgramCacheKey = () => 'dev' + JSON.stringify(defs);
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, shared, {uShade: shade, uInner: inner, uGlowP: {value: glow}, uBake: {value: bake}, uGone: gone, uFree: free, uCut: {value: cut}, uEmitK: {value: new THREE.Vector3(...emit)}, uSurf: {value: new THREE.Vector4(...surf)}});
+    Object.assign(s.uniforms, shared, {uShade: shade, uInner: inner, uGlowP: {value: glow}, uBake: {value: bake}, uGone: gone, uFree: free, uEmitK: {value: new THREE.Vector3(...emit)}, uSurf: {value: new THREE.Vector4(...surf)}, ...(kin ? {uKin: {value: kin}} : {})});
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       varying vec3 vPart; varying vec3 vSky; varying vec3 vGlow; varying vec2 vBake;
+      #ifdef MOVE
+      attribute vec2 aMove; uniform vec2 uPush; float stroke;
+      #endif
       #ifdef SMALL
       attribute vec3 aSky; attribute vec3 aGlow;
       #endif
-      #if defined(BIG) || defined(FLEX)
+      #if defined(BIG) || defined(FLEX) || defined(BRAID) || defined(TAPE)
       attribute vec2 aBake;
+      #endif`).replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      #ifdef MOVE
+      stroke = mix(uPush.x, uPush.y, smoothstep(.20,.64,length(position.xy))); objectNormal.xy -= normalize(position.xy+1e-5)*aMove.y*stroke*objectNormal.z;
       #endif`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef MOVE
+      { float half_ = 4.*aMove.x*(1.-aMove.x); transformed.xy += normalize(position.xy+1e-5)*half_*stroke*.32; transformed.z -= half_*abs(stroke)*.25; }      // the roll follows with its crest, and flattens as it is stretched
+      transformed.z += aMove.x*stroke;      // the middle goes first, the rim of the cone follows, the outside of the rubber stays
+      #endif
       vPart = position; vBake = vec2(0.); vSky = normal*.46+.5; vGlow = vec3(0.);
       #ifdef SMALL
       vSky = aSky; vGlow = aGlow;
       #endif
-      #if defined(BIG) || defined(FLEX)
+      #if defined(BIG) || defined(FLEX) || defined(BRAID) || defined(TAPE)
       vBake = aBake;
       #endif`);
-    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <roughnessmap_fragment>', SURFACE).replace('#include <metalnessmap_fragment>', METAL).replace('#include <normal_fragment_maps>', NORMAL);
-    const begin = THREE.ShaderChunk.lights_fragment_begin
-      .replace(/RE_Direct_RectArea\( rectAreaLight/, 'rectAreaLight.color *= skySees(normalize(rectAreaLight.position-geometryPosition), .45);\n\t\tRE_Direct_RectArea( rectAreaLight')
+    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + '\n#ifdef GROOVES\n#define LEAN(n,l) across(n,l,geometryViewDir)\n#else\n#define LEAN(n,l) n\n#endif\n').replace('#include <roughnessmap_fragment>', SURFACE).replace('#include <metalnessmap_fragment>', METAL).replace('#include <normal_fragment_maps>', NORMAL);
+    const begin = BEGIN ??= THREE.ShaderChunk.lights_fragment_begin
+      .replace(/RE_Direct_RectArea\( rectAreaLight, geometryPosition, geometryNormal/, '{ vec3 toLamp = normalize(rectAreaLight.position-geometryPosition); rectAreaLight.color *= openSees(toLamp, .45)*smoothstep(0., .30, abs(dot(toLamp, normalize(cross(rectAreaLight.halfWidth, rectAreaLight.halfHeight))))); }      // seen from its side a lamp gives nothing: without this its light would stop at a hard line\n\n\t\tRE_Direct_RectArea( rectAreaLight, geometryPosition, LEAN(geometryNormal, normalize(rectAreaLight.position-geometryPosition))')
       .replace(/(getPointLightInfo\([^;]*;)/, '$1 directLight.color *= skySees(directLight.direction, .30);')
       .replace(/(getSpotLightInfo\([^;]*;)/, '$1 directLight.color *= skySees(directLight.direction, .40);');
-    const maps = THREE.ShaderChunk.lights_fragment_maps
+    const maps = MAPS ??= THREE.ShaderChunk.lights_fragment_maps
       .replace(/iblIrradiance \+= getIBLIrradiance\( geometryNormal \);/, 'iblIrradiance += getIBLIrradiance( normalize(mix(skyDir, geometryNormal, skyAmt)) );')
       .replace(/radiance \+= getIBLRadiance\( geometryViewDir, geometryNormal, material.roughness \);/, `
-        vec3 rd = reflect(-geometryViewDir, geometryNormal); float vis = skySees(rd, .25+material.roughness*.9);
-        radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness )*mix(skyAmt*LEFT, 1., vis);`);
+        vec3 rd = reflect(-geometryViewDir, geometryNormal); float vis = openSees(rd, .25+material.roughness*.9);
+        radiance += getIBLRadiance( geometryViewDir, LEAN(geometryNormal, geometryViewDir), material.roughness )*mix(skyAmt*LEFT, 1., vis);
+        #ifdef KIN
+        if(uFree < .5){      // the part before and the part behind: their mirror image where the room is hidden, and their colour on what faces them
+          vec3 axis = normalize(normalMatrix*vec3(0.,0.,1.)); vec3 lp = vec3(dot(rd,normalize(normalMatrix*vec3(1.,0.,0.))),dot(rd,normalize(normalMatrix*vec3(0.,1.,0.))),dot(rd,axis)); float up = step(0.,lp.z), nz = dot(geometryNormal,axis);
+          for(int i = 0; i < 2; i++){ vec4 mid = uKin[i*2], rim = uKin[i*2+1]; if(mid.w <= 0.) continue; float s = i == 0 ? 1. : -1., gap = max(mid.w-s*vPart.z,.03), open_ = smoothstep(.05,1.1,mid.w); vec3 E = getIBLIrradiance(-s*axis)*RECIPROCAL_PI*mix(.25,.9,open_);
+            float blur = .06+material.roughness*gap*.9; vec2 h = vPart.xy+lp.xy/max(abs(lp.z),.05)*gap; float in_ = smoothstep(.96+blur,.96-blur,max(abs(h.x),abs(h.y)))*step(0.,s*lp.z); vec3 c = mix(rim.rgb,mid.rgb,smoothstep(.70+blur,.70-blur,length(h)));
+            radiance = mix(radiance, max(radiance*.35,c*E*1.5), in_*(1.-.55*vis)*(1.-material.roughness*.45));
+            iblIrradiance += mix(rim.rgb,mid.rgb,.62)*E*PI*max(0.,s*nz)*.85/(1.+gap*gap*1.4)*smoothstep(1.02,.80,max(abs(vPart.x),abs(vPart.y))); } }
+        #endif`);
     // light that bounces between the parts: closed places are a little brighter than their opening alone, more so on bright material
     f = f.replace('#include <lights_fragment_begin>', begin).replace('#include <lights_fragment_maps>', maps).replace('#include <aomap_fragment>', `
       { vec3 al = mix(diffuseColor.rgb, vec3(.6), metalnessFactor*.5); vec3 ao = skyAmt/(1.-al*(1.-skyAmt)*.85); reflectedLight.indirectDiffuse *= ao; }
       #ifdef FLEX
       reflectedLight.indirectDiffuse *= 2.2; reflectedLight.indirectDiffuse += diffuseColor.rgb*uBounce;      // the lit floor shines back on a ribbon in the dark
+      #endif
+      #ifdef TAPE
+      reflectedLight.indirectDiffuse *= 1.5; reflectedLight.indirectDiffuse += diffuseColor.rgb*uBounce*skyAmt;
       #endif
 `)
       .replace('#include <opaque_fragment>', `
@@ -174,28 +327,30 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
       { vec2 e = texture(uPcbN, vPart.xy/1.84+.5).xy*2.-1.; float line = smoothstep(.05,.35,length(e)); for(int i=0;i<3;i++){ float r = distance(vPart.xy,uPulse[i].xy)-uPulse[i].z; outgoingLight += vec3(1.,.56,.20)*uPulse[i].w*(exp(-r*r*90.)*(.10+2.6*line)+step(r,0.)*exp(r*2.6)*.55*line); } }
       #endif
       if(uFree > .5){ float l = max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); outgoingLight /= metalnessFactor > .5 ? 1.+max(0.,l-.16)*mix(1.2,3.8,uNight) : 1.+max(0.,l-.8)*.8; float e = 1.-abs(dot(normalize(vViewPosition),normal)); outgoingLight *= 1.-(1.-uNight)*(.10+.42*e*e); outgoingLight += mix(vec3(0.),vec3(.50,.56,.62),uNight)*e*e*e*.10; }      // loose pieces stand close to the lamps: no burnt-out metal, and a thin edge of light in the dark
-      outgoingLight += inner*uNight*uGlowK*uGlowP+uEmitK+vec3(1.,.56,.22)*rim_*1.9; if(uCut > .5 && uLens.z > 1. && distance(gl_FragCoord.xy,uLens.xy) < uLens.z) outgoingLight = outgoingLight*2.8+(diffuseColor.rgb+.05)*vec3(1.,.72,.46)*.17; if(inside_) { outgoingLight = outgoingLight*mix(1.7,3.4,uNight)+diffuseColor.rgb*vec3(1.,.74,.48)*.10; if(!gl_FrontFacing && uSlice.w < 90.) outgoingLight = mix(vec3(.95,.40,.10),diffuseColor.rgb*1.6,.35)*(.34+.30*step(.5,fract((gl_FragCoord.x+gl_FragCoord.y)/7.))); } outgoingLight = min(outgoingLight, vec3(24.));
+      else if(metalnessFactor > .5){ vec3 r = max(outgoingLight-totalEmissiveRadiance,0.); float l = max(r.r,max(r.g,r.b)), k = mix(1.25,.42,uNight), o = max(l-k,0.); outgoingLight = totalEmissiveRadiance+r*(min(l,k)+o/(1.+o/k))/max(l,1e-4); }      // a lamp's reflection in metal stays below what glows: only real lights have a halo, and the brushing stays visible in the bright places
+      outgoingLight += inner*uNight*uGlowK*uGlowP+uEmitK; outgoingLight = min(outgoingLight, vec3(24.));
       #include <opaque_fragment>`);
+    f = f.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= clamp(skyAmt*1.25,0.,1.);\n#endif');      // the lacquer has nothing to mirror in a closed device
     s.fragmentShader = f.replace('#include <dithering_fragment>', SOFT); m.userData.u = s.uniforms;
   };
   return m;
 }
 
-export function make(name, kind, {bake, shade, night, inner, glow = 1, shell, gone, free, cut}) {
-  const [c, metal, rough, pat, ...s] = M[name], e = EMIT[name], m = new THREE.MeshStandardMaterial({metalness: metal, roughness: rough, envMapIntensity: 1}); m.color.setRGB(...c, THREE.LinearSRGBColorSpace);
-  if (!cut) m.side = THREE.DoubleSide;
+export function make(name, kind, {bake, shade, night, inner, glow = 1, shell, gone, free, kin}) {
+  const [c, metal, rough, pat, ...s] = M[name], e = EMIT[name], m = new (name === 'cloth' ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({metalness: metal, roughness: rough, envMapIntensity: 1}); if (name === 'cloth') { m.clearcoat = .6; m.clearcoatRoughness = .16; m.specularIntensity = .5; } m.color.setRGB(...c, THREE.LinearSRGBColorSpace);
+  if (pat === 'FLEX') m.side = THREE.DoubleSide;
   if (free && name === 'alu') s[1] = .2;
-  const defs = {[kind]: 1}; if (pat) defs[pat] = 1; if (shell) defs.SHELL = 1; if (kind === 'PLAIN') delete defs.PLAIN;
-  patch(m, {defs, shade, inner, glow, bake, gone, free, cut, surf: [...s, 0, 0, 0, 0].slice(0, 4), emit: e ? e[0].map(v => v * e[night ? 2 : 1]) : undefined});
+  const defs = {[kind]: 1}; if (pat) defs[pat] = 1; if (name === 'ink') defs.INKED = 1; if (WORN[name]) defs.WEAR = WORN[name].toFixed(2); if (kin) defs.KIN = 1; if (shell) defs.SHELL = 1; if (['edge', 'cloth', 'cap', 'trim', 'tube', 'spider'].includes(name)) defs.MOVE = 1; if (kind === 'PLAIN') delete defs.PLAIN;
+  patch(m, {defs, shade, inner, glow, bake, gone, free, kin, surf: [...s, 0, 0, 0, 0].slice(0, 4), emit: e ? e[0].map(v => v * e[night ? 2 : 1]) : undefined});
   m.userData.emit = e; m.name = name; return m;
 }
 /** Lamp colours follow the light mode. */
 export function setNight(mats, k) { shared.uNight.value = k; for (const m of mats) if (m.userData.emit && m.userData.u) { const [c, a, b] = m.userData.emit; m.userData.u.uEmitK.value.set(...c).multiplyScalar(a + (b - a) * k); } }
 
 /** Clear glass: shows its reflections and dims what is behind. */
-export function glass(lens, shade, gone, cut, free) {
+export function glass(lens, shade, gone, free) {
   const m = new THREE.MeshStandardMaterial({color: 0x000000, roughness: lens ? .04 : .05, metalness: 0, transparent: true, depthWrite: false}); m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendEquation = THREE.AddEquation;
-  patch(m, {defs: {GLASS: 1, ...(lens ? {LENS: 1} : {})}, shade, gone, cut, free}); const was = m.onBeforeCompile;
+  patch(m, {defs: {GLASS: 1, ...(lens ? {LENS: 1} : {})}, shade, gone, free}); const was = m.onBeforeCompile;
   m.onBeforeCompile = s => { was(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
     #ifdef LENS
     float lampOn = 0., core = 0.;

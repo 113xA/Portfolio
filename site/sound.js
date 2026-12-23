@@ -1,11 +1,16 @@
-// Sound engine: synthesised interface sounds and the music player. Silent no-op until unlock().
+// Sound engine: the ambiance of the studio, the interface sounds, the kicks of the speaker and the music player. Nothing sounds before the first click.
+import { createAmbiance, room, load as loadStudio, loaded } from './ambiance.js?v=5';
+
 const URL_MUSIC = 'assets/power.mp3';
-const BEAT0 = .234, BAR = 1.5, HALF = BAR / 8, BARS = 19, FADE = .005;
+const URL_KICKS = 'assets/kicks.mp3?v=1', KICKS = 31, STEP = .64, LONG = 60 / 155 * 1.5;      // 31 kicks behind each other, one every .64 s, each 1.5 beats long at 155 bpm
+const LEVEL_AMB = 1, LEVEL_KICK = .62;
+const FADE = .005;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, +x || 0));
 const vary = (x, a = .06) => x * (1 + (Math.random() * 2 - 1) * a);
 
-let ctx, ui, uiOut, kickOut, lp, hp, an, noise, bytes, shape;
-let mute = false;
+let ctx, ui, uiOut, kickOut, ambOut, duck, amb, music, an, bytes, shape;
+let live = false, probe = null, timer = 0, outside = false, told = 0;      // live: the visitor has clicked, so the studio may be heard; probe: tells what the page is doing; outside: another player on the page is making music
+let mute = false, studio = null, tap = null, heard = null;
 try { mute = localStorage.getItem('mute') === '1'; } catch { }
 
 const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
@@ -17,18 +22,19 @@ function build() {
   uiOut = gain(mute ? 0 : 1, ctx.destination);
   comp.connect(gain(.62, uiOut)); // trim: the compressor adds its own make-up gain
   ui = gain(1, comp);
+  // the ambiance: fades in on its own, steps back under a kick, silent while music plays
+  ambOut = gain(mute ? 0 : 1, ctx.destination); duck = gain(1, ambOut); amb = gain(0, duck);
+  const hall = room(ctx); hall.connect(gain(.8, duck));      // one hall for everything, so the small sounds stand in the same place as the machines
+  studio = createAmbiance(ctx, amb, hall);
 
   // the analyser is a side tap, so a muted kick still drives the animation
   an = ctx.createAnalyser();
   an.fftSize = 512; an.smoothingTimeConstant = .55; an.minDecibels = -70; an.maxDecibels = -10;
   bytes = new Uint8Array(an.frequencyBinCount);
   kickOut = gain(mute ? 0 : 1, ctx.destination);
-  hp = biquad('highpass', 10, -3, ctx.destination); hp.connect(an);
-  lp = biquad('lowpass', 20000, -3, hp);
+  tap = ctx.createAnalyser(); tap.fftSize = 256; tap.smoothingTimeConstant = .6; tap.minDecibels = -95; tap.maxDecibels = -32; heard = new Uint8Array(tap.frequencyBinCount); for (const o of [uiOut, ambOut, kickOut]) o.connect(tap);      // for the bars on the sound key
+  music = gain(1, ctx.destination); music.connect(an); music.connect(tap);
 
-  noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-  const d = noise.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   shape = Float32Array.from({length: 1024}, (_, i) => Math.tanh((i / 511.5 - 1) * 4));
 }
 
@@ -36,99 +42,106 @@ export function unlock() {
   try {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      ctx = new AC(); build(); applyFilter();
+      try { ctx = new AC({latencyHint: 'interactive', sampleRate: 48000}); } catch { ctx = new AC(); } build();      // some sound cards run at 192 kHz: four times the work for nothing
+      first = performance.now();
     }
     if (ctx.state !== 'running') ctx.resume?.()?.catch(() => { });
   } catch { }
 }
 
-export const muted = () => mute;
+export const muted = () => mute, playing = () => live && !mute;
+
 export function setMuted(on) {
   mute = !!on;
   try { localStorage.setItem('mute', mute ? '1' : '0'); } catch { }
   if (!ctx) return;
   const t = ctx.currentTime;
-  for (const g of [uiOut.gain, kickOut.gain]) {
+  if (!mute) wake();
+  for (const g of [uiOut.gain, kickOut.gain, ambOut.gain]) {
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(mute ? 0 : 1, t + .06);
   }
 }
 
-// ---------------------------------------------------------------- interface sounds
-function env(t, peak, dur, to, attack = .001) {
-  const g = gain(0, to);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack);
-  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  return g;
+// ---------------------------------------------------------------- the ambiance
+/** The first click: from here on the studio is heard, unless the visitor has muted it. */
+export function start() {
+  if (mute) return;
+  if (!live || !ctx) {
+    live = true; unlock(); const t = performance.now(); setTimeout(() => loadKicks().catch(() => { }), 900);
+    loadStudio().then(() => { if (!quiet() && performance.now() - t < 4000) studio.shot('power', {v: .5, room: .35, out: ambOut}); }).catch(() => { });      // the studio is switched on: two contactors, then the drive runs up
+  }
+  wake();
 }
-function hit(t, type, f, q, peak, dur, attack) {
-  const s = ctx.createBufferSource(); s.buffer = noise;
-  const b = biquad(type, f, q, env(t, peak, dur, out, attack));
-  s.connect(b); s.start(t, Math.random() * .5, dur + .02);
-  return b;
+export function follow(f) { probe = f; }
+/** How loud lows, mids and highs are right now, each 0 to 1. */
+export const levels = () => { if (!tap) return [0, 0, 0]; tap.getByteFrequencyData(heard); return [[0, 2], [2, 9], [9, 40]].map(([a, b]) => { let m = 0; for (let i = a; i < b; i++) m = Math.max(m, heard[i]); return m / 255; }); };
+/** Fetches the recordings before they are needed, so that the first click is answered at once. */
+export const prepare = () => { if (!mute && !navigator.connection?.saveData) loadStudio().catch(() => { }); };
+export function other(on) { outside = !!on; }
+
+const quiet = () => mute || document.hidden || on || outside;
+function wake() {
+  if (!live || !ctx || document.hidden) return;
+  if (ctx.state !== 'running') ctx.resume?.()?.catch(() => { });
+  tend();
 }
-function ping(t, f, peak, dur, f2) {
-  const o = ctx.createOscillator(); o.frequency.setValueAtTime(f, t);
-  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * .7);
-  o.connect(env(t, peak, dur, out)); o.start(t); o.stop(t + dur + .02);
+const tend = () => { if (!timer) { told = performance.now(); rest = 0; timer = setInterval(beat, 50); } };
+let up = 0, rest = 0;      // up: how loud the ambiance is, 0 to 1; rest: seconds without anything to hear
+function beat() {
+  const now = performance.now(), dt = Math.min(.25, (now - told) / 1000), hush = quiet(); told = now;
+  up += ((hush ? 0 : 1) - up) * (1 - Math.exp(-dt * (hush ? 7 : now < first + 6000 ? .7 : 2.4))); if (hush && up < .002) up = 0;
+  amb.gain.setTargetAtTime(up * LEVEL_AMB, ctx.currentTime, .06); studio.loops.setTargetAtTime(up * LEVEL_AMB, ctx.currentTime, .06);
+  if (!hush && probe) try { studio.tell(probe(dt), dt); } catch { }
+  rest = hush && !up && !on && ctx.currentTime > kickEnd ? rest + dt : 0;
+  if (rest > 1.5 && (mute || document.hidden)) { clearInterval(timer); timer = 0; ctx.suspend?.()?.catch(() => { }); }      // muted or in the background: the whole engine sleeps
 }
-const LEVEL = {detent: 2, relay: 2.2, slide: 2.5, latch: 1.2, tick: 1.8, done: .55, wheel: 3, lamp: 2};
-const last = {}, buses = {};
-let out; // bus of the sound being scheduled
-function sfx(name, gap, fn) {
-  if (!ctx || mute) return;
+let first = 0;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+
+// ---------------------------------------------------------------- interface sounds: real switches, lids, cassettes and clock teeth
+const last = {}, pick = {}, any = (a, b) => a + (b - a) * Math.random();
+function sfx(name, v, {gap = 0, n = 0, rate = 1, room = .3, low = 0} = {}) {      // n: how many versions there are; never the same one twice in a row
+  if (!live || !ctx || mute || ctx.state !== 'running' || !loaded()) return;
   try {
-    const now = performance.now();
-    if (gap && now - (last[name] ?? -1e9) < gap) return;
-    last[name] = now; out = buses[name] ||= gain(LEVEL[name], ui);
-    fn(ctx.currentTime + .002);
+    const now = performance.now(); if (gap && now - (last[name] ?? -1e9) < gap) return; last[name] = now;
+    let id = name; if (n) { const k = pick[name] = ((pick[name] ?? 0) + 1 + (Math.random() * (n - 1) | 0)) % n; id += k; }
+    studio.shot(id, {v: v * any(.86, 1), rate: rate * any(.97, 1.03), room, low, out: ui});
   } catch { }
 }
+export const detent = (speed = 0) => sfx('tooth', .30 + .14 * clamp(speed, 0, 1), {gap: 28, n: 3, rate: 1.12 + .1 * clamp(speed, 0, 1), room: .15});
+export const wheel = (speed = 0) => sfx('tooth', .34 + .14 * clamp(speed, 0, 1), {gap: 28, n: 3, rate: .82, room: .25});
+export const relay = on => sfx(on ? 'on' : 'off', .62, {room: .45});
+export const slide = (dir = 1) => sfx(dir < 0 ? 'out' : 'in', .42, {gap: 250, room: .3});
+export const latch = () => sfx('shut', .52, {gap: 250, room: .5});
+export const unlatch = () => sfx('open', .46, {gap: 250, room: .5});
+export const tick = () => sfx('tick', .34, {gap: 25, n: 3, room: .2});
+export const lamp = on => sfx(on === false ? 'lampoff' : 'lampon', .42, {gap: 25, room: .35});
 
-export const detent = (speed = 0) => sfx('detent', 25, t => {
-  const s = clamp(speed, 0, 1);
-  hit(t, 'bandpass', vary(3400 + 900 * s), 2.5, vary(.34 + .1 * s), .014);
-  ping(t, vary(1850 + 300 * s, .03), vary(.05), .022);
-  ping(t, vary(320), .06, .018);
-});
-export const relay = on => sfx('relay', 0, t => {
-  const k = on ? 1 : .76;
-  hit(t, 'highpass', vary(2800 * k), .7, .22, .008);
-  hit(t + .006, 'lowpass', vary(900 * k), 1, .3, .05);
-  ping(t + .006, vary(150 * k), .24, .11, 62 * k);
-  ping(t + .008, vary(640 * k, .01), .035, .26);
-  ping(t + .008, vary(1765 * k, .01), .014, .16);
-});
-export const slide = (dir = 1) => sfx('slide', 0, t => {
-  const [a, b] = dir < 0 ? [2100, 1000] : [1000, 2100];
-  const f = hit(t, 'bandpass', vary(a), 3, .16, .25, .07).frequency;
-  f.setValueAtTime(vary(a), t); f.exponentialRampToValueAtTime(vary(b), t + .23);
-  hit(t, 'lowpass', vary(260), .7, .14, .25, .08);
-  hit(t + .225, 'bandpass', vary(2600), 3, .12, .018);
-});
-export const latch = () => sfx('latch', 0, t => {
-  hit(t, 'bandpass', vary(2400), 2, .22, .012);
-  hit(t + .028, 'bandpass', vary(3100), 1.5, .38, .022);
-  ping(t + .028, vary(210), .2, .07, 120);
-  ping(t + .03, vary(1450, .015), .03, .11);
-});
-const tap = (t, f, v) => { hit(t, 'highpass', vary(f), .8, vary(v), .009); ping(t, vary(f * .55), v * .12, .014); };
-export const tick = () => sfx('tick', 25, t => tap(t, 4200, .2));
-export const done = () => sfx('done', 0, t => { tap(t, 3200, .3); tap(t + .095, 4000, .34); });
-export const wheel = (speed = 0) => sfx('wheel', 25, t => {
-  const s = clamp(speed, 0, 1);
-  hit(t, 'bandpass', vary(1300 + 500 * s), 4, vary(.4 + .1 * s), .024);
-  ping(t, vary(230 + 40 * s), .14, .045, 160);
-});
-export const lamp = () => sfx('lamp', 25, t => {
-  hit(t, 'highpass', vary(3500), .7, .18, .006);
-  hit(t + .004, 'lowpass', vary(500), 1, .2, .035);
-  ping(t + .005, vary(5200, .02), .018, .09);
-  ping(t + .005, vary(2350, .02), .014, .12);
-});
-
-let kickEnd = 0, tune = 0;
+let kickEnd = 0, sprite = null, fetching = null, zero = 0, nth = 0, voice = null;
+function loadKicks() {
+  return fetching ||= (async () => {
+    const r = await fetch(URL_KICKS); if (!r.ok) throw new Error(`${URL_KICKS}: ${r.status}`);
+    const b = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(await r.arrayBuffer()), d = b.getChannelData(0);
+    let i = 0; while (i < d.length && Math.abs(d[i]) < .02) i++;      // browsers leave a different silence at the start of an MP3: the first kick says where it really begins
+    zero = Math.max(0, i / b.sampleRate - .001); return sprite = b;
+  })().catch(e => { fetching = null; throw e; });
+}
+/** The visitor is near the speaker: its kicks are fetched, so the first press is already one of them. */
+export const ready = () => { loadKicks().catch(() => { }); };
+/** The speaker was pressed: the next of the 31 kicks. A new one cuts the one before. */
 export function kick() {
-  if (!ctx) return;
+  if (!ctx) return; tend();
+  if (!sprite) { loadKicks().catch(() => { }); return plain(); }
+  try {
+    const t = ctx.currentTime + .002, src = ctx.createBufferSource(), g = gain(0); src.buffer = sprite; src.connect(g); g.connect(kickOut); g.connect(an);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(LEVEL_KICK, t + .001);
+    if (voice) { voice.gain.cancelScheduledValues(t); voice.gain.setValueAtTime(LEVEL_KICK, t); voice.gain.linearRampToValueAtTime(0, t + .006); }
+    voice = g; src.onended = () => { g.disconnect(); if (voice === g) voice = null; };
+    src.start(t, zero + nth * STEP, LONG + .01); nth = (nth + 1) % KICKS; kickEnd = t + LONG + .1; under(t, LONG);
+  } catch { }
+}
+const under = (t, len) => { const d = duck.gain; d.cancelScheduledValues(t); d.setTargetAtTime(.12, t, .008); d.setTargetAtTime(1, t + len * .7, .22); };      // the room steps back for a moment
+function plain() {      // the kicks are not loaded yet: a simple one, made on the spot
   try {
     const t = ctx.currentTime + .002, end = t + .35;
     const o = ctx.createOscillator(), drive = gain(0), ws = ctx.createWaveShaper(), amp = gain(0);
@@ -145,12 +158,12 @@ export function kick() {
     o.start(t); o.stop(end + .02);
     o.onended = () => tone.disconnect();
     kickEnd = end + .1;
+    under(t, .35);
   } catch { }
 }
 
 // ---------------------------------------------------------------- music
-let buf, loading, on = false, offset = 0, bar = null, div = 1;
-let segs = []; // [current] or [current, scheduled next]
+let buf, loading, on = false, offset = 0, seg = null; // seg: the source now playing
 
 function load() {
   return loading ||= (async () => {
@@ -161,139 +174,44 @@ function load() {
   })().catch(e => { loading = null; throw e; });
 }
 
-// song time of a segment at context time T (every source loops: a bar, or the whole song)
-function at(s, T) {
-  const raw = s.from + Math.max(0, T - s.t0);
-  return raw < s.end ? raw : s.start + (raw - s.start) % (s.end - s.start);
-}
-function current() {
-  if (segs[1] && ctx.currentTime >= segs[1].t0) segs.shift();
-  return segs[0];
-}
-// drop a scheduled switch and let the current source run on
-function unschedule() {
-  const s = current();
-  if (!segs[1]) return s;
-  const next = segs.pop();
-  next.src.stop(); next.g.disconnect();
-  s.g.gain.cancelScheduledValues(next.t0); // drops its fade-out only
-  s.src.stop(ctx.currentTime + 1e6);
-  return s;
-}
-// crossfade to a new source at context time T
-function jump(T, from, start = 0, end = buf.duration) {
-  const old = unschedule();
-  const src = ctx.createBufferSource(), g = gain(0, lp);
-  src.buffer = buf; src.loop = true; src.loopStart = start; src.loopEnd = end;
-  src.connect(g);
-  g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(1, T + FADE);
-  src.start(T, from);
-  src.onended = () => g.disconnect();
-  if (old) {
-    old.g.gain.setValueAtTime(1, T); old.g.gain.linearRampToValueAtTime(0, T + FADE);
-    old.src.stop(T + FADE);
-  }
-  segs.push({src, g, t0: T, from, start, end});
-}
-const soon = () => ctx.currentTime + .01;
-// next half beat of the running source, as a context time
-function grid() {
-  const T = soon(), s = current(), pos = at(s, T);
-  let d = BEAT0 + Math.ceil((pos - BEAT0) / HALF) * HALF - pos;
-  if (d < .001) d += HALF;
-  return T + d;
-}
-const barStart = b => BEAT0 + b * BAR;
+const at = s => Math.min(buf.duration, s.from + Math.max(0, ctx.currentTime - s.t0));
 function begin() {
-  if (!on || !buf || segs.length) return;
-  if (bar === null) jump(soon(), offset);
-  else jump(soon(), barStart(bar), barStart(bar), barStart(bar) + BAR * div);
+  if (!on || !buf || seg) return;
+  const src = ctx.createBufferSource(), g = gain(0, music), t0 = ctx.currentTime + .01, s = seg = {src, g, t0, from: offset};
+  src.buffer = buf; src.connect(g);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + FADE);
+  src.onended = () => { g.disconnect(); if (seg === s) { seg = null; on = false; offset = 0; } }; // the end of the extract
+  src.start(t0, offset);
 }
 function halt() {
-  if (!segs.length) return;
-  const s = unschedule(), now = ctx.currentTime;
-  offset = at(s, now);
+  if (!seg) return;
+  const s = seg, now = ctx.currentTime;
+  offset = at(s); seg = null;
   s.g.gain.cancelScheduledValues(now); s.g.gain.setValueAtTime(s.g.gain.value, now);
   s.g.gain.linearRampToValueAtTime(0, now + FADE); s.src.stop(now + FADE);
-  segs = [];
 }
-function applyFilter() {
-  if (!ctx) return;
-  const x = tune, t = ctx.currentTime;
-  const q = -3 + 9 * Math.min(1, Math.abs(x) * 3);
-  lp.frequency.setTargetAtTime(x < 0 ? 20000 * (120 / 20000) ** -x : 20000, t, .03);
-  hp.frequency.setTargetAtTime(x > 0 ? 10 * (4000 / 10) ** x : 10, t, .03);
-  lp.Q.setTargetAtTime(x < 0 ? q : -3, t, .03);
-  hp.Q.setTargetAtTime(x > 0 ? q : -3, t, .03);
-}
-const active = () => !!ctx && (segs.length > 0 || ctx.currentTime < kickEnd);
+const active = () => !!ctx && (!!seg || ctx.currentTime < kickEnd);
 
 export const track = {
-  load,
-  async peaks(n) {
-    await load();
-    const chans = Array.from({length: buf.numberOfChannels}, (_, c) => buf.getChannelData(c));
-    const out = Array.from({length: n}, (_, i) => {
-      const a = Math.floor(i * buf.length / n), b = Math.floor((i + 1) * buf.length / n);
-      let m = 0;
-      for (const d of chans) for (let j = a; j < b; j++) m = Math.max(m, Math.abs(d[j]));
-      return m;
-    });
-    const top = out.reduce((a, b) => Math.max(a, b), 0) || 1;
-    return out.map(v => v / top);
-  },
   play() {
     if (!ctx || on) return;
-    unlock(); on = true;
-    if (buf) begin(); else load().then(() => { if (on && !segs.length) begin(); }, () => { on = false; });
+    unlock(); tend(); on = true;
+    if (buf) begin(); else load().then(begin, () => { on = false; });
   },
   stop() {
     if (!ctx) return;
-    halt(); on = false; bar = null; div = 1;
+    halt(); on = false;
   },
   get playing() { return on; },
+  get duration() { return buf ? buf.duration : 0; },
   get position() {
     if (!buf) return 0;
-    return (segs.length ? at(current(), ctx.currentTime) : offset) / buf.duration;
+    return (seg ? at(seg) : offset) / buf.duration;
   },
-  // leaves any loop
   seek(x) {
     if (!ctx) return;
     const f = clamp(x, 0, .9999);
-    bar = null; div = 1;
-    if (!buf) { load().then(() => { offset = f * buf.duration; if (segs.length) jump(soon(), offset); }, () => { }); return; }
-    offset = f * buf.duration;
-    if (segs.length) jump(soon(), offset);
-  },
-  loop(b) {
-    if (!ctx) return;
-    if (b === null || b === undefined) {
-      if (bar === null) return;
-      bar = null; div = 1;
-      if (segs.length) { unschedule(); const T = soon(); jump(T, at(current(), T)); }
-      return;
-    }
-    bar = Math.round(clamp(b, 0, BARS - 1));
-    if (!segs.length) { if (on) return; this.play(); return; }
-    unschedule();
-    const a = barStart(bar);
-    jump(grid(), a, a, a + BAR * div);
-  },
-  get loopBar() { return bar; },
-  roll(d) {
-    if (!ctx || bar === null || ![1, .5, .25, .125].includes(d) || d === div) return;
-    div = d;
-    if (!segs.length) return;
-    const a = barStart(bar), len = BAR * d, running = current();
-    // a launch still waiting for its beat keeps its time and takes the new length
-    if (segs[1] && running.start !== a) return jump(segs[1].t0, a, a, a + len);
-    unschedule();
-    const T = grid(), phase = Math.max(0, at(current(), T) - a) % len;
-    jump(T, a + (phase > len - .001 ? 0 : phase), a, a + len);
-  },
-  filter(x) {
-    if (!ctx) return;
-    tune = clamp(x, -1, 1); applyFilter();
+    load().then(() => { halt(); offset = f * buf.duration; begin(); }, () => { });
   },
   bass() {
     if (!active()) return 0;
@@ -302,18 +220,5 @@ export const track = {
     let s = 0;
     for (let i = 0; i <= top; i++) s += bytes[i];
     return (s / ((top + 1) * 255)) ** 3;
-  },
-  spectrum(out) {
-    if (!active()) return out.fill(0);
-    an.getByteFrequencyData(bytes);
-    const hz = ctx.sampleRate / an.fftSize, f = i => 50 * 320 ** (i / out.length) / hz;
-    for (let i = 0; i < out.length; i++) {
-      const a = f(i), b = Math.min(f(i + 1), bytes.length - 1), k = Math.floor((a + b) / 2);
-      let v = 0;
-      if (b - a < 1) v = bytes[k] + (bytes[k + 1] - bytes[k]) * ((a + b) / 2 - k);
-      else for (let j = Math.floor(a); j <= b; j++) v = Math.max(v, bytes[j]);
-      out[i] = v / 255;
-    }
-    return out;
   },
 };

@@ -20,7 +20,7 @@ node tools/build_public.mjs vendor public
 node tools/serve_public.mjs 8771 public
 ```
 
-Pushing to `main` puts it live on Vercel. For 113xa.net, upload the content of `public/` and `apache/.htaccess` to the folder `www`.
+Pushing to `main` puts it live on Vercel. For 113xa.net, upload the content of `public/` and `apache/.htaccess` to the folder `www`. Upload `apache/api/contact.php` to `www/api`: it sends the messages of the contact form by email, for both addresses.
 
 The site before December 2026 (Next.js with a CMS) is on the branch `old-site`.
 

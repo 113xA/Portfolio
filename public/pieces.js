@@ -1,6 +1,6 @@
 // A part of the device taken to pieces, for the page of its chapter. The pieces stand at places in the page (site.js says where) and move with the scroll.
 import * as THREE from 'three';
-import {make, glass} from './materials.js?v=4';
+import {make, glass} from './materials.js?v=47';
 const {PI, sin, cos, min, max, abs, hypot} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), ease = u => { u = clamp(u); return u * u * (3 - 2 * u); }, lerp = (a, b, t) => a + (b - a) * t;
 
 // One kit for every part. of: which piece a triangle belongs to, from the mesh it is in and its middle. apart: how far each piece goes along the axis when the whole part is taken apart.
@@ -14,58 +14,62 @@ const KIT = {
   study: {
     from: ['study', 'wheel'], of: (p, m) => p === 'study' ? m === 'steel' ? 'bolts' : 'ring' : {titan: 'wheel', ink: 'wheel', steel: 'hub', flex: 'flex', copper: 'coils'}[m],
     apart: {hub: 1.15, coils: .55, flex: .55, wheel: .55, bolts: .5, ring: -.45}, spin: ['wheel', 'hub', 'coils', 'flex'],
-    sets: {whole: 0, drive: {wheel: 0, flex: 0, coils: 0, hub: .12}, between: {ring: -.3, bolts: -.1, wheel: .3, flex: .3, coils: .3, hub: .55}},
+    sets: {whole: 0, drive: {wheel: 0, flex: 0, coils: 0, hub: .12}, winding: {coils: 0, flex: .10, hub: .30}, between: {ring: -.3, bolts: -.1, wheel: .3, flex: .3, coils: .3, hub: .55}},
   },
   axiom: {
-    from: ['axiom', 'cone'], of: (p, m, x, y, z) => p === 'cone' ? {rubber: 'edge', red: 'cone', redm: 'dome', copper: 'coil'}[m] : {dark: z < -.46 ? 'magnet' : 'frame', alu2: z < 0 ? 'magnet' : 'ring', copper: 'coil', steel: 'screws', ink: 'screws', tin: 'frame'}[m],
-    apart: {screws: 2.05, ring: 1.6, edge: 1.12, dome: .92, cone: .52, frame: -.18, coil: -.62, magnet: -1.12},
-    sets: {whole: 0, driver: {edge: 0, cone: 0, dome: 0}, front: {ring: .3, screws: .5, edge: 0, frame: -.2}, voice: {edge: .2, cone: .1, dome: .34, coil: -.3}, basket: {frame: 0, coil: .1, magnet: -.2}, motor: {magnet: 0, coil: .34, dome: .6}, heart: {frame: .1, cone: .34, dome: .34, magnet: -.3}},
+    from: ['axiom', 'cone'], of: (p, m, x, y, z) => p === 'cone' ? {edge: 'edge', cloth: 'cone', cap: 'dome', trim: 'dome', tube: 'coil', spider: 'spider'}[m] : {dark: z < -.46 ? 'magnet' : 'frame', alu2: z < 0 ? 'magnet' : 'ring', copper: 'coil', steel: 'screws', ink: 'screws', tin: 'frame'}[m],
+    apart: {screws: 2.05, ring: 1.6, edge: 1.12, dome: .92, cone: .52, frame: -.18, spider: -.40, coil: -.62, magnet: -1.12},
+    sets: {whole: 0, driver: {edge: 0, cone: 0, dome: 0}, front: {ring: .3, screws: .5, edge: 0, frame: -.2}, voice: {edge: .2, cone: .1, dome: .34, spider: -.1, coil: -.3}, basket: {frame: 0, spider: 0, coil: .1, magnet: -.2}, motor: {magnet: 0, coil: .34, dome: .6}, heart: {frame: .1, spider: .1, cone: .34, dome: .34, magnet: -.3}},
   },
   fest: {
     from: ['fest'], of: (p, m, x, y, z) => { const one = hypot(x, y) < .125; return m === 'alu' ? 'fins' : m === 'dark' || hypot(x, y) > .72 ? 'panel' : {tin: 'cups', lamp: 'bulbs', lens: 'lenses'}[m] + (one ? '1' : ''); },
     apart: {lenses: 1.5, lenses1: 1.5, bulbs: .98, bulbs1: .98, cups: .58, cups1: .58, panel: 0, fins: -.55},
-    sets: {whole: 0, lamps: {lenses: .3, lenses1: .3, bulbs: 0, bulbs1: 0, cups: 0, cups1: 0}, one: {lenses1: .16, bulbs1: .02, cups1: 0}, back: {panel: .3, fins: 0}},
+    sets: {whole: 0, lamps: {lenses: .3, lenses1: .3, bulbs: 0, bulbs1: 0, cups: 0, cups1: 0}, one: {lenses1: .36, bulbs1: .20, cups1: 0}, back: {cups: 1.02, cups1: 1.02, panel: .56, fins: 0}},
   },
   past: {
     from: ['past', 'module0', 'module1', 'module2'], of: p => p === 'past' ? 'frame' : p, apart: {module0: .55, module1: .95, module2: 1.35, frame: -.4},
     sets: {whole: 0, first: {module0: 0}, second: {module1: 0}, third: {module2: 0}},
   },
 };
-const TURN = {axiom: 1.5};
+const TURN = {axiom: 1.5}, ASIDE = {one: .62, back: .72};      // aside: a set that says more from the side than from the front
 
 export function createPieces(scene, meshes, {bake, extras = []}) {
-  const free = {value: 1}, bits = {}, shown = {}, mats = [], spare = {};
+  const free = {value: 1}, bits = {}, shown = {}, mats = [], spare = {}, work = {};
   // the triangles of one mesh, given out to the pieces
   function split(g, name) {
     const P = g.attributes.position, I = g.index.array, bin = new Map(); for (let i = 0; i < I.length; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2], n = name((P.getX(a) + P.getX(b) + P.getX(c)) / 3, (P.getY(a) + P.getY(b) + P.getY(c)) / 3, (P.getZ(a) + P.getZ(b) + P.getZ(c)) / 3); let l = bin.get(n); if (!l) bin.set(n, l = []); l.push(a, b, c); }
     return [...bin].map(([n, l]) => { const o = new THREE.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); o.setIndex(new THREE.BufferAttribute(new I.constructor(l), 1)); const b = o.userData.box = new THREE.Box3(); for (const i of l) b.expandByPoint(v1.fromBufferAttribute(P, i)); return [n, o]; });
   }
   const me = {
-    mats, any: false,
-    prepare(key) {      // done once for a part, long before its chapter is opened
-      if (bits[key]) return; const kit = KIT[key], own = bits[key] = {}, all = spare[key] = new THREE.Group(), add = (n, g, m) => (own[n] ??= []).push([g, m]);
-      for (const m of meshes) if (kit.from.includes(m.part) && m.mat !== 'glow') { const s = {shade: {value: 1}, night: 0, inner: {value: 1}, glow: 0, free}, mat = m.kind === 'clear' ? glass(m.mat === 'lens', s.shade, undefined, 0, free) : make(m.mat, m.kind.toUpperCase(), {...s, bake: bake(m.part)}); mats.push(mat); for (const [n, g] of split(m.g, (x, y, z) => kit.of(m.part, m.mat, x, y, z, m.kind === 'big'))) add(n, g, mat); }
+    mats, any: false, seen: () => Object.values(shown).filter(o => o.visible),
+    prepare(key) { while (!me.steps(key).next().done); },      // all that is left of it, now
+    steps: key => work[key] ??= me.cut(key),      // one mesh at a time, so that the page can move in between
+    *cut(key) {      // done once for a part, long before its chapter is opened
+      const kit = KIT[key], own = bits[key] = {}, all = spare[key] = new THREE.Group(), add = (n, g, m) => (own[n] ??= []).push([g, m]);
+      for (const m of meshes) if (kit.from.includes(m.part) && m.mat !== 'glow') { const s = {shade: {value: 1}, night: 0, inner: {value: 1}, glow: 0, free}, mat = m.kind === 'clear' ? glass(m.mat === 'lens', s.shade, undefined, free) : make(m.mat, m.kind.toUpperCase(), {...s, bake: bake(m.part)}); mats.push(mat); for (const [n, g] of split(m.g, (x, y, z) => kit.of(m.part, m.mat, x, y, z, m.kind === 'big'))) add(n, g, mat); yield; }
       for (const [part, o] of extras) if (kit.from.includes(part)) { o.geometry.computeBoundingBox(); (own[part] ??= []).push([o.geometry, o.material, o.position]); }
       for (const n in own) fill(all, own[n]);
     },
     add(key, name, geometry, material) { geometry.computeBoundingBox(); (bits[key][name] ??= []).push([geometry, material]); if (material.userData.emit !== undefined || material.userData.u) mats.push(material); fill(spare[key], bits[key][name]); },
     spare,      // one of everything of a part, never seen: what the graphics card has to get ready
     // list: [{id, key, set, x, y, w, h, p}], in pixels of the window; p runs from 0 (coming in from below) to 1 (gone at the top)
-    place(list, cam, W, H, hands, look) {
-      me.any = false; for (const id in shown) shown[id].visible = false; if (!list.length) return;
+    place(list, cam, W, H, hands, look, heft = 0, node = {}) {      // heft: the page was pushed, the pieces trail behind and lean
+      me.any = false; free.value = 1 - Math.max(0, ...list.map(s => s.home || 0)); for (const id in shown) shown[id].visible = false; if (!list.length) return;
       const inv = cam.projectionMatrixInverse, eye = cam.position, fwd = v1.set(0, 0, -1).transformDirection(cam.matrixWorld), D = 2.7, at = (x, y, o) => { o.set(x / W * 2 - 1, 1 - y / H * 2, .5).applyMatrix4(inv).applyMatrix4(cam.matrixWorld).sub(eye).normalize(); return o.multiplyScalar(D / o.dot(fwd)).add(eye); };
       const unit = at(W / 2, 0, v2).distanceTo(at(W / 2, H, v3)) / H;      // size of a pixel at that distance
       const toCam = v4.copy(fwd).negate(); toCam.z = 0; toCam.normalize(); const X = v5.set(0, 0, 1), Y = v6.copy(toCam).cross(X);      // the axis of a part points at the visitor, its x is up
       basis.makeBasis(X, Y, toCam); q0.setFromRotationMatrix(basis);
       for (const s of list) {
-        if (s.y > H + 40 || s.y + s.h < -40 || !s.w) continue; if (!bits[s.key]) me.prepare(s.key); const o = shown[s.id] || build(s); if (!o) continue;
+        if (!s.home && (s.y > H + 40 || s.y + s.h < -40) || !s.w) continue; me.prepare(s.key); const o = shown[s.id] || build(s); if (!o) continue;
         const {b, core, size, mid} = o.userData, kit = KIT[s.key], p = s.p, dx = look.x - .5, dy = look.y - .5, whole = s.set === 'whole'; o.visible = me.any = true; let yaw, tip, roll = 0, r, k = 1;
         if (whole) {
-          k = s.close ? 1 - ease((p - .10) / .34) : ease((p - .14) / .42); const [lo, hi] = o.userData.reach, long = (hi - lo) * k + .5; yaw = (s.close ? lerp(-1.15, -.42, 1 - k) : lerp(.35, .98, k) + (p - .5) * .5) * (s.flip ? -1 : 1); tip = lerp(.10, .16, k);
+          k = s.close ? (1 - ease((p - .10) / .34)) * (1 - (s.home || 0)) : ease((p - .14) / .42); const [lo, hi] = o.userData.reach, long = (hi - lo) * k + .5; yaw = (s.close ? lerp(-1.15, -.42, 1 - k) : lerp(.35, .98, k) + (p - .5) * .5) * (s.flip ? -1 : 1); tip = lerp(.10, .16, k);
           r = max((long * abs(sin(yaw)) + size.y * abs(cos(yaw))) / s.w, (size.x + .06 + .5 * k) / s.h) / 2; core.position.z = -(lo + hi) / 2 * k;
-        } else { const f = s.flip ? -1 : 1, turn = TURN[s.key] || 0; yaw = f * (.92 - p * 1.7); tip = s.set === 'core' ? .46 - p * .16 : .30 - p * .5; roll = f * p * turn; r = max((size.y * .82 + size.z * .62) / s.w, (size.x + size.z * .3) / s.h) / 2 * 1.04; core.position.set(-mid.x, -mid.y, -mid.z); }
-        for (const n in b) { const g = b[n]; g.position.z = whole ? kit.apart[n] * k : kit.sets[s.set][n]; if (kit.spin?.includes(n)) g.rotation.z = hands.wheel.a; if (s.key === 'axiom' && 'edge cone dome'.includes(n)) g.position.z += hands.cone.x * (n === 'edge' ? .8 : 1.6); if (s.key === 'past' && n !== 'frame' && whole) g.position.z += hands.out[+n[6]] * .3; }
-        o.scale.setScalar(unit / (2 * r)); at(s.x + s.w / 2, s.y + s.h / 2, o.position); o.quaternion.copy(q0).premultiply(q1.setFromAxisAngle(X, yaw + dx * .3)).premultiply(q1.setFromAxisAngle(Y, tip + dy * .16)).multiply(q1.setFromAxisAngle(Zax, roll)); o.updateMatrixWorld(true);
+        } else { const f = s.flip ? -1 : 1, turn = TURN[s.key] || 0; yaw = f * (.92 - p * 1.7 + (ASIDE[s.set] || 0)); tip = s.set === 'core' ? .46 - p * .16 : .30 - p * .5; roll = f * p * turn; r = max((size.y * .82 + size.z * .62) / s.w, (size.x + size.z * .3) / s.h) / 2 * 1.04; core.position.set(-mid.x, -mid.y, -mid.z); }
+        for (const n in b) { const g = b[n]; g.position.z = whole ? kit.apart[n] * k : kit.sets[s.set][n]; if (kit.spin?.includes(n)) g.rotation.z = hands.wheel.a; if (s.key === 'past' && n !== 'frame' && whole) g.position.z += hands.out[+n[6]] * .3; }
+        o.scale.setScalar(unit / (2 * r)); at(s.x + s.w / 2, s.y + s.h / 2 + heft * H * .022, o.position); o.quaternion.copy(q0).premultiply(q1.setFromAxisAngle(X, yaw + dx * .3)).premultiply(q1.setFromAxisAngle(Y, tip + dy * .16 + heft * .085)).multiply(q1.setFromAxisAngle(Zax, roll));
+        if (s.home && node[s.key]) { node[s.key].matrixWorld.decompose(v2, q1, v3); o.position.lerp(v2, s.home); o.quaternion.slerp(q1, s.home); o.scale.lerp(v3, s.home); }      // home: how far it has flown back to its place in the device
+        o.updateMatrixWorld(true);
       }
     }};
   function fill(g, list, box) { for (const [geo, mat, at] of list) { const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; if (at) { m.position.copy(at); m.renderOrder = 1; } else if (mat.transparent) m.renderOrder = 2; g.add(m); if (box) { v7.copy(geo.userData.box || geo.boundingBox); if (at) v7.translate(at); box.union(v7); } } }

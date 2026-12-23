@@ -29,14 +29,15 @@ RewriteRule ^studies(/.*)?$ /#/studies [L,NE,R=302]
 RewriteRule ^parcours(/.*)?$ /#/studies [L,NE,R=302]
 RewriteRule ^frog-tech(/.*)?$ /#/code [L,NE,R=302]
 RewriteRule ^figures(/.*)?$ / [L,NE,R=302]
-# the contact form of the old site is gone, so its script is switched off
+# only the contact script answers under api/ (apache/api/contact.php, to be uploaded to www/api/)
+RewriteCond %{REQUEST_URI} !^/api/contact\.php$
 RewriteRule ^api(/|$) - [G,L]
 
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript image/svg+xml
 </IfModule>
 <IfModule mod_headers.c>
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-aQf5r2UYKoz/rXFvNIPlyeWVieCkCE3l6GtZiuFI1UI=' 'sha256-MgVD5ELzruL88sKoWZrK1LFdbdiq/QluWQWYMi7EGbU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-aQf5r2UYKoz/rXFvNIPlyeWVieCkCE3l6GtZiuFI1UI=' 'sha256-MgVD5ELzruL88sKoWZrK1LFdbdiq/QluWQWYMi7EGbU='; frame-src https://open.spotify.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data: https://113xa.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
