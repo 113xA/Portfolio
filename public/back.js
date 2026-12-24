@@ -64,7 +64,9 @@ export function createBack({add, lathe, slab, settle, paper, shell, coarse}) {
   { const [u, v] = USB; on(slab(.098, .098, .012, .012, .003), 'steel', u, v); on(slab(.076, .076, .010, .002, .001), 'rubber', u, v, F - .0145); on(slab(.040, .034, .004, .004, .001), 'ceram', u, v, F - .0155); }
   { const [u, v] = FUSE; on(lathe([[.060, 0], [.060, .008], [.052, .014], [.046, .014], [.046, .046], [.040, .052], [0, .052]], 40), 'chip', u, v); on(new THREE.BoxGeometry(.052, .010, .004), 'rubber', u, v, F - .0525); }
   // mains: a round locking socket for the thick cable, and the switch
+  const mains = new THREE.Group(); shell.add(mains); settle();
   { const [u, v] = MAINS; on(slab(.225, .225, .030, .010, .004), 'chip', u, v); on(lathe([[.108, .008], [.108, .022], [.100, .028], [.092, .028], [.092, .006]], 56), 'steel', u, v); for (const a of [.785, 2.356, 3.927, 5.498]) on(small, 'steel', u + cos(a) * .131, v + sin(a) * .131, F - .013); }
+  settle(mains);
   { const [u, v] = SWITCH, s = slab(.150, .220, .018, .014, .004); on(s, 'chip', u, v); on(slab(.120, .188, .008, .002, .001), 'rubber', u, v, F - .0175); }
   settle();
 
@@ -74,5 +76,5 @@ export function createBack({add, lathe, slab, settle, paper, shell, coarse}) {
 
   // boxes and names of what can be touched here, for touch.js
   const box = (u, v, w, h, d = .09) => [v - h, u - w, F - d, v + h, u + w, F + .04];
-  return {wheel, rocker, boxes: {switch: box(...SWITCH, .08, .115), fan: box(FAN[0], FAN[1], .27, .27, .03), slots: box(-.42, -.30, .29, .12, .01), fuse: box(...FUSE, .06, .06), usb: box(...USB, .05, .05, .03), xlr: XLR.map(([u, v]) => box(u, v, .105, .125, .03)), post: POSTS.map(([u, v]) => box(u, v, .05, .05)), port: PORTS.map(([u, v]) => box(u, v, .075, .065, .03))}};
+  return {wheel, rocker, mains, boxes: {switch: box(...SWITCH, .08, .115), fan: box(FAN[0], FAN[1], .27, .27, .03), slots: box(-.42, -.30, .29, .12, .01), fuse: box(...FUSE, .06, .06), usb: box(...USB, .05, .05, .03), xlr: XLR.map(([u, v]) => box(u, v, .105, .125, .03)), post: POSTS.map(([u, v]) => box(u, v, .05, .05)), port: PORTS.map(([u, v]) => box(u, v, .075, .065, .03))}};
 }

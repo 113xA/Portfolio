@@ -28,7 +28,7 @@ export function createFinish(pass, full, look, noise) {
       if(m > .001){      // the X-ray: the case is clear glass, only its edges and a thin blue sheen lie over the real parts. The circle opens from the finger
         vec4 x = texture2D(X,v), dx = texture2D(X,v+vec2(xd.x,0.))-texture2D(X,v-vec2(xd.x,0.)), dy = texture2D(X,v+vec2(0.,xd.y))-texture2D(X,v-vec2(0.,xd.y));
         float line = min(length(vec2(dx.a,dy.a))/(.22+x.a),1.4), sheen = 1.-exp(-x.a*.8);
-        vec3 lit = h*(1.-.25*sheen)+vec3(.30,.62,1.)*(line*.22+sheen*.05), ink = mix(h,vec3(.60,.74,.88),sheen*.40)*(1.-line*vec3(.86,.62,.34)), film = mix(ink,lit,night);
+        vec3 lit = h*(1.-.25*sheen)+vec3(.30,.62,1.)*(line*.22+sheen*.05), ink = mix(mix(h,vec3(.50,.66,.80),sheen*.62),vec3(1.),sheen*sheen*.30)*(1.-line*vec3(.80,.62,.46)), film = mix(ink,lit,night);
         film = mix(film,mix(vec3(.10,.30,.62),vec3(.55,1.05,1.7),night),exp(-edge*edge/2.2e-5)*.85*solid); h = mix(h,film,m);
       }
       h += texture2D(B,v).rgb*bloom*(1.-.6*m*solid); vec3 c = grade(max(h,0.));

@@ -1,6 +1,7 @@
-:root{--ink:#11171b;--soft:#222b31;--face:#eef0f1;--line:#11171b2e;--ground:#b9bec1;--lamp:#ffb574;--red:#ff2a1c;--floor:#cdd0d2ee;--roof:#cacdcf;--veil:#aeb3b6;--pad:clamp(20px,3.2vw,52px);--bar:76px;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+@property --k{syntax:"<number>";inherits:true;initial-value:0}
+:root{color-scheme:only light;--ink:#11171b;--soft:#222b31;--face:#eef0f1;--line:#11171b2e;--ground:#b9bec1;--lamp:#ffb574;--red:#ff2a1c;--floor:#cdd0d2ee;--roof:#cacdcf;--veil:#aeb3b6;--pad:clamp(20px,3.2vw,52px);--bar:76px;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
   --safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);--safe-t:env(safe-area-inset-top,0px)}
-html.night{--ink:#eef0f1;--soft:#ccd3d7;--face:#101315;--line:#eef0f12e;--ground:#050607;--floor:#08090bee;--roof:#08090b;--veil:#0b0d0e;color-scheme:dark}
+html.night{--ink:#eef0f1;--soft:#ccd3d7;--face:#101315;--line:#eef0f12e;--ground:#050607;--floor:#08090bee;--roof:#08090b;--veil:#0b0d0e;color-scheme:only dark}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html{background:var(--ground);-webkit-text-size-adjust:100%;transition:background .5s;scrollbar-gutter:stable}
@@ -16,9 +17,20 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #gl:focus-visible{outline:2px solid var(--lamp);outline-offset:-4px}
 #still{object-fit:cover;transition:opacity .4s}
 .failed #gl,.failed .toy,.failed .hint,.failed #spd,.failed #labels{display:none}
-#load{position:fixed;z-index:9;left:0;right:0;top:0;height:3px;pointer-events:none;transition:opacity .5s,visibility 0s}
-#load i{display:block;height:100%;transform:scaleX(0);transform-origin:0 0;background:var(--ink);transition:transform .2s}
-#load.done{opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+/* the loading screen: the name and a scale whose needle shows how much is there. If it takes very long (.late) only a thin line stays and the page can be read */
+#load{--k:0;transition:--k .35s ease-out;position:fixed;z-index:60;inset:0;display:grid;place-items:center;background:var(--ground);color:var(--ink)}
+#load>div{width:min(420px,100vw - 2*var(--pad))}#load b{display:block;font-size:clamp(26px,3vw,38px);line-height:1.1;letter-spacing:-.02em}
+#load i{display:block;position:relative;height:16px;margin:26px 0 12px;background:linear-gradient(90deg,var(--ink) calc(var(--k)*100%),#0000 0) 0 100%/100% 2px no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 1px,#0000 1px calc(12.5%)) 0 100%/100.3% 11px no-repeat,repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 45%,#0000) 0 1px,#0000 1px 2.5%) 0 100%/100.3% 6px no-repeat}
+#load i::after{content:"";position:absolute;left:calc(var(--k)*100%);bottom:-5px;width:2px;height:24px;margin-left:-1px;border-radius:1px;background:var(--red)}
+#load i::before{content:"";position:absolute;right:0;bottom:0;width:1px;height:11px;background:var(--ink)}#load{animation:giveup 0s 25s forwards}@keyframes giveup{to{visibility:hidden}}#load.late{animation:none}
+#load p{display:flex;justify-content:space-between;margin:0;font:500 16px/1.4 var(--mono);color:var(--soft);font-variant-numeric:tabular-nums}
+#load.late{inset:0 0 auto;height:3px;display:block;pointer-events:none;background:linear-gradient(90deg,var(--ink) calc(var(--k)*100%),#0000 0)}#load.late>div{display:none}
+@media (scripting:none){#load{display:none}}
+#load.done{opacity:0;visibility:hidden;transition:--k .2s,opacity .6s,visibility 0s .6s}
+/* the names of the parts while the case is glass */
+#within{position:fixed;z-index:3;inset:0;pointer-events:none;opacity:0}#within svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#within path{fill:none;stroke:var(--ink);stroke-width:1.5}
+#within span{position:absolute;left:0;top:0;padding:6px 10px;border-radius:4px;background:var(--face);border:1px solid var(--line);font:600 14px/1.2 var(--mono);letter-spacing:-.02em;white-space:nowrap}
+@media (max-width:640px){#within span{font-size:12px;padding:5px 8px}}@media (max-width:400px){#within span{padding:5px 4px}}
 
 header{position:fixed;z-index:5;inset:0 0 auto;height:calc(var(--bar) + var(--safe-t));padding:var(--safe-t) calc(var(--pad) + var(--safe-r)) 0 calc(var(--pad) + var(--safe-l));display:grid;grid-template-columns:minmax(0,1fr) 0 auto auto;align-items:center;column-gap:18px;pointer-events:none}
 header::after{content:"";position:absolute;inset:0 0 -34px;z-index:-2;pointer-events:none;background:linear-gradient(var(--floor) 46%,#0000);opacity:.88}.paged header::after{opacity:0}      /* keeps the links clear when a part passes behind them */

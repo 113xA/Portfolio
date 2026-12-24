@@ -1,18 +1,18 @@
 // The live device: one model, lit like the Blender studio. Axes are Blender's: z is up, the device lies along x with its front at 0.
 import * as THREE from 'three';
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import {make, glass, patch, noiseCube, shared, setNight, SOFT} from './materials.js?v=86';
-import {createFinish, FINISH} from './finish.js?v=98';
-import {createPieces} from './pieces.js?v=83';
+import {make, glass, patch, noiseCube, shared, setNight, SOFT} from './materials.js?v=90';
+import {createFinish, FINISH} from './finish.js?v=100';
+import {createPieces} from './pieces.js?v=87';
 import {createMeasure} from './measure.js?v=9';
 import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=10';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=39';
-import {createDetails} from './details.js?v=84';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=43';
+import {createDetails} from './details.js?v=88';
 import {createWires} from './wires.js?v=6';
-import {createTouch, stringed} from './touch.js?v=21';
-import {createScreen, COLS, ROWS} from './screen.js?v=21';
+import {createTouch, stringed} from './touch.js?v=25';
+import {createScreen, COLS, ROWS} from './screen.js?v=25';
 import {buildSpeaker} from './speaker.js?v=13';
-import {createAir, AIR} from './air.js?v=27';
+import {createAir, AIR} from './air.js?v=31';
 import {createHands} from './hands.js?v=11';
 import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=7';
 const V = '?v=4', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
@@ -216,19 +216,22 @@ export async function createDevice(canvas, {day = 1, onLoad = () => {}} = {}) {
   // ---------------------------------------------------------------- the X-ray: the case turns to clear glass. The scene is drawn a second time without the case (xin), and of the case only its edges are drawn (xrt)
   const xU = {D: {value: null}, px: {value: new THREE.Vector2()}}, xMat = new THREE.ShaderMaterial({uniforms: xU, side: THREE.DoubleSide, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
     vertexShader: `varying vec3 n, e; void main(){ vec4 p = vec4(position,1.); vec3 m = normal;
-      #ifdef USE_INSTANCING
-      p = instanceMatrix*p; m = mat3(instanceMatrix)*m;
-      #endif
       p = viewMatrix*modelMatrix*p; e = -p.xyz; n = normalMatrix*m; gl_Position = projectionMatrix*p; }`,
     fragmentShader: 'varying vec3 n, e; uniform highp sampler2D D; uniform vec2 px; void main(){ float c = 1.-abs(dot(normalize(n),normalize(e))), seen = gl_FragCoord.z <= texture2D(D,gl_FragCoord.xy*px).r+1e-5 ? 1. : .06; gl_FragColor = vec4(vec3(1.),1.)*(.03+.5*pow(c,3.))*seen; }'});      // what lies behind a part stays behind it
-  let xList = null, xOff = null, xrt = null, xin = null;
+  let xCase = null, xOff = null, xrt = null, xin = null;
+  function caseShape(a, z1, z0, b = .07) {      // one closed body, rounded like the real case (its corners are measured from the front)
+    let far = 0; { const g = node.front.children.find(o => o.material?.name === 'face').geometry.attributes.position; for (let i = 0; i < g.count; i++) far = max(far, g.getX(i) + g.getY(i)); } const rad = (2 * a - far) / (2 - Math.SQRT2), M = 16, out = []; for (let c = 0; c < 4; c++) for (let i = 0; i <= M; i++) { const w = c * PI / 2 + i / M * PI / 2, sx = [1, -1, -1, 1][c], sy = [1, 1, -1, -1][c]; out.push([sx * (a - rad) + cos(w) * rad, sy * (a - rad) + sin(w) * rad, cos(w), sin(w)]); }
+    const P = [], N = [], I = [], n = out.length, ring = (w, z, s) => { for (const [x, y, nx, ny] of out) { const inn = b * (1 - cos(w)); P.push(x - nx * inn, y - ny * inn, z + s * b * sin(w)); N.push(nx * cos(w), ny * cos(w), s * sin(w)); } }; for (let i = 8; i >= 0; i--) ring(i / 8 * PI / 2, z1 - b, 1); for (let i = 0; i <= 8; i++) ring(i / 8 * PI / 2, z0 + b, -1);
+    for (let k = 0; k < 17; k++) for (let i = 0; i < n; i++) { const p = k * n + i, q = k * n + (i + 1) % n; I.push(p, p + n, q, q, p + n, q + n); } for (const [k, s] of [[0, 1], [17, -1]]) { const m = P.length / 3; P.push(0, 0, s > 0 ? z1 : z0); N.push(0, 0, s); for (let i = 0; i < n; i++) I.push(m, k * n + i, k * n + (i + 1) % n); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
+  }
   function xray(jobs) {      // jobs: nothing is drawn, only the shaders are got ready
     const draw = () => { if (jobs) jobs.push(R.compileAsync(scene, cam)); else { R.clear(); R.render(scene, cam); } };
-    if (!xList) { xList = []; xOff = [node.front, node.dial, node.button, ...node.shell.children.filter(o => !details.plugs.some(p => p.g === o))]; const skin = new Set(xOff); DEV.traverse(o => { let own = false; for (let p = o; p && p !== DEV; p = p.parent) if (skin.has(p)) own = true; if (own && o.isMesh && !o.userData.clear && !o.material.isShaderMaterial && !o.material.transparent) xList.push(o); }); }
+    if (!xOff) { const keep = new Set([...details.plugs.map(p => p.g), ...details.solid]); xOff = [node.front, node.dial, node.button, ...node.shell.children.filter(o => !keep.has(o))]; xCase = new THREE.Mesh(caseShape(1.02, .13, -2.06), xMat); xCase.layers.set(5); xCase.frustumCulled = false; xCase.userData.clear = 1; DEV.add(xCase); hidden.push(xCase); }
     if (!xrt || xrt.width !== canvas.width || xrt.height !== canvas.height) { xrt?.dispose(); xin?.depthTexture.dispose(); xin?.dispose(); const o = {type: THREE.HalfFloatType, samples: 4, generateMipmaps: false}, [w, h] = [canvas.width, canvas.height]; xrt = new THREE.WebGLRenderTarget(w, h, {...o, depthBuffer: false}); xin = new THREE.WebGLRenderTarget(w, h, {...o, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType)}); finish.f.X.value = xrt.texture; finish.f.I.value = xin.texture; finish.f.xd.value.set(1.1 / w, 1.1 / h); xU.D.value = xin.depthTexture; xU.px.value.set(1 / w, 1 / h); }
     const was = xOff.map(o => o.visible), dim = PARTS.map(p => shade[p].value); for (const o of xOff) o.visible = false; for (const p of PARTS) shade[p].value = lerp(dim[PARTS.indexOf(p)], 1, .85);      // light comes in through the glass
     R.setRenderTarget(xin); R.setClearColor(0, 1); draw(); xOff.forEach((o, i) => { o.visible = was[i]; }); PARTS.forEach((p, i) => { shade[p].value = dim[i]; });
-    const own = xList.map(o => { const m = o.material; o.material = xMat; o.layers.set(5); return m; }), mask = cam.layers.mask; cam.layers.set(5); R.setRenderTarget(xrt); R.setClearColor(0, 0); draw(); cam.layers.mask = mask; xList.forEach((o, i) => { o.material = own[i]; o.layers.set(0); });
+    xCase.visible = true; const mask = cam.layers.mask; cam.layers.set(5); R.setRenderTarget(xrt); R.setClearColor(0, 0); draw(); cam.layers.mask = mask;
   }
 
   // ---------------------------------------------------------------- camera: the version 2 framing, cut out of its 16:9 (or 9:16) picture
@@ -285,7 +288,7 @@ export async function createDevice(canvas, {day = 1, onLoad = () => {}} = {}) {
     perform() { const s = hands.perform(); showTo = s ? 1 : 0; wake(); return s; }, rest() { showTo = 0; wake(); },
     // the page of a chapter stands in the studio itself. key: its part; gone: how far the studio has been cleared; rise: how far the device has gone up, in screens; items: see pieces.js; heat: light in the haze, in the colour of the chapter
     page(v) { if (v && !page) { api.ready(v.key); api.plug(); } page = v; turned = performance.now(); wake(); }, ready: async k => { rush++; try { await ready(k); } finally { rush--; } }, get paged() { return !!page; }, FINISH,
-    gauge, spot(p, x = 0, y = 1.02, z = 0) { const v = pt.set(x, y, Z[p] + z).applyMatrix4(DEV.matrixWorld).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * Hh]; }, get day() { return goalDay; }, set day(v) { goalDay = v ? 1 : 0; wake(); }, onPart() {}, onGo() {}, onFrame() {}, get part() { return hands.focus; }, bulbs: H.bulbs, step(d) { hands.step(d); wake(); }, act() { hands.act(); if (hands.focus) api.onToy({p: hands.focus}); wake(); }, slide(p, d) { hands.slide(p, d); wake(); }, swing(dx, dy) { if (hands.focus) hands.look(dx, dy); else { homing = false; turnBy(dx, dy); } wake(); }, hands, AIR, air, home() { homing = true; hands.tidy(); vel.set(0, 0); wake(); }, TUNE, retune() { floorU.uShK.value.set(...TUNE.shadow); floorU.uFE.value = TUNE.floorEnv; floorU.uFK.value = TUNE.floorGlow; shared.uGlowK.value = TUNE.glow; reflections(); lit = shKey = ''; wake(); }, get turned() { return 2 * Math.acos(min(1, abs(q.w))) * 180 / PI; },
+    gauge, get glass() { return lensK; }, spot(p, x = 0, y = 1.02, z = 0) { const v = pt.set(x, y, Z[p] + z).applyMatrix4(DEV.matrixWorld).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * Hh]; }, get day() { return goalDay; }, set day(v) { goalDay = v ? 1 : 0; wake(); }, onPart() {}, onGo() {}, onFrame() {}, get part() { return hands.focus; }, bulbs: H.bulbs, step(d) { hands.step(d); wake(); }, act() { hands.act(); if (hands.focus) api.onToy({p: hands.focus}); wake(); }, slide(p, d) { hands.slide(p, d); wake(); }, swing(dx, dy) { if (hands.focus) hands.look(dx, dy); else { homing = false; turnBy(dx, dy); } wake(); }, hands, AIR, air, home() { homing = true; hands.tidy(); vel.set(0, 0); wake(); }, TUNE, retune() { floorU.uShK.value.set(...TUNE.shadow); floorU.uFE.value = TUNE.floorEnv; floorU.uFK.value = TUNE.floorGlow; shared.uGlowK.value = TUNE.glow; reflections(); lit = shKey = ''; wake(); }, get turned() { return 2 * Math.acos(min(1, abs(q.w))) * 180 / PI; },
     pictureRect() { if (canvas.clientWidth !== W || canvas.clientHeight !== Hh) { resize(); aim(t); fit(); } const [kx, ky, fx, fy] = crop; return {x: (.5 - fx / kx) * W, y: (.5 - fy / ky) * Hh, w: W / kx, h: Hh / ky, tall: isTall}; }, stats: () => ({level, fps: shown.fps, ms: shown.ms, scale: scale * cap() / min(devicePixelRatio || 1, 2), calls: shown.calls, tris: shown.tris, still: !dirty}), jump(o, d) { uGoal = u_ = o; way = 1; S = place(o, H.ZO); t = goal = S.t; if (d !== undefined) day_ = goalDay = d; q.identity(); vel.set(0, 0); wake(); }, spin(yaw, pitch = 0) { q.setFromAxisAngle(ups, yaw * PI / 180); side.setFromMatrixColumn(cam.matrixWorld, 0); q.premultiply(dq.setFromAxisAngle(side, pitch * PI / 180)); homing = false; wake(); }, scene, cam, R, node, draw: () => { dirty = 1; frame(performance.now(), true); }};
   // ---- the rest of service mode
   let wired = false; const devWake = () => { lit = shKey = ''; beamed = -1; wake(); }; api.wake = () => dev.on ? devWake() : wake();

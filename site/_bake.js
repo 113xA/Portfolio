@@ -1,5 +1,5 @@
 // Measures, once and for all, the shade of every point and what every zone mirrors. Not published. Used by src/lab_bake.sh
-import * as THREE from 'three'; import { V } from './kit.js?v=10'; import { darkroom, MIRROR, SCALE } from './labview.js?v=10';
+import * as THREE from 'three'; import { V } from './kit.js?v=14'; import { darkroom, MIRROR, SCALE } from './labview.js?v=14';
 const { sin, cos, sqrt, abs } = Math;
 export async function bake(mod) {
   const D = darkroom(document.createElement('canvas')), { G } = D, S = await D.assemble(mod), { scene, meshes } = S, { at, r } = mod.span, C = V(...at), Q = 1536, N = 220, out = r * 2.2, rt = new THREE.WebGLRenderTarget(Q, Q, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), dm = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'varying float d;void main(){vec4 p=modelViewMatrix*vec4(position,1.);d=-p.z;gl_Position=projectionMatrix*p;}', fragmentShader: 'varying float d;void main(){gl_FragColor=vec4(d,0.,0.,1.);}' }), o = new THREE.OrthographicCamera(-r, r, r, -r, .1, out * 2 + 1), px = new Float32Array(Q * Q * 4), e0 = r * .0022;

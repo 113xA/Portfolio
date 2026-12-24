@@ -1,8 +1,8 @@
 // What makes the device look used: cables with their plugs, a panel of sockets, small lamps that blink, labels, screws and tape.
 // Axes of a part: x is up, y to the side (-1 is the side the camera sees), z to the front.
 import * as THREE from 'three';
-import {make, patch, SOFT} from './materials.js?v=86';
-import {createBack, backLamps, FACE, MAINS} from './back.js?v=21';
+import {make, patch, SOFT} from './materials.js?v=90';
+import {createBack, backLamps, FACE, MAINS} from './back.js?v=25';
 const {PI, sin, cos, min, max, abs, hypot} = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => min(b, max(a, x));
 
 // lamps: part, x, y, z, colour, rhythm. A rhythm is [seconds, [on, off, on, off ...] as shares of it]
@@ -67,14 +67,14 @@ export function createDetails({DEV, scene, node, shade, gone, mats, floorZ, calm
   document.fonts?.ready.then(() => { const n = labels(); sheet.t.image = n.t.image; sheet.t.needsUpdate = true; api.fresh = true; });
 
   // ---- the panel of sockets on the side of the shell
-  const S = -1.016; add('shell', slab(.66, .50, .03, .010), 'dark', 'side', .10, S, -.53);
+  const S = -1.016, solid = []; settle(); add('shell', slab(.66, .50, .03, .010), 'dark', 'side', .10, S, -.53);
   const socket = [[.062, 0], [.062, .012], [.050, .016], [.046, .014], [.044, -.03], [0, -.03]], nut = lathe([[.074, 0], [.074, .008], [.066, .013], [.060, .013]], 6);
   for (const [z, x] of [[-.32, .06], [-.50, .06]]) { add('shell', nut, 'steel', 'side', x, S - .015, z, .3); add('shell', lathe(socket), 'chip', 'side', x, S - .017, z); }
   add('shell', slab(.115, .05, .020, .012, .004), 'steel', 'side', .06, S - .014, -.69); add('shell', slab(.095, .03, .012, .004, .002), 'chip', 'side', .06, S - .028, -.69);
   const head = lathe([[.021, 0], [.021, .006], [.016, .010], [.010, .010], [.009, .004], [0, .004]], 6), headR = lathe([[.024, 0], [.024, .005], [.019, .010], [.011, .010], [.010, .003], [0, .003]], 24);
   for (const z of [-.235, -.825]) for (const x of [-.115, .315]) add('shell', headR, 'steel', 'side', x, S - .016, z);
   for (const [z, x] of [[-.09, .5], [-.09, 0], [-.09, -.5], [-1.80, .5], [-1.80, -.5]]) for (const how of ['side', 'far']) add('shell', headR, 'steel', how, x, how === 'side' ? S : -S, z);
-  label('shell', 'ports', 'side', .185, S - .0175, -.53, 0, .98); label('shell', 'lamps', 'side', .275, S - .0175, -.52, 0, .90);
+  { const g = new THREE.Group(); node.shell.add(g); settle(g); solid.push(g, label('shell', 'ports', 'side', .185, S - .0175, -.53, 0, .98), label('shell', 'lamps', 'side', .275, S - .0175, -.52, 0, .90)); }      // solid: what stays when the case turns to glass, so that no plug hangs in the air
   const plate = label('shell', 'plate', 'side', .62, S - .002, -.44, .0, .82, .5), beam = new THREE.Mesh(new THREE.PlaneGeometry(.012, .25), new THREE.MeshBasicMaterial({color: new THREE.Color().setRGB(.80, .05, .02, THREE.LinearSRGBColorSpace), transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4})); beam.userData.clear = 1; beam.renderOrder = 2; beam.visible = false; plate.add(beam); beam.position.z = .001;
   label('shell', 'glue', 'side', -.42, S - .0015, -.36, .06, .95, .7); const curl = peeled('shell', 'loud', 'side', -.42, S - .0025, -.36, .06, .95, .4); const strip = label('shell', 'tape', 'side', -.40, S - .002, -.78, -.035, .92, .3); label('shell', 'scale', 'side', -.66, S - .002, -.72, 0, 1.4);
   label('shell', 'check', 'far', .55, -S + .002, -.36, .2); label('shell', 'plate', 'far', -.45, -S + .002, -.55, 0, .9, .5); label('shell', 'arrow', 'far', .10, -S + .002, -.30, PI, 1.3);
@@ -131,7 +131,7 @@ export function createDetails({DEV, scene, node, shade, gone, mats, floorZ, calm
   // ---- what they do when they are touched. kind of plug: 0 what goes in, 1 what goes out, 2 the mains
   const peel = {x: .66, v: 0, to: .66}, flick = {x: 0, v: 0, to: 0}, run = {}; let power = 1, scan = 9, shaky = 0;
   const spring = (s, k, c, dt) => { if (calm) { s.v = 0; const go = s.x !== s.to; s.x = s.to; return go; } if (s.x === s.to && !s.v) return false; for (let n = 4, h = dt / 4; n--;) { s.v += ((s.to - s.x) * k - s.v * c) * h; s.x += s.v * h; } if (abs(s.to - s.x) < 1e-3 && abs(s.v) < .01) { s.x = s.to; s.v = 0; } return true; };
-  const api = {ropes: ROPE.map(c => c.o), lead, fresh: false, plugs, S, rear: rear.boxes, blow() { if (!calm) fan.v = 26; }, get on() { return rock.to > 0; }, rocker(on = rock.to < 0) { rock.to = on ? .16 : -.16; return on; },
+  solid.push(rear.mains); const api = {solid, ropes: ROPE.map(c => c.o), lead, fresh: false, plugs, S, rear: rear.boxes, blow() { if (!calm) fan.v = 26; }, get on() { return rock.to > 0; }, rocker(on = rock.to < 0) { rock.to = on ? .16 : -.16; return on; },
     set power(v) { power = v; api.fresh = true; }, get power() { return power; },
     chase(part) { run[part] = 0; }, shake(t = .5) { shaky = t; }, scan() { if (!calm) scan = 0; }, flick() { flick.v += 3.4; }, peel() { peel.v -= 11; }, peelTo(v) { peel.to = v ? .42 : .66; }, get scanning() { return scan < .95; },
     wave(i, at) { if (calm) return; waves[i].at = at; waves[i].k = 1; },

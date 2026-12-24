@@ -1,8 +1,8 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
-import { UI, CHAPTERS, LINKS, CV } from './content.js?v=39';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=43';
 import { STOPS, FIRST, END, flipped } from './path.js?v=7';
 
-import { build, speaker } from './chapters.js?v=46';
+import { build, speaker } from './chapters.js?v=50';
 import * as sound from './sound.js?v=14';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
@@ -237,6 +237,17 @@ function show(u, arrived = 1) {
   for (const a of $('menu').querySelectorAll('a')) a.toggleAttribute('aria-current', a.dataset.key === (at === END - FIRST ? 'contact' : STOPS[at]) && Math.abs(u - at - FIRST) < .35);
   tune(u);
 }
+// While the case is glass, the names of the parts stand in a row above it, each with a line to its part. Where they do not fit side by side, every other one stands higher.
+const within = el('div'); within.id = 'within'; within.setAttribute('aria-hidden', 'true'); document.body.append(within); let withinAt = 0, withinFor = '', withinSize = [];
+function glassNames() {
+  let k = clamp((device.glass - .55) / .35); if (k) { const x = STOPS.slice(0, 5).map(p => device.spot(p, .95, 0)[0]), a = device.spot('front', -1, 0), b = device.spot('front', 1, 0); k *= clamp(((Math.max(...x) - Math.min(...x)) / Math.hypot(a[0] - b[0], a[1] - b[1]) - .16) / .1); }      /* seen from behind the parts hide each other: no names */ if (k !== withinAt) within.style.opacity = withinAt = k; if (!k) return;
+  if (withinFor !== lang + innerWidth) { withinFor = lang + innerWidth; const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); within.replaceChildren(lines, ...CHAPTERS.map(c => { lines.append(document.createElementNS('http://www.w3.org/2000/svg', 'path')); return el('span', t(c.name)); })); withinSize = [...within.querySelectorAll('span')].map(a => [a.offsetWidth, a.offsetHeight]); }
+  const names = [...within.querySelectorAll('span')], lines = [...within.querySelectorAll('path')], at = STOPS.slice(0, 5).map(p => device.spot(p, .95, 0)), top = Math.min(...[-1, 1].flatMap(y => [device.spot('front', 1.02, y)[1], device.spot('shell', 1.02, y, -1.9)[1]]));
+  const h = withinSize[0][1], order = [0, 1, 2, 3, 4].sort((a, b) => at[a][0] - at[b][0]), w = i => withinSize[i][0], pad = 10, all = order.reduce((s, i) => s + w(i), 0) + 4 * 14, wide = root.clientWidth, two = all > Math.min(wide - 2 * pad, 760), low = two ? order.filter((_, n) => n % 2 === 0) : order, gap = two ? clamp((wide - 2 * pad - low.reduce((s, i) => s + w(i), 0)) / 2, 4, 24) : 14, row = low.reduce((s, i) => s + w(i), 0) + gap * (low.length - 1), mid = (at[order[0]][0] + at[order[4]][0]) / 2, y = Math.max(top - 26 - h, 84 + (two ? h + 8 : 0)), X = {}, at_ = {};
+  let x = clamp(mid - row / 2, pad, Math.max(pad, wide - pad - row)); for (const i of low) { X[i] = [x + w(i) / 2, y]; x += w(i) + gap; }
+  if (two) for (const n of [1, 3]) { const i = order[n], a = order[n - 1]; X[i] = [X[a][0] + w(a) / 2 + gap / 2, y - h - 8]; at_[i] = n - 2; }      // the two upper names lean away from each other
+  order.forEach(i => { const [cx, cy] = X[i]; let bx = clamp(cx, w(i) / 2 + pad, wide - w(i) / 2 - pad); if (two && at_[i]) bx = clamp(cx + at_[i] * (w(i) / 2 - 12), w(i) / 2 + pad, wide - w(i) / 2 - pad); names[i].style.transform = `translate(${(bx - w(i) / 2).toFixed(1)}px,${cy.toFixed(1)}px)`; lines[i].setAttribute('d', `M${cx.toFixed(1)} ${(cy + h).toFixed(1)}V${(y + h + 6).toFixed(1)}L${at[i][0].toFixed(1)} ${at[i][1].toFixed(1)}`); });
+}
 // The names of the parts. Seen from the side they hang under the device; seen from an end, where the parts stand behind each other, they stand beside it. They never cover each other.
 const ROW = ['front', ...STOPS.slice(0, 5), 'shell']; let sized = '', sizes = [], beside = null;
 function placeLabels(u) {
@@ -357,7 +368,7 @@ function drawTexts() {
   root.lang = lang; for (const b of $('lang').children) b.setAttribute('aria-pressed', b.dataset.l === lang);
   $('lang').setAttribute('aria-label', t(UI.language)); $('menu').setAttribute('aria-label', t(UI.chapters)); $('lights').setAttribute('aria-label', t(UI.lights)); $('sound').setAttribute('aria-label', t(UI.sound)); $('lights').title = t(UI.lights); $('sound').title = t(UI.sound); $('gl').setAttribute('aria-label', t(UI.canvas)); spd.textContent = t(UI.speed);
   $('menu').replaceChildren(...CHAPTERS.map(c => { const a = el('a', t(c.name)); a.href = '#/' + c.slug; a.dataset.key = c.key; return a; }), Object.assign(el('a', t(UI.contact)), { href: '#contact' })); $('menu').lastChild.dataset.key = 'contact'; $('menu').append(el('i')); dial = null; document.fonts?.ready.then(() => { dial = null; });
-  seen = []; menu(root.classList.contains('menu')); $('back').textContent = t(UI.home); drawPlaces(); if (shown >= 0) redraw(); if (failed) still();
+  seen = []; menu(root.classList.contains('menu')); $('back').textContent = t(UI.home); $('load').querySelector('span').textContent = t(UI.loading); drawPlaces(); if (shown >= 0) redraw(); if (failed) still();
 }
 $('lang').onclick = e => { const l = e.target.dataset.l; if (!l || l === lang) return; lang = l; store('lang', l); drawTexts(); };
 function setDay(on, byHand) {
@@ -412,7 +423,8 @@ spd.onclick = () => {
 };
 
 // ---------------------------------------------------------------- loading, and a picture where 3D does not work
-const loaded = v => { const k = clamp(v || 0); $('load').firstElementChild.style.transform = `scaleX(${k})`; $('load').setAttribute('aria-valuenow', Math.round(k * 100)); };
+const loaded = v => { const k = clamp(v || 0); $('load').style.setProperty('--k', k); $('load').querySelector('p').lastElementChild.textContent = Math.round(k * 100) + ' %'; $('load').setAttribute('aria-valuenow', Math.round(k * 100)); };
+setTimeout(() => $('load').classList.add('late'), 15000);      // very slow: the page can be read while the rest comes
 function still() { const u = where(scrollY), src = `assets/v2-${innerWidth / innerHeight < .8 ? 'tall-' : ''}${u > .5 && u < 6.6 ? 'open' : 'closed'}-${day ? 'day' : 'night'}.webp`; if ($('still').getAttribute('src') !== src) $('still').src = src; $('still').style.opacity = u > 1.4 && u < 6.6 ? .22 : ''; }
 function fail(err) { console.error(err); failed = true; device = null; root.classList.add('failed'); $('load').classList.add('done'); $('still').hidden = false; $('still').alt = t(UI.no3d); still(); show(where(scrollY)); }
 
@@ -420,7 +432,7 @@ drawTexts(); setDay(day);
 const first = parse(); if (PATHS && first.open) write('replaceState', history.state, here()); if (first.i < 0 && here() !== '#contact' && history.state?.y) jump(history.state.y); else if (first.i >= 0 || here() === '#contact') route(true);
 document.fonts?.ready.then(() => { const into = shown >= 0 ? scrollY - top : 0, u = where(scrollY); measure(); if (ride.on) return; jump(shown >= 0 && into >= 0 ? top + into : yOf(u)); moved(); });
 try {
-  const { createDevice } = await import('./device.js?v=117'), d = await createDevice($('gl'), { day, onLoad: loaded });
+  const { createDevice } = await import('./device.js?v=121'), d = await createDevice($('gl'), { day, onLoad: loaded });
   d.onPower = () => setDay(!day, true);
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part
@@ -431,6 +443,6 @@ try {
     if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=2'); bench = openDev({ device: d, lang, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
   let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
   d.onTick = step;
-  d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); teeth(); };
-  setTimeout(sound.prepare, 2500); d.jump(where(scrollY), day); device = d; window.__device = d; moved(); $('load').classList.add('done');
+  d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); glassNames(); teeth(); };
+  setTimeout(sound.prepare, 2500); d.jump(where(scrollY), day); device = d; window.__device = d; moved(); loaded(1); requestAnimationFrame(() => requestAnimationFrame(() => $('load').classList.add('done')));      // only when the first picture is there
 } catch (err) { fail(err); }
