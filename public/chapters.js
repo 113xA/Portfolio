@@ -1,14 +1,15 @@
 // The five opened chapters. Each is a long page in the studio of the device, with its own instrument, and each one also moves its part of the device.
 // build() returns lede (what follows the introduction), page(lede, end): the acts of the page, top to bottom, and, where something moves, step(dt); end() stops what is still running.
 // A slot is an empty place in the page: pieces.js puts a piece of the part there.
-import { UI, LINKS } from './content.js?v=43';
+import { UI, LINKS } from './content.js?v=44';
 import { demo } from './screens.js?v=6';
-import { lab } from './lab.js?v=14';
+import { lab } from './lab.js?v=15';
 import * as sound from './sound.js?v=14';
 
 const NS = 'http://www.w3.org/2000/svg', clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), { exp } = Math;
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k !== undefined && k !== null && k !== '')); return e; };
 const press = (text, act, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = act; return b; };
+const pictures = (c, t) => el('div', 'photos', ...c.shots.map(([src, width, height, alt]) => { const m = el('img'); Object.assign(m, { width, height, loading: 'lazy', alt: t(alt), src }); m.style.setProperty('--r', width / height); return m; }));
 const out = (text, href, cls) => { const a = el('a', cls, text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
 
 const slot = (set, more) => { const s = el('div', 'slot s-' + set); s.setAttribute('aria-hidden', 'true'); Object.assign(s.dataset, { set, ...more }); return s; };
@@ -82,7 +83,7 @@ function axiom(c, { t, device }) {
   const rows = released.map(r => { const x = { ...r, uri: 'spotify:track:' + r.a.split('/').pop() }; x.b = press('', () => listen(x), 'pp'); x.li = row(r, t(r.p), x.b); return x; });
   const deck = el('div', 'deck', el('ol', 'tracks', mine.li, ...rows.map(r => r.li)), box); note(); paint();
   early = setTimeout(() => { if (!player) bring(rows[0]); }, 1200);      // the part has shown what it does by then, so the frame does not disturb the movement
-  const photos = el('div', 'photos', ...c.shots.map(([src, width, height, alt]) => { const m = el('img'); Object.assign(m, { width, height, loading: 'lazy', alt: t(alt), src }); m.style.setProperty('--r', width / height); return m; }));
+  const photos = pictures(c, t);
   const book = el('a', 'solid book', t(c.book[0])); book.href = `${LINKS[0][1]}?subject=${encodeURIComponent(t(c.book[1]))}`;
   const parts = el('div', 'parts', ...['front', 'voice', 'basket', 'heart', 'motor'].map((p, i) => slot(p, i % 2 ? { flip: 1 } : {})));      // the speaker, taken apart
   const driver = slot('driver'), label = kickLabel(t); driver.removeAttribute('aria-hidden'); driver.append(label.el); driver.onpointerenter = () => label.el.classList.add('hot'); driver.onpointerleave = () => label.el.classList.remove('hot'); const thump = () => { label.hit(speaker()); const d = device(); if (d) { d.hands.cone.v = -5.4; d.wake(); } }; driver.onpointerdown = thump; label.el.onclick = thump;      // the click of the word comes from a keyboard: the pointer goes through it to the speaker
@@ -101,8 +102,9 @@ function axiom(c, { t, device }) {
 // ---------------------------------------------------------------- Unifestival: the lamps of the device, lit, and pressed by hand
 function fest(c, { t, device }) {
   const say = (r, big) => el('div', 'say', el('h3', '', t(r.h)), el('p', big ? 'big' : '', t(r.p)), r.facts ? table(r.facts, t) : ''), [all, before, build_, light] = c.rows;
+  const credit = el('p', 'note by-line', `${t(c.credit[0])} `); credit.append(out(c.credit[1], c.credit[2]), '.');
   return {
-    page: (lede, end) => [act('first', lede, slot('whole')), act('item', say(all, true), slot('one', { flip: 1 })), act('item', slot('back'), el('div', 'pair', say(before), say(build_))), act('item', say(light), slot('lamps', { flip: 1 })), act('last', end, slot('whole', { close: 1 }))],
+    page: (lede, end) => [act('first', lede, slot('whole')), act('item', say(all, true), slot('one', { flip: 1 })), pictures(c, t), credit, act('item', slot('back'), el('div', 'pair', say(before), say(build_))), act('item', say(light), slot('lamps', { flip: 1 })), act('last', end, slot('whole', { close: 1 }))],
     end() { const d = device(); if (d) { d.hands.lamps(null); d.hands.lamps_.fill(1); d.wake(); } },
   };
 }

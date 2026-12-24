@@ -1,18 +1,18 @@
 // The live device: one model, lit like the Blender studio. Axes are Blender's: z is up, the device lies along x with its front at 0.
 import * as THREE from 'three';
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import {make, glass, patch, noiseCube, shared, setNight, SOFT} from './materials.js?v=90';
+import {make, glass, patch, noiseCube, shared, setNight, SOFT} from './materials.js?v=91';
 import {createFinish, FINISH} from './finish.js?v=100';
-import {createPieces} from './pieces.js?v=87';
+import {createPieces} from './pieces.js?v=88';
 import {createMeasure} from './measure.js?v=9';
 import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=10';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=43';
-import {createDetails} from './details.js?v=88';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=44';
+import {createDetails} from './details.js?v=89';
 import {createWires} from './wires.js?v=6';
-import {createTouch, stringed} from './touch.js?v=25';
-import {createScreen, COLS, ROWS} from './screen.js?v=25';
+import {createTouch, stringed} from './touch.js?v=26';
+import {createScreen, COLS, ROWS} from './screen.js?v=26';
 import {buildSpeaker} from './speaker.js?v=13';
-import {createAir, AIR} from './air.js?v=31';
+import {createAir, AIR} from './air.js?v=32';
 import {createHands} from './hands.js?v=11';
 import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=7';
 const V = '?v=4', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));

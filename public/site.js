@@ -1,8 +1,8 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
-import { UI, CHAPTERS, LINKS, CV } from './content.js?v=43';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=44';
 import { STOPS, FIRST, END, flipped } from './path.js?v=7';
 
-import { build, speaker } from './chapters.js?v=50';
+import { build, speaker } from './chapters.js?v=51';
 import * as sound from './sound.js?v=14';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
@@ -432,7 +432,7 @@ drawTexts(); setDay(day);
 const first = parse(); if (PATHS && first.open) write('replaceState', history.state, here()); if (first.i < 0 && here() !== '#contact' && history.state?.y) jump(history.state.y); else if (first.i >= 0 || here() === '#contact') route(true);
 document.fonts?.ready.then(() => { const into = shown >= 0 ? scrollY - top : 0, u = where(scrollY); measure(); if (ride.on) return; jump(shown >= 0 && into >= 0 ? top + into : yOf(u)); moved(); });
 try {
-  const { createDevice } = await import('./device.js?v=121'), d = await createDevice($('gl'), { day, onLoad: loaded });
+  const { createDevice } = await import('./device.js?v=122'), d = await createDevice($('gl'), { day, onLoad: loaded });
   d.onPower = () => setDay(!day, true);
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part
