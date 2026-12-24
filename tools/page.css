@@ -1,0 +1,42 @@
+/* The look of the light pages, written into each of them by build_public.mjs. Colours, fonts and lights are those of the site. */
+:root{color-scheme:light;--ink:#11171b;--soft:#222b31;--line:#11171b40;--ground:#b9bec1;--face:#cdd0d2;--pad:clamp(20px,5vw,88px);--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+html.night{color-scheme:dark;--ink:#eef0f1;--soft:#ccd3d7;--line:#eef0f140;--ground:#050607;--face:#101315}
+*{box-sizing:border-box;margin:0}
+html{background:var(--ground);-webkit-text-size-adjust:100%}
+body{color:var(--ink);font:400 18px/1.6 "IBM Plex Sans",system-ui,sans-serif;padding:0 max(var(--pad),env(safe-area-inset-right)) 40px max(var(--pad),env(safe-area-inset-left))}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid;outline-offset:4px}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:var(--pad);top:8px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 32px;padding:22px 0 14px}
+header a,footer a{text-decoration:none;padding:8px 0}
+header a:hover,footer a:hover,header .on{text-decoration:underline}
+.name{font-weight:600}
+header nav{display:flex;flex-wrap:wrap;gap:0 24px;font-size:16px}
+main{border-top:1px solid var(--line);position:relative;padding-top:clamp(28px,5vw,64px)}
+main::before{content:"";position:absolute;inset:0 0 auto;height:9px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,#0000 1px 24px)}
+.crumbs{font:400 15px/1.5 var(--mono);color:var(--soft)}
+.crumbs a{display:inline-block;padding:6px 0}
+h1{font-weight:600;font-size:clamp(36px,5.4vw,84px);line-height:1.02;letter-spacing:-.03em;max-width:21ch;margin:14px 0 22px;text-wrap:balance}
+.lead{font-size:clamp(20px,1.7vw,26px);line-height:1.45;max-width:58ch;text-wrap:pretty}
+figure{margin:clamp(28px,4vw,56px) 0 0}
+img{display:block;width:100%;height:auto;border-radius:6px}
+figcaption{margin-top:10px;font-size:16px;color:var(--soft)}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px clamp(32px,7vw,120px);margin-top:clamp(28px,4vw,56px)}
+.cols>div:empty{display:none}
+.cols h2{font-weight:600;font-size:24px;line-height:1.25;margin:36px 0 8px}
+.cols h2:first-child{margin-top:0}
+.cols p{max-width:66ch;text-wrap:pretty}
+.cols p+p{margin-top:12px}
+dt{font:400 15px/1.5 var(--mono);color:var(--soft);border-top:1px solid var(--line);padding-top:10px}
+dd{padding-bottom:14px}
+ul{list-style:none;padding:0}
+aside ul a{display:inline-block;padding:8px 0;font-weight:600;overflow-wrap:anywhere}
+section{margin-top:clamp(48px,7vw,104px)}
+section h2{font-weight:600;font-size:clamp(28px,3vw,44px);line-height:1.1;letter-spacing:-.02em;margin-bottom:18px}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:4px 32px;border-top:1px solid var(--line);padding:16px 0}
+.list a{font-weight:600;align-self:start}
+.seek{margin-top:40px;font-size:20px}
+footer{display:flex;flex-wrap:wrap;gap:0 28px;border-top:1px solid var(--line);margin-top:56px;padding-top:14px}
+@media(max-width:760px){.cols,.list li{grid-template-columns:minmax(0,1fr)}}

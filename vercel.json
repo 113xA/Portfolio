@@ -10,87 +10,87 @@
     {
       "source": "/fr/axiom",
       "destination": "/axiom-fr",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/fr/ingenieur",
       "destination": "/studies-fr",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/fr/engineer",
       "destination": "/studies-fr",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/fr/projects",
       "destination": "/code-fr",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/fr/projets",
       "destination": "/code-fr",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/fr/contact",
       "destination": "/fr#contact",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/fr/:rest+",
       "destination": "/fr",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/en/axiom",
       "destination": "/axiom?lang=en",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/en/ingenieur",
       "destination": "/studies?lang=en",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/en/engineer",
       "destination": "/studies?lang=en",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/en/projects",
       "destination": "/code?lang=en",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/en/projets",
       "destination": "/code?lang=en",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/en/contact",
       "destination": "/?lang=en#contact",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/en/:rest*",
       "destination": "/?lang=en",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/parcours",
       "destination": "/studies",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/frog-tech",
       "destination": "/code",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/figures",
       "destination": "/",
-      "permanent": false
+      "permanent": true
     }
   ],
   "headers": [
@@ -120,6 +120,30 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "verral.vercel.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.md",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
         }
       ]
     },

@@ -1,20 +1,20 @@
 // The live device: one model, lit like the Blender studio. Axes are Blender's: z is up, the device lies along x with its front at 0.
 import * as THREE from 'three';
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import {make, glass, patch, noiseCube, shared, setNight, SOFT} from './materials.js?v=379036d6ed';
-import {createFinish, FINISH} from './finish.js?v=379036d6ed';
-import {createPieces} from './pieces.js?v=379036d6ed';
-import {createMeasure} from './measure.js?v=379036d6ed';
-import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=379036d6ed';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=379036d6ed';
-import {createDetails} from './details.js?v=379036d6ed';
-import {createWires} from './wires.js?v=379036d6ed';
-import {createTouch, stringed} from './touch.js?v=379036d6ed';
-import {createScreen, COLS, ROWS} from './screen.js?v=379036d6ed';
-import {buildSpeaker} from './speaker.js?v=379036d6ed';
-import {createAir, AIR} from './air.js?v=379036d6ed';
-import {createHands} from './hands.js?v=379036d6ed';
-import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=379036d6ed';
+import {make, glass, patch, noiseCube, shared, setNight, SOFT} from './materials.js?v=6ed7bade5b';
+import {createFinish, FINISH} from './finish.js?v=6ed7bade5b';
+import {createPieces} from './pieces.js?v=6ed7bade5b';
+import {createMeasure} from './measure.js?v=6ed7bade5b';
+import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=6ed7bade5b';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=6ed7bade5b';
+import {createDetails} from './details.js?v=6ed7bade5b';
+import {createWires} from './wires.js?v=6ed7bade5b';
+import {createTouch, stringed} from './touch.js?v=6ed7bade5b';
+import {createScreen, COLS, ROWS} from './screen.js?v=6ed7bade5b';
+import {buildSpeaker} from './speaker.js?v=6ed7bade5b';
+import {createAir, AIR} from './air.js?v=6ed7bade5b';
+import {createHands} from './hands.js?v=6ed7bade5b';
+import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=6ed7bade5b';
 const V = '?v=4', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const ease = u => { u = clamp(u); return u * u * u * (u * (6 * u - 15) + 10); }, soft = (r, dt) => 1 - exp(-r * dt), v3 = a => new THREE.Vector3(...a), lin = (c, k = 1) => new THREE.Color().setRGB(c[0] * k, c[1] * k, c[2] * k, THREE.LinearSRGBColorSpace);
 

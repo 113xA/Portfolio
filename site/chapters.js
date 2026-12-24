@@ -1,7 +1,7 @@
 // The five opened chapters. Each is a long page in the studio of the device, with its own instrument, and each one also moves its part of the device.
 // build() returns lede (what follows the introduction), page(lede, end): the acts of the page, top to bottom, and, where something moves, step(dt); end() stops what is still running.
 // A slot is an empty place in the page: pieces.js puts a piece of the part there.
-import { UI, LINKS } from './content.js?v=46';
+import { UI, LINKS } from './content.js?v=47';
 import { demo } from './screens.js?v=6';
 import { lab } from './lab.js?v=16';
 import * as sound from './sound.js?v=14';
@@ -18,7 +18,8 @@ const table = (rows, t) => el('dl', 'facts', ...rows.flatMap(([a, b]) => [el('dt
 
 // ---------------------------------------------------------------- code: the crop plan to play with, the mask in 3D, the tools as they are. Using the crop plan sends a signal over the board.
 function code(c, { t, lang, device }) {
-  const of = k => c.rows.find(r => r.scr === k), say = r => el('div', 'say', el('h3', '', t(r.h)), r.m ? el('small', '', r.m) : '', el('p', '', t(r.p)), r.a ? out(t(UI.code), r.a) : '');
+  const page = r => { if (!r.page || !('paths' in document.documentElement.dataset)) return ''; const a = el('a', '', t(UI.details)); a.href = '/' + r.page + (lang === 'fr' ? '-fr' : ''); a.setAttribute('aria-label', `${t(UI.details)}: ${t(r.h)}`); return a; };      // the project's own page, on the public site only
+  const of = k => c.rows.find(r => r.scr === k), say = r => el('div', 'say', el('h2', '', t(r.h)), r.m ? el('small', '', r.m) : '', el('p', '', t(r.p)), r.a ? out(t(UI.code), r.a) : '', page(r));
   const signal = () => { const d = device(); d?.hands.pulse(0, 0); d?.wake(); }, plan = of('field'), mask = of('mask');
   const shots = ['tag', 'bird', 'events'].map((k, i) => { const r = of(k), m = el('img'); Object.assign(m, { src: r.img, alt: t(r.alt), width: 1600, height: 1000, loading: 'lazy' }); const f = el('div', 'shot', m); return i % 2 ? act('item', say(r), f) : act('item', f, say(r)); });
   return { page: (lede, end) => [act('first', lede, slot('whole')), act('lead', say(plan), demo('field', { lang, onAct: signal }), table(plan.facts, t)), act('item tall', el('div', '', say(mask), table(mask.facts, t)), slot('mask', { flip: 1 })), ...shots, el('p', 'note', t(UI.shots)), el('details', 'credits', el('summary', '', t(UI.credits)), el('p', '', t(UI.photos))), act('item', say(of('code')), slot('core')), act('last', end, slot('whole', { close: 1 }))] };
@@ -26,7 +27,7 @@ function code(c, { t, lang, device }) {
 
 // ---------------------------------------------------------------- studies: three years on a measuring scale, tied to the wheel
 function study(c, { t, lang, device }) {
-  const labs = ['cryo', 'chip', 'laser'].map(n => lab(n, { t, lang })), quantum = labs.map((l, i) => { const q = c.quantum[i], say = el('div', 'say', el('h3', '', t(q.h)), ...q.p.map(p => el('p', '', t(p)))); return act('item quantum' + (i % 2 ? ' flip' : ''), say, l.bench); });
+  const labs = ['cryo', 'chip', 'laser'].map(n => lab(n, { t, lang })), quantum = labs.map((l, i) => { const q = c.quantum[i], say = el('div', 'say', el('h2', '', t(q.h)), ...q.p.map(p => el('p', '', t(p)))); return act('item quantum' + (i % 2 ? ' flip' : ''), say, l.bench); });
   const a = new Date(2026, 8, 14), b = new Date(2029, 8, 14), now = clamp((Date.now() - a) / (b - a)), svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'); let d = '', year = -1;
   for (let i = 0; i <= 108; i++) d += `M${i * 10} 46V${46 - (i % 36 === 0 ? 46 : i % 9 === 0 ? 26 : i % 3 === 0 ? 16 : 9)}`; path.setAttribute('d', d); svg.setAttribute('viewBox', '0 0 1080 46'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true'); svg.append(path);
   const mark = el('i', 'mark'), today = el('i', 'today', el('span', '', t(UI.today))); today.style.setProperty('--at', now);
@@ -37,7 +38,7 @@ function study(c, { t, lang, device }) {
   show(device()?.hands.year() ?? 0);
   const drive = slot('drive'); drive.onpointerdown = () => { const d = device(); if (d) { d.hands.wheel.v += 9; d.wake(); } };
   return {
-    page: (lede, end) => [act('first', lede, slot('whole')), act('over', drive, box), act('item long', el('div', 'say', el('h3', '', t(c.courses.h)), table(c.courses.list, t)), slot('winding', { flip: 1 })), ...quantum, act('works', el('h3', '', t(c.works.h)), el('div', 'grid', ...c.works.list.map(w => { const go = w.to ? el('a', '', t(w.h)) : t(w.h); if (w.to) go.href = w.to; return el('div', '', el('h4', '', go), el('small', '', w.m), el('p', '', t(w.p))); })), table(c.tools, t)), act('item', el('div', 'say', el('time', '', t(then[0])), el('h3', '', t(then[1])), el('p', '', t(then[2])), find), slot('between', { flip: 1 })), act('last', end, slot('whole', { close: 1 }))],
+    page: (lede, end) => [act('first', lede, slot('whole')), act('over', drive, box), act('item long', el('div', 'say', el('h2', '', t(c.courses.h)), table(c.courses.list, t)), slot('winding', { flip: 1 })), ...quantum, act('works', el('h2', '', t(c.works.h)), el('div', 'grid', ...c.works.list.map(w => { const go = w.to ? el('a', '', t(w.h)) : t(w.h); if (w.to) go.href = w.to; return el('div', '', el('h3', '', go), el('small', '', w.m), el('p', '', t(w.p))); })), table(c.tools, t)), act('item', el('div', 'say', el('time', '', t(then[0])), el('h2', '', t(then[1])), el('p', '', t(then[2])), find), slot('between', { flip: 1 })), act('last', end, slot('whole', { close: 1 }))],
     step() { const d = device(); if (d) show(d.hands.year()); },
     end() { labs.forEach(l => l.end()); }, labs,
   };
@@ -51,7 +52,7 @@ function axiom(c, { t, device }) {
   const [power, ...released] = c.rows;
   const state = (b, name, playing) => { b.classList.toggle('playing', playing); b.setAttribute('aria-label', `${t(playing ? UI.pause : UI.play)} ${name}`); };
   const paint = () => { state(mine, power.h, T.playing); rows.forEach(r => { const on = wants && uri === r.uri; state(r.b, r.h, on && !paused); r.li.classList.toggle('on', on); }); mine.li.classList.toggle('on', T.playing); };
-  const row = (r, by, b, ...more) => { const img = el('img'); img.src = r.img; img.alt = ''; img.width = img.height = 600; img.loading = 'lazy'; const line = el('span', 'by', by); if (r.a) { const a = out('Spotify ↗', r.a); a.setAttribute('aria-label', `${r.h}, ${t(UI.onSpotify)}`); line.append(a); } return el('li', '', img, el('div', 'what', el('h3', '', r.h), line), b, ...more); };
+  const row = (r, by, b, ...more) => { const img = el('img'); img.src = r.img; img.alt = ''; img.width = img.height = 600; img.loading = 'lazy'; const line = el('span', 'by', by); if (r.a) { const a = out('Spotify ↗', r.a); a.setAttribute('aria-label', `${r.h}, ${t(UI.onSpotify)}`); line.append(a); } return el('li', '', img, el('div', 'what', el('h2', '', r.h), line), b, ...more); };
 
   const note = () => { box.classList.remove('slow'); box.replaceChildren(el('p', '', t(UI.spotifyNote))); };
   const drop = () => { sound.other(false); clearTimeout(timer); player?.remove(); player = null; ready = false; paused = true; };
@@ -101,7 +102,7 @@ function axiom(c, { t, device }) {
 
 // ---------------------------------------------------------------- Unifestival: the lamps of the device, lit, and pressed by hand
 function fest(c, { t, device }) {
-  const say = (r, big) => el('div', 'say', el('h3', '', t(r.h)), el('p', big ? 'big' : '', t(r.p)), r.facts ? table(r.facts, t) : ''), [all, before, build_, light] = c.rows;
+  const say = (r, big) => el('div', 'say', el('h2', '', t(r.h)), el('p', big ? 'big' : '', t(r.p)), r.facts ? table(r.facts, t) : ''), [all, before, build_, light] = c.rows;
   const credit = el('p', 'note by-line', `${t(c.credit[0])} `); credit.append(out(c.credit[1], c.credit[2]), '.');
   return {
     page: (lede, end) => [act('first', lede, slot('whole')), act('item', say(all, true), slot('one', { flip: 1 })), pictures(c, t), credit, act('item', slot('back'), el('div', 'pair', say(before), say(build_))), act('item', say(light), slot('lamps', { flip: 1 })), act('last', end, slot('whole', { close: 1 }))],
@@ -112,7 +113,7 @@ function fest(c, { t, device }) {
 // ---------------------------------------------------------------- earlier experience: three modules. A name pulls its module out.
 function past(c, { t, device }) {
   const pull = i => { const d = device(); if (d) { d.hands.module(i); d.wake(); } }, sets = ['first', 'second', 'third'];
-  const rows = c.rows.map((r, i) => { const say = el('div', 'say', el('h3', '', t(r.h)), el('p', '', t(r.p)), r.facts ? table(r.facts, t) : '', r.a ? out(r.a.replace(/^https:\/\/|\/$/g, ''), r.a) : ''), s = slot(sets[i], i % 2 ? { flip: 1 } : {}); return i % 2 ? act('item', say, s) : act('item', s, say); });
+  const rows = c.rows.map((r, i) => { const say = el('div', 'say', el('h2', '', t(r.h)), el('p', '', t(r.p)), r.facts ? table(r.facts, t) : '', r.a ? out(r.a.replace(/^https:\/\/|\/$/g, ''), r.a) : ''), s = slot(sets[i], i % 2 ? { flip: 1 } : {}); return i % 2 ? act('item', say, s) : act('item', s, say); });
   return { page: (lede, end) => [act('first', lede, slot('whole')), ...rows, act('last', end, slot('whole', { close: 1 }))], end() { pull(-1); } };
 }
 

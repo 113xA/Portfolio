@@ -1,6 +1,6 @@
 // The quantum chip in its gold box, seen from very close: two qubits on a film of niobium, held by threads of aluminium. One unit is about a centimetre.
 import * as THREE from 'three';
-import { V, bag, turned, nut, tube, profile, slab, drawn, lampGlow, smooth, box } from './kit.js?v=379036d6ed';
+import { V, bag, turned, nut, tube, profile, slab, drawn, lampGlow, smooth, box } from './kit.js?v=6ed7bade5b';
 const { PI, sin, cos, min, max, abs, hypot, random } = Math;
 export const zones = [[.2, .75, .5]], span = { at: [0, .1, 0], r: 4.6 }, around = false;
 const TOP = .62, PCB = .30, CHIP = .335, IN = 1.62, EDGE = .80;      // heights; half the opening; half the chip

@@ -1,6 +1,12 @@
 Options -Indexes -MultiViews
 DirectoryIndex index.html
 ErrorDocument 404 /404.html
+<If "%{HTTP_ACCEPT} =~ m#text/markdown#">
+  ErrorDocument 404 /404.md
+</If>
+AddDefaultCharset utf-8
+AddType text/markdown .md
+AddCharset utf-8 .md .txt .xml .js .css .svg
 AddType application/javascript .js
 AddType font/woff2 .woff2
 AddType image/webp .webp
@@ -13,30 +19,37 @@ RewriteRule ^ https://113xa.net%{REQUEST_URI} [L,R=301]
 # hidden files are never sent, except the folder for security.txt
 RewriteRule (^|/)\.(?!well-known/) - [F]
 # addresses of the site before December 2026
-RewriteRule ^fr/axiom/?$ /axiom-fr [L,NE,R=302]
-RewriteRule ^fr/ingenieur/?$ /studies-fr [L,NE,R=302]
-RewriteRule ^fr/engineer/?$ /studies-fr [L,NE,R=302]
-RewriteRule ^fr/projects/?$ /code-fr [L,NE,R=302]
-RewriteRule ^fr/projets/?$ /code-fr [L,NE,R=302]
-RewriteRule ^fr/contact/?$ /fr#contact [L,NE,R=302]
-RewriteRule ^fr/.*$ /fr [L,R=302]
-RewriteRule ^en/axiom/?$ /axiom?lang=en [L,NE,R=302]
-RewriteRule ^en/ingenieur/?$ /studies?lang=en [L,NE,R=302]
-RewriteRule ^en/engineer/?$ /studies?lang=en [L,NE,R=302]
-RewriteRule ^en/projects/?$ /code?lang=en [L,NE,R=302]
-RewriteRule ^en/projets/?$ /code?lang=en [L,NE,R=302]
-RewriteRule ^en/contact/?$ /?lang=en#contact [L,NE,R=302]
-RewriteRule ^en(/.*)?$ /?lang=en [L,R=302]
-RewriteRule ^parcours(/.*)?$ /studies [L,NE,R=302]
-RewriteRule ^frog-tech(/.*)?$ /code [L,NE,R=302]
-RewriteRule ^figures(/.*)?$ / [L,NE,R=302]
+RewriteRule ^fr/axiom/?$ /axiom-fr [L,NE,R=301]
+RewriteRule ^fr/ingenieur/?$ /studies-fr [L,NE,R=301]
+RewriteRule ^fr/engineer/?$ /studies-fr [L,NE,R=301]
+RewriteRule ^fr/projects/?$ /code-fr [L,NE,R=301]
+RewriteRule ^fr/projets/?$ /code-fr [L,NE,R=301]
+RewriteRule ^fr/contact/?$ /fr#contact [L,NE,R=301]
+RewriteRule ^fr/.*$ /fr [L,R=301]
+RewriteRule ^en/axiom/?$ /axiom?lang=en [L,NE,R=301]
+RewriteRule ^en/ingenieur/?$ /studies?lang=en [L,NE,R=301]
+RewriteRule ^en/engineer/?$ /studies?lang=en [L,NE,R=301]
+RewriteRule ^en/projects/?$ /code?lang=en [L,NE,R=301]
+RewriteRule ^en/projets/?$ /code?lang=en [L,NE,R=301]
+RewriteRule ^en/contact/?$ /?lang=en#contact [L,NE,R=301]
+RewriteRule ^en(/.*)?$ /?lang=en [L,R=301]
+RewriteRule ^parcours(/.*)?$ /studies [L,NE,R=301]
+RewriteRule ^frog-tech(/.*)?$ /code [L,NE,R=301]
+RewriteRule ^figures(/.*)?$ / [L,NE,R=301]
+# assistants that ask for Markdown get the text of the page; the .md files name their page as the original
+RewriteRule ^index\.md$ - [E=PAGE:/]
+RewriteRule ^(code|studies|axiom|unifestival|earlier|about|assolement|axiom-mask|autotag|bird-journal|eventchecker|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|assolement-fr|axiom-mask-fr|autotag-fr|bird-journal-fr|eventchecker-fr|fr)\.md$ - [E=PAGE:/$1]
+RewriteCond %{HTTP_ACCEPT} text/markdown
+RewriteRule ^$ /index.md [L]
+RewriteCond %{HTTP_ACCEPT} text/markdown
+RewriteRule ^(code|studies|axiom|unifestival|earlier|about|assolement|axiom-mask|autotag|bird-journal|eventchecker|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|assolement-fr|axiom-mask-fr|autotag-fr|bird-journal-fr|eventchecker-fr|fr)$ /$1.md [L]
 # the chapters have a page each: /axiom is axiom.html, /axiom-fr is its French page. Only the short address is shown.
 RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
 RewriteRule ^index\.html$ / [L,R=301]
-RewriteCond %{THE_REQUEST} \s/(code|studies|axiom|unifestival|earlier|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|fr)\.html[\s?]
-RewriteRule ^(code|studies|axiom|unifestival|earlier|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|fr)\.html$ /$1 [L,R=301]
-RewriteRule ^(code|studies|axiom|unifestival|earlier|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|fr)/.*$ /$1 [L,R=302]
-RewriteRule ^(code|studies|axiom|unifestival|earlier|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|fr)$ /$1.html [L]
+RewriteCond %{THE_REQUEST} \s/(code|studies|axiom|unifestival|earlier|about|assolement|axiom-mask|autotag|bird-journal|eventchecker|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|assolement-fr|axiom-mask-fr|autotag-fr|bird-journal-fr|eventchecker-fr|fr)\.html[\s?]
+RewriteRule ^(code|studies|axiom|unifestival|earlier|about|assolement|axiom-mask|autotag|bird-journal|eventchecker|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|assolement-fr|axiom-mask-fr|autotag-fr|bird-journal-fr|eventchecker-fr|fr)\.html$ /$1 [L,R=301]
+RewriteRule ^(code|studies|axiom|unifestival|earlier|about|assolement|axiom-mask|autotag|bird-journal|eventchecker|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|assolement-fr|axiom-mask-fr|autotag-fr|bird-journal-fr|eventchecker-fr|fr)/.*$ /$1 [L,R=301]
+RewriteRule ^(code|studies|axiom|unifestival|earlier|about|assolement|axiom-mask|autotag|bird-journal|eventchecker|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|assolement-fr|axiom-mask-fr|autotag-fr|bird-journal-fr|eventchecker-fr|fr)$ /$1.html [L]
 # scripts and styles with a fingerprint never change
 RewriteCond %{QUERY_STRING} ^v=
 RewriteRule \.(js|css)$ - [E=LONG:1]
@@ -45,7 +58,7 @@ RewriteCond %{REQUEST_URI} !^/api/contact\.php$
 RewriteRule ^api(/|$) - [G,L]
 
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript image/svg+xml
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/markdown application/xml application/javascript image/svg+xml
 </IfModule>
 <IfModule mod_headers.c>
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-aQf5r2UYKoz/rXFvNIPlyeWVieCkCE3l6GtZiuFI1UI=' 'sha256-MgVD5ELzruL88sKoWZrK1LFdbdiq/QluWQWYMi7EGbU='; frame-src https://open.spotify.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data: https://113xa.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
@@ -54,7 +67,12 @@ RewriteRule ^api(/|$) - [G,L]
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "DENY"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  <FilesMatch "\.(html|js|css)$">
+  <FilesMatch "\.(html|md)$">
+    Header append Vary Accept
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  Header set Link "<https://113xa.net%{PAGE}e>; rel=\"canonical\"" env=PAGE
+  <FilesMatch "\.(js|css)$">
     Header set Cache-Control "no-cache"
     Header set Cache-Control "public, max-age=31536000, immutable" env=LONG
   </FilesMatch>

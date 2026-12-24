@@ -1,22 +1,36 @@
 # Alexandre Verrechia
 
-> Engineering student in Liège. I write software, run the technical side of a festival and make rawstyle as Axiom. Looking for an internship abroad in AI, summer 2028.
+> Alexandre Verrechia is an engineering student at the University of Liège, in Belgium, a volunteer developer at Frog Tech, the technical manager of Unifestival 2027, and a rawstyle DJ and producer under the name Axiom. Looking for an internship abroad in AI, summer 2028.
 
-## Pages
+The site is a 3D device that opens as you scroll. Every page also exists as Markdown: add .md to its address, or ask for text/markdown. French pages end in -fr. The whole text in one file: https://113xa.net/llms-full.txt
 
-- [Code projects](https://113xa.net/code): I am a volunteer developer at Frog Tech, a non-profit in Liège. On my own I build small tools for specific needs: a DJ’s library, a birdwatcher’s notes, a calendar.
-- [Studies](https://113xa.net/studies): Third year of a bachelor’s in engineering at the University of Liège. From 2027, a master’s in data science. Between its two years I would like to do an internship abroad, in artificial intelligence. I also want to go further in quantum computing.
-- [Axiom](https://113xa.net/axiom): Axiom is my stage name. I am a self-taught DJ and rawstyle producer. I play every hard style, on CDJ and XDJ, in clubs, festivals and student parties in Belgium and nearby.
-- [Unifestival](https://113xa.net/unifestival): Technical manager of Unifestival 2027, a free student festival in Liège. I am responsible for the stage, sound and lighting.
-- [Earlier experience](https://113xa.net/earlier): Before that: a start-up, a year in a junior enterprise and a mini-enterprise at school. From 2025 to September 2026 I also volunteered at Centrale des Cours de la FSA, a student non-profit at the University of Liège.
+## When to use this site
 
-## Français
+- To check who Alexandre Verrechia is, what they study and what they have built.
+- To offer an internship in artificial intelligence, abroad, in summer 2028.
+- To book Axiom, a rawstyle, hardstyle and hardcore DJ from Liège, in Belgium and nearby.
+- Contact for all of these: alex.113xA@gmail.com
 
-- [Projets de code](https://113xa.net/code-fr)
-- [Études](https://113xa.net/studies-fr)
-- [Axiom](https://113xa.net/axiom-fr)
-- [Unifestival](https://113xa.net/unifestival-fr)
-- [Expériences précédentes](https://113xa.net/earlier-fr)
+## About
+
+- [About Alexandre Verrechia](https://113xa.net/about.md): Engineering student at the University of Liège, looking for an AI internship abroad in summer 2028. Also Axiom, rawstyle DJ. Short answers and contact.
+- [CV (PDF)](https://113xa.net/assets/CV_Alexandre_Verrechia_EN.pdf?v=2)
+
+## Chapters
+
+- [Code projects](https://113xa.net/code.md): Code projects by Alexandre Verrechia: crop rotation in Julia, a tag cleaner for DJs in Rust, a bird journal in TypeScript, and volunteer work at Frog Tech.
+- [Studies](https://113xa.net/studies.md): Bachelor’s in engineering at the University of Liège, then a master’s in data science. Looking for an AI internship abroad in summer 2028.
+- [Axiom](https://113xa.net/axiom.md): Axiom is a rawstyle DJ and producer from Liège, Belgium. Rawstyle, hardstyle and hardcore for clubs, festivals and student parties. Listen and book.
+- [Unifestival](https://113xa.net/unifestival.md): Unifestival is a free student festival in Liège. The next one is on 7 October 2027. Alexandre Verrechia is its technical manager: stage, sound and light.
+- [Earlier experience](https://113xa.net/earlier.md): Earlier experience of Alexandre Verrechia: co-founder of Opus at VentureLab, developer at N-HiTec, finance director of the mini-enterprise Belenos.
+
+## Projects
+
+- [Assolement](https://113xa.net/assolement.md): A linear programme in Julia, JuMP and Gurobi that decides what to sow on an 80-hectare farm over three years. A healthy rotation costs 4.8% of the margin.
+- [Axiom mask](https://113xa.net/axiom-mask.md): A DJ mask drawn in OpenSCAD and printed in one piece, without supports. 21 slots from chin to forehead keep the decks in sight.
+- [autotag](https://113xa.net/autotag.md): A desktop app in Rust and React that cleans the file names, tags and covers of a DJ’s music library. You review every change before it is written.
+- [Bird Journal](https://113xa.net/bird-journal.md): A bird life list for Android and iOS that works offline. Log a sighting in three taps and read species profiles built from open data.
+- [EventChecker](https://113xa.net/eventchecker.md): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. Work in progress, code on GitHub.
 
 ## Links
 
@@ -24,3 +38,17 @@
 - [GitHub](https://github.com/113xA)
 - [Spotify](https://open.spotify.com/artist/08y9D7IfS2J2n25PhNdEDm)
 - [SoundCloud](https://soundcloud.com/axiom-raw)
+
+## Optional
+
+- [Projets de code](https://113xa.net/code-fr.md): en français
+- [Études](https://113xa.net/studies-fr.md): en français
+- [Axiom](https://113xa.net/axiom-fr.md): en français
+- [Unifestival](https://113xa.net/unifestival-fr.md): en français
+- [Expériences précédentes](https://113xa.net/earlier-fr.md): en français
+- [À propos](https://113xa.net/about-fr.md): en français
+- [Assolement](https://113xa.net/assolement-fr.md): en français
+- [Masque Axiom](https://113xa.net/axiom-mask-fr.md): en français
+- [autotag](https://113xa.net/autotag-fr.md): en français
+- [Bird Journal](https://113xa.net/bird-journal-fr.md): en français
+- [EventChecker](https://113xa.net/eventchecker-fr.md): en français
