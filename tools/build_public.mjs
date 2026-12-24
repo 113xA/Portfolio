@@ -191,7 +191,7 @@ const sums = [...h.matchAll(/<script(?: type="importmap")?>([\s\S]*?)<\/script>/
 const CSP = `default-src 'self'; script-src 'self' ${sums}; frame-src https://open.spotify.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data: https://113xa.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
 const HEAD = {'Content-Security-Policy': CSP, 'Strict-Transport-Security': 'max-age=63072000; includeSubDomains', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'};
 
-// old address -> place on the new page
+// old address -> place on the new page (with the full address in .htaccess: the server of OVH would add :443 to a short one)
 const OLD = {axiom: '/axiom', ingenieur: '/studies', engineer: '/studies', projects: '/code', projets: '/code', contact: '/#contact'}, to = (path, l) => l === 'fr' ? (path.includes('#') ? path.replace('/#', '/fr#') : path + '-fr') : path.includes('#') ? path.replace('#', `?lang=${l}#`) : `${path}?lang=${l}`;
 const redirects = [], rules = []; for (const l of ['fr', 'en']) { for (const k in OLD) { redirects.push({source: `/${l}/${k}`, destination: to(OLD[k], l), permanent: true}); rules.push(`RewriteRule ^${l}/${k}/?$ ${to(OLD[k], l)} [L,NE,R=301]`); } if (l === 'fr') { redirects.push({source: '/fr/:rest+', destination: '/fr', permanent: true}); rules.push('RewriteRule ^fr/.*$ /fr [L,R=301]'); } else { redirects.push({source: `/${l}/:rest*`, destination: `/?lang=${l}`, permanent: true}); rules.push(`RewriteRule ^${l}(/.*)?$ /?lang=${l} [L,R=301]`); } }
 for (const [k, to] of [['parcours', 'studies'], ['frog-tech', 'code'], ['figures', '']]) { redirects.push({source: `/${k}`, destination: `/${to}`, permanent: true}); rules.push(`RewriteRule ^${k}(/.*)?$ /${to} [L,NE,R=301]`); }
@@ -223,7 +223,7 @@ RewriteRule ^ https://113xa.net%{REQUEST_URI} [L,R=301]
 # hidden files are never sent, except the folder for security.txt
 RewriteRule (^|/)\\.(?!well-known/) - [F]
 # addresses of the site before December 2026
-${rules.join('\n')}
+${rules.map(r => /R=30\d/.test(r) ? r.replace(/ \/(\S*) \[/, ` ${HOME}$1 [`) : r).join('\n')}
 
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/css text/plain text/markdown application/xml application/javascript image/svg+xml
