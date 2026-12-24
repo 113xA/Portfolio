@@ -1,6 +1,6 @@
 // Draws the three laboratory objects with one renderer. The shade between the parts and what every zone mirrors were measured before (_bake.html) and are read from assets/lab-*.
 import * as THREE from 'three';
-import { V, METALS } from './kit.js?v=9';
+import { V, METALS } from './kit.js?v=10';
 const { PI, sin, cos, sqrt, max, min, exp } = Math, breathe = () => new Promise(r => setTimeout(r, 0)), NIGHT = .42;
 export const MIRROR = [256, 128], SCALE = 6;
 
@@ -33,5 +33,5 @@ export function darkroom(canvas) {
 }
 
 /** reads what was measured before */
-export async function measured(name, n) { const [a, b] = await Promise.all([fetch(`assets/lab-${name}.bin?v=9`).then(r => r.ok ? r.arrayBuffer() : null), fetch(`assets/lab-${name}.webp?v=9`).then(r => r.ok ? r.blob() : null)]); if (!a || !b) return {}; const img = await createImageBitmap(b, { colorSpaceConversion: 'none' }), [w, h] = MIRROR, c = document.createElement('canvas'); c.width = w; c.height = h * n; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+export async function measured(name, n) { const [a, b] = await Promise.all([fetch(`assets/lab-${name}.bin?v=10`).then(r => r.ok ? r.arrayBuffer() : null), fetch(`assets/lab-${name}.webp?v=10`).then(r => r.ok ? r.blob() : null)]); if (!a || !b) return {}; const img = await createImageBitmap(b, { colorSpaceConversion: 'none' }), [w, h] = MIRROR, c = document.createElement('canvas'); c.width = w; c.height = h * n; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
   return { shade: new Uint8Array(a), mirrors: Array.from({ length: n }, (_, i) => { const t = new THREE.DataTexture(new Uint8Array(g.getImageData(0, h * i, w, h).data.buffer), w, h); t.wrapS = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }) }; }

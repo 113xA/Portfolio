@@ -105,4 +105,5 @@ export const CHAPTERS = [
         facts: [[L('A mini-enterprise', 'Une mini-entreprise'), L('Pupils set up a small company and run it themselves during a school year', 'Des élèves créent une petite entreprise et la font tourner eux-mêmes pendant une année scolaire')]]}
     ]}
 ];
+export const CV = [L('CV (PDF)', 'CV (PDF)'), L('assets/CV_Alexandre_Verrechia_EN.pdf?v=1', 'assets/CV_Alexandre_Verrechia_FR.pdf?v=1')];      // made by cv/make_cv.mjs, outside this folder
 export const LINKS = [['alex113xa@gmail.com', 'mailto:alex113xa@gmail.com'], ['LinkedIn', 'https://www.linkedin.com/in/alexverr/'], ['GitHub', 'https://github.com/113xA'], ['Spotify', SPOTIFY], ['SoundCloud', SOUNDCLOUD]];

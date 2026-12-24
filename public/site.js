@@ -1,8 +1,8 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
-import { UI, CHAPTERS, LINKS } from './content.js?v=38';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=39';
 import { STOPS, FIRST, END, flipped } from './path.js?v=7';
 
-import { build, speaker } from './chapters.js?v=45';
+import { build, speaker } from './chapters.js?v=46';
 import * as sound from './sound.js?v=14';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
@@ -60,7 +60,7 @@ function drawPlaces() {
   const labels = el('div'); labels.id = 'labels';
   for (const c of CHAPTERS) { const a = el('a', t(c.name)); a.href = '#/' + c.slug; labels.append(a); }
   const seeks = el('p', t(UI.seekLine) + ' ', 'seeks'), write_ = el('a', t(UI.write)); write_.href = '#contact'; seeks.append(write_);
-  const links = el('p', '', 'links'); links.append(...LINKS.map(([n, h]) => outside(n, h)));
+  const links = el('p', '', 'links'); links.append(...LINKS.map(([n, h]) => outside(n, h))); links.children[0].after(outside(t(CV[0]), t(CV[1])));
   places.splice(0, places.length,
     make('home', text('hero', el('h1', UI.h1), el('p', t(UI.lead)), seeks), el('p', t(matchMedia('(pointer: coarse)').matches ? UI.hintTall : UI.hint), 'hint')),
     make('inside', labels, el('p', t(UI.inside), 'hint')),
@@ -420,7 +420,7 @@ drawTexts(); setDay(day);
 const first = parse(); if (PATHS && first.open) write('replaceState', history.state, here()); if (first.i < 0 && here() !== '#contact' && history.state?.y) jump(history.state.y); else if (first.i >= 0 || here() === '#contact') route(true);
 document.fonts?.ready.then(() => { const into = shown >= 0 ? scrollY - top : 0, u = where(scrollY); measure(); if (ride.on) return; jump(shown >= 0 && into >= 0 ? top + into : yOf(u)); moved(); });
 try {
-  const { createDevice } = await import('./device.js?v=116'), d = await createDevice($('gl'), { day, onLoad: loaded });
+  const { createDevice } = await import('./device.js?v=117'), d = await createDevice($('gl'), { day, onLoad: loaded });
   d.onPower = () => setDay(!day, true);
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part
