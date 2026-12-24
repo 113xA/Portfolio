@@ -11,8 +11,8 @@ export function createFinish(pass, full, look, noise) {
   const less = full(u, 'uniform sampler2D t; uniform vec2 d; void main(){ vec3 s = texture2D(t,v).rgb*4.; s += texture2D(t,v+d).rgb+texture2D(t,v-d).rgb+texture2D(t,v+vec2(d.x,-d.y)).rgb+texture2D(t,v+vec2(-d.x,d.y)).rgb; gl_FragColor = vec4(s/8.,1.); }');
   const more = full(a, 'uniform sampler2D t, low; uniform vec2 d; void main(){ vec3 s = vec3(0.); for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) s += texture2D(low,v+vec2(x,y)*d).rgb*(x==0 ? 2. : 1.)*(y==0 ? 2. : 1.); gl_FragColor = vec4(texture2D(t,v).rgb+s/16.,1.); }');
   look.wrapS = look.wrapT = THREE.ClampToEdgeWrapping;
-  const f = {t: {value: null}, B: {value: null}, L: {value: look}, N: {value: noise}, night: {value: 0}, bloom: {value: 0}, haze: {value: 0}, dark: {value: 0}, X: {value: null}, xd: {value: new THREE.Vector2()}, ray: {value: new THREE.Vector4(.5, .5, .3, 0)}, drift: {value: 0}, asp: {value: 1}, at: {value: new THREE.Vector2(.5, .5)}, tint: {value: new THREE.Color(1, 1, 1)}, D: {value: null}, AO: {value: null}, M: {value: null}, md: {value: new THREE.Vector4()}, nf: {value: new THREE.Vector2(.3, 160)}, ao: {value: 0}, mk: {value: 0}};
-  const last = full(f, `uniform sampler2D t, B, L, X, AO, M; uniform highp sampler2D D; uniform vec4 md; uniform vec2 xd, nf; uniform float ao, mk; uniform vec4 ray; uniform highp sampler3D N; uniform float night, bloom, haze, dark, drift, asp; uniform vec2 at; uniform vec3 tint; ${UNPACK}
+  const f = {t: {value: null}, B: {value: null}, L: {value: look}, N: {value: noise}, night: {value: 0}, bloom: {value: 0}, haze: {value: 0}, dark: {value: 0}, X: {value: null}, I: {value: null}, xd: {value: new THREE.Vector2()}, ray: {value: new THREE.Vector4(.5, .5, .3, 0)}, drift: {value: 0}, asp: {value: 1}, at: {value: new THREE.Vector2(.5, .5)}, tint: {value: new THREE.Color(1, 1, 1)}, D: {value: null}, AO: {value: null}, M: {value: null}, md: {value: new THREE.Vector4()}, nf: {value: new THREE.Vector2(.3, 160)}, ao: {value: 0}, mk: {value: 0}};
+  const last = full(f, `uniform sampler2D t, B, L, X, I, AO, M; uniform highp sampler2D D; uniform vec4 md; uniform vec2 xd, nf; uniform float ao, mk; uniform vec4 ray; uniform highp sampler3D N; uniform float night, bloom, haze, dark, drift, asp; uniform vec2 at; uniform vec3 tint; ${UNPACK}
     vec3 grade(vec3 c){ vec3 x = clamp((log2(max(c,vec3(1e-6))/.18)+10.)/16.5,0.,1.)*32.; float b = min(floor(x.b),31.), f = x.b-b; vec2 p = vec2((x.r+.5)/1089., (x.g+.5)/33.); return mix(texture2D(L,p+vec2(b*33./1089.,0.)).rgb, texture2D(L,p+vec2((b+1.)*33./1089.,0.)).rgb, f); }
     float far(float d){ return nf.x*nf.y/(nf.y-d*(nf.y-nf.x)); }
     // the small pictures are read so that nothing runs over the edge of an object
@@ -20,23 +20,18 @@ export function createFinish(pass, full, look, noise) {
     vec4 smoke(float z){ vec4 s = vec4(0.); float w = 0.; vec2 g = v/md.zw-.5, b = floor(g), f = g-b; for(int i=0;i<4;i++){ vec2 o = vec2(i&1,i>>1), c = (b+o+.5)*md.zw; float k = (i&1)==0 ? 1.-f.x : f.x; k *= (i>>1)==0 ? 1.-f.y : f.y; k = (k+.02)*(exp(-abs(far(texture2D(D,c).r)-z)*2.2/max(1.,z*.12))+2e-3); s += texture2D(M,c)*k; w += k; } return s/w; }
     float n(vec3 p){ return texture(N,p/16.).r; }
     float hash(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
-    void main(){ vec4 s = texture2D(t,v); vec3 h = un(s.rgb); float bg = 1.-clamp(s.a,0.,1.); vec2 p = (v-at)*vec2(asp,1.);
+    void main(){ vec4 s = texture2D(t,v); vec3 h = un(s.rgb); float bg = 1.-clamp(s.a,0.,1.), solid = 1.-bg, m = 0., edge = 9.; if(ray.w > 0.){ edge = length((v-ray.xy)*vec2(asp,1.))-ray.z; m = ray.w*(1.-smoothstep(-.003,0.,edge)); if(m > .001){ vec4 i = texture2D(I,v); h = mix(h,un(i.rgb)*mix(1.,mix(1.06,1.25,night),clamp(i.a,0.,1.)*solid),m); bg = mix(bg,1.-clamp(i.a,0.,1.),m); } } vec2 p = (v-at)*vec2(asp,1.);
       float air = n(vec3(p*2.1+vec2(drift,0.),drift*.6))*.55+n(vec3(p*4.7-vec2(drift*1.6,3.),5.+drift))*.3+n(vec3(p*9.5+7.,drift*2.))*.15, pool = exp(-dot(p,p)*2.4);
-      float zz = ao > 0. || mk > 0. ? far(texture2D(D,v).r) : 1.; if(ao > 0.){ float o = corner(zz), lum = max(h.r,max(h.g,h.b)); o = mix(1.,o,ao*(1.-smoothstep(1.2,4.,lum))); h *= mix(vec3(o),pow(vec3(o),vec3(.82,.94,1.)),.6); }      // what shines by itself keeps its light
+      float zz = ao > 0. || mk > 0. ? far(texture2D(D,v).r) : 1.; if(ao > 0.){ float o = corner(zz), lum = max(h.r,max(h.g,h.b)); o = mix(1.,o,ao*(1.-m*solid)*(1.-smoothstep(1.2,4.,lum))); h *= mix(vec3(o),pow(vec3(o),vec3(.82,.94,1.)),.6); }      // what shines by itself keeps its light
       h *= 1.-bg*dark*(1.-pool); h += bg*haze*tint*mix(air-.5, (.18+pool)*(.42+air*.55), night);      // by day the haze only moves the light about, by night it is lit by the lamps
       if(mk > 0.){ vec4 s = smoke(zz); h = h*s.a+s.rgb; }
-      float m = 0.; vec3 film = vec3(0.);
-      if(ray.w > 0.){      // the X-ray: X holds what the rays met on their way, colour in rgb, all of it in a
-        m = ray.w*(1.-smoothstep(.38,1.,length((v-ray.xy)*vec2(asp,1.))/ray.z));
-        if(m > .001){
-          vec4 x = texture2D(X,v), dx = texture2D(X,v+vec2(xd.x,0.))-texture2D(X,v-vec2(xd.x,0.)), dy = texture2D(X,v+vec2(0.,xd.y))-texture2D(X,v-vec2(0.,xd.y));
-          float line = length(vec2(dx.a,dy.a))/(.30+x.a); vec3 hue = x.rgb/max(x.a,1e-3); m *= smoothstep(0.,.05,x.a);
-          vec3 lit = vec3(.0035,.0075,.012)+hue*(1.-exp(-x.a*.62))*.42+mix(hue,vec3(1.),.35)*line*.62;      // by night the parts shine on a dark plate
-          float thick = 1.-exp(-x.a*1.5); vec3 ink = vec3(.84,.88,.91)*mix(vec3(1.),vec3(.075,.125,.17)+hue*.07,thick*.93)*(1.-min(line*2.3,.93)*(1.-hue*.2));      // by day they are shadows on a bright plate: grey, never quite black, so that what lies behind still shows
-          film = mix(ink,lit,night);
-        }
+      if(m > .001){      // the X-ray: the case is clear glass, only its edges and a thin blue sheen lie over the real parts. The circle opens from the finger
+        vec4 x = texture2D(X,v), dx = texture2D(X,v+vec2(xd.x,0.))-texture2D(X,v-vec2(xd.x,0.)), dy = texture2D(X,v+vec2(0.,xd.y))-texture2D(X,v-vec2(0.,xd.y));
+        float line = min(length(vec2(dx.a,dy.a))/(.22+x.a),1.4), sheen = 1.-exp(-x.a*.8);
+        vec3 lit = h*(1.-.25*sheen)+vec3(.30,.62,1.)*(line*.22+sheen*.05), ink = mix(h,vec3(.60,.74,.88),sheen*.40)*(1.-line*vec3(.86,.62,.34)), film = mix(ink,lit,night);
+        film = mix(film,mix(vec3(.10,.30,.62),vec3(.55,1.05,1.7),night),exp(-edge*edge/2.2e-5)*.85*solid); h = mix(h,film,m);
       }
-      h += texture2D(B,v).rgb*bloom*(1.-.85*m); h = mix(h,film+h*.10*night,m*.97); vec3 c = grade(max(h,0.));
+      h += texture2D(B,v).rgb*bloom*(1.-.6*m*solid); vec3 c = grade(max(h,0.));
       c += (hash(gl_FragCoord.xy)+hash(gl_FragCoord.yx+71.7)-1.)/255.;      // less than one step of brightness: nothing to see, but no bands in soft gradients
       gl_FragColor = vec4(c,1.); }`);
   return {

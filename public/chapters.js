@@ -1,9 +1,10 @@
 // The five opened chapters. Each is a long page in the studio of the device, with its own instrument, and each one also moves its part of the device.
 // build() returns lede (what follows the introduction), page(lede, end): the acts of the page, top to bottom, and, where something moves, step(dt); end() stops what is still running.
 // A slot is an empty place in the page: pieces.js puts a piece of the part there.
-import { UI } from './content.js?v=20';
+import { UI, LINKS } from './content.js?v=38';
 import { demo } from './screens.js?v=6';
-import * as sound from './sound.js?v=9';
+import { lab } from './lab.js?v=9';
+import * as sound from './sound.js?v=14';
 
 const NS = 'http://www.w3.org/2000/svg', clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), { exp } = Math;
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k !== undefined && k !== null && k !== '')); return e; };
@@ -23,7 +24,8 @@ function code(c, { t, lang, device }) {
 }
 
 // ---------------------------------------------------------------- studies: three years on a measuring scale, tied to the wheel
-function study(c, { t, device }) {
+function study(c, { t, lang, device }) {
+  const labs = ['cryo', 'chip', 'laser'].map(n => lab(n, { t, lang })), quantum = labs.map((l, i) => { const q = c.quantum[i], say = el('div', 'say', el('h3', '', t(q.h)), ...q.p.map(p => el('p', '', t(p)))); return act('item quantum' + (i % 2 ? ' flip' : ''), say, l.bench); });
   const a = new Date(2026, 8, 14), b = new Date(2029, 8, 14), now = clamp((Date.now() - a) / (b - a)), svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'); let d = '', year = -1;
   for (let i = 0; i <= 108; i++) d += `M${i * 10} 46V${46 - (i % 36 === 0 ? 46 : i % 9 === 0 ? 26 : i % 3 === 0 ? 16 : 9)}`; path.setAttribute('d', d); svg.setAttribute('viewBox', '0 0 1080 46'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true'); svg.append(path);
   const mark = el('i', 'mark'), today = el('i', 'today', el('span', '', t(UI.today))); today.style.setProperty('--at', now);
@@ -34,8 +36,9 @@ function study(c, { t, device }) {
   show(device()?.hands.year() ?? 0);
   const drive = slot('drive'); drive.onpointerdown = () => { const d = device(); if (d) { d.hands.wheel.v += 9; d.wake(); } };
   return {
-    page: (lede, end) => [act('first', lede, slot('whole')), act('over', drive, box), act('item long', el('div', 'say', el('h3', '', t(c.courses.h)), table(c.courses.list, t)), slot('winding', { flip: 1 })), act('works', el('h3', '', t(c.works.h)), el('div', 'grid', ...c.works.list.map(w => { const go = w.to ? el('a', '', t(w.h)) : t(w.h); if (w.to) go.href = w.to; return el('div', '', el('h4', '', go), el('small', '', w.m), el('p', '', t(w.p))); })), table(c.tools, t)), act('item', el('div', 'say', el('time', '', t(then[0])), el('h3', '', t(then[1])), el('p', '', t(then[2])), find), slot('between', { flip: 1 })), act('last', end, slot('whole', { close: 1 }))],
+    page: (lede, end) => [act('first', lede, slot('whole')), act('over', drive, box), act('item long', el('div', 'say', el('h3', '', t(c.courses.h)), table(c.courses.list, t)), slot('winding', { flip: 1 })), ...quantum, act('works', el('h3', '', t(c.works.h)), el('div', 'grid', ...c.works.list.map(w => { const go = w.to ? el('a', '', t(w.h)) : t(w.h); if (w.to) go.href = w.to; return el('div', '', el('h4', '', go), el('small', '', w.m), el('p', '', t(w.p))); })), table(c.tools, t)), act('item', el('div', 'say', el('time', '', t(then[0])), el('h3', '', t(then[1])), el('p', '', t(then[2])), find), slot('between', { flip: 1 })), act('last', end, slot('whole', { close: 1 }))],
     step() { const d = device(); if (d) show(d.hands.year()); },
+    end() { labs.forEach(l => l.end()); }, labs,
   };
 }
 
@@ -79,11 +82,13 @@ function axiom(c, { t, device }) {
   const rows = released.map(r => { const x = { ...r, uri: 'spotify:track:' + r.a.split('/').pop() }; x.b = press('', () => listen(x), 'pp'); x.li = row(r, t(r.p), x.b); return x; });
   const deck = el('div', 'deck', el('ol', 'tracks', mine.li, ...rows.map(r => r.li)), box); note(); paint();
   early = setTimeout(() => { if (!player) bring(rows[0]); }, 1200);      // the part has shown what it does by then, so the frame does not disturb the movement
+  const photos = el('div', 'photos', ...c.shots.map(([src, width, height, alt]) => { const m = el('img'); Object.assign(m, { width, height, loading: 'lazy', alt: t(alt), src }); m.style.setProperty('--r', width / height); return m; }));
+  const book = el('a', 'solid book', t(c.book[0])); book.href = `${LINKS[0][1]}?subject=${encodeURIComponent(t(c.book[1]))}`;
   const parts = el('div', 'parts', ...['front', 'voice', 'basket', 'heart', 'motor'].map((p, i) => slot(p, i % 2 ? { flip: 1 } : {})));      // the speaker, taken apart
-  const driver = slot('driver'); driver.onpointerdown = () => { speaker(); const d = device(); if (d) { d.hands.cone.v = -5.4; d.wake(); } };
+  const driver = slot('driver'), label = kickLabel(t); driver.removeAttribute('aria-hidden'); driver.append(label.el); driver.onpointerenter = () => label.el.classList.add('hot'); driver.onpointerleave = () => label.el.classList.remove('hot'); const thump = () => { label.hit(speaker()); const d = device(); if (d) { d.hands.cone.v = -5.4; d.wake(); } }; driver.onpointerdown = thump; label.el.onclick = thump;      // the click of the word comes from a keyboard: the pointer goes through it to the speaker
   return {
-    lede: [el('p', 'links listen', ...c.more.map(([n, h], i) => out(t(n), h, i ? '' : 'solid')))],
-    page: (lede, end) => [act('first', lede, slot('whole')), act('play-it', deck, driver), parts, act('last', end, slot('whole', { close: 1 }))],
+    lede: [el('p', 'links listen', book, ...c.more.map(([n, h], i) => out(t(n), h, i ? '' : 'solid')))],
+    page: (lede, end) => [act('first', lede, slot('whole')), act('play-it', deck, driver), photos, parts, act('last', end, slot('whole', { close: 1 }))],
     step(dt) {
       const d = device(), b = T.playing && !matchMedia('(prefers-reduced-motion: reduce)').matches ? T.bass() : 0; beat = Math.max(b, beat * exp(-dt * 9)); if (beat > .004) { d?.hands.beat(beat); d?.wake(); moved = true; } else if (moved) { moved = false; d?.hands.beat(0); d?.wake(); }
       if (was !== T.playing) { was = T.playing; paint(); }
@@ -95,9 +100,9 @@ function axiom(c, { t, device }) {
 
 // ---------------------------------------------------------------- Unifestival: the lamps of the device, lit, and pressed by hand
 function fest(c, { t, device }) {
-  const say = (r, big) => el('div', 'say', el('h3', '', t(r.h)), el('p', big ? 'big' : '', t(r.p)), r.facts ? table(r.facts, t) : ''), [all, build_, light] = c.rows;
+  const say = (r, big) => el('div', 'say', el('h3', '', t(r.h)), el('p', big ? 'big' : '', t(r.p)), r.facts ? table(r.facts, t) : ''), [all, before, build_, light] = c.rows;
   return {
-    page: (lede, end) => [act('first', lede, slot('whole')), act('item', say(all, true), slot('one', { flip: 1 })), act('item', slot('lamps'), say(light)), act('item', say(build_), slot('back', { flip: 1 })), act('last', end, slot('whole', { close: 1 }))],
+    page: (lede, end) => [act('first', lede, slot('whole')), act('item', say(all, true), slot('one', { flip: 1 })), act('item', slot('back'), el('div', 'pair', say(before), say(build_))), act('item', say(light), slot('lamps', { flip: 1 })), act('last', end, slot('whole', { close: 1 }))],
     end() { const d = device(); if (d) { d.hands.lamps(null); d.hands.lamps_.fill(1); d.wake(); } },
   };
 }
@@ -111,4 +116,9 @@ function past(c, { t, device }) {
 
 const KINDS = { code, study, axiom, fest, past };
 export const build = (c, tools) => KINDS[c.key](c, tools);
-export function speaker() { sound.unlock(); sound.kick(); }      // the speaker of the device was pressed
+export function speaker() { sound.unlock(); return sound.kick(); }      // the speaker of the device was pressed. Answers which kick was heard
+/** The ring and the word on the speaker of the Axiom section. hit(n): it was pressed, and kick n was heard (0: none). */
+function kickLabel(t) {
+  const word = () => t(matchMedia('(pointer: coarse)').matches ? UI.tap : UI.click), b = el('b', '', word()), e = el('button', 'kick', el('i'), el('i'), b); e.type = 'button'; e.setAttribute('aria-label', t(UI.kicker)); let timer = 0;
+  return { el: e, hit(n) { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); clearTimeout(timer); if (n) b.textContent = `Kick ${n} / ${sound.KICKS}`; timer = setTimeout(() => { e.classList.remove('hit'); b.textContent = word(); }, 1300); } };
+}

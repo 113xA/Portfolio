@@ -1,0 +1,60 @@
+/* Service mode panel. Colours and type come from site.css, so it follows day and night. */
+.dev-panel{position:fixed;z-index:10;top:calc(var(--bar) + var(--safe-t,0px) + 8px);right:calc(8px + var(--safe-r,0px));width:300px;max-height:calc(100vh - var(--bar) - var(--safe-t,0px) - 16px);max-height:calc(100dvh - var(--bar) - var(--safe-t,0px) - 16px);display:flex;flex-direction:column;background:var(--face);color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px #0003;font:400 12px/1.45 var(--mono)}
+.dev-panel :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.dev-head{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 12px;border-bottom:1px solid var(--line)}
+.dev-head h2{flex:1;font:600 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.dev-head h2::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;background:var(--red)}
+.dev-mini .dev-head{border-bottom:0}
+.dev-mini .dev-body{display:none}
+
+.dev-body{overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
+.dev-panel details{border-bottom:1px solid var(--line)}
+.dev-panel summary{display:flex;justify-content:space-between;padding:9px 12px;cursor:pointer;list-style:none;font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.dev-panel summary::-webkit-details-marker{display:none}
+.dev-panel summary::after{content:"+";color:var(--soft)}
+.dev-panel details[open]>summary::after{content:"–"}
+.dev-panel summary:focus-visible{outline-offset:-3px}
+.dev-sec{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:2px 12px 12px}
+
+.dev-panel .dev-btn{min-height:30px;padding:5px 8px;border:1px solid var(--line);border-radius:3px;font:500 11px/1.25 var(--mono);color:var(--ink)}
+.dev-panel .dev-btn:hover:not(:disabled){border-color:var(--ink)}
+.dev-panel .dev-btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--face)}
+.dev-panel .dev-btn:disabled{opacity:.4;cursor:default}
+.dev-panel .dev-icon{width:30px;font-size:16px}
+.dev-toggle{justify-self:start}
+.dev-btns{display:flex;flex-wrap:wrap;gap:6px}
+.dev-btns .dev-btn{flex:1 1 auto}
+.dev-group{display:grid;gap:4px}
+.dev-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+.dev-panel .dev-seg .dev-btn{padding-inline:2px}
+.dev-panel .dev-reset{display:block;width:calc(100% - 24px);margin:12px}
+
+.dev-label,.dev-panel label,.dev-note,.dev-read dt{color:var(--soft)}
+.dev-note{font-size:11px}
+.dev-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}
+.dev-row output{text-align:right;font-weight:500}
+.dev-row input{grid-column:1/-1;width:100%;height:24px;margin:0;accent-color:var(--red)}
+.dev-row input:disabled{opacity:.4}
+.dev-panel .dev-follow{grid-column:1/-1;justify-self:start;min-height:24px;padding-block:2px}
+
+.dev-big{display:flex;align-items:baseline;gap:8px}
+.dev-fps{font:600 40px/1 var(--mono);font-variant-numeric:tabular-nums}
+.dev-still{margin-left:auto;padding:1px 6px;border:1px solid var(--line);border-radius:3px;color:var(--soft)}
+.dev-graph{display:block;width:100%;height:80px;border:1px solid var(--line);border-radius:3px}
+.dev-read{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.dev-read dd{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+
+.dev-layer{position:fixed;inset:0;z-index:4;touch-action:none;user-select:none;-webkit-user-select:none}
+.dev-layer.dev-free{cursor:grab}
+.dev-layer.dev-free:active{cursor:grabbing}
+
+.dev-hint{position:fixed;z-index:11;left:50%;bottom:calc(24px + var(--safe-b,0px));translate:-50% 0;width:max-content;max-width:calc(100% - 24px);padding:8px 12px;background:var(--face);color:var(--ink);border:1px solid var(--line);border-radius:4px;font:500 12px/1.4 var(--mono);text-align:center;pointer-events:none}
+html.dev-photo :is(header,main,#speed,.dev-panel){visibility:hidden!important}
+html.dev-photo main *,html.dev-photo #kick,html.dev-free main,html.dev-free main *,html.dev-free #kick{visibility:hidden!important}
+
+@media (max-width:720px){
+  .dev-panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:46vh;max-height:46dvh;border-width:1px 0 0;border-radius:6px 6px 0 0;padding-bottom:var(--safe-b,0px)}
+  .dev-panel .dev-btn{min-height:36px}
+  .dev-panel .dev-icon{width:40px}
+}

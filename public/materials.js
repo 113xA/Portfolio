@@ -6,8 +6,8 @@ import * as THREE from 'three';
 const M = {
   alu: [[.70, .71, .72], 1, .30, 'BRUSHED', .7, 1, .16], face: [[.70, .71, .72], 1, .28, 'TURNED', .4, 1, .16], alu2: [[.62, .635, .65], 1, .24, 'GRAIN', .5, 0, .08],
   dark: [[.035, .038, .042], .85, .40, 'POWDER', .9, .8, .16], steel: [[.72, .73, .74], 1, .12, 'GRAIN', 0, 0, .10], titan: [[.50, .485, .465], 1, .25, 'POWDER', .55, .9, .16],
-  rubber: [[.012, .012, .013], 0, .62, 'MOULD', 1.2, 0, .16], chip: [[.022, .023, .026], 0, .48, 'MOULD', .8, 0, .12], ceram: [[.46, .36, .25], 0, .4], tin: [[.82, .82, .80], 1, .22], gold: [[.95, .66, .30], 1, .22],
-  cabr: [[.62, .035, .012], 0, .40, 'BRAID', 1, 0, 0], cabk: [[.022, .023, .026], 0, .42, 'GRAIN', 0, 0, .14], caby: [[.85, .40, .02], 0, .42, 'GRAIN', 0, 0, .14], cabb: [[.05, .16, .42], 0, .42, 'GRAIN', 0, 0, .14], braid: [[.055, .057, .062], .1, .46, 'BRAID', 1, 0, 0],      // cables
+  rocker: [[.60, .018, .012], 0, .30, 'MOULD', .5, 0, .10], blade: [[.040, .042, .046], 0, .40], rubber: [[.012, .012, .013], 0, .62, 'MOULD', 1.2, 0, .16], chip: [[.022, .023, .026], 0, .48, 'MOULD', .8, 0, .12], ceram: [[.46, .36, .25], 0, .4], tin: [[.82, .82, .80], 1, .22], gold: [[.95, .66, .30], 1, .22],
+  cabr: [[.62, .035, .012], 0, .40, 'BRAID', 1, 0, 0], cabk: [[.022, .023, .026], 0, .42, 'GRAIN', 0, 0, .14], caby: [[.85, .40, .02], 0, .42, 'GRAIN', 0, 0, .14], cabb: [[.05, .16, .42], 0, .42, 'GRAIN', 0, 0, .14], braid: [[.040, .042, .046], 0, .62, 'BRAID', 1, 0, 0],      // cables
   copper: [[.93, .47, .26], 1, .22], rib: [[.03, .032, .036], .9, .36], red: [[.80, .012, .006], 0, .38, 'WEAVE', 1.6, .5, .08], redm: [[.85, .02, .012], 1, .26],
   tape: [[.42, .13, .014], 0, .36, 'TAPE'], ivory: [[.66, .63, .55], 0, .45], cabs: [[.60, .026, .010], 0, .40, 'GRAIN', 0, 0, .10],      // the flat cables and the lock of their plugs, red wire
   edge: [[.016, .016, .018], 0, .50, 'GRAIN', 0, 0, .14], cloth: [[.70, .010, .004], 0, .46, 'CLOTH', 1], cap: [[.72, .014, .008], .55, .40, 'TURNED', 1.1, .25, .05], trim: [[.80, .52, .30], 1, .24], tube: [[.46, .20, .05], 0, .42], spider: [[.50, .27, .07], 0, .80, 'CLOTH', .35],      // the loudspeaker
@@ -17,7 +17,7 @@ const M = {
 // how much of the wear picture each one carries
 const WORN = {alu: 1, face: 1, alu2: .7, dark: 1, steel: .5, titan: .8, rubber: .8, chip: .5, rib: .6, edge: .6, pla: .5, cabk: .4, cable: .4, redm: .5, label: .5, ivory: .5};
 // light the material gives by itself: colour, by day, by night
-const EMIT = {btn: [[1, .03, .01], .12, 5], lamp: [[1, .93, .82], 9, 16], dot: [[1, .60, .22], 7, 7], led: [[1, .52, .16], 3, 26], glow: [[1, .97, .92], .1, .1]};
+const EMIT = {btn: [[1, .03, .01], .12, 5], rocker: [[1, .03, .01], .04, .30], lamp: [[1, .93, .82], 9, 16], dot: [[1, .60, .22], 7, 7], led: [[1, .52, .16], 3, 26], glow: [[1, .97, .92], .1, .1]};
 // very bright points are pressed together before the edges are smoothed, and pulled apart again in the last pass
 export const SOFT = 'gl_FragColor.rgb /= 1.+max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));';
 export const shared = {uNoise: {value: null}, uNight: {value: 0}, uBounce: {value: 0}, uGlowK: {value: .34}, uPcb: {value: null}, uPcbN: {value: null}, uWear: {value: null}, uPush: {value: new THREE.Vector2()}, uTune: {value: new THREE.Vector4(1, 1, 1, 1)},
@@ -139,7 +139,7 @@ if(uGone > 0.){ float g = smoothstep(.22,.78,n3(P*4.))*.62+fract(52.9829189*frac
 #elif defined(BOARD)
   vec2 bu = P.xy/1.84+.5; vec3 bc = texture(uPcb, bu).rgb; diffuseColor.rgb = bc; mx = max(bc.r,max(bc.g,bc.b)), mn = min(bc.r,min(bc.g,bc.b));
 #elif defined(BRAID)
-  { float u = vBake.x*6.*6.28318, v = pow(vBake.y,1.35)*620., a = sin(u+v), b = sin(u-v), far = clamp(max(fwidth(v),fwidth(u))*.40,0.,1.); float h = mix(max(abs(a)*step(0.,sin(u*.5)*sin(v*.5)),abs(b)*step(sin(u*.5)*sin(v*.5),0.)), .62, far); diffuseColor.rgb *= mix(.45,1.35,h); roughnessFactor += .12*(1.-h); high = h*.0035*(1.-far); }
+  { float u = vBake.x*14.*6.28318, v = pow(vBake.y,1.35)*3300., a = sin(u+v), b = sin(u-v), far = clamp(max(fwidth(v),fwidth(u))*.40,0.,1.); float h = mix(max(abs(a)*step(0.,sin(u*.5)*sin(v*.5)),abs(b)*step(sin(u*.5)*sin(v*.5),0.)), .62, far); diffuseColor.rgb *= mix(.45,1.35,h); roughnessFactor += .12*(1.-h); high = h*.0011*(1.-far); }
 #elif defined(CLOTH)
   { vec2 q = mat2(.7071,.7071,-.7071,.7071)*P.xy*37.; float w = max(fwidth(q.x),fwidth(q.y)), e = max(.05,w*.5); seen = 1.-smoothstep(.30,.95,w);
     if(seen > 0.) { slope = vec2(cloth(q+vec2(e,0.))-cloth(q-vec2(e,0.)), cloth(q+vec2(0.,e))-cloth(q-vec2(0.,e)))/(2.*e)*seen; slope = mat2(.7071,-.7071,.7071,.7071)*slope; { vec2 t = threads(q); warp = mix(.5,smoothstep(-.10,.10,t.x-t.y),seen); } diffuseColor.rgb *= mix(1.,mix(.74,1.08,smoothstep(.10,.80,cloth(q))),seen); }
@@ -338,14 +338,14 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
 
 export function make(name, kind, {bake, shade, night, inner, glow = 1, shell, gone, free, kin}) {
   const [c, metal, rough, pat, ...s] = M[name], e = EMIT[name], m = new (name === 'cloth' ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({metalness: metal, roughness: rough, envMapIntensity: 1}); if (name === 'cloth') { m.clearcoat = .6; m.clearcoatRoughness = .16; m.specularIntensity = .5; } m.color.setRGB(...c, THREE.LinearSRGBColorSpace);
-  if (pat === 'FLEX') m.side = THREE.DoubleSide;
+  if (pat === 'FLEX' || name === 'blade') m.side = THREE.DoubleSide;
   if (free && name === 'alu') s[1] = .2;
   const defs = {[kind]: 1}; if (pat) defs[pat] = 1; if (name === 'ink') defs.INKED = 1; if (WORN[name]) defs.WEAR = WORN[name].toFixed(2); if (kin) defs.KIN = 1; if (shell) defs.SHELL = 1; if (['edge', 'cloth', 'cap', 'trim', 'tube', 'spider'].includes(name)) defs.MOVE = 1; if (kind === 'PLAIN') delete defs.PLAIN;
   patch(m, {defs, shade, inner, glow, bake, gone, free, kin, surf: [...s, 0, 0, 0, 0].slice(0, 4), emit: e ? e[0].map(v => v * e[night ? 2 : 1]) : undefined});
   m.userData.emit = e; m.name = name; return m;
 }
-/** Lamp colours follow the light mode. */
-export function setNight(mats, k) { shared.uNight.value = k; for (const m of mats) if (m.userData.emit && m.userData.u) { const [c, a, b] = m.userData.emit; m.userData.u.uEmitK.value.set(...c).multiplyScalar(a + (b - a) * k); } }
+/** Lamp colours follow the light mode. power: 0 when the device is unplugged. */
+export function setNight(mats, k, power = 1) { shared.uNight.value = k; for (const m of mats) if (m.userData.emit && m.userData.u) { const [c, a, b] = m.userData.emit; m.userData.u.uEmitK.value.set(...c).multiplyScalar((a + (b - a) * k) * power); } }
 
 /** Clear glass: shows its reflections and dims what is behind. */
 export function glass(lens, shade, gone, free) {

@@ -63,7 +63,7 @@ export function createMeasure(gl, pieces, cam) {
     x.globalAlpha = 1; x.shadowBlur = 0; if (fill || nodes.some(n => n.gone || n.k < 1) || [...links.values()].some(l => l.gone || l.k < 1)) again();
   }
   const again = () => { if (!asked) { last = max(last, performance.now() - 17); asked = requestAnimationFrame(draw); } };
-  const put = e => { at.on = document.documentElement.classList.contains('paged') && !e.target.closest?.('a,button,input,textarea,summary,iframe,.demo,header'); at.x = e.clientX; at.y = e.clientY; again(); };
+  const put = e => { at.on = document.documentElement.classList.contains('paged') && !e.target.closest?.('a,button,input,textarea,summary,iframe,.demo,.s-driver,header'); at.x = e.clientX; at.y = e.clientY; again(); };
   addEventListener('pointermove', e => { if (e.pointerType !== 'touch') put(e); }, {passive: true}); addEventListener('click', e => { if (e.pointerType === 'touch') put(e); }); document.documentElement.addEventListener('pointerleave', () => { at.on = false; again(); });
   return {
     /** After every picture of the device: the pieces may have moved under a pointer that stands still. */

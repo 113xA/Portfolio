@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-paths>
+<head>
+<meta charset="utf-8">
+<title>Earlier experience · Alexandre Verrechia</title>
+<meta name="description" content="Before that: a start-up, a year in a junior enterprise and a mini-enterprise at school. From 2025 to September 2026 I also volunteered at Centrale des Cours de la FSA, a student non-profit at the University of Liège.">
+<link rel="canonical" href="https://113xa.net/earlier">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Earlier experience · Alexandre Verrechia">
+<meta property="og:description" content="Before that: a start-up, a year in a junior enterprise and a mini-enterprise at school. From 2025 to September 2026 I also volunteered at Centrale des Cours de la FSA, a student non-profit at the University of Liège.">
+<meta property="og:url" content="https://113xa.net/earlier">
+<meta property="og:image" content="https://113xa.net/share-earlier.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b9bec1">
+<script>{let t=null;try{t=localStorage.getItem('lights')}catch{}if(t?t==='off':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('night')}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script>
+<link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="site.css?v=61">
+<script type="module" src="site.js?v=132"></script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" role="application"></canvas>
+<img id="still" alt="" hidden>
+<div id="load" role="progressbar" aria-label="Loading the 3D device" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+<header>
+  <a id="name" href="#">Alexandre Verrechia</a><button type="button" id="back"></button>
+  <div id="bar">
+    <nav id="menu"></nav>
+    <div id="tools">
+      <button type="button" id="spd" aria-pressed="false" aria-controls="speed"></button>
+      <div id="lang" role="group"><button type="button" data-l="en" lang="en" aria-label="English">EN</button><button type="button" data-l="fr" lang="fr" aria-label="Français">FR</button></div>
+    </div>
+  </div>
+  <div id="keys">
+    <button type="button" id="lights" class="key" role="switch"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></g><path class="moon" d="M19.6 14.4A8 8 0 0 1 9.6 4.4a8 8 0 1 0 10 10z"/></svg></button>
+    <button type="button" id="sound" class="key" role="switch"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="horn" d="M2 9.4v5.2h3.4L10 18.4V5.6L5.4 9.4z"/><g class="on"><path d="M14 6v12"/><path d="M18 6v12"/><path d="M22 6v12"/></g><path class="off" d="m14.6 9.4 5.2 5.2m0-5.2-5.2 5.2"/></svg></button>
+    <button type="button" id="more" class="key" aria-expanded="false" aria-controls="bar">Menu</button>
+  </div>
+</header>
+<main id="path"></main>
+<dl id="speed" hidden><dt>Images per second</dt><dd id="s-fps">-</dd><dt>Graphics time</dt><dd id="s-ms">-</dd><dt>Sharpness</dt><dd id="s-scale">-</dd></dl>
+<noscript><p>Alexandre Verrechia. Engineering student in Liège. I write software, run the technical side of a festival and make rawstyle as Axiom. This page needs JavaScript. <a href="https://github.com/113xA">GitHub</a> · <a href="https://www.linkedin.com/in/alexverr/">LinkedIn</a></p></noscript>
+</body>
+</html>

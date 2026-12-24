@@ -15,7 +15,7 @@ const CAB = [['front', 'code', .46, 'caby', .013, .25, .495], ['front', 'code', 
   ['fest', 'past', -.34, 'cabk', .020, .32], ['fest', 'past', .12, 'cabb', .016, .26], ['past', 'shell', .34, 'cabk', .020, .24], ['past', 'shell', -.42, 'cabs', .016, .19]].map(c => c[6] && c[2] < 0 ? [...c.slice(0, 6), -c[6]] : c);
 const PLUG = .046, BOOT = .074, THIN = .018;
 
-export function createWires(links, plain, coarse) {
+export function createWires(links, plain, coarse, calm) {
   const NR = coarse ? 48 : 72, NC = coarse ? 72 : 110, SC = coarse ? 8 : 12;      // on a phone the wires are thinner than a few pixels
   const COS = Array.from({length: SC + 1}, (_, j) => cos(j / SC * 2 * PI)), SIN = Array.from({length: SC + 1}, (_, j) => sin(j / SC * 2 * PI)), was = new Map(), same = (k, ...v) => { const o = was.get(k); if (o && v.every((x, i) => abs(x - o[i]) < 1e-6)) return true; was.set(k, v); return false; };      // a wire is only built again when one of its ends has moved
   const dynamic = (n, ix, uv) => { const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); if (uv) g.setAttribute('aBake', new THREE.BufferAttribute(new Float32Array(n * 2), 2).setUsage(THREE.DynamicDrawUsage)); g.setIndex(ix); return g; }, mesh = (g, m) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; links.add(o); return o; }, many = (g, m, n) => { const o = new THREE.InstancedMesh(g, m, n); o.frustumCulled = false; links.add(o); return o; };
@@ -35,11 +35,14 @@ export function createWires(links, plain, coarse) {
   // how a wire runs from za to zb: how far it stands out at each point. In the shell there is no room beside the plates, so it stays straight there.
   const course = (za, zb, out, shell, into) => { const end = into ? max(zb, min(za, shell + .06)) : zb, L = za - end, k = out * clamp((into ? L : (za - zb)) / 1.0) * (into ? 1 : clamp((zb - shell - .02) / .5)); const flat = min(.055, L * .14); return z => { const u = L > .01 ? clamp((za - z - flat) / (L - 2 * flat)) : 1; return k * sin(PI * u) ** 1.8; }; };
 
-  return function layout(Z) {
+  // each wire can swing: x is how much further than usual it stands out
+  const swing = [...RIB, ...CAB].map(() => ({x: 0, v: 0, to: 0})), hit = new THREE.Vector3(); let last = null;
+  function layout(Z) {
+    last = Z;
     RIB.forEach(([a, b, side, y0, w, out], k) => {
-      const f1 = Z[a] + BACK[a], f2 = Z[b] + FACE[b], on = f1 - f2 >= .12, o = ribs[k]; o.visible = on;
-      for (const [j, z, d] of [[0, f1, -1], [1, f2, 1]]) { plugs.setMatrixAt(k * 2 + j, on ? M.compose(p.set(side * EDGE, y0, z + d * .018), ahead, s.set(.058, w + .05, .036)) : none()); latch.setMatrixAt(k * 2 + j, on ? M.compose(p.set(side * EDGE, y0, z + d * .040), ahead, s.set(.040, w + .034, .012)) : none()); } if (!on || same(o, f1, f2, Z.shell)) return;
-      const z1 = f1 - PLUG + .02, z2 = f2 + PLUG - .02, L = z1 - z2, at = course(z1, z2, out, Z.shell, b === 'shell'), zOf = u => z1 - L * (u + .035 * sin(2 * PI * u)), P = o.geometry.attributes.position, N = o.geometry.attributes.normal, U = o.geometry.attributes.aBake, pa = P.array, na = N.array, ua = U.array; let run = 0, X = 0, Zz = 0; const lens = [];
+      const f1 = Z[a] + BACK[a], f2 = Z[b] + FACE[b], on = f1 - f2 >= .12, o = ribs[k], wob = swing[k].x; o.visible = on;
+      for (const [j, z, d] of [[0, f1, -1], [1, f2, 1]]) { plugs.setMatrixAt(k * 2 + j, on ? M.compose(p.set(side * EDGE, y0, z + d * .018), ahead, s.set(.058, w + .05, .036)) : none()); latch.setMatrixAt(k * 2 + j, on ? M.compose(p.set(side * EDGE, y0, z + d * .040), ahead, s.set(.040, w + .034, .012)) : none()); } if (!on || same(o, f1, f2, Z.shell, wob)) return;
+      const z1 = f1 - PLUG + .02, z2 = f2 + PLUG - .02, L = z1 - z2, at = course(z1, z2, out * (1 + wob), Z.shell, b === 'shell'), zOf = u => z1 - L * (u + .035 * sin(2 * PI * u)), P = o.geometry.attributes.position, N = o.geometry.attributes.normal, U = o.geometry.attributes.aBake, pa = P.array, na = N.array, ua = U.array; let run = 0, X = 0, Zz = 0; const lens = [];
       for (let i = 0; i <= NR; i++) { const z = zOf(i / NR), x = at(z); if (i) run += hypot(x - X, z - Zz); lens.push(run); X = x; Zz = z; }
       for (let i = 0; i <= NR; i++) {
         const u = i / NR, za = zOf(max(0, u - .004)), zb = zOf(min(1, u + .004)), dx = at(zb) - at(za), dz = zb - za, l = Math.sqrt(dx * dx + dz * dz) || 1, nx = -dz / l, nz = dx / l, e = min(lens[i], run - lens[i]), h = THIN * lerp(1.9, 1, step(.10, .112, e)) / 2, z = zOf(u), x = EDGE + at(z), free = step(.05, .3, e) * min(1, L), roll = .11 * sin(2 * PI * u + k) * free, bow = .020 * free;
@@ -50,9 +53,9 @@ export function createWires(links, plain, coarse) {
       P.needsUpdate = N.needsUpdate = U.needsUpdate = true;
     });
     CAB.forEach(([a, b, y, , r, out, mid], k) => {
-      const f1 = Z[a] + BACK[a], f2 = Z[b] + FACE[b], on = f1 - f2 >= (mid === undefined ? .20 : .32), o = cabs[k];      /* a pair has no room for its twist before that */ o.visible = on;
-      for (const [j, z, turn] of [[0, f1, round], [1, f2, ahead]]) { boots.setMatrixAt(k * 2 + j, on ? M.compose(p.set(-EDGE, y, z), turn, s.set(r / .015, r / .015, 1)) : none()); nuts.setMatrixAt(k * 2 + j, on ? M.compose(p.set(-EDGE, y, z), turn, s.set(r / .015, r / .015, 1)) : none()); } if (!on || same(o, f1, f2, Z.shell)) return;
-      const z1 = f1 - BOOT + .012, z2 = f2 + BOOT - .012, L = z1 - z2, at = course(z1, z2, mid === undefined ? out : out * step(.2, .6, f1 - f2), Z.shell, b === 'shell'), sway = (mid === undefined ? .055 : .03) * step(.3, 1, L) * (a === 'code' || a === 'study' ? -1 : 1), turns = 2, P = o.geometry.attributes.position, N = o.geometry.attributes.normal, pa = P.array, na = N.array; let n = 0;
+      const f1 = Z[a] + BACK[a], f2 = Z[b] + FACE[b], on = f1 - f2 >= (mid === undefined ? .20 : .32), o = cabs[k], wob = swing[RIB.length + k].x;      /* a pair has no room for its twist before that */ o.visible = on;
+      for (const [j, z, turn] of [[0, f1, round], [1, f2, ahead]]) { boots.setMatrixAt(k * 2 + j, on ? M.compose(p.set(-EDGE, y, z), turn, s.set(r / .015, r / .015, 1)) : none()); nuts.setMatrixAt(k * 2 + j, on ? M.compose(p.set(-EDGE, y, z), turn, s.set(r / .015, r / .015, 1)) : none()); } if (!on || same(o, f1, f2, Z.shell, wob)) return;
+      const z1 = f1 - BOOT + .012, z2 = f2 + BOOT - .012, L = z1 - z2, at = course(z1, z2, (1 + wob) * (mid === undefined ? out : out * step(.2, .6, f1 - f2)), Z.shell, b === 'shell'), sway = (1 + wob * 2.4) * (mid === undefined ? .055 : .03) * step(.3, 1, L) * (a === 'code' || a === 'study' ? -1 : 1), turns = 2, P = o.geometry.attributes.position, N = o.geometry.attributes.normal, pa = P.array, na = N.array; let n = 0;
       // two twisted wires turn round their common middle, square to the way it runs, and are never closer than their own width
       const spot = (u, v) => { const z = z1 - L * u, x = -EDGE - at(z); if (mid === undefined) return v.set(x, y + sway * sin(2 * PI * u) * sin(PI * u), z);
         const R = lerp(abs(y - mid), r * 1.05, step(.0, .24, u) * step(1, .76, u)), th = 2 * PI * turns * wind(clamp((u - .05) / .9)) + (y > mid ? 0 : PI), e = .004, za = min(z1, z + e), zb = max(z2, z - e), dx = at(zb) - at(za), dz = za - zb, l = Math.sqrt(dx * dx + dz * dz) || 1, o = R * sin(th); return v.set(x - o * dz / l, mid + R * cos(th) + sway * sin(2 * PI * u) * sin(PI * u), z + o * dx / l); };
@@ -62,6 +65,14 @@ export function createWires(links, plain, coarse) {
       } P.needsUpdate = N.needsUpdate = true;
     });
     for (const o of [plugs, latch, boots, nuts]) o.instanceMatrix.needsUpdate = true;
-  };
+  }
+  return {layout,
+    /** Which wire is under the pointer: the line of sight in the space of the device, and how near is near enough (1 for a mouse). */
+    pick(ray, pad) {
+      let best = null; const look = (o, k, step, from, near) => { if (!o.visible) return; const P = o.geometry.attributes.position; for (let i = from + step * 3; i < P.count - step * 3; i += step * 4) { hit.fromBufferAttribute(P, i); const d = ray.origin.distanceTo(hit); if (ray.distanceSqToPoint(hit) < near * near && (!best || d < best.d)) best = {k, d, at: hit.clone()}; } };
+      ribs.forEach((o, k) => look(o, k, RING, 2, .10 + .05 * pad)); cabs.forEach((o, k) => look(o, RIB.length + k, SC + 1, 0, .02 + .035 * pad)); return best; },
+    kick(k, v = 5) { if (!calm) swing[k].v += v; }, lean(k) { swing.forEach((s, i) => { s.to = i === k && !calm ? .16 : 0; }); },
+    /** The swinging goes on. Answers whether a wire has moved. */
+    tick(dt) { let on = false; for (const s of swing) { if (s.x === s.to && !s.v) continue; on = true; for (let n = 4, h = dt / 4; n--;) { s.v += ((s.to - s.x) * 150 - s.v * 5) * h; s.x += s.v * h; } if (abs(s.x - s.to) < 2e-3 && abs(s.v) < .03) { s.x = s.to; s.v = 0; } } if (on && last) layout(last); return on; }};
 }
 const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), T = new THREE.Vector3();

@@ -4,30 +4,32 @@
   "installCommand": "",
   "buildCommand": "",
   "outputDirectory": "public",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/fr/axiom",
-      "destination": "/?lang=fr#/axiom",
+      "destination": "/axiom?lang=fr",
       "permanent": false
     },
     {
       "source": "/fr/ingenieur",
-      "destination": "/?lang=fr#/studies",
+      "destination": "/studies?lang=fr",
       "permanent": false
     },
     {
       "source": "/fr/engineer",
-      "destination": "/?lang=fr#/studies",
+      "destination": "/studies?lang=fr",
       "permanent": false
     },
     {
       "source": "/fr/projects",
-      "destination": "/?lang=fr#/code",
+      "destination": "/code?lang=fr",
       "permanent": false
     },
     {
       "source": "/fr/projets",
-      "destination": "/?lang=fr#/code",
+      "destination": "/code?lang=fr",
       "permanent": false
     },
     {
@@ -42,27 +44,27 @@
     },
     {
       "source": "/en/axiom",
-      "destination": "/?lang=en#/axiom",
+      "destination": "/axiom?lang=en",
       "permanent": false
     },
     {
       "source": "/en/ingenieur",
-      "destination": "/?lang=en#/studies",
+      "destination": "/studies?lang=en",
       "permanent": false
     },
     {
       "source": "/en/engineer",
-      "destination": "/?lang=en#/studies",
+      "destination": "/studies?lang=en",
       "permanent": false
     },
     {
       "source": "/en/projects",
-      "destination": "/?lang=en#/code",
+      "destination": "/code?lang=en",
       "permanent": false
     },
     {
       "source": "/en/projets",
-      "destination": "/?lang=en#/code",
+      "destination": "/code?lang=en",
       "permanent": false
     },
     {
@@ -76,23 +78,13 @@
       "permanent": false
     },
     {
-      "source": "/axiom",
-      "destination": "/#/axiom",
-      "permanent": false
-    },
-    {
-      "source": "/studies",
-      "destination": "/#/studies",
-      "permanent": false
-    },
-    {
       "source": "/parcours",
-      "destination": "/#/studies",
+      "destination": "/studies",
       "permanent": false
     },
     {
       "source": "/frog-tech",
-      "destination": "/#/code",
+      "destination": "/code",
       "permanent": false
     },
     {

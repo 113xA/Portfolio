@@ -51,7 +51,7 @@ export function createAir({pass, full, noise, shadow, pool, floorZ, coarse, scen
         for(int i = 0; i < ${PUFFS}; i++) if(K[i] > 0.){ vec3 c = B[i].xyz-ro; float r = B[i].w, tc = dot(c,rd), q = dot(c,c)-tc*tc; if(q < r*r*4. && tc > 0.){ vec3 p = ro+rd*tc; float g = K[i]*exp(-q/(r*r*.5))*smoothstep(-r*.7,r*.5,end-tc); G += g; at_ += p*g; li += vec3(clamp((p.z-B[i].z)/r,-1.,1.)*g); } }
         if(G > .004){ vec3 p = at_/G, w = p*vec3(1.9,1.9,1.1)+vec3(0.,0.,-T*.55); w += (vec3(n(p*1.7+vec3(0.,0.,-T*.4)),n(p*1.7+vec3(7.,3.,-T*.4)),n(p*1.7+vec3(3.,11.,-T*.4)))-.5)*1.5; float f = n(w)*.50+n(w*2.3+5.)*.31+n(w*5.1+9.)*.19; float d = G*smoothstep(.26,.86,f+.05*min(G,1.)); S += lamps(p)*mix(1.,2.4,night)*(.85+.3*li.x/G)*d*exp(-O); O += d; } }
       gl_FragColor = vec4(S*k,1.-(1.-exp(-O))*min(1.,k)); }`);
-  const cx = new THREE.Vector3(), ax = new THREE.Vector3(); let T = random() * 60, plain = false, W = 4, H = 4, waveR = .9, waveV = 0, push = 0;
+  const cx = new THREE.Vector3(), ax = new THREE.Vector3(); let T = random() * 60, quality = 1, W = 4, H = 4, waveR = .9, waveV = 0, push = 0;
 
   // ---- sparks: thin glowing lines, drawn along their way
   const sp = Array.from({length: SPARKS}, () => ({p: new THREE.Vector3(), v: new THREE.Vector3(), t: 9, life: 1})), sg = new THREE.BufferGeometry(), sP = new Float32Array(SPARKS * 12), sK = new Float32Array(SPARKS * 8); sg.setAttribute('position', new THREE.BufferAttribute(sP, 3).setUsage(THREE.DynamicDrawUsage)); sg.setAttribute('k', new THREE.BufferAttribute(sK, 2).setUsage(THREE.DynamicDrawUsage)); sg.setIndex(Array.from({length: SPARKS}, (_, i) => [0, 1, 2, 2, 1, 3].map(n => i * 4 + n)).flat());
@@ -66,8 +66,8 @@ export function createAir({pass, full, noise, shadow, pool, floorZ, coarse, scen
 
   const me = {
     sparks, dark: dark[1], mist: mist[1], get on() { return m.k.value > .004; },
-    size(w, h, depth) { W = w; H = h; cam_.D.value = depth; const s = plain ? 7 : coarse ? 5 : 4; m.NF.value = plain ? 7 : coarse ? 9 : 14; m.NB.value = plain ? 4 : coarse ? 6 : 10; for (const r of dark) r.setSize(max(2, w >> 1), max(2, h >> 1)); for (const r of mist) r.setSize(max(2, Math.round(w / s)), max(2, Math.round(h / s))); aU.d.value.set(1 / w, 1 / h); },
-    simple(v) { if (v === plain) return false; plain = v; me.size(W, H, cam_.D.value); return true; },      // smoke for slower devices: a smaller picture and fewer steps through the air
+    size(w, h, depth) { W = w; H = h; cam_.D.value = depth; const s = !quality ? 7 : coarse ? 5 : quality > 1 ? 3 : 4; m.NF.value = !quality ? 7 : coarse ? 9 : quality > 1 ? 26 : 14; m.NB.value = !quality ? 4 : coarse ? 6 : quality > 1 ? 18 : 10; for (const r of dark) r.setSize(max(2, w >> 1), max(2, h >> 1)); for (const r of mist) r.setSize(max(2, Math.round(w / s)), max(2, Math.round(h / s))); aU.d.value.set(1 / w, 1 / h); },
+    grade(v) { if (v === quality) return false; quality = v; me.size(W, H, cam_.D.value); return true; },      // 0 for slower devices: a smaller picture and fewer steps through the air; 2 for Ultra
     puff(p, v, {r = .10, to = .7, a = .8, life = 1.6} = {}) { const s = puffs[next++ % PUFFS]; s.p.copy(p); s.v.copy(v); Object.assign(s, {r, r1: to, a, t: 0, life}); },
     spark(p, v, n, spread = .9) { for (let i = 0, k = 0; i < SPARKS && k < n; i++) { const s = sp[i]; if (s.t < s.life) continue; k++; s.p.copy(p); s.v.copy(v).multiplyScalar(.8 + 1.1 * random()).add(tail.set(random() - .5, random() - .5, random() - .5).multiplyScalar(spread * 2)); s.t = 0; s.life = .35 + .5 * random(); } },
     push(v) { push = max(push, v); },      // the device opens or closes: the air under it is pushed away

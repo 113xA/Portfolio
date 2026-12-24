@@ -1,8 +1,8 @@
 // Sound engine: the ambiance of the studio, the interface sounds, the kicks of the speaker and the music player. Nothing sounds before the first click.
-import { createAmbiance, room, load as loadStudio, loaded } from './ambiance.js?v=5';
+import { createAmbiance, room, load as loadStudio, loaded } from './ambiance.js?v=8';
 
 const URL_MUSIC = 'assets/power.mp3';
-const URL_KICKS = 'assets/kicks.mp3?v=1', KICKS = 31, STEP = .64, LONG = 60 / 155 * 1.5;      // 31 kicks behind each other, one every .64 s, each 1.5 beats long at 155 bpm
+export const KICKS = 31; const URL_KICKS = 'assets/kicks.mp3?v=1', STEP = .64, LONG = 60 / 155 * 1.5;      // 31 kicks behind each other, one every .64 s, each 1.5 beats long at 155 bpm
 const LEVEL_AMB = 1, LEVEL_KICK = .62;
 const FADE = .005;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, +x || 0));
@@ -100,24 +100,38 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) wake
 
 // ---------------------------------------------------------------- interface sounds: real switches, lids, cassettes and clock teeth
 const last = {}, pick = {}, any = (a, b) => a + (b - a) * Math.random();
-function sfx(name, v, {gap = 0, n = 0, rate = 1, room = .3, low = 0} = {}) {      // n: how many versions there are; never the same one twice in a row
+function sfx(name, v, {gap = 0, n = 0, rate = 1, room = .3, low = 0, from = name, wander = .03} = {}) {      // n: how many versions there are, never the same one twice in a row; from: what was touched, it has its own pause and its own turn; wander: how far the pitch may stray
   if (!live || !ctx || mute || ctx.state !== 'running' || !loaded()) return;
   try {
-    const now = performance.now(); if (gap && now - (last[name] ?? -1e9) < gap) return; last[name] = now;
+    const now = performance.now(); if (gap && now - (last[from] ?? -1e9) < gap) return; last[from] = now;
     let id = name; if (n) { const k = pick[name] = ((pick[name] ?? 0) + 1 + (Math.random() * (n - 1) | 0)) % n; id += k; }
-    studio.shot(id, {v: v * any(.86, 1), rate: rate * any(.97, 1.03), room, low, out: ui});
+    studio.shot(id, {v: v * any(wander > .03 ? .72 : .86, 1), rate: rate * any(1 - wander, 1 + wander), room, low, out: ui});
   } catch { }
 }
 export const detent = (speed = 0) => sfx('tooth', .30 + .14 * clamp(speed, 0, 1), {gap: 28, n: 3, rate: 1.12 + .1 * clamp(speed, 0, 1), room: .15});
-export const wheel = (speed = 0) => sfx('tooth', .34 + .14 * clamp(speed, 0, 1), {gap: 28, n: 3, rate: .82, room: .25});
+export const wheel = (speed = 0) => sfx('tooth', .34 + .14 * clamp(speed, 0, 1), {gap: 90, n: 3, rate: .82, room: .25});
 export const relay = on => sfx(on ? 'on' : 'off', .62, {room: .45});
 export const slide = (dir = 1) => sfx(dir < 0 ? 'out' : 'in', .42, {gap: 250, room: .3});
-export const latch = () => sfx('shut', .52, {gap: 250, room: .5});
-export const unlatch = () => sfx('open', .46, {gap: 250, room: .5});
-export const tick = () => sfx('tick', .34, {gap: 25, n: 3, room: .2});
+export const latch = () => sfx('shut', .46, {gap: 6000, room: .5});
+export const unlatch = () => sfx('open', .42, {gap: 6000, room: .5});
+export const tick = () => sfx('tick', .26, {gap: 1200, n: 3, room: .2});
+/** Something on the device was touched: what it sounds like. */
+/** One family of recordings for each material: [name, loudness, how it is played, how far the pitch may wander]. */
+const FEEL = {
+  // glass, plastic, paper
+  glass: ['glass', .38, {gap: 40, n: 5, room: .25}, .07], led: ['plast', .58, {gap: 50, n: 4, room: .2}, .08], port: ['plast', .60, {gap: 50, n: 4, rate: .72, room: .2}, .06], scan: ['plast', .46, {gap: 200, n: 4, rate: 1.5, room: .15}, .04], sticker: ['paper', .62, {gap: 160, n: 3, room: .12}, .08],
+  // steel: screws, rods, sockets, posts
+  screw: ['thread', .50, {gap: 120, n: 3, room: .2}, .07], screwdrop: ['drop', .44, {gap: 40, n: 4, room: .7}, .10], rod: ['rod', .34, {gap: 90, n: 4, room: .8}, .05], xlr: ['latch', .62, {gap: 90, n: 3, room: .2}, .06], post: ['knurl', .52, {gap: 90, n: 3, room: .2}, .08], fuse: ['knurl', .50, {gap: 90, n: 3, rate: .8, room: .2}, .06], cool: ['rod', .20, {gap: 200, n: 4, rate: 1.5, room: .8}, .12],
+  // the casing, lids, rubber, air, concrete
+  knock: ['case', .46, {gap: 100, n: 4, room: .45}, .07], pop: ['lid', .50, {gap: 200, n: 4, room: .35}, .06], wire: ['cable', .40, {gap: 110, n: 3, room: .15}, .10], vent: ['air', .55, {gap: 350, n: 3, room: .25}, .08], fan: ['air', .60, {gap: 350, n: 3, rate: .78, room: .3}, .06], floor: ['stone', .40, {gap: 160, n: 3, room: .5}, .08],
+  plugout: ['plugout', .60, {n: 2, room: .3}, .05], plugin: ['plugin', .60, {n: 2, room: .35}, .05], look: ['ray', .55, {gap: 300, n: 1, room: .5}, .05],
+  // the game on the display
+  hit: ['game', .30, {gap: 20, n: 3, room: .15}, .03], point: ['game', .40, {gap: 20, n: 3, rate: 1.4, room: .2}, .02], wall: ['game', .20, {gap: 20, n: 3, rate: .75, room: .15}, .03], miss: ['plast', .56, {n: 4, rate: .5, room: .3}, .03]
+};
+export const touch = (kind, v) => { if (kind === 'mains') return sfx(v === false ? 'rockoff' : 'rockon', .66, {room: .4}); const f = FEEL[kind]; if (f) sfx(f[0], f[1], {...f[2], from: kind, wander: f[3]}); };
 export const lamp = on => sfx(on === false ? 'lampoff' : 'lampon', .42, {gap: 25, room: .35});
 
-let kickEnd = 0, sprite = null, fetching = null, zero = 0, nth = 0, voice = null;
+let kickEnd = 0, sprite = null, fetching = null, zero = 0, nth = -1, bag = [], voice = null;
 function loadKicks() {
   return fetching ||= (async () => {
     const r = await fetch(URL_KICKS); if (!r.ok) throw new Error(`${URL_KICKS}: ${r.status}`);
@@ -128,18 +142,23 @@ function loadKicks() {
 }
 /** The visitor is near the speaker: its kicks are fetched, so the first press is already one of them. */
 export const ready = () => { loadKicks().catch(() => { }); };
-/** The speaker was pressed: the next of the 31 kicks. A new one cuts the one before. */
+/** The next kick: any of the 31, in no order, and none again before all have been heard. */
+const draw = () => { if (!bag.length) { bag = Array.from({length: KICKS}, (_, i) => i); for (let i = KICKS; --i;) { const j = Math.random() * (i + 1) | 0; [bag[i], bag[j]] = [bag[j], bag[i]]; } if (bag.at(-1) === nth) bag.reverse(); } return nth = bag.pop(); };
+/** The speaker was pressed: a random kick, and which one it is (1 to 31). A new one cuts the one before. */
 export function kick() {
-  if (!ctx) return; tend();
-  if (!sprite) { loadKicks().catch(() => { }); return plain(); }
+  if (!ctx) return 0; tend();
+  if (!sprite) { loadKicks().catch(() => { }); plain(); return 0; } draw();
   try {
     const t = ctx.currentTime + .002, src = ctx.createBufferSource(), g = gain(0); src.buffer = sprite; src.connect(g); g.connect(kickOut); g.connect(an);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(LEVEL_KICK, t + .001);
     if (voice) { voice.gain.cancelScheduledValues(t); voice.gain.setValueAtTime(LEVEL_KICK, t); voice.gain.linearRampToValueAtTime(0, t + .006); }
     voice = g; src.onended = () => { g.disconnect(); if (voice === g) voice = null; };
-    src.start(t, zero + nth * STEP, LONG + .01); nth = (nth + 1) % KICKS; kickEnd = t + LONG + .1; under(t, LONG);
+    src.start(t, zero + nth * STEP, LONG + .01); kickEnd = t + LONG + .1; under(t, LONG);
   } catch { }
+  return mute ? 0 : nth + 1;
 }
+/** The output cable of the device is pulled: everything it plays is far away. */
+export function unplug(on) { if (!ctx) return; for (const g of [ambOut.gain, kickOut.gain]) g.setTargetAtTime(mute ? 0 : on ? .10 : 1, ctx.currentTime, .03); }
 const under = (t, len) => { const d = duck.gain; d.cancelScheduledValues(t); d.setTargetAtTime(.12, t, .008); d.setTargetAtTime(1, t + len * .7, .22); };      // the room steps back for a moment
 function plain() {      // the kicks are not loaded yet: a simple one, made on the spot
   try {
