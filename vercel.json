@@ -9,37 +9,37 @@
   "redirects": [
     {
       "source": "/fr/axiom",
-      "destination": "/axiom?lang=fr",
+      "destination": "/axiom-fr",
       "permanent": false
     },
     {
       "source": "/fr/ingenieur",
-      "destination": "/studies?lang=fr",
+      "destination": "/studies-fr",
       "permanent": false
     },
     {
       "source": "/fr/engineer",
-      "destination": "/studies?lang=fr",
+      "destination": "/studies-fr",
       "permanent": false
     },
     {
       "source": "/fr/projects",
-      "destination": "/code?lang=fr",
+      "destination": "/code-fr",
       "permanent": false
     },
     {
       "source": "/fr/projets",
-      "destination": "/code?lang=fr",
+      "destination": "/code-fr",
       "permanent": false
     },
     {
       "source": "/fr/contact",
-      "destination": "/?lang=fr#contact",
+      "destination": "/fr#contact",
       "permanent": false
     },
     {
-      "source": "/fr/:rest*",
-      "destination": "/?lang=fr",
+      "source": "/fr/:rest+",
+      "destination": "/fr",
       "permanent": false
     },
     {
@@ -125,6 +125,21 @@
     },
     {
       "source": "/(assets|fonts|lib)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(js|css)",
+      "has": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
       "headers": [
         {
           "key": "Cache-Control",

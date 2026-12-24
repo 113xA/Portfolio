@@ -1,18 +1,18 @@
 // The live device: one model, lit like the Blender studio. Axes are Blender's: z is up, the device lies along x with its front at 0.
 import * as THREE from 'three';
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import {make, glass, patch, noiseCube, shared, setNight, SOFT} from './materials.js?v=91';
-import {createFinish, FINISH} from './finish.js?v=100';
-import {createPieces} from './pieces.js?v=88';
+import {make, glass, patch, noiseCube, shared, setNight, SOFT} from './materials.js?v=92';
+import {createFinish, FINISH} from './finish.js?v=101';
+import {createPieces} from './pieces.js?v=89';
 import {createMeasure} from './measure.js?v=9';
 import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=10';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=44';
-import {createDetails} from './details.js?v=89';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=45';
+import {createDetails} from './details.js?v=90';
 import {createWires} from './wires.js?v=6';
-import {createTouch, stringed} from './touch.js?v=26';
-import {createScreen, COLS, ROWS} from './screen.js?v=26';
+import {createTouch, stringed} from './touch.js?v=27';
+import {createScreen, COLS, ROWS} from './screen.js?v=27';
 import {buildSpeaker} from './speaker.js?v=13';
-import {createAir, AIR} from './air.js?v=32';
+import {createAir, AIR} from './air.js?v=33';
 import {createHands} from './hands.js?v=11';
 import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=7';
 const V = '?v=4', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
@@ -201,7 +201,7 @@ export async function createDevice(canvas, {day = 1, onLoad = () => {}} = {}) {
   const hidden = []; DEV.traverse(o => { if (o.userData.clear || o.material?.isShaderMaterial) hidden.push(o); });
 
   // ---------------------------------------------------------------- final picture: Blender's colour look, a little noise against banding
-  await breath(); const finish = createFinish(pass, full, look, shared.uNoise.value), pieces = createPieces(scene, loose, {bake: p => bakes[BAKED.indexOf({cone: 'axiom'}[p] || p)] || null, extras: extras.map(([o]) => [Object.keys(node).find(k => node[k] === o.parent), o]).filter(([k]) => k)}); let rtv = null; const air = createAir({pass, full, noise: shared.uNoise.value, shadow: shT[2].texture, pool: floorGlow, floorZ: FLOOR, coarse, scene}); hidden.push(air.sparks);
+  await breath(); const finish = createFinish(pass, full, look, shared.uNoise.value), pieces = createPieces(scene, loose, {bake: p => bakes[BAKED.indexOf({cone: 'axiom'}[p] || p)] || null, extras: extras.map(([o]) => [Object.keys(node).find(k => node[k] === o.parent), o]).filter(([k]) => k)}); finish.f.mild.value = coarse ? .7 : 0; let rtv = null; const air = createAir({pass, full, noise: shared.uNoise.value, shadow: shT[2].texture, pool: floorGlow, floorZ: FLOOR, coarse, scene}); hidden.push(air.sparks);
   // the loose pieces of a part are got ready while nothing moves, or at the latest when its chapter is asked for, so that no chapter has to wait for them
   const tiny = new THREE.WebGLRenderTarget(16, 16, {type: THREE.HalfFloatType, samples: 4, generateMipmaps: false}), readied = {}, ready = k => readied[k] ??= (async () => { for (const s = pieces.steps(k); !s.next().done;) await calmly(); if (k === 'code') await masked.catch(e => console.warn('mask', e)); setNight(pieces.mats, 1 - day_); const was = R.getRenderTarget(); R.setRenderTarget(rtv); const all = R.compileAsync(pieces.spare[k], cam, scene); R.setRenderTarget(was); await all; const g = pieces.spare[k], one = new Map(); g.traverse(o => { if (o.isMesh && !one.has(o.material)) one.set(o.material, o); }); for (const m of one.values()) {      // drawn once, very small: only then is the graphics card really ready. One material at a time, so the page is never held for long
       await calmly(); const home = m.parent, seen = scene.children.filter(o => o.visible && !o.isLight && o !== carry), prev = R.getRenderTarget(); scene.add(m); m.updateMatrixWorld(true); m.frustumCulled = false; for (const o of seen) o.visible = false; R.setRenderTarget(tiny); R.clear(); R.render(scene, cam); R.setRenderTarget(prev); for (const o of seen) o.visible = true; m.frustumCulled = true; home.add(m); } wake(); })();

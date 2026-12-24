@@ -19,7 +19,8 @@ const WORN = {alu: 1, face: 1, alu2: .7, dark: 1, steel: .5, titan: .8, rubber: 
 // light the material gives by itself: colour, by day, by night
 const EMIT = {btn: [[1, .03, .01], .12, 5], rocker: [[1, .03, .01], .04, .30], lamp: [[1, .93, .82], 9, 16], dot: [[1, .60, .22], 7, 7], led: [[1, .52, .16], 3, 26], glow: [[1, .97, .92], .1, .1]};
 // very bright points are pressed together before the edges are smoothed, and pulled apart again in the last pass
-export const SOFT = 'gl_FragColor.rgb /= 1.+max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));';
+// a point without a valid colour becomes black instead of a coloured speck (the comparison is false for "not a number")
+export const SOFT = 'if(!(min(gl_FragColor.r,min(gl_FragColor.g,gl_FragColor.b)) >= 0. && gl_FragColor.r+gl_FragColor.g+gl_FragColor.b < 1e5)) gl_FragColor.rgb = vec3(0.); gl_FragColor.rgb /= 1.+max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));';
 export const shared = {uNoise: {value: null}, uNight: {value: 0}, uBounce: {value: 0}, uGlowK: {value: .34}, uPcb: {value: null}, uPcbN: {value: null}, uWear: {value: null}, uPush: {value: new THREE.Vector2()}, uTune: {value: new THREE.Vector4(1, 1, 1, 1)},
   uPulse: {value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 9, 0))}, uBulb: {value: new Float32Array(19)}, uBulbAt: {value: Array.from({length: 19}, () => new THREE.Vector2())}};
 
@@ -52,7 +53,7 @@ uniform sampler2D uWear;      // red: scratches, green: dust and lint, blue: smu
 vec4 wearTex = vec4(0.), wearFine = vec4(0.); float bare = 0., scuffs = 0., brush = 0., dustAt = 0.; vec3 upIn = vec3(0.);
 #endif
 float fbm(vec3 p){ return n3(p)*.52+n3(p*2.03+3.1)*.27+n3(p*4.1+7.7)*.14+n3(p*8.3+1.3)*.07; }
-vec3 bumped(vec3 n, float h){ vec3 x = dFdx(-vViewPosition), y = dFdy(-vViewPosition), a = cross(y,n), b = cross(n,x); float d = dot(x,a); return normalize(abs(d)*n-sign(d)*(dFdx(h)*a+dFdy(h)*b)); }
+vec3 bumped(vec3 n, float h){ vec3 x = dFdx(-vViewPosition), y = dFdy(-vViewPosition), a = cross(y,n), b = cross(n,x); float d = dot(x,a); vec3 r = abs(d)*n-sign(d)*(dFdx(h)*a+dFdy(h)*b); float l = dot(r,r); return l > 1e-24 ? r*inversesqrt(l) : n; }
 #ifdef CLOTH
 vec2 slope = vec2(0.); float seen = 0., warp = .5;
 // height of a plain weave: two sets of round threads, each going over and under the other. No gap is left between them.
@@ -139,7 +140,7 @@ if(uGone > 0.){ float g = smoothstep(.22,.78,n3(P*4.))*.62+fract(52.9829189*frac
 #elif defined(BOARD)
   vec2 bu = P.xy/1.84+.5; vec3 bc = texture(uPcb, bu).rgb; diffuseColor.rgb = bc; mx = max(bc.r,max(bc.g,bc.b)), mn = min(bc.r,min(bc.g,bc.b));
 #elif defined(BRAID)
-  { float u = vBake.x*14.*6.28318, v = pow(vBake.y,1.35)*3300., a = sin(u+v), b = sin(u-v), far = clamp(max(fwidth(v),fwidth(u))*.40,0.,1.); float h = mix(max(abs(a)*step(0.,sin(u*.5)*sin(v*.5)),abs(b)*step(sin(u*.5)*sin(v*.5),0.)), .62, far); diffuseColor.rgb *= mix(.45,1.35,h); roughnessFactor += .12*(1.-h); high = h*.0011*(1.-far); }
+  { float u = vBake.x*14.*6.28318, v = pow(max(vBake.y,0.),1.35)*3300., a = sin(u+v), b = sin(u-v), far = clamp(max(fwidth(v),fwidth(u))*.40,0.,1.); float h = mix(max(abs(a)*step(0.,sin(u*.5)*sin(v*.5)),abs(b)*step(sin(u*.5)*sin(v*.5),0.)), .62, far); diffuseColor.rgb *= mix(.45,1.35,h); roughnessFactor += .12*(1.-h); high = h*.0011*(1.-far); }
 #elif defined(CLOTH)
   { vec2 q = mat2(.7071,.7071,-.7071,.7071)*P.xy*37.; float w = max(fwidth(q.x),fwidth(q.y)), e = max(.05,w*.5); seen = 1.-smoothstep(.30,.95,w);
     if(seen > 0.) { slope = vec2(cloth(q+vec2(e,0.))-cloth(q-vec2(e,0.)), cloth(q+vec2(0.,e))-cloth(q-vec2(0.,e)))/(2.*e)*seen; slope = mat2(.7071,-.7071,.7071,.7071)*slope; { vec2 t = threads(q); warp = mix(.5,smoothstep(-.10,.10,t.x-t.y),seen); } diffuseColor.rgb *= mix(1.,mix(.74,1.08,smoothstep(.10,.80,cloth(q))),seen); }
@@ -241,7 +242,8 @@ groove = normalMatrix*vec3(-vPart.y,vPart.x,0.); grooved = .50*smoothstep(.02,.1
 vec2 bq = vec2(vBake.x*.5, 1.-vBake.y), be = 1.1/vec2(textureSize(uBake,0)); skyRead((texture(uBake,bq+be*vec2(1.,.4)).rgb+texture(uBake,bq+be*vec2(-.4,1.)).rgb+texture(uBake,bq+be*vec2(-1.,-.4)).rgb+texture(uBake,bq+be*vec2(.4,-1.)).rgb)*.25);      // the picture stores its colours at half size: one reading alone shows steps
   vec3 inner = pow(texture(uBake, vec2(vBake.x*.5+.5, 1.-vBake.y)).rgb, vec3(3.))*8.;
 #else
-skyRead(vSky); vec3 inner = pow(vGlow, vec3(3.))*8.;
+// at the edge of a triangle smaller than a pixel these are read outside of it and can be negative: pow() of that gave coloured specks on phones
+skyRead(clamp(vSky,0.,1.)); vec3 glowIn = clamp(vGlow,0.,1.), inner = glowIn*glowIn*glowIn*8.;
 #endif
 if(uFree > 0.) skyDir = normalize(mix(skyDir, normal, uFree*.8));
 #ifdef FLEX

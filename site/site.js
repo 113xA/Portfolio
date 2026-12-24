@@ -1,8 +1,8 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
-import { UI, CHAPTERS, LINKS, CV } from './content.js?v=44';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=46';
 import { STOPS, FIRST, END, flipped } from './path.js?v=7';
 
-import { build, speaker } from './chapters.js?v=51';
+import { build, speaker } from './chapters.js?v=53';
 import * as sound from './sound.js?v=14';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
@@ -14,7 +14,7 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
 
 let device = null, failed = false, day = root.classList.contains('night') ? 0 : 1;
 const asked = new URLSearchParams(location.search).get('lang'); if (asked === 'fr' || asked === 'en') { store('lang', asked); try { history.replaceState(history.state, '', location.pathname + location.hash); } catch {} }      // old addresses lead here with their language
-let lang = store('lang') || (navigator.language || 'en').slice(0, 2); if (lang !== 'fr') lang = 'en';
+let lang = root.lang === 'fr' && 'fr' || store('lang') || (navigator.language || 'en').slice(0, 2); if (lang !== 'fr') lang = 'en';      // a page with a French address is French, whatever was chosen before
 const t = v => typeof v === 'string' ? v : v[lang];
 const button = (text, act, cls) => { const b = el('button', text, cls); b.type = 'button'; b.onclick = act; return b; };
 const outside = (text, href) => { const a = el('a', text); a.href = href; if (!href.startsWith('mailto:')) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
@@ -25,7 +25,7 @@ const SEND = local || /^(www\.)?113xa\.net$/.test(location.hostname) ? '/api/con
 let contact;
 function contactForm() {
   if (contact) { contact.relabel(); return contact.form; }
-  const form = el('form', '', 'contact'), button_ = el('button', '', 'solid'), note = el('p', '', 'small'), status = el('p', '', 'status'); let said = null, sending = false;
+  const form = el('form', '', 'contact'), button_ = el('button', '', 'solid'), note = el('p', '', 'small'), rights = el('details', '', 'small rights'), status = el('p', '', 'status'); let said = null, sending = false;
   form.noValidate = true; button_.type = 'submit'; status.setAttribute('role', 'status'); status.tabIndex = -1;
   const fields = [['name', 'input', 200, 'name', v => v], ['email', 'input', 320, 'email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)], ['message', 'textarea', 20000, 'off', v => v]].map(([key, tag, max, auto, ok]) => {
     const input = el(tag), label = el('label'), error = el('p', '', 'err'), box = el('div', '', 'field');
@@ -37,7 +37,7 @@ function contactForm() {
   });
   const trap = el('input'), hidden = el('div', '', 'trap'); Object.assign(trap, { name: 'website', tabIndex: -1 }); trap.setAttribute('autocomplete', 'off'); trap.setAttribute('aria-label', 'website'); hidden.setAttribute('aria-hidden', 'true'); hidden.append(trap);
   const say = key => { said = key; status.className = 'status' + (key === 'failed' || key === 'limited' ? ' bad' : ''); status.replaceChildren(); if (!key) return; status.append(t(UI.form[key])); if (key === 'failed' || key === 'limited') status.append(' ', outside(LINKS[0][0], LINKS[0][1])); };
-  const relabel = () => { form.setAttribute('aria-label', t(UI.contact)); for (const f of fields) { f.label.textContent = t(UI.form[f.key]); f.error.textContent = t(UI.form[f.key + 'Error']); } button_.textContent = t(UI.form[sending ? 'sending' : 'send']); note.textContent = t(UI.form.note); say(said); };
+  const relabel = () => { form.setAttribute('aria-label', t(UI.contact)); for (const f of fields) { f.label.textContent = t(UI.form[f.key]); f.error.textContent = t(UI.form[f.key + 'Error']); } button_.textContent = t(UI.form[sending ? 'sending' : 'send']); note.textContent = t(UI.form.note); rights.replaceChildren(el('summary', t(UI.form.privacy)), ...UI.form.rights.map(x => el('p', t(x)))); say(said); };
   form.onsubmit = async e => {
     e.preventDefault(); if (sending) return;
     const bad = fields.filter(f => !f.check()); say(null); if (bad.length) return bad[0].input.focus();
@@ -47,7 +47,7 @@ function contactForm() {
     sending = false; button_.disabled = false; if (result === 'sent') form.reset(); relabel(); say(result); (result === 'sent' ? status : button_).focus({ preventScroll: true });
   };
   form.addEventListener('wheel', e => { const a = e.target.closest('textarea'); if (a && (e.deltaY < 0 ? a.scrollTop > 0 : a.scrollTop + a.clientHeight < a.scrollHeight - 1)) e.stopPropagation(); });      // a long message scrolls in its box, not the page
-  form.append(...fields.map(f => f.box), hidden, button_, note, status); contact = { form, relabel }; relabel();
+  form.append(...fields.map(f => f.box), hidden, button_, note, rights, status); contact = { form, relabel }; relabel();
   return form;
 }
 
@@ -61,8 +61,9 @@ function drawPlaces() {
   for (const c of CHAPTERS) { const a = el('a', t(c.name)); a.href = '#/' + c.slug; labels.append(a); }
   const seeks = el('p', t(UI.seekLine) + ' ', 'seeks'), write_ = el('a', t(UI.write)); write_.href = '#contact'; seeks.append(write_);
   const links = el('p', '', 'links'); links.append(...LINKS.map(([n, h]) => outside(n, h))); links.children[0].after(outside(t(CV[0]), t(CV[1])));
+  begin.onclick = () => go(1, false); beginText();
   places.splice(0, places.length,
-    make('home', text('hero', el('h1', UI.h1), el('p', t(UI.lead)), seeks), el('p', t(matchMedia('(pointer: coarse)').matches ? UI.hintTall : UI.hint), 'hint')),
+    make('home', text('hero', el('h1', UI.h1), el('p', t(UI.lead)), seeks), el('p', t(byHand ? UI.hintTall : UI.hint), 'hint'), begin),
     make('inside', labels, el('p', t(UI.inside), 'hint')),
     ...CHAPTERS.map((c, i) => { const go = el('a', t(UI.openIt), 'go'); go.href = '#/' + c.slug; const m = make(c.slug, text('stop c-' + c.key + (flipped(i) ? ' flip' : ''), el('h2', t(c.name)), el('p', t(c.intro)), go, c.key === 'axiom' ? '' : el('p', t(UI.toys[c.key]), 'toy'))); return m; }),
     make('contact', text('hero', el('h2', t(UI.last)), links, contactForm(), foot)));
@@ -205,7 +206,7 @@ for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { if (!e.t
 let lastY = 0, lastT = 0, ended = false;      // ended: the page stood at its end, to keep it there when the window changes
 function moved() {
   const y = here_(), now = performance.now(), dt = now - lastT; ended = shown >= 0 && y >= limit() - 2; if (dt > 4) { if (!ride.on && !touching && dt < 120 && shown >= 0 && y >= limit() - 2 && lastY < limit() - 2 && y - lastY < .6 * innerHeight) { out.since = now; roll((y - lastY) / dt * 1000); } if (!ride.on && Math.abs(y - lastY) > .5) ride.dir = Math.sign(y - lastY); if (dt < 120) device?.load((y - lastY) / innerHeight * 1000 / dt); lastY = y; lastT = now; } if (shown >= 0) { const m = marks[shown + FIRST][0], to = ride.trip ? ride.trip.to : ride.to; if (y < m - 1 && !(ride.trip && to > m - 1) || ride.on && to === m && y < m + .02 * innerHeight) unmount(true); }      // scrolled back past the part: the chapter is closed
-  const u = where(y); if (device) device.at = u; else show(u); if (failed) still(); if (shown < 0) return;
+  const u = where(y); if (u > .08) knows(); if (device) device.at = u; else show(u); if (failed) still(); if (shown < 0) return;
   const k = clamp((y - marks[shown + FIRST][0]) / (top - marks[shown + FIRST][0])); places[shown + FIRST].inner.classList.toggle('away', k > .04); root.classList.toggle('paged', k > .97); root.classList.toggle('deeper', y > top + 40); studio(y, k);
 }
 let sheet = null, top = 0;
@@ -286,6 +287,17 @@ addEventListener('scroll', () => { if (ride.on) return; const e = atEnd(); if (e
 
 // go to a place: the camera flies straight there, past nothing in between; the page is already at its new position. Before the first picture, and with reduced motion, it is there at once.
 const instant = () => !device && !failed || reduce.matches;
+// The opening screen says to scroll. Without a scroll after 4 seconds it says so louder and the device opens a little by itself, three times at most.
+const byHand = matchMedia('(pointer: coarse)').matches, begin = el('button', '', 'begin'); begin.type = 'button'; let told = 0, askAt = 0;
+function beginText() { begin.textContent = t(failed ? UI.down : !told || told > 8 ? UI.begin : byHand ? UI.beginTouch : UI.beginAgain); begin.classList.toggle('urge', told > 0 && told < 9); }
+function ask() {
+  clearTimeout(askAt); if (told < 3) askAt = setTimeout(() => {
+    if (document.hidden || shown >= 0 || !$('load').classList.contains('done') || document.querySelector('.paged,.menu') || where(scrollY) > .04) return ask();
+    told++; beginText(); if (device && !reduce.matches) { device.at = .17; setTimeout(() => { if (device) device.at = where(scrollY); }, 1100); } ask();
+  }, told ? 8000 : 4000);
+}
+function knows() { if (told > 8) return; told = 9; clearTimeout(askAt); beginText(); }      // they have scrolled
+for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, ask, { passive: true });
 function go(i, cut) {
   menu(false); clearTimeout(idle); halt(); if (device) device.leap(i); jump(yOf(i)); moved(); if (!device) show(i);
 }
@@ -294,8 +306,8 @@ let landing = null, landAt = 0;      // what follows a flight, or the first beat
 // ---------------------------------------------------------------- addresses: #axiom is the stop, #/axiom the open chapter
 const bySlug = s => CHAPTERS.findIndex(c => c.slug === s);
 let own = null;      // the address kept here, where a frame around the page refuses to change the real one
-const PATHS = 'paths' in root.dataset, url = h => !PATHS ? h || location.pathname + location.search : h.startsWith('#/') ? h.slice(1) : '/' + h;      // the public site has a page for every chapter (/axiom), so that a shared link shows its own title and picture
-const here = () => own ?? (location.hash || (PATHS && bySlug(location.pathname.slice(1)) >= 0 ? '#' + location.pathname : ''));
+const PATHS = 'paths' in root.dataset, url = h => !PATHS ? h || location.pathname + location.search : h.startsWith('#/') ? h.slice(1) + (lang === 'fr' ? '-fr' : '') : (lang === 'fr' ? '/fr' : '/') + h, pageSlug = () => location.pathname.slice(1).replace(/-fr$/, '');      // the public site has a page for every chapter (/axiom), so that a shared link shows its own title and picture
+const here = () => own ?? (location.hash || (PATHS && bySlug(pageSlug()) >= 0 ? '#/' + pageSlug() : ''));
 const write = (how, state, hash) => { try { history[how](state, '', url(hash)); own = null; } catch { own = hash; } };
 const parse = () => { const h = here().slice(1), open = h[0] === '/', i = bySlug(open ? h.slice(1) : h); return { i, open: open && i >= 0 }; };
 try { history.scrollRestoration = 'manual'; } catch {}
@@ -370,7 +382,7 @@ function drawTexts() {
   $('menu').replaceChildren(...CHAPTERS.map(c => { const a = el('a', t(c.name)); a.href = '#/' + c.slug; a.dataset.key = c.key; return a; }), Object.assign(el('a', t(UI.contact)), { href: '#contact' })); $('menu').lastChild.dataset.key = 'contact'; $('menu').append(el('i')); dial = null; document.fonts?.ready.then(() => { dial = null; });
   seen = []; menu(root.classList.contains('menu')); $('back').textContent = t(UI.home); $('load').querySelector('span').textContent = t(UI.loading); drawPlaces(); if (shown >= 0) redraw(); if (failed) still();
 }
-$('lang').onclick = e => { const l = e.target.dataset.l; if (!l || l === lang) return; lang = l; store('lang', l); drawTexts(); };
+$('lang').onclick = e => { const l = e.target.dataset.l; if (!l || l === lang) return; const h = here(); lang = l; store('lang', l); if (PATHS) write('replaceState', history.state, h); drawTexts(); };
 function setDay(on, byHand) {
   day = on ? 1 : 0; root.classList.toggle('night', !day); document.querySelector('meta[name=theme-color]').content = day ? '#b9bec1' : '#0a0c0e'; $('lights').setAttribute('aria-checked', !!day);
   if (byHand) { store('lights', day ? 'on' : 'off'); sound.start(); sound.relay(!!day); } if (device) device.day = day; if (failed) still();
@@ -423,16 +435,17 @@ spd.onclick = () => {
 };
 
 // ---------------------------------------------------------------- loading, and a picture where 3D does not work
+let soundAsked = false;      // the sounds are loaded at the first sign of life, not before
 const loaded = v => { const k = clamp(v || 0); $('load').style.setProperty('--k', k); $('load').querySelector('p').lastElementChild.textContent = Math.round(k * 100) + ' %'; $('load').setAttribute('aria-valuenow', Math.round(k * 100)); };
 setTimeout(() => $('load').classList.add('late'), 15000);      // very slow: the page can be read while the rest comes
 function still() { const u = where(scrollY), src = `assets/v2-${innerWidth / innerHeight < .8 ? 'tall-' : ''}${u > .5 && u < 6.6 ? 'open' : 'closed'}-${day ? 'day' : 'night'}.webp`; if ($('still').getAttribute('src') !== src) $('still').src = src; $('still').style.opacity = u > 1.4 && u < 6.6 ? .22 : ''; }
-function fail(err) { console.error(err); failed = true; device = null; root.classList.add('failed'); $('load').classList.add('done'); $('still').hidden = false; $('still').alt = t(UI.no3d); still(); show(where(scrollY)); }
+function fail(err) { console.error(err); failed = true; device = null; root.classList.add('failed'); $('load').classList.add('done'); $('still').hidden = false; $('still').alt = t(UI.no3d); still(); show(where(scrollY)); beginText(); ask(); }
 
 drawTexts(); setDay(day);
-const first = parse(); if (PATHS && first.open) write('replaceState', history.state, here()); if (first.i < 0 && here() !== '#contact' && history.state?.y) jump(history.state.y); else if (first.i >= 0 || here() === '#contact') route(true);
+const first = parse(); if (PATHS) write('replaceState', history.state, here()); if (first.i < 0 && here() !== '#contact' && history.state?.y) jump(history.state.y); else if (first.i >= 0 || here() === '#contact') route(true);
 document.fonts?.ready.then(() => { const into = shown >= 0 ? scrollY - top : 0, u = where(scrollY); measure(); if (ride.on) return; jump(shown >= 0 && into >= 0 ? top + into : yOf(u)); moved(); });
 try {
-  const { createDevice } = await import('./device.js?v=122'), d = await createDevice($('gl'), { day, onLoad: loaded });
+  const { createDevice } = await import('./device.js?v=124'), d = await createDevice($('gl'), { day, onLoad: loaded });
   d.onPower = () => setDay(!day, true);
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part
@@ -444,5 +457,5 @@ try {
   let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
   d.onTick = step;
   d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); glassNames(); teeth(); };
-  setTimeout(sound.prepare, 2500); d.jump(where(scrollY), day); device = d; window.__device = d; moved(); loaded(1); requestAnimationFrame(() => requestAnimationFrame(() => $('load').classList.add('done')));      // only when the first picture is there
+  for (const e of ['pointerdown', 'wheel', 'touchmove', 'keydown']) addEventListener(e, () => { if (!soundAsked) { soundAsked = true; sound.prepare(); } }, { passive: true, once: true }); d.jump(where(scrollY), day); device = d; window.__device = d; moved(); loaded(1); ask(); requestAnimationFrame(() => requestAnimationFrame(() => $('load').classList.add('done')));      // only when the first picture is there
 } catch (err) { fail(err); }

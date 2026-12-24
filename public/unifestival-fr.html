@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr" data-paths>
+<head>
+<meta charset="utf-8">
+<title>Unifestival · Alexandre Verrechia</title>
+<meta name="description" content="Responsable technique d’Unifestival 2027, un festival étudiant gratuit à Liège. Je suis responsable de la scène, du son et de la lumière.">
+<link rel="canonical" href="https://113xa.net/unifestival-fr">
+<link rel="alternate" hreflang="en" href="https://113xa.net/unifestival">
+<link rel="alternate" hreflang="fr" href="https://113xa.net/unifestival-fr">
+<link rel="alternate" hreflang="x-default" href="https://113xa.net/unifestival">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Unifestival · Alexandre Verrechia">
+<meta property="og:description" content="Responsable technique d’Unifestival 2027, un festival étudiant gratuit à Liège. Je suis responsable de la scène, du son et de la lumière.">
+<meta property="og:url" content="https://113xa.net/unifestival-fr">
+<meta property="og:locale" content="fr_BE">
+<meta property="og:image" content="https://113xa.net/share-unifestival.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b9bec1">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<script>{let t=null;try{t=localStorage.getItem('lights')}catch{}if(t?t==='off':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('night')}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script>
+<link rel="modulepreload" href="lib/three.module.min.js">
+<link rel="modulepreload" href="site.js?v=379036d6ed">
+<link rel="modulepreload" href="content.js?v=379036d6ed">
+<link rel="modulepreload" href="path.js?v=379036d6ed">
+<link rel="modulepreload" href="chapters.js?v=379036d6ed">
+<link rel="modulepreload" href="screens.js?v=379036d6ed">
+<link rel="modulepreload" href="lab.js?v=379036d6ed">
+<link rel="modulepreload" href="sound.js?v=379036d6ed">
+<link rel="modulepreload" href="ambiance.js?v=379036d6ed">
+<link rel="modulepreload" href="cuts.js?v=379036d6ed">
+<link rel="modulepreload" href="taps.js?v=379036d6ed">
+<link rel="modulepreload" href="device.js?v=379036d6ed">
+<link rel="modulepreload" href="materials.js?v=379036d6ed">
+<link rel="modulepreload" href="finish.js?v=379036d6ed">
+<link rel="modulepreload" href="pieces.js?v=379036d6ed">
+<link rel="modulepreload" href="measure.js?v=379036d6ed">
+<link rel="modulepreload" href="backdrop.js?v=379036d6ed">
+<link rel="modulepreload" href="fixtures.js?v=379036d6ed">
+<link rel="modulepreload" href="details.js?v=379036d6ed">
+<link rel="modulepreload" href="back.js?v=379036d6ed">
+<link rel="modulepreload" href="wires.js?v=379036d6ed">
+<link rel="modulepreload" href="touch.js?v=379036d6ed">
+<link rel="modulepreload" href="screen.js?v=379036d6ed">
+<link rel="modulepreload" href="speaker.js?v=379036d6ed">
+<link rel="modulepreload" href="air.js?v=379036d6ed">
+<link rel="modulepreload" href="hands.js?v=379036d6ed">
+<link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css?v=379036d6ed">
+<link rel="stylesheet" href="site.css?v=379036d6ed">
+<script type="module" src="site.js?v=379036d6ed"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://113xa.net/unifestival-fr","url":"https://113xa.net/unifestival-fr","name":"Unifestival · Alexandre Verrechia","description":"Responsable technique d’Unifestival 2027, un festival étudiant gratuit à Liège. Je suis responsable de la scène, du son et de la lumière.","inLanguage":"fr","about":{"@id":"https://113xa.net/#me"},"isPartOf":{"@id":"https://113xa.net/#site"}},{"@type":"Person","@id":"https://113xa.net/#me","name":"Alexandre Verrechia","alternateName":"Axiom","url":"https://113xa.net/","affiliation":{"@type":"CollegeOrUniversity","name":"University of Liège"},"sameAs":["https://www.linkedin.com/in/alexverr/","https://github.com/113xA","https://open.spotify.com/artist/08y9D7IfS2J2n25PhNdEDm","https://soundcloud.com/axiom-raw"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Alexandre Verrechia","item":"https://113xa.net/fr"},{"@type":"ListItem","position":2,"name":"Unifestival","item":"https://113xa.net/unifestival-fr"}]}]}</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" role="application"></canvas>
+<img id="still" alt="" hidden>
+<div id="load" role="progressbar" aria-label="Loading the 3D device" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div><b>Alexandre Verrechia</b><i></i><p><span></span><span>0 %</span></p></div></div>
+<header>
+  <a id="name" href="#">Alexandre Verrechia</a><button type="button" id="back"></button>
+  <div id="bar">
+    <nav id="menu"></nav>
+    <div id="tools">
+      <button type="button" id="spd" aria-pressed="false" aria-controls="speed"></button>
+      <div id="lang" role="group"><button type="button" data-l="en" lang="en" aria-label="English">EN</button><button type="button" data-l="fr" lang="fr" aria-label="Français">FR</button></div>
+    </div>
+  </div>
+  <div id="keys">
+    <button type="button" id="lights" class="key" role="switch"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></g><path class="moon" d="M19.6 14.4A8 8 0 0 1 9.6 4.4a8 8 0 1 0 10 10z"/></svg></button>
+    <button type="button" id="sound" class="key" role="switch"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="horn" d="M2 9.4v5.2h3.4L10 18.4V5.6L5.4 9.4z"/><g class="on"><path d="M14 6v12"/><path d="M18 6v12"/><path d="M22 6v12"/></g><path class="off" d="m14.6 9.4 5.2 5.2m0-5.2-5.2 5.2"/></svg></button>
+    <button type="button" id="more" class="key" aria-expanded="false" aria-controls="bar">Menu</button>
+  </div>
+</header>
+<main id="path"><div class="plain">
+<h1>Unifestival</h1>
+<p>Responsable technique d’Unifestival 2027, un festival étudiant gratuit à Liège. Je suis responsable de la scène, du son et de la lumière.</p>
+<h2>Le festival</h2>
+<p>Il a lieu sur le campus du Sart-Tilman, chaque année le premier jeudi d’octobre. En 2026 : trois scènes, 25 artistes et plus de 20 000 visiteurs. La prochaine a lieu le 7 octobre 2027 et sa préparation vient de commencer.</p>
+<p><strong>Depuis</strong>: 2007, sur le modèle de la Nocturne de l’ULB, à Bruxelles</p>
+<p><strong>Qui</strong>: Un comité d’étudiants bénévoles</p>
+<p><strong>Trois scènes</strong>: Main Stage, Scène Électro et Scène Pôle</p>
+<p><strong>Musique</strong>: Rap sur la Main Stage, hardcore et techno sur la Scène Électro</p>
+<p><strong>En 2026</strong>: Le 1er octobre, dès 15 h</p>
+<h2>En 2026</h2>
+<p>Je suis arrivé tard, comme suppléant technique, quand la préparation était déjà bouclée. J’ai été sur place presque tous les jours de la semaine de montage : barrières, montage et coups de main partout. La leçon : tout se joue avant.</p>
+<h2>En 2027</h2>
+<p>Trois scènes, le portique d’entrée, les écrans géants, les clôtures et les barrières anti-foule. Je liste les besoins, je compare les devis des prestataires, puis je prépare l’implantation et le montage. Pendant la semaine de montage, je serai sur place du montage au démontage.</p>
+<h2>Son et lumière</h2>
+<p>Chaque artiste envoie sa liste de matériel. Je vérifie que chaque scène peut la fournir, je planifie les soundchecks et je prépare la lumière avec les prestataires.</p>
+<p>La Scène Électro le 1er octobre 2026, l’après-midi et le soir. Photos : <a href="https://www.instagram.com/laq.events/">LAQ Events</a></p>
+<nav><ul>
+<li><a href="/fr">Alexandre Verrechia</a></li>
+<li><a href="/code-fr">Projets de code</a></li>
+<li><a href="/studies-fr">Études</a></li>
+<li><a href="/axiom-fr">Axiom</a></li>
+<li><a href="/earlier-fr">Expériences précédentes</a></li>
+</ul></nav>
+</div></main>
+<dl id="speed" hidden><dt>Images per second</dt><dd id="s-fps">-</dd><dt>Graphics time</dt><dd id="s-ms">-</dd><dt>Sharpness</dt><dd id="s-scale">-</dd></dl>
+<noscript><style>#load,#gl,#bar,#keys,#back{display:none}main{pointer-events:auto}</style></noscript>
+</body>
+</html>

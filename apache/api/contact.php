@@ -5,10 +5,13 @@
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
+header_remove('X-Powered-By');
 
 const TO = 'alex.113xA@gmail.com';
 const FROM = 'no-reply@113xa.net';
 const MAX_PER_HOUR = 5;
+const MAX_ALL_PER_HOUR = 60;      // all visitors together, against a flood from many addresses
+const KEEP_DAYS = 30;             // how long a message that could not be sent waits in the private log
 const MAX_BODY = 65536;
 const ORIGINS = ['https://verral.vercel.app', 'https://113xa.net', 'https://www.113xa.net'];
 
@@ -63,7 +66,15 @@ $private = dirname(__DIR__, 2) . '/private-contact';
 if (!is_dir($private)) @mkdir($private, 0700, true);
 $now = time();
 
-// Rate limit: 5 messages per visitor per hour. The address is only kept as a salted hash, in a file deleted after an hour.
+$log = $private . '/messages.log';
+if (is_file($log)) {
+    $lines = @file($log, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+    $kept = array_filter($lines, fn($l) => strtotime((string)(json_decode($l, true)['at'] ?? '')) > $now - KEEP_DAYS * 86400);
+    if (!$kept) @unlink($log);
+    elseif (count($kept) < count($lines)) @file_put_contents($log, implode("\n", $kept) . "\n", LOCK_EX);
+}
+
+// Rate limit: 5 messages per visitor per hour. The address is only kept as a salted hash; it is ignored after an hour and deleted with the next message.
 foreach (glob($private . '/limit-*.json') ?: [] as $old) {
     if (@filemtime($old) < $now - 3600) @unlink($old);
 }
@@ -71,36 +82,48 @@ $saltFile = $private . '/salt';
 if (!is_file($saltFile)) @file_put_contents($saltFile, bin2hex(random_bytes(16)), LOCK_EX);
 $salt = (string)@file_get_contents($saltFile);
 // REMOTE_ADDR only: X-Forwarded-For is written by whoever sends the request.
-$limitFile = $private . '/limit-' . hash('sha256', $salt . ($_SERVER['REMOTE_ADDR'] ?? 'unknown')) . '.json';
-if ($handle = @fopen($limitFile, 'c+')) {
+// One IPv6 visitor owns a whole /64 network, so only that half of the address counts.
+$ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+$bin = @inet_pton($ip);
+if ($bin !== false && strlen($bin) === 16 && substr($bin, 0, 12) !== "\0\0\0\0\0\0\0\0\0\0\xff\xff") $ip = bin2hex(substr($bin, 0, 8));
+
+/** Counts one message in this file; false when its hour is already full. */
+function allowed(string $file, int $max, int $now): bool {
+    $handle = @fopen($file, 'c+');
+    if (!$handle) return true;      // no private folder: better a message too many than a lost one
     flock($handle, LOCK_EX);
     $hits = json_decode((string)stream_get_contents($handle), true) ?: [];
     $hits = array_values(array_filter($hits, fn($t) => is_int($t) && $t > $now - 3600));
-    $limited = count($hits) >= MAX_PER_HOUR;
-    if (!$limited) {
+    $ok = count($hits) < $max;
+    if ($ok) {
         $hits[] = $now;
         ftruncate($handle, 0);
         rewind($handle);
         fwrite($handle, json_encode($hits));
     }
     fclose($handle);
-    if ($limited) reply(429, ['error' => 'limited']);
+    return $ok;
 }
+if (!allowed($private . '/limit-' . hash('sha256', $salt . $ip) . '.json', MAX_PER_HOUR, $now)) reply(429, ['error' => 'limited']);
+if (!allowed($private . '/limit-all.json', MAX_ALL_PER_HOUR, $now)) reply(429, ['error' => 'limited']);
 
 // A header word holds 75 characters at most, so a long name is cut into several.
-$encode = fn(string $s) => implode("\r\n ", array_map(fn($p) => '=?UTF-8?B?' . base64_encode(implode('', $p)) . '?=', array_chunk(mb_str_split($s, 1, 'UTF-8'), 10)));
+// Plain English letters stay as they are: spam filters distrust text that is encoded without need.
+$encode = fn(string $s) => preg_match('/^[A-Za-z0-9 .:\'-]{1,60}$/', $s) ? $s : implode("\r\n ", array_map(fn($p) => '=?UTF-8?B?' . base64_encode(implode('', $p)) . '?=', array_chunk(mb_str_split($s, 1, 'UTF-8'), 10)));
 $subject = $encode('113xA.net: message from ' . $name);
 $headers = implode("\r\n", [
     'From: 113xA.net <' . FROM . '>',
     'Reply-To: ' . $encode($name) . ' <' . $email . '>',
+    'Date: ' . date('r', $now),
+    'Message-ID: <' . bin2hex(random_bytes(12)) . '@113xa.net>',
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: base64',
+    'Content-Transfer-Encoding: quoted-printable',
 ]);
-$body = chunk_split(base64_encode("Name: $name\nEmail: $email\n\n$message\n"));
+$body = quoted_printable_encode(preg_replace('/\r\n|\r|\n/', "\r\n", "Name: $name\nEmail: $email\n\n$message\n"));
 
 if (!@mail(TO, $subject, $body, $headers, '-f' . FROM)) {
     $line = json_encode(['at' => date('c', $now), 'name' => $name, 'email' => $email, 'message' => $message], JSON_UNESCAPED_UNICODE) . "\n";
-    if (@file_put_contents($private . '/messages.log', $line, FILE_APPEND | LOCK_EX) === false) reply(500, ['error' => 'send']);
+    if (@file_put_contents($log, $line, FILE_APPEND | LOCK_EX) === false) reply(500, ['error' => 'send']);
 }
 reply(200, ['ok' => true]);

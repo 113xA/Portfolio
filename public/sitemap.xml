@@ -1,2 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://113xa.net/</loc></url><url><loc>https://113xa.net/code</loc></url><url><loc>https://113xa.net/studies</loc></url><url><loc>https://113xa.net/axiom</loc></url><url><loc>https://113xa.net/unifestival</loc></url><url><loc>https://113xa.net/earlier</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<url><loc>https://113xa.net/</loc><lastmod>2026-12-24</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://113xa.net/"/><xhtml:link rel="alternate" hreflang="fr" href="https://113xa.net/fr"/></url>
+<url><loc>https://113xa.net/code</loc><lastmod>2026-12-24</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://113xa.net/code"/><xhtml:link rel="alternate" hreflang="fr" href="https://113xa.net/code-fr"/></url>
+<url><loc>https://113xa.net/studies</loc><lastmod>2026-12-24</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://113xa.net/studies"/><xhtml:link rel="alternate" hreflang="fr" href="https://113xa.net/studies-fr"/></url>
+<url><loc>https://113xa.net/axiom</loc><lastmod>2026-12-24</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://113xa.net/axiom"/><xhtml:link rel="alternate" hreflang="fr" href="https://113xa.net/axiom-fr"/></url>
+<url><loc>https://113xa.net/unifestival</loc><lastmod>2026-12-24</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://113xa.net/unifestival"/><xhtml:link rel="alternate" hreflang="fr" href="https://113xa.net/unifestival-fr"/></url>
+<url><loc>https://113xa.net/earlier</loc><lastmod>2026-12-24</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://113xa.net/earlier"/><xhtml:link rel="alternate" hreflang="fr" href="https://113xa.net/earlier-fr"/></url>
+<url><loc>https://113xa.net/fr</loc><lastmod>2026-12-24</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://113xa.net/"/><xhtml:link rel="alternate" hreflang="fr" href="https://113xa.net/fr"/></url>
+<url><loc>https://113xa.net/code-fr</loc><lastmod>2026-12-24</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://113xa.net/code"/><xhtml:link rel="alternate" hreflang="fr" href="https://113xa.net/code-fr"/></url>
+<url><loc>https://113xa.net/studies-fr</loc><lastmod>2026-12-24</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://113xa.net/studies"/><xhtml:link rel="alternate" hreflang="fr" href="https://113xa.net/studies-fr"/></url>
+<url><loc>https://113xa.net/axiom-fr</loc><lastmod>2026-12-24</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://113xa.net/axiom"/><xhtml:link rel="alternate" hreflang="fr" href="https://113xa.net/axiom-fr"/></url>
+<url><loc>https://113xa.net/unifestival-fr</loc><lastmod>2026-12-24</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://113xa.net/unifestival"/><xhtml:link rel="alternate" hreflang="fr" href="https://113xa.net/unifestival-fr"/></url>
+<url><loc>https://113xa.net/earlier-fr</loc><lastmod>2026-12-24</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://113xa.net/earlier"/><xhtml:link rel="alternate" hreflang="fr" href="https://113xa.net/earlier-fr"/></url>
+</urlset>

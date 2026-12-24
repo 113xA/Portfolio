@@ -1,4 +1,4 @@
-Options -Indexes
+Options -Indexes -MultiViews
 DirectoryIndex index.html
 ErrorDocument 404 /404.html
 AddType application/javascript .js
@@ -7,16 +7,19 @@ AddType image/webp .webp
 AddType audio/mpeg .mp3
 
 RewriteEngine On
-RewriteCond %{HTTPS} off
-RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://113xa.net%{REQUEST_URI} [L,R=301]
+# hidden files are never sent, except the folder for security.txt
+RewriteRule (^|/)\.(?!well-known/) - [F]
 # addresses of the site before December 2026
-RewriteRule ^fr/axiom/?$ /axiom?lang=fr [L,NE,R=302]
-RewriteRule ^fr/ingenieur/?$ /studies?lang=fr [L,NE,R=302]
-RewriteRule ^fr/engineer/?$ /studies?lang=fr [L,NE,R=302]
-RewriteRule ^fr/projects/?$ /code?lang=fr [L,NE,R=302]
-RewriteRule ^fr/projets/?$ /code?lang=fr [L,NE,R=302]
-RewriteRule ^fr/contact/?$ /?lang=fr#contact [L,NE,R=302]
-RewriteRule ^fr(/.*)?$ /?lang=fr [L,R=302]
+RewriteRule ^fr/axiom/?$ /axiom-fr [L,NE,R=302]
+RewriteRule ^fr/ingenieur/?$ /studies-fr [L,NE,R=302]
+RewriteRule ^fr/engineer/?$ /studies-fr [L,NE,R=302]
+RewriteRule ^fr/projects/?$ /code-fr [L,NE,R=302]
+RewriteRule ^fr/projets/?$ /code-fr [L,NE,R=302]
+RewriteRule ^fr/contact/?$ /fr#contact [L,NE,R=302]
+RewriteRule ^fr/.*$ /fr [L,R=302]
 RewriteRule ^en/axiom/?$ /axiom?lang=en [L,NE,R=302]
 RewriteRule ^en/ingenieur/?$ /studies?lang=en [L,NE,R=302]
 RewriteRule ^en/engineer/?$ /studies?lang=en [L,NE,R=302]
@@ -27,9 +30,16 @@ RewriteRule ^en(/.*)?$ /?lang=en [L,R=302]
 RewriteRule ^parcours(/.*)?$ /studies [L,NE,R=302]
 RewriteRule ^frog-tech(/.*)?$ /code [L,NE,R=302]
 RewriteRule ^figures(/.*)?$ / [L,NE,R=302]
-# the chapters have a page each: /axiom is axiom.html
-RewriteRule ^(code|studies|axiom|unifestival|earlier)/.*$ /$1 [L,R=302]
-RewriteRule ^(code|studies|axiom|unifestival|earlier)$ /$1.html [L]
+# the chapters have a page each: /axiom is axiom.html, /axiom-fr is its French page. Only the short address is shown.
+RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
+RewriteRule ^index\.html$ / [L,R=301]
+RewriteCond %{THE_REQUEST} \s/(code|studies|axiom|unifestival|earlier|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|fr)\.html[\s?]
+RewriteRule ^(code|studies|axiom|unifestival|earlier|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|fr)\.html$ /$1 [L,R=301]
+RewriteRule ^(code|studies|axiom|unifestival|earlier|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|fr)/.*$ /$1 [L,R=302]
+RewriteRule ^(code|studies|axiom|unifestival|earlier|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|fr)$ /$1.html [L]
+# scripts and styles with a fingerprint never change
+RewriteCond %{QUERY_STRING} ^v=
+RewriteRule \.(js|css)$ - [E=LONG:1]
 # only the contact script answers under api/ (apache/api/contact.php, to be uploaded to www/api/)
 RewriteCond %{REQUEST_URI} !^/api/contact\.php$
 RewriteRule ^api(/|$) - [G,L]
@@ -46,8 +56,9 @@ RewriteRule ^api(/|$) - [G,L]
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   <FilesMatch "\.(html|js|css)$">
     Header set Cache-Control "no-cache"
+    Header set Cache-Control "public, max-age=31536000, immutable" env=LONG
   </FilesMatch>
-  <FilesMatch "\.(woff2|webp|jpg|svg|mp3|txt|bin)$">
+  <FilesMatch "\.(woff2|webp|jpg|png|ico|svg|mp3|bin)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
 </IfModule>

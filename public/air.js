@@ -34,10 +34,10 @@ export function createAir({pass, full, noise, shadow, pool, floorZ, coarse, scen
     float axis(vec2 p){ vec2 a = dev.xy-dev.zw, b = dev.zw*2., q = p-a; return length(q-b*clamp(dot(q,b)/max(dot(b,b),1e-4),0.,1.)); }      // distance on the floor from the line under the device
     float layer(vec3 p){      // thin and uneven; it runs away from under the device when that opens, and comes back
       float h = p.z-F, far_ = length((p.xy-dev.xy)*vec2(.62,1.)), edge = smoothstep(9.,2.5,far_); if(h > 1.25 || edge <= 0.) return 0.;
-      float s = axis(p.xy), low = n(vec3(p.xy*.42+vec2(T*.32,-T*.12),T*.10)); float top = .10+.95*low*low*(1.+wave.y*1.6*exp(-pow((s-wave.x)/.55,2.)));
+      float s = axis(p.xy), low = n(vec3(p.xy*.42+vec2(T*.32,-T*.12),T*.10)); float top = .10+.95*low*low*(1.+wave.y*1.6*exp(-((s-wave.x)/.55*(s-wave.x)/.55)));
       float d = smoothstep(top,top*.12,h); if(d <= 0.) return 0.; vec3 q = p*vec3(1.15,1.15,1.9)+vec3(T*.55,-T*.22,-T*.10); q.xy += (n(p*.8+vec3(0.,0.,T*.3))-.5)*1.7;
       float f = n(q)*.56+n(q*2.35+4.)*.29+n(q*5.3+9.)*.15; d *= smoothstep(.34,.74,f+.10*exp(-h*7.));
-      return d*edge*(1.-.9*smoothstep(wave.x,wave.x*.35,s)*smoothstep(.95,2.2,wave.x))*(1.+wave.y*2.2*exp(-pow((s-wave.x)/.5,2.))); }
+      return d*edge*(1.-.9*smoothstep(wave.x,wave.x*.35,s)*smoothstep(.95,2.2,wave.x))*(1.+wave.y*2.2*exp(-((s-wave.x)/.5*(s-wave.x)/.5))); }
     vec3 lamps(vec3 p){ vec3 c = amb; for(int i = 0; i < 3; i++){ vec3 l = L[i]-p; c += C[i]/(4.+dot(l,l))*(i == 0 ? shade(p) : 1.); } vec2 g = vec2((p.x+5.)/20.,(p.y+6.)/12.); vec3 b = textureLod(FG,vec2(g.x,1.-g.y),0.).rgb; return c+b*b*b*night*open*.9*exp(-(p.z-F)*1.2); }
     void main(){
       float z = texture2D(D,v).r; vec4 e = iP*vec4(v*2.-1.,1.,1.), w = iP*vec4(vec3(v,z)*2.-1.,1.); vec3 ro = iV[3].xyz, rd = normalize(mat3(iV)*(e.xyz/e.w)); float end = length(w.xyz/w.w), j = ign(gl_FragCoord.xy); if(z >= 1.) end = 60.; vec3 S = vec3(0.); float O = 0.;
