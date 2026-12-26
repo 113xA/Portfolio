@@ -1,0 +1,7 @@
+session session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+ready after 7871
+sound key before no sound engine
+TAP link, shake 3 px at 103,573 events touchstart touchmove touchmove prevented true touchmove touchmove prevented true pointercancel touchcancel
+   NOTHING HAPPENED / y 0 sound no sound engine
+TAP link, shake 0 px at 103,573 events touchstart pointercancel touchcancel
+FAILED fetch failed
