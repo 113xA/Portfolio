@@ -1,7 +1,7 @@
 // What the studio is made of, drawn once at the start: a tile of concrete, everything that lies or is marked on the floor, and the wall behind. What is built on that wall is made of real shapes, in fixtures.js.
 // Each sheet keeps numbers, not colours. Red: darker. Green: lighter. Blue: tape (floor and wall) or grains of sand (concrete). One unit of the model is 20 cm.
 import * as THREE from './lib/three.module.min.js';
-import {PLAN, WALL_AT, COVE} from './fixtures.js?v=755980059b';
+import {PLAN, WALL_AT, COVE} from './fixtures.js?v=78a4b26231';
 const {PI, sin, cos, round} = Math, TAU = PI * 2;
 // The sheet of floor and wall is one strip: its length counts from below the device to the wall, round the corner and up. UP is what has to be added to a height above the floor.
 export const UP = WALL_AT - COVE + COVE * PI / 2 - COVE, FLOOR_AREA = [-8, -7, 28, 14], WALL_AREA = [-17, UP, 35, 12], TILE = 5;      // x, y, width, height in units
