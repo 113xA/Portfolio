@@ -1,5 +1,5 @@
 // Sound engine: the ambiance of the studio, the interface sounds, the kicks of the speaker and the music player. Nothing sounds before the first click.
-import { createAmbiance, room, load as loadStudio, loaded } from './ambiance.js?v=821302647a';
+import { createAmbiance, room, load as loadStudio, loaded } from './ambiance.js?v=793b49dd84';
 
 const URL_MUSIC = 'assets/power.mp3';
 export const KICKS = 31; const URL_KICKS = 'assets/kicks.mp3?v=1', STEP = .64, LONG = 60 / 155 * 1.5;      // 31 kicks behind each other, one every .64 s, each 1.5 beats long at 155 bpm
