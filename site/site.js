@@ -1,4 +1,5 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
+import './old.js?v=1';
 import { UI, CHAPTERS, LINKS, CV } from './content.js?v=47';
 import { STOPS, FIRST, END, flipped } from './path.js?v=7';
 
@@ -12,7 +13,7 @@ const store = (k, v) => { try { if (v === undefined) return localStorage.getItem
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 
-let device = null, failed = false, day = root.classList.contains('night') ? 0 : 1;
+let device = null, failed = false, waiting = false, day = root.classList.contains('night') ? 0 : 1;
 const asked = new URLSearchParams(location.search).get('lang'); if (asked === 'fr' || asked === 'en') { store('lang', asked); try { history.replaceState(history.state, '', location.pathname + location.hash); } catch {} }      // old addresses lead here with their language
 let lang = root.lang === 'fr' && 'fr' || store('lang') || (navigator.language || 'en').slice(0, 2); if (lang !== 'fr') lang = 'en';      // a page with a French address is French, whatever was chosen before
 const t = v => typeof v === 'string' ? v : v[lang];
@@ -206,7 +207,7 @@ for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { if (!e.t
 let lastY = 0, lastT = 0, ended = false;      // ended: the page stood at its end, to keep it there when the window changes
 function moved() {
   const y = here_(), now = performance.now(), dt = now - lastT; ended = shown >= 0 && y >= limit() - 2; if (dt > 4) { if (!ride.on && !touching && dt < 120 && shown >= 0 && y >= limit() - 2 && lastY < limit() - 2 && y - lastY < .6 * innerHeight) { out.since = now; roll((y - lastY) / dt * 1000); } if (!ride.on && Math.abs(y - lastY) > .5) ride.dir = Math.sign(y - lastY); if (dt < 120) device?.load((y - lastY) / innerHeight * 1000 / dt); lastY = y; lastT = now; } if (shown >= 0) { const m = marks[shown + FIRST][0], to = ride.trip ? ride.trip.to : ride.to; if (y < m - 1 && !(ride.trip && to > m - 1) || ride.on && to === m && y < m + .02 * innerHeight) unmount(true); }      // scrolled back past the part: the chapter is closed
-  const u = where(y); if (u > .08) knows(); if (device) device.at = u; else show(u); if (failed) still(); if (shown < 0) return;
+  const u = where(y); if (u > .08) knows(); if (device) device.at = u; else show(u); if (failed || waiting) still(); if (shown < 0) return;
   const k = clamp((y - marks[shown + FIRST][0]) / (top - marks[shown + FIRST][0])); places[shown + FIRST].inner.classList.toggle('away', k > .04); root.classList.toggle('paged', k > .97); root.classList.toggle('deeper', y > top + 40); studio(y, k);
 }
 let sheet = null, top = 0;
@@ -382,12 +383,12 @@ function drawTexts() {
   root.lang = lang; for (const b of $('lang').children) b.setAttribute('aria-pressed', b.dataset.l === lang);
   $('lang').setAttribute('aria-label', t(UI.language)); $('menu').setAttribute('aria-label', t(UI.chapters)); $('lights').setAttribute('aria-label', t(UI.lights)); $('sound').setAttribute('aria-label', t(UI.sound)); $('lights').title = t(UI.lights); $('sound').title = t(UI.sound); $('gl').setAttribute('aria-label', t(UI.canvas)); spd.textContent = t(UI.speed);
   $('menu').replaceChildren(...CHAPTERS.map(c => { const a = el('a', t(c.name)); a.href = '#/' + c.slug; a.dataset.key = c.key; return a; }), Object.assign(el('a', t(UI.contact)), { href: '#contact' })); $('menu').lastChild.dataset.key = 'contact'; $('menu').append(el('i')); dial = null; document.fonts?.ready.then(() => { dial = null; });
-  seen = []; menu(root.classList.contains('menu')); $('back').textContent = t(UI.home); $('load').querySelector('span').textContent = t(UI.loading); drawPlaces(); $('name').setAttribute('href', '#'); real(document); if (shown >= 0) redraw(); else document.title = t(UI.title); if (failed) still();
+  seen = []; menu(root.classList.contains('menu')); $('back').textContent = t(UI.home); $('load').querySelector('span').textContent = t(UI.loading); drawPlaces(); $('name').setAttribute('href', '#'); real(document); if (shown >= 0) redraw(); else document.title = t(UI.title); if (failed || waiting) still();
 }
 $('lang').onclick = e => { const l = e.target.dataset.l; if (!l || l === lang) return; const h = here(); lang = l; store('lang', l); if (PATHS) write('replaceState', history.state, h); drawTexts(); };
 function setDay(on, byHand) {
   day = on ? 1 : 0; root.classList.toggle('night', !day); document.querySelector('meta[name=theme-color]').content = day ? '#b9bec1' : '#0a0c0e'; $('lights').setAttribute('aria-checked', !!day);
-  if (byHand) { store('lights', day ? 'on' : 'off'); sound.start(); sound.relay(!!day); } if (device) device.day = day; if (failed) still();
+  if (byHand) { store('lights', day ? 'on' : 'off'); sound.start(); sound.relay(!!day); } if (device) device.day = day; if (failed || waiting) still();
 }
 $('back').onclick = leave;
 $('lights').onclick = () => setDay(!day, true);
@@ -425,7 +426,7 @@ const TOY = { code: () => sound.tick(), fest: toy => sound.lamp(!!toy.set), past
 addEventListener('resize', () => {
   const y = here_(), u = where(y), keepEnd = ended, into = shown >= 0 && y > marks[shown + FIRST][0] ? y - top : null, wide = innerWidth !== width; width = innerWidth; measure();
   if (tour && !tour.back && (wide || !finger)) { const { j } = tour; halt(); if (CHAPTERS[j]) enter(j, 'jump'); else go(END, true); return; }      // a new size of the window ends the journey at its goal
-  if (wide || !finger) { if (wide) menu(false); halt(); jump(keepEnd && shown >= 0 ? limit() : into !== null ? top + into : yOf(u)); } moved(); if (failed) still();
+  if (wide || !finger) { if (wide) menu(false); halt(); jump(keepEnd && shown >= 0 ? limit() : into !== null ? top + into : yOf(u)); } moved(); if (failed || waiting) still();
 });
 
 // ---------------------------------------------------------------- speed readout (only while this is a test)
@@ -439,9 +440,9 @@ spd.onclick = () => {
 // ---------------------------------------------------------------- loading, and a picture where 3D does not work
 let soundAsked = false;      // the sounds are loaded at the first sign of life, not before
 const loaded = v => { const k = clamp(v || 0); $('load').style.setProperty('--k', k); $('load').querySelector('p').lastElementChild.textContent = Math.round(k * 100) + ' %'; $('load').setAttribute('aria-valuenow', Math.round(k * 100)); };
-setTimeout(() => $('load').classList.add('late'), 15000);      // very slow: the page can be read while the rest comes
+setTimeout(() => { $('load').classList.add('late'); if (!device && !failed) { waiting = true; $('still').hidden = false; still(); } }, 8000);      // very slow: the page can be read while the rest comes, with a picture in place of the device
 function still() { const u = where(scrollY), src = `assets/v2-${innerWidth / innerHeight < .8 ? 'tall-' : ''}${u > .5 && u < 6.6 ? 'open' : 'closed'}-${day ? 'day' : 'night'}.webp`; if ($('still').getAttribute('src') !== src) $('still').src = src; $('still').style.opacity = u > 1.4 && u < 6.6 ? .22 : ''; }
-function fail(err) { console.error(err); failed = true; device = null; root.classList.add('failed'); $('load').classList.add('done'); $('still').hidden = false; $('still').alt = t(UI.no3d); still(); show(where(scrollY)); beginText(); ask(); }
+function fail(err) { console.error(err); failed = true; waiting = false; device = null; root.classList.add('failed'); $('load').classList.add('done'); $('still').hidden = false; $('still').alt = t(UI.no3d); still(); show(where(scrollY)); beginText(); ask(); }
 
 drawTexts(); setDay(day);
 const first = parse(); if (PATHS) write('replaceState', history.state, here()); if (first.i < 0 && here() !== '#contact' && history.state?.y) jump(history.state.y); else if (first.i >= 0 || here() === '#contact') route(true);
@@ -474,5 +475,5 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
   d.onTick = step;
   d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); glassNames(); teeth(); };
-  for (const e of ['pointerdown', 'wheel', 'touchmove', 'keydown']) addEventListener(e, () => { if (!soundAsked) { soundAsked = true; sound.prepare(); } }, { passive: true, once: true }); d.jump(where(scrollY), day); device = d; window.__device = d; moved(); loaded(1); ask(); requestAnimationFrame(() => requestAnimationFrame(() => $('load').classList.add('done')));      // only when the first picture is there
+  for (const e of ['pointerdown', 'wheel', 'touchmove', 'keydown']) addEventListener(e, () => { if (!soundAsked) { soundAsked = true; sound.prepare(); } }, { passive: true, once: true }); d.jump(where(scrollY), day); device = d; window.__device = d; moved(); loaded(1); ask(); requestAnimationFrame(() => requestAnimationFrame(() => { $('load').classList.add('done'); if (waiting) { waiting = false; $('still').style.opacity = 0; setTimeout(() => { if (!failed) $('still').hidden = true; }, 500); } }));      // only when the first picture is there
 } catch (err) { if (!failed) { if (less > 1) fail(err); else picture(err); } } })();
