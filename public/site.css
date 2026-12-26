@@ -73,6 +73,8 @@ header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--
 /* the places along the scroll: one screen each. Their texts stand still and fade while the page moves. */
 main{position:relative;z-index:2;pointer-events:none}
 .place{height:100vh;height:100svh}
+/* on a phone one swipe goes one chapter: however hard the swipe is, the page stops at the next one. Not in an open chapter, and not while the page moves by itself */
+@media (pointer:coarse){:root:not(.riding,.flying,.reading){scroll-snap-type:y mandatory}.place{scroll-snap-align:start}.place:nth-child(n+3){scroll-snap-stop:always}}
 #p-contact{height:100vh;height:100lvh}
 .inner{position:fixed;inset:0 0 auto;height:100vh;height:100svh;opacity:0;overflow:clip}
 .inner>*{transition:opacity .3s}.inner.away>*{opacity:0}.inner::before{transition:opacity .3s}.inner.away::before{opacity:0}
@@ -115,7 +117,7 @@ main{position:relative;z-index:2;pointer-events:none}
 #chapter.gone{opacity:0}
 /* the way on, at the end of a chapter: the line fills while the reader scrolls against the end of the page */
 .pull{display:grid;gap:10px;justify-items:start;margin-top:22px;font-weight:500}.text h2:focus{outline:0}.next .pull,.next .pull span{font-size:18px;color:inherit}.pull i{display:block;position:relative;width:clamp(180px,16vw,280px);height:5px;border-radius:3px;background:color-mix(in srgb,currentColor 30%,transparent);overflow:hidden}
-.flying,.flying *{touch-action:none!important}
+.flying,.flying *,.opening,.opening *{touch-action:none!important}
 .pull i::after{content:"";position:absolute;inset:0;background:currentColor;transform:scaleX(var(--pull,0));transform-origin:0 50%}
 .act.last .end{transform:translateY(calc(var(--pull,0)*-22px))}
 @media (prefers-reduced-motion:no-preference){.pull.idle i::after{animation:nudge 3.2s ease-in-out 1s infinite}@keyframes nudge{0%,55%,100%{transform:scaleX(0)}28%{transform:scaleX(.2)}}}

@@ -1,7 +1,7 @@
 // What is built into the wall of the studio, flush with the concrete: two light lines. Nothing stands or hangs in front of the wall.
 // Places: x along the wall, y up from the floor, z out of the wall into the room. One unit is 20 cm. The concrete itself is drawn in backdrop.js, which knows the same places (PLAN) for the shadows.
 import * as THREE from './lib/three.module.min.js';
-import {make, SOFT} from './materials.js?v=894e8ef260';
+import {make, SOFT} from './materials.js?v=755980059b';
 const {abs, exp} = Math;
 
 export const WALL_AT = 15.4, COVE = .9;      // how far the wall stands behind the device, and the round corner between floor and wall

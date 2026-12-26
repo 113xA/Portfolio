@@ -33,36 +33,36 @@
 <script>{let t=null;try{t=localStorage.getItem('lights')}catch{}if(t?t==='off':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('night')}</script>
 <script>/* a browser too old for site.js: no loading screen that never ends, but the texts and a picture of the device */function plain(){if(window.__on)return;var r=document.documentElement,l=document.getElementById('load'),s=document.getElementById('still');if(!l||!s)return setTimeout(plain,200);r.classList.add('failed','plain');l.className='done';s.onerror=function(){s.hidden=true};s.src='/assets/v2-'+(innerWidth/innerHeight<.8?'tall-':'')+'closed-'+(r.classList.contains('night')?'night':'day')+'.webp';s.hidden=false}addEventListener('error',function(e){if(e.message||e.target&&e.target.tagName==='SCRIPT')plain()},true);setTimeout(plain,12000)</script>
 <link rel="modulepreload" href="lib/three.module.min.js">
-<link rel="modulepreload" href="site.js?v=894e8ef260">
-<link rel="modulepreload" href="content.js?v=894e8ef260">
-<link rel="modulepreload" href="path.js?v=894e8ef260">
-<link rel="modulepreload" href="chapters.js?v=894e8ef260">
-<link rel="modulepreload" href="screens.js?v=894e8ef260">
-<link rel="modulepreload" href="lab.js?v=894e8ef260">
-<link rel="modulepreload" href="sound.js?v=894e8ef260">
-<link rel="modulepreload" href="ambiance.js?v=894e8ef260">
-<link rel="modulepreload" href="cuts.js?v=894e8ef260">
-<link rel="modulepreload" href="taps.js?v=894e8ef260">
-<link rel="modulepreload" href="device.js?v=894e8ef260">
-<link rel="modulepreload" href="materials.js?v=894e8ef260">
-<link rel="modulepreload" href="finish.js?v=894e8ef260">
-<link rel="modulepreload" href="pieces.js?v=894e8ef260">
-<link rel="modulepreload" href="measure.js?v=894e8ef260">
-<link rel="modulepreload" href="backdrop.js?v=894e8ef260">
-<link rel="modulepreload" href="fixtures.js?v=894e8ef260">
-<link rel="modulepreload" href="details.js?v=894e8ef260">
-<link rel="modulepreload" href="back.js?v=894e8ef260">
-<link rel="modulepreload" href="wires.js?v=894e8ef260">
-<link rel="modulepreload" href="touch.js?v=894e8ef260">
-<link rel="modulepreload" href="screen.js?v=894e8ef260">
-<link rel="modulepreload" href="speaker.js?v=894e8ef260">
-<link rel="modulepreload" href="air.js?v=894e8ef260">
-<link rel="modulepreload" href="hands.js?v=894e8ef260">
+<link rel="modulepreload" href="site.js?v=755980059b">
+<link rel="modulepreload" href="content.js?v=755980059b">
+<link rel="modulepreload" href="path.js?v=755980059b">
+<link rel="modulepreload" href="chapters.js?v=755980059b">
+<link rel="modulepreload" href="screens.js?v=755980059b">
+<link rel="modulepreload" href="lab.js?v=755980059b">
+<link rel="modulepreload" href="sound.js?v=755980059b">
+<link rel="modulepreload" href="ambiance.js?v=755980059b">
+<link rel="modulepreload" href="cuts.js?v=755980059b">
+<link rel="modulepreload" href="taps.js?v=755980059b">
+<link rel="modulepreload" href="device.js?v=755980059b">
+<link rel="modulepreload" href="materials.js?v=755980059b">
+<link rel="modulepreload" href="finish.js?v=755980059b">
+<link rel="modulepreload" href="pieces.js?v=755980059b">
+<link rel="modulepreload" href="measure.js?v=755980059b">
+<link rel="modulepreload" href="backdrop.js?v=755980059b">
+<link rel="modulepreload" href="fixtures.js?v=755980059b">
+<link rel="modulepreload" href="details.js?v=755980059b">
+<link rel="modulepreload" href="back.js?v=755980059b">
+<link rel="modulepreload" href="wires.js?v=755980059b">
+<link rel="modulepreload" href="touch.js?v=755980059b">
+<link rel="modulepreload" href="screen.js?v=755980059b">
+<link rel="modulepreload" href="speaker.js?v=755980059b">
+<link rel="modulepreload" href="air.js?v=755980059b">
+<link rel="modulepreload" href="hands.js?v=755980059b">
 <link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css?v=894e8ef260">
-<link rel="stylesheet" href="site.css?v=894e8ef260">
-<script type="module" src="site.js?v=894e8ef260"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://113xa.net/#site","url":"https://113xa.net/","name":"Alexandre Verrechia","inLanguage":["en","fr"],"publisher":{"@id":"https://113xa.net/#me"},"about":{"@id":"https://113xa.net/#me"}},{"@type":"WebPage","@id":"https://113xa.net/unifestival#page","url":"https://113xa.net/unifestival","name":"Unifestival 2027, Liège: stage, sound and light · Alexandre Verrechia","description":"Unifestival is a free student festival in Liège. The next one is on 7 October 2027. Alexandre Verrechia is its technical manager: stage, sound and light.","inLanguage":"en","dateModified":"2026-12-26","isPartOf":{"@id":"https://113xa.net/#site"},"primaryImageOfPage":"https://113xa.net/share-unifestival.jpg","about":{"@id":"https://113xa.net/#me"}},{"@type":"Person","@id":"https://113xa.net/#me","name":"Alexandre Verrechia","givenName":"Alexandre","familyName":"Verrechia","alternateName":"Axiom","url":"https://113xa.net/","image":"https://113xa.net/assets/axiom-hand.jpg","description":"Engineering student at the University of Liège, looking for an AI internship abroad in summer 2028. Also Axiom, rawstyle DJ and producer in Belgium.","jobTitle":"Engineering student","email":"mailto:alex.113xA@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Liège","addressCountry":"BE"},"affiliation":{"@type":"CollegeOrUniversity","name":"University of Liège","alternateName":"ULiège","url":"https://www.uliege.be/"},"memberOf":[{"@type":"Organization","name":"Frog Tech"},{"@type":"Organization","name":"Unifestival"}],"knowsLanguage":["fr","en"],"knowsAbout":["Artificial intelligence","Machine learning","Data science","Numerical optimisation","Quantum computing","Python","C","Java","Julia","Rust","TypeScript","PyTorch","Rawstyle","Hardstyle","DJing","Stage, sound and lighting"],"seeks":{"@type":"Demand","name":"internship abroad in AI, summer 2028"},"sameAs":["https://www.linkedin.com/in/alexverr/","https://github.com/113xA"]},{"@type":"Festival","@id":"https://113xa.net/unifestival#2027","name":"Unifestival 2027","startDate":"2027-10-07","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","isAccessibleForFree":true,"location":{"@type":"Place","name":"Sart-Tilman campus, University of Liège","address":{"@type":"PostalAddress","addressLocality":"Liège","addressCountry":"BE"}},"organizer":{"@type":"Organization","name":"Unifestival","url":"https://www.unifestival.org/"},"contributor":{"@id":"https://113xa.net/#me"},"description":"Unifestival is a free student festival in Liège. The next one is on 7 October 2027. Alexandre Verrechia is its technical manager: stage, sound and light."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Alexandre Verrechia","item":"https://113xa.net/"},{"@type":"ListItem","position":2,"name":"Unifestival","item":"https://113xa.net/unifestival"}]}]}</script>
+<link rel="stylesheet" href="fonts.css?v=755980059b">
+<link rel="stylesheet" href="site.css?v=755980059b">
+<script type="module" src="site.js?v=755980059b"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://113xa.net/#site","url":"https://113xa.net/","name":"Alexandre Verrechia","inLanguage":["en","fr"],"publisher":{"@id":"https://113xa.net/#me"},"about":{"@id":"https://113xa.net/#me"}},{"@type":"WebPage","@id":"https://113xa.net/unifestival#page","url":"https://113xa.net/unifestival","name":"Unifestival 2027, Liège: stage, sound and light · Alexandre Verrechia","description":"Unifestival is a free student festival in Liège. The next one is on 7 October 2027. Alexandre Verrechia is its technical manager: stage, sound and light.","inLanguage":"en","dateModified":"2026-12-26T12:00:00+00:00","isPartOf":{"@id":"https://113xa.net/#site"},"primaryImageOfPage":"https://113xa.net/share-unifestival.jpg","about":{"@id":"https://113xa.net/#me"}},{"@type":"Person","@id":"https://113xa.net/#me","name":"Alexandre Verrechia","givenName":"Alexandre","familyName":"Verrechia","alternateName":"Axiom","url":"https://113xa.net/","image":"https://113xa.net/assets/axiom-hand.jpg","description":"Engineering student at the University of Liège, looking for an AI internship abroad in summer 2028. Also Axiom, rawstyle DJ and producer in Belgium.","jobTitle":"Engineering student","email":"mailto:alex.113xA@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Liège","addressCountry":"BE"},"affiliation":{"@type":"CollegeOrUniversity","name":"University of Liège","alternateName":"ULiège","url":"https://www.uliege.be/"},"memberOf":[{"@type":"Organization","name":"Frog Tech"},{"@type":"Organization","name":"Unifestival"}],"knowsLanguage":["fr","en"],"knowsAbout":["Artificial intelligence","Machine learning","Data science","Numerical optimisation","Quantum computing","Python","C","Java","Julia","Rust","TypeScript","PyTorch","Rawstyle","Hardstyle","DJing","Stage, sound and lighting"],"seeks":{"@type":"Demand","name":"internship abroad in AI, summer 2028"},"sameAs":["https://www.linkedin.com/in/alexverr/","https://github.com/113xA"]},{"@type":"Festival","@id":"https://113xa.net/unifestival#2027","name":"Unifestival 2027","startDate":"2027-10-07","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","isAccessibleForFree":true,"location":{"@type":"Place","name":"Sart-Tilman campus, University of Liège","address":{"@type":"PostalAddress","addressLocality":"Liège","addressCountry":"BE"}},"organizer":{"@type":"Organization","name":"Unifestival","url":"https://www.unifestival.org/"},"contributor":{"@id":"https://113xa.net/#me"},"description":"Unifestival is a free student festival in Liège. The next one is on 7 October 2027. Alexandre Verrechia is its technical manager: stage, sound and light."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Alexandre Verrechia","item":"https://113xa.net/"},{"@type":"ListItem","position":2,"name":"Unifestival","item":"https://113xa.net/unifestival"}]}]}</script>
 </head>
 <body>
 <canvas id="gl" tabindex="0" role="application"></canvas>

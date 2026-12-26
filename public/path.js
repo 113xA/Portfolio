@@ -18,7 +18,7 @@ export function place(u, ZO) {
     const i = min(3, floor(u - FIRST)), k = ease(u - FIRST - i), a = at(i), b = at(i + 1), arc = sin(PI * k); room[i] = a.free * (1 - k); room[i + 1] = b.free * k;
     return {t: 1, f: 1, side: lerp(a.side, b.side, k), up: lerp(a.up, b.up, k) + OVER * arc, far: lerp(a.far, b.far, k) + 1.4 * arc, z: lerp(a.z, b.z, k), size: lerp(a.size, b.size, k), flip: lerp(a.flip, b.flip, k), spin: 0, room};
   }
-  const k = u - FIRST - 4, a = at(4), f = 1 - ease(k / .6); room[4] = f * a.free;      // the ending: step back, close, and turn round once
-  return {t: 1 - clamp((k - .28) / .72), f, side: a.side, up: a.up, far: a.far, z: a.z, size: a.size, flip: a.flip, spin: 2 * PI * ease((k - .22) / .78), room};
+  const k = u - FIRST - 4, a = at(4), f = 1 - ease(k / .6); room[4] = f * a.free;      // the ending: step back and close
+  return {t: 1 - clamp((k - .28) / .72), f, side: a.side, up: a.up, far: a.far, z: a.z, size: a.size, flip: a.flip, spin: 0, room};
 }
 export function blend(a, b, k) { const s = {room: b.room.map((r, i) => lerp(a.room[i], r, k))}; for (const n in b) if (n !== 'room') s[n] = lerp(a[n], b[n], k); { const over = sin(PI * k) * min(1, Math.abs(a.side - b.side)) * min(a.f, b.f); s.up += .5 * over; s.far += 1.1 * over; } return s; }
