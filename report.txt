@@ -1,0 +1,416 @@
+0.3	boot	{"boots":1,"ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1","size":"980x1741@3","webgl2":true,"card":"Apple GPU","ext":"EXT_color_buffer_float EXT_color_buffer_half_float KHR_parallel_shader_compile","importmap":true,"gunzip":"function","bitmap":"function","cores":4}
+2.3	state	{"step":"load","pct":"0 %","load":"showing","root":"","still":false,"text":2165,"device":false,"fps":0,"worst":0,"lost":0,"s":null}
+4.3	state	{"step":"load","pct":"0 %","load":"showing","root":"","still":false,"text":2165,"device":false,"fps":0,"worst":0,"lost":0,"s":null}
+2.3	files	0 last: 
+4.3	files	15 last: device.js 2554, materials.js 2791, finish.js 3734
+6.3	state	{"step":"load","pct":"0 %","load":"showing","root":"","still":false,"text":2165,"device":false,"fps":0,"worst":0,"lost":0,"s":null}
+8.3	state	{"step":"load","pct":"0 %","load":"showing","root":"","still":false,"text":2165,"device":false,"fps":0,"worst":0,"lost":0,"s":null}
+6.3	files	28 last: air.js 5020, hands.js 5013, fonts.css 5487
+8.3	files	28 last: air.js 5020, hands.js 5013, fonts.css 5487
+8.9	dom ready	
+12.3	state	{"step":"load","pct":"0 %","load":"showing","root":"","still":false,"text":2455,"device":false,"fps":36,"worst":1876,"lost":0,"s":null}
+8.9	wait	fonts.ready
+12.3	files	40 last: ibm-plex-mono-latin-500-normal.woff2 1148, ibm-plex-sans-latin-500-normal.woff2 1193, RectAreaLightUniformsLib.js 1139
+10.2	window load	
+10.2	done	fonts.ready 1242 ms
+10.3	state	{"step":"load","pct":"0 %","load":"showing","root":"","still":false,"text":2455,"device":false,"fps":0,"worst":0,"lost":0,"s":null}
+10.3	files	40 last: ibm-plex-mono-latin-500-normal.woff2 1148, ibm-plex-sans-latin-500-normal.woff2 1193, RectAreaLightUniformsLib.js 1139
+13.5	wait	fetch assets/wear.webp?v=4
+15.2	done	fetch assets/look.webp?v=4 1681 ms
+13.5	wait	fetch assets/device.bin?v=4
+16.6	done	Response.blob 355 ms
+19.2	done	fetch assets/bake-code.webp?v=4 5751 ms
+15.2	wait	Response.blob
+13.5	wait	fetch assets/look.webp?v=4
+16.6	wait	Response.arrayBuffer
+19.2	wait	Response.blob
+15.2	done	Response.blob 8 ms
+13.5	wait	fetch assets/floor.webp?v=4
+20.4	done	fetch assets/bake-axiom.webp?v=4 6906 ms
+16.7	done	Response.arrayBuffer 53 ms
+19.2	done	Response.blob 0 ms
+15.2	wait	bitmap 1
+13.5	wait	fetch assets/pcb-s.webp?v=4
+20.4	wait	Response.blob
+17.0	done	fetch assets/pcb-s.webp?v=4 3530 ms
+19.2	wait	bitmap 7
+20.4	done	Response.blob 0 ms
+17.0	wait	Response.blob
+19.3	done	bitmap 7 40 ms
+15.2	done	bitmap 1 59 ms
+13.5	wait	fetch assets/pcb-n-s.webp?v=4
+19.8	done	fetch assets/bake-study.webp?v=4 6352 ms
+17.0	done	Response.blob 7 ms
+20.4	wait	bitmap 11
+15.6	done	fetch assets/floor.webp?v=4 2088 ms
+13.5	wait	fetch assets/bake-front.webp?v=4
+19.9	wait	Response.blob
+17.0	wait	bitmap 4
+20.4	done	bitmap 11 52 ms
+15.6	wait	Response.blob
+13.5	wait	fetch assets/bake-code.webp?v=4
+19.9	done	Response.blob 1 ms
+20.9	done	fetch assets/bake-past.webp?v=4 7392 ms
+17.1	done	bitmap 4 30 ms
+13.5	wait	fetch assets/bake-study.webp?v=4
+15.6	done	Response.blob 2 ms
+19.9	wait	bitmap 8
+20.9	wait	Response.blob
+18.0	done	fetch assets/pcb-n-s.webp?v=4 4517 ms
+13.5	wait	fetch assets/bake-wheel.webp?v=4
+15.6	wait	bitmap 2
+20.9	done	Response.blob 0 ms
+19.9	done	bitmap 8 15 ms
+18.0	wait	Response.blob
+13.5	wait	fetch assets/bake-axiom.webp?v=4
+15.6	done	bitmap 2 26 ms
+20.9	wait	bitmap 12
+18.0	done	Response.blob 0 ms
+20.0	done	fetch assets/bake-wheel.webp?v=4 6533 ms
+13.5	wait	fetch assets/bake-fest.webp?v=4
+15.7	done	fetch assets/wear.webp?v=4 2225 ms
+20.9	done	bitmap 12 27 ms
+18.0	wait	bitmap 5
+13.5	wait	fetch assets/bake-past.webp?v=4
+20.0	wait	Response.blob
+15.7	wait	Response.blob
+21.1	done	fetch assets/bake-module0.webp?v=4 7621 ms
+13.5	wait	fetch assets/bake-module0.webp?v=4
+20.0	done	Response.blob 5 ms
+15.7	done	Response.blob 4 ms
+18.0	done	fetch assets/bake-front.webp?v=4 4518 ms
+21.1	wait	Response.blob
+13.5	wait	fetch assets/bake-module1.webp?v=4
+20.0	wait	bitmap 9
+15.7	wait	bitmap 3
+18.0	wait	Response.blob
+21.1	done	Response.blob 0 ms
+13.5	wait	fetch assets/bake-module2.webp?v=4
+20.1	done	bitmap 9 35 ms
+15.9	done	bitmap 3 170 ms
+18.0	done	Response.blob 0 ms
+21.1	wait	bitmap 13
+13.5	wait	fetch assets/bake-shell.webp?v=4
+20.3	done	fetch assets/bake-fest.webp?v=4 6790 ms
+16.2	done	fetch assets/device.bin?v=4 2760 ms
+18.0	wait	bitmap 6
+21.1	done	bitmap 13 5 ms
+14.3	state	{"step":"load","pct":"0 %","load":"showing","root":"","still":false,"text":2455,"device":false,"fps":8,"worst":1562,"lost":0,"s":null}
+20.3	wait	Response.blob
+16.2	wait	Response.blob
+18.0	done	bitmap 5 26 ms
+21.1	done	fetch assets/bake-module1.webp?v=4 7658 ms
+14.3	files	42 last: RectAreaLightUniformsLib.js 1139, RectAreaLightTexturesLib.js 3136, __report 1646
+20.3	done	Response.blob 5 ms
+16.3	state	{"step":"load","pct":"0 %","load":"showing","root":"","still":false,"text":2455,"device":false,"fps":44,"worst":453,"lost":0,"s":null}
+18.1	done	bitmap 6 57 ms
+21.1	wait	Response.blob
+20.3	wait	bitmap 10
+16.3	files	45 last: wear.webp 2192, look.webp 1644, floor.webp 2036
+18.3	state	{"step":"load","pct":"53 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":54,"worst":85,"lost":0,"s":null}
+21.1	done	Response.blob 0 ms
+18.3	files	49 last: pcb-s.webp 3478, pcb-n-s.webp 4453, bake-front.webp 4452
+20.3	done	bitmap 10 34 ms
+21.1	wait	bitmap 14
+20.3	state	{"step":"load","pct":"65 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":59,"worst":46,"lost":0,"s":null}
+21.2	done	bitmap 14 7 ms
+21.2	done	fetch assets/bake-module2.webp?v=4 7677 ms
+20.3	files	54 last: bake-study.webp 6279, bake-wheel.webp 6468, bake-fest.webp 6720
+21.2	wait	Response.blob
+21.2	done	Response.blob 4 ms
+21.2	wait	bitmap 15
+21.2	done	bitmap 15 6 ms
+21.8	done	fetch assets/bake-shell.webp?v=4 8330 ms
+21.8	wait	Response.blob
+21.8	done	Response.blob 2 ms
+21.8	wait	bitmap 16
+21.9	done	bitmap 16 39 ms
+22.4	state	{"step":"load","pct":"83 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":47,"worst":265,"lost":0,"s":null}
+22.4	files	60 last: bake-module1.webp 7580, bake-module2.webp 7598, bake-shell.webp 8252
+23.9	wait	fetch assets/mask.bin?v=4
+45.9	console.error	shaderSource@[native code] | el@http://localhost:8790/lib/three.module.min.js:6:329803 | yl@http://localhost:8790/lib/three.module.min.js:6:344900 | acquireProgram@http://localhost:8790/lib/three.module.min.js:6:357550 | qt@http://localhost:8790/lib/three.module.min.js:6:455689 | Lt@http://localhost:8790/lib/three.module.min.js:6:441316 | @http://localhost:8790/lib/three.module.min.js:6:451280 | forEach@[native code] | @http://localhost:8790/lib/three.module.min.js:6:451099 | @http://localhost:8790/lib/three.module.min.js:6:451377 | @http://localhost:8790/device.js:470:293 | @http://localhost:8790/device.js:470:339 | map@[native code] | @http://localhost:8790/device.js:470:266
+46.2	context lost	
+46.2	console.error	onLost@http://localhost:8790/site.js:466:173 | @http://localhost:8790/device.js:40:168
+46.2	done	fetch assets/mask.bin?v=4 22352 ms
+46.2	wait	Response.blob
+46.2	done	Response.blob 0 ms
+46.2	wait	Response.arrayBuffer
+46.2	state	{"step":"load","pct":"90 %","load":"late done","root":"failed","still":true,"text":2451,"device":false,"fps":3,"worst":22054,"lost":1,"s":null}
+46.2	files	69 last: ibm-plex-mono-latin-600-normal.woff2 676, ibm-plex-mono-latin-400-normal.woff2 707, mask.bin 1048
+56.4	done	Response.arrayBuffer 10129 ms
+56.5	state	{"step":"load","pct":"90 %","load":"late done","root":"failed","still":true,"text":2451,"device":false,"fps":1,"worst":10243,"lost":1,"s":null}
+0.0	boot	{"boots":2,"ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1","size":"980x1741@3","webgl2":true,"card":"Apple GPU","ext":"EXT_color_buffer_float EXT_color_buffer_half_float KHR_parallel_shader_compile","importmap":true,"gunzip":"function","bitmap":"function","cores":4}
+56.5	files	72 last: favicon.ico 2356, icon.svg 2445, __report 2549
+1.1	dom ready	
+1.1	wait	fonts.ready
+1.9	window load	
+1.9	done	fonts.ready 765 ms
+2.0	state	{"step":"load","pct":"0 %","load":"showing","root":"","still":false,"text":2455,"device":false,"fps":21,"worst":197,"lost":0,"s":null}
+2.0	files	36 last: ibm-plex-mono-latin-500-normal.woff2 1085, ibm-plex-sans-latin-500-normal.woff2 685, RectAreaLightUniformsLib.js 682
+2.1	wait	fetch assets/wear-s.webp?v=4
+2.1	wait	fetch assets/device.bin?v=4
+4.1	done	fetch assets/pcb-n-s.webp?v=4 2023 ms
+2.1	wait	fetch assets/look.webp?v=4
+4.1	wait	Response.blob
+2.1	wait	fetch assets/floor.webp?v=4
+4.1	done	Response.blob 2 ms
+2.1	wait	fetch assets/pcb-s.webp?v=4
+4.1	wait	bitmap 5
+6.6	done	fetch assets/bake-module1-s.webp?v=4 4542 ms
+2.1	wait	fetch assets/pcb-n-s.webp?v=4
+4.2	done	bitmap 5 30 ms
+6.6	wait	Response.blob
+2.1	wait	fetch assets/bake-front-s.webp?v=4
+4.2	done	fetch assets/bake-front-s.webp?v=4 2084 ms
+6.6	done	Response.blob 0 ms
+2.1	wait	fetch assets/bake-code-s.webp?v=4
+4.2	wait	Response.blob
+6.7	wait	bitmap 15
+2.1	wait	fetch assets/bake-study-s.webp?v=4
+4.2	done	Response.blob 0 ms
+6.7	done	bitmap 15 11 ms
+2.1	wait	fetch assets/bake-wheel-s.webp?v=4
+4.2	wait	bitmap 6
+6.7	done	fetch assets/bake-module2-s.webp?v=4 4602 ms
+2.1	wait	fetch assets/bake-axiom-s.webp?v=4
+4.2	done	bitmap 6 14 ms
+6.7	wait	Response.blob
+2.1	wait	fetch assets/bake-fest-s.webp?v=4
+4.3	done	fetch assets/bake-code-s.webp?v=4 2197 ms
+6.7	done	Response.blob 0 ms
+2.1	wait	fetch assets/bake-past-s.webp?v=4
+4.3	wait	Response.blob
+6.7	wait	bitmap 16
+2.1	wait	fetch assets/bake-module0-s.webp?v=4
+8.6	wait	fetch assets/mask.bin?v=4
+4.3	done	Response.blob 1 ms
+6.7	done	bitmap 16 17 ms
+2.1	wait	fetch assets/bake-module1-s.webp?v=4
+11.3	done	fetch assets/mask.bin?v=4 2689 ms
+4.3	wait	bitmap 7
+8.1	state	{"step":"load","pct":"90 %","load":"showing","root":"","still":false,"text":2455,"device":false,"fps":24,"worst":768,"lost":0,"s":null}
+2.1	wait	fetch assets/bake-module2-s.webp?v=4
+8.1	files	55 last: bake-module1-s.webp 4474, bake-module2-s.webp 4523, bake-shell-s.webp 3630
+4.3	done	bitmap 7 6 ms
+11.3	wait	Response.blob
+4.3	done	fetch assets/bake-study-s.webp?v=4 2205 ms
+11.3	done	Response.blob 0 ms
+2.1	wait	fetch assets/bake-shell-s.webp?v=4
+4.3	wait	Response.blob
+11.3	wait	Response.arrayBuffer
+2.8	done	fetch assets/look.webp?v=4 673 ms
+4.3	done	Response.blob 2 ms
+11.3	done	Response.arrayBuffer 19 ms
+2.8	wait	Response.blob
+13.4	state	{"step":"load","pct":"90 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":55,"worst":2766,"lost":0,"s":null}
+4.3	wait	bitmap 8
+11.4	state	{"step":"load","pct":"90 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":1,"worst":491,"lost":0,"s":null}
+2.8	done	Response.blob 1 ms
+13.4	files	60 last: ibm-plex-mono-latin-400-normal.woff2 1108, mask.bin 1094, v2-tall-closed-day.webp 167
+4.3	done	bitmap 8 5 ms
+11.4	files	58 last: ibm-plex-mono-latin-600-normal.woff2 1587, ibm-plex-mono-latin-400-normal.woff2 1108, mask.bin 1094
+2.8	wait	bitmap 1
+15.4	state	{"step":"load","pct":"90 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":60,"worst":59,"lost":0,"s":null}
+4.4	done	fetch assets/bake-wheel-s.webp?v=4 2287 ms
+2.8	done	bitmap 1 45 ms
+17.4	state	{"step":"load","pct":"91 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":55,"worst":59,"lost":0,"s":null}
+15.4	files	61 last: mask.bin 1094, v2-tall-closed-day.webp 167, __report 1813
+4.4	wait	Response.blob
+3.0	done	fetch assets/wear-s.webp?v=4 868 ms
+17.4	files	62 last: v2-tall-closed-day.webp 167, __report 5028, __report 1813
+4.4	done	Response.blob 0 ms
+3.0	wait	Response.blob
+4.4	wait	bitmap 9
+3.0	done	Response.blob 4 ms
+4.4	done	bitmap 9 16 ms
+3.0	wait	bitmap 2
+19.4	state	{"step":"load","pct":"92 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":57,"worst":49,"lost":0,"s":null}
+5.1	done	fetch assets/bake-fest-s.webp?v=4 3029 ms
+3.0	done	bitmap 2 57 ms
+19.4	files	64 last: __report 1813, __report 3223, __report 1750
+5.1	wait	Response.blob
+21.4	state	{"step":"load","pct":"93 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":60,"worst":33,"lost":0,"s":null}
+3.3	done	fetch assets/floor.webp?v=4 1145 ms
+5.1	done	Response.blob 0 ms
+3.3	wait	Response.blob
+21.4	files	64 last: __report 1813, __report 3223, __report 1750
+23.4	state	{"step":"load","pct":"94 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":60,"worst":32,"lost":0,"s":null}
+5.1	wait	bitmap 10
+3.3	done	Response.blob 2 ms
+23.4	files	65 last: __report 3223, __report 1750, __report 2885
+5.2	done	bitmap 10 28 ms
+3.3	wait	bitmap 3
+5.5	done	fetch assets/bake-past-s.webp?v=4 3415 ms
+3.3	done	bitmap 3 12 ms
+5.5	wait	Response.blob
+3.3	done	fetch assets/pcb-s.webp?v=4 1168 ms
+27.4	state	{"step":"load","pct":"95 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":60,"worst":46,"lost":0,"s":null}
+5.5	done	Response.blob 3 ms
+3.3	wait	Response.blob
+27.4	files	67 last: __report 2885, __report 2523, __report 1035
+5.5	wait	bitmap 11
+3.3	done	Response.blob 2 ms
+5.5	done	bitmap 11 20 ms
+3.3	wait	bitmap 4
+5.6	done	fetch assets/bake-axiom-s.webp?v=4 3454 ms
+3.3	done	bitmap 4 30 ms
+5.6	wait	Response.blob
+3.7	done	fetch assets/device.bin?v=4 1599 ms
+29.4	state	{"step":"load","pct":"95 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":60,"worst":27,"lost":0,"s":null}
+5.6	done	Response.blob 0 ms
+3.7	wait	Response.blob
+29.4	files	68 last: __report 2523, __report 1035, __report 1595
+5.6	wait	bitmap 12
+3.8	done	Response.blob 105 ms
+5.6	done	bitmap 12 11 ms
+3.8	wait	Response.arrayBuffer
+5.6	done	fetch assets/bake-module0-s.webp?v=4 3489 ms
+3.9	done	Response.arrayBuffer 59 ms
+5.6	wait	Response.blob
+4.0	state	{"step":"load","pct":"50 %","load":"showing","root":"","still":false,"text":2455,"device":false,"fps":54,"worst":147,"lost":0,"s":null}
+5.6	done	Response.blob 0 ms
+4.0	files	42 last: look.webp 646, floor.webp 1116, pcb-s.webp 1137
+5.6	wait	bitmap 13
+5.6	done	bitmap 13 10 ms
+5.8	done	fetch assets/bake-shell-s.webp?v=4 3705 ms
+5.8	wait	Response.blob
+5.8	done	Response.blob 0 ms
+5.8	wait	bitmap 14
+5.8	done	bitmap 14 12 ms
+6.0	state	{"step":"load","pct":"77 %","load":"showing","root":"","still":false,"text":2455,"device":false,"fps":60,"worst":41,"lost":0,"s":null}
+6.0	files	53 last: bake-past-s.webp 3361, bake-module0-s.webp 3431, bake-shell-s.webp 3630
+32.7	state	{"step":"load","pct":"96 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":55,"worst":1572,"lost":0,"s":null}
+32.7	files	71 last: __report 1035, __report 1595, __report 335
+34.7	state	{"step":"load","pct":"97 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":7,"worst":275,"lost":0,"s":null}
+34.7	files	72 last: __report 1595, __report 335, __report 845
+36.8	state	{"step":"load","pct":"99 %","load":"late","root":"","still":true,"text":2455,"device":false,"fps":7,"worst":489,"lost":0,"s":null}
+36.8	files	73 last: __report 335, __report 845, __report 762
+38.3	ready	
+38.8	state	{"step":"load","pct":"100 %","load":"late done","root":"","still":false,"text":2455,"device":true,"fps":6,"worst":1072,"lost":0,"s":{"l":2,"k":0.6,"calls":103,"tris":149126}}
+38.8	files	74 last: __report 845, __report 762, __report 27
+41.2	state	{"step":"load","pct":"100 %","load":"late done","root":"","still":false,"text":2455,"device":true,"fps":12,"worst":164,"lost":0,"s":{"l":2,"k":0.6,"calls":105,"tris":152362}}
+41.2	files	75 last: __report 762, __report 27, __report 58
+43.2	state	{"step":"load","pct":"100 %","load":"late done","root":"","still":false,"text":2467,"device":true,"fps":6,"worst":821,"lost":0,"s":{"l":2,"k":0.6,"calls":126,"tris":164956}}
+43.2	files	76 last: __report 27, __report 58, __report 39
+45.2	state	{"step":"load","pct":"100 %","load":"late done","root":"","still":false,"text":2467,"device":true,"fps":9,"worst":266,"lost":0,"s":{"l":2,"k":0.6,"calls":115,"tris":215282}}
+45.2	files	77 last: __report 58, __report 39, __report 1383
+47.2	state	{"step":"scroll","pct":"100 %","load":"late done","root":"","still":false,"text":2467,"device":true,"fps":9,"worst":174,"lost":0,"s":{"l":2,"k":0.6,"calls":118,"tris":236070}}
+49.4	state	{"step":"scroll","pct":"100 %","load":"late done","root":"","still":false,"text":2455,"device":true,"fps":2,"worst":946,"lost":0,"s":{"l":2,"k":0.6,"calls":143,"tris":269194}}
+51.4	state	{"step":"scroll","pct":"100 %","load":"late done","root":"","still":false,"text":2455,"device":true,"fps":8,"worst":662,"lost":0,"s":{"l":2,"k":0.6,"calls":128,"tris":269054}}
+53.4	state	{"step":"scroll","pct":"100 %","load":"late done","root":"","still":false,"text":2455,"device":true,"fps":21,"worst":140,"lost":0,"s":{"l":2,"k":0.6,"calls":60,"tris":91356}}
+54.3	wait	fetch assets/kicks.mp3?v=1
+54.6	done	fetch assets/kicks.mp3?v=1 292 ms
+54.7	wait	Response.arrayBuffer
+54.7	done	Response.arrayBuffer 1 ms
+55.4	state	{"step":"scroll","pct":"100 %","load":"late done","root":"","still":false,"text":2455,"device":true,"fps":22,"worst":341,"lost":0,"s":{"l":2,"k":0.6,"calls":64,"tris":108024}}
+57.4	state	{"step":"scroll","pct":"100 %","load":"late done","root":"","still":false,"text":2455,"device":true,"fps":16,"worst":458,"lost":0,"s":{"l":2,"k":0.6,"calls":57,"tris":71328}}
+59.4	state	{"step":"scroll","pct":"100 %","load":"late done","root":"","still":false,"text":2455,"device":true,"fps":14,"worst":260,"lost":0,"s":{"l":2,"k":0.6,"calls":149,"tris":309642}}
+61.4	state	{"step":"scroll","pct":"100 %","load":"late done","root":"","still":false,"text":2455,"device":true,"fps":6,"worst":737,"lost":0,"s":{"l":2,"k":0.6,"calls":139,"tris":394392}}
+63.4	state	{"step":"studies","pct":"100 %","load":"late done","root":"opening","still":false,"text":2455,"device":true,"fps":13,"worst":222,"lost":0,"s":{"l":2,"k":0.6,"calls":156,"tris":482386}}
+65.4	state	{"step":"studies","pct":"100 %","load":"late done","root":"opening reading riding","still":false,"text":5852,"device":true,"fps":9,"worst":958,"lost":0,"s":{"l":2,"k":0.6,"calls":86,"tris":339476}}
+67.4	state	{"step":"studies","pct":"100 %","load":"late done","root":"opening reading riding","still":false,"text":5852,"device":true,"fps":10,"worst":371,"lost":0,"s":{"l":2,"k":0.6,"calls":45,"tris":41068}}
+69.4	state	{"step":"studies","pct":"100 %","load":"late done","root":"reading paged","still":false,"text":5852,"device":true,"fps":10,"worst":132,"lost":0,"s":{"l":2,"k":0.6,"calls":38,"tris":85186}}
+71.5	state	{"step":"studies","pct":"100 %","load":"late done","root":"reading paged","still":false,"text":5852,"device":true,"fps":12,"worst":306,"lost":0,"s":{"l":2,"k":0.6,"calls":38,"tris":85186}}
+73.5	state	{"step":"studies","pct":"100 %","load":"late done","root":"reading paged","still":false,"text":5852,"device":true,"fps":14,"worst":93,"lost":0,"s":{"l":2,"k":0.6,"calls":38,"tris":85186}}
+75.5	state	{"step":"studies","pct":"100 %","load":"late done","root":"reading paged","still":false,"text":5852,"device":true,"fps":10,"worst":305,"lost":0,"s":{"l":2,"k":0.6,"calls":49,"tris":100194}}
+77.5	state	{"step":"axiom","pct":"100 %","load":"late done","root":"opening","still":false,"text":2455,"device":true,"fps":8,"worst":590,"lost":0,"s":{"l":2,"k":0.6,"calls":144,"tris":445418}}
+80.2	state	{"step":"axiom","pct":"100 %","load":"late done","root":"opening","still":false,"text":2455,"device":true,"fps":2,"worst":932,"lost":0,"s":{"l":2,"k":0.6,"calls":162,"tris":534790}}
+82.2	state	{"step":"axiom","pct":"100 %","load":"late done","root":"opening reading riding","still":false,"text":3181,"device":true,"fps":4,"worst":2562,"lost":0,"s":{"l":3,"k":0.45,"calls":151,"tris":512144}}
+84.4	state	{"step":"axiom","pct":"100 %","load":"late done","root":"opening reading riding","still":false,"text":3174,"device":true,"fps":6,"worst":533,"lost":0,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+84.4	console.error	onSlow@http://localhost:8790/site.js:467:178 | tooSlow@http://localhost:8790/device.js:385:46 | guess@http://localhost:8790/device.js:387:211 | frame@http://localhost:8790/device.js:410:805
+84.5	context lost	
+86.4	state	{"step":"axiom","pct":"100 %","load":"late done","root":"opening reading riding failed","still":true,"text":3170,"device":true,"fps":54,"worst":527,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+88.4	state	{"step":"axiom","pct":"100 %","load":"late done","root":"opening reading riding failed","still":true,"text":3170,"device":true,"fps":60,"worst":24,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+90.4	state	{"step":"home","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":49,"worst":124,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+92.4	state	{"step":"home","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":36,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+94.5	state	{"step":"home","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":58,"worst":69,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+96.4	state	{"step":"home","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":55,"worst":125,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+96.5	finished	
+98.4	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":57,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+100.4	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":58,"worst":58,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+102.4	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":25,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+104.4	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":60,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+106.4	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":56,"worst":31,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+108.4	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":59,"worst":187,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+110.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":58,"worst":65,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+112.4	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":52,"worst":111,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+114.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":43,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+116.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":59,"worst":54,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+118.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":57,"worst":109,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+120.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":38,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+122.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":59,"worst":43,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+124.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":59,"worst":44,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+128.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":59,"worst":32,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+130.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":68,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+132.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":58,"worst":58,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+134.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":59,"worst":54,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+136.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":37,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+138.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":33,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+140.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":45,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+142.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":42,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+144.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":59,"worst":40,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+146.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":61,"worst":46,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+148.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":40,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+150.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":51,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+152.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":30,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+154.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":57,"worst":59,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+156.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":59,"worst":55,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+158.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":39,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+160.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":42,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+162.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":42,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+164.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":30,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+166.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":61,"worst":24,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+168.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":26,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+170.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":59,"worst":43,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+172.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":22,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+174.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":23,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+176.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":61,"worst":37,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+178.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":18,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+180.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":17,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+182.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":28,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+184.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":59,"worst":67,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+186.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":30,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+188.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":19,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+190.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":19,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+192.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":18,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+194.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":19,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+196.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":21,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+198.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":36,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+200.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":23,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+202.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":21,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+204.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":24,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+206.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":19,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+208.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":20,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+210.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":30,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+212.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":41,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+214.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":29,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+216.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":28,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+218.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":61,"worst":21,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+220.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":22,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+222.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":21,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+224.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":18,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+226.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":20,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+228.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":24,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+230.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":61,"worst":26,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+232.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":23,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+234.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":33,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+236.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":59,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+238.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":20,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+240.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":63,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+242.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":22,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+244.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":32,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+246.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":18,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+248.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":19,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+250.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":19,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+252.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":19,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+254.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":26,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+256.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":56,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+258.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":29,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+260.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":59,"worst":69,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+262.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":19,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+264.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":61,"worst":22,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+266.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":26,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+268.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":57,"worst":77,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+270.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":47,"worst":276,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+272.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":56,"worst":153,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
+274.5	state	{"step":"end","pct":"100 %","load":"late done","root":"failed","still":true,"text":2451,"device":true,"fps":60,"worst":23,"lost":1,"s":{"l":3,"k":0.45,"calls":87,"tris":240690}}
