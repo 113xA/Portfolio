@@ -1,10 +1,10 @@
 // The five opened chapters. Each is a long page in the studio of the device, with its own instrument, and each one also moves its part of the device.
 // build() returns lede (what follows the introduction), page(lede, end): the acts of the page, top to bottom, and, where something moves, step(dt); end() stops what is still running.
 // A slot is an empty place in the page: pieces.js puts a piece of the part there.
-import { UI, LINKS } from './content.js?v=87b8ac546e';
-import { demo } from './screens.js?v=87b8ac546e';
-import { lab } from './lab.js?v=87b8ac546e';
-import * as sound from './sound.js?v=87b8ac546e';
+import { UI, LINKS } from './content.js?v=54f0a8a711';
+import { demo } from './screens.js?v=54f0a8a711';
+import { lab } from './lab.js?v=54f0a8a711';
+import * as sound from './sound.js?v=54f0a8a711';
 
 const NS = 'http://www.w3.org/2000/svg', clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), { exp } = Math;
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k !== undefined && k !== null && k !== '')); return e; };

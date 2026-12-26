@@ -447,7 +447,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   }
   async function firstDraws(lists) {      // Safari finishes a shader only when it is first drawn. One material at a time and a few pixels of it, so the page is never held for long and the graphics card gets its breaks
     const masks = lists.map(l => l.map(o => o.layers.mask)), show = (i, on) => lists[i].forEach((o, k) => { if (on) o.layers.mask = masks[i][k]; else o.layers.set(7); }); lists.forEach((_, i) => show(i, false)); rtv.scissor.set(0, 0, 8, 8); rtv.scissorTest = true;
-    for (let i = 0; i < lists.length; i++) { await new Promise(r => setTimeout(r)); if (lost) break; show(i, true); R.setRenderTarget(rtv); R.clear(); R.render(scene, cam); show(i, false); onLoad(.96 + .03 * (i + 1) / lists.length); }
+    const from = performance.now(); for (let i = 0; i < lists.length; i++) { await new Promise(r => setTimeout(r)); if (lost) break; if (performance.now() - from > 25000) throw new Error('the first picture takes too long'); show(i, true); R.setRenderTarget(rtv); R.clear(); R.render(scene, cam); show(i, false); onLoad(.96 + .03 * (i + 1) / lists.length); }
     lists.forEach((_, i) => show(i, true)); rtv.scissorTest = false; rtv.scissor.set(0, 0, rtv.width, rtv.height); R.setRenderTarget(null); await new Promise(r => setTimeout(r));
   }
   async function fillIn() {      // a few at a time, and each is drawn for the first time in a picture of its own
