@@ -1,0 +1,25 @@
+# Real taps and swipes in Safari on simulated iPhones. Runs on the test branch when the commit message says "touch".
+name: iPhone touch
+on:
+  workflow_dispatch:
+  push:
+    branches: [apple-and-old-phones]
+permissions:
+  contents: write
+jobs:
+  touch:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'touch')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: touch-18, device: iPhone 15, version: '18.6'}
+          - {name: touch-26, device: iPhone 15, version: '26.1'}
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/phones/touch.sh "${{ matrix.device }}" "${{ matrix.version }}" "$(cat tools/phones/address.txt)"
+      - if: always()
+        env: {GITHUB_TOKEN: '${{ github.token }}'}
+        run: bash tools/phones/results.sh "${{ matrix.name }}"

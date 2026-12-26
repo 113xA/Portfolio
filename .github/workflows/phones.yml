@@ -8,6 +8,7 @@ permissions:
   contents: write
 jobs:
   iphone:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'touch only')
     strategy:
       fail-fast: false
       matrix:

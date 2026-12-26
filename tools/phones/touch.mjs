@@ -1,0 +1,25 @@
+// Real taps and swipes in Safari on a simulated iPhone, through safaridriver: node touch.mjs <udid> <address> <port>
+import {writeFileSync, appendFileSync} from 'node:fs';
+const [,, udid, url, port = 4999] = process.argv, D = `http://localhost:${port}`, out = 'phones-out/', wait = ms => new Promise(r => setTimeout(r, ms)), log = (...a) => { const s = a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' '); console.log(s); appendFileSync(out + 'touch.txt', s + '\n'); };
+const call = async (m, p, b) => { const r = await fetch(D + p, {method: m, headers: {'content-type': 'application/json'}, body: b ? JSON.stringify(b) : undefined}), j = await r.json(); if (j.value?.error) throw new Error(j.value.error + ' ' + String(j.value.message).slice(0, 300)); return j.value; };
+let s; for (let i = 0; i < 6 && !s; i++) try { s = await call('POST', '/session', {capabilities: {alwaysMatch: {browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid}}}); } catch (e) { log('session', e.message); await wait(8000); }
+if (!s) process.exit(0); const S = '/session/' + s.sessionId, js = (f, ...args) => call('POST', S + '/execute/sync', {script: `return (${f}).apply(null, arguments)`, args}); let n = 0;
+const shot = async name => writeFileSync(`${out}${String(n++).padStart(2, '0')}-${name}.png`, Buffer.from(await call('GET', S + '/screenshot'), 'base64'));
+const swipe = async (from, to, ms) => { await call('POST', S + '/actions', {actions: [{type: 'pointer', id: 'f', parameters: {pointerType: 'touch'}, actions: [{type: 'pointerMove', duration: 0, x: 190, y: from}, {type: 'pointerDown', button: 0}, {type: 'pointerMove', duration: ms, x: 190, y: to}, {type: 'pointerUp', button: 0}]}]}); };
+const state = () => js(`function(){ const p = [...document.querySelectorAll('.place')], y = scrollY, d = window.__device; return {y: Math.round(y), place: +(y / Math.max(1, p[1].offsetTop - p[0].offsetTop)).toFixed(2), cls: document.documentElement.className, path: location.pathname + location.hash, chapter: document.querySelector('#chapter')?.offsetTop, at: d && +d.at.toFixed(2), part: d && d.part, fps: d && d.stats().fps, level: d && d.level, less: document.documentElement.dataset.less, ih: innerHeight, warm: !!(d && d.warm), pieces: d && d.pieces}; }`);
+const watch = async (name, ms) => { await js(`function(){ const t0 = performance.now(), L = window.__line = []; let last = ''; const f = () => { const s = Math.round(scrollY) + ' ' + document.documentElement.className; if (s !== last && L.length < 400) { L.push(Math.round(performance.now() - t0) + ':' + s); last = s; } if (performance.now() - t0 < ${ms}) requestAnimationFrame(f); }; f(); }`); };
+try {
+  await call('POST', S + '/url', {url}); const t = Date.now(); for (;;) { const ok = await js(`function(){ window.__errs ||= (addEventListener('error', e => __errs.push(e.message)), addEventListener('unhandledrejection', e => __errs.push(String(e.reason))), addEventListener('touchstart', () => __errs.push('ts ' + Math.round(scrollY)), true), addEventListener('touchend', () => __errs.push('te ' + Math.round(scrollY)), true), addEventListener('click', e => __errs.push('click ' + e.target.className), true), []); return /done/.test(document.querySelector('#load').className); }`).catch(() => false); if (ok || Date.now() - t > 180000) break; await wait(1000); } log('ready after', Date.now() - t, await state());
+  await wait(2000); await shot('start');
+  for (let i = 1; i <= 7; i++) { await swipe(620, 160, 60); await wait(3500); log('hard swipe', i, await state()); } await shot('swiped');
+  await js(`function(){ scrollTo(0, 0); }`); await wait(3000);
+  for (const k of [2, 4]) {
+    await js(`function(k){ scrollTo(0, document.querySelectorAll('.place')[k].offsetTop); }`, k); await wait(5000); log('at chapter', k - 1, await state()); await shot('before-' + k);
+    await watch('open', 14000); const el = await js(`function(k){ return document.querySelectorAll('.place')[k].querySelector('.go'); }`, k); await call('POST', `${S}/element/${Object.values(el)[0]}/click`, {}).then(() => log('tapped'), e => log('tap failed', e.message));
+    for (let i = 0; i < 4; i++) { await wait(3000); log('opened', i, await state()); } log('line', await js(`function(){ return __line.join(' | '); }`)); await shot('open-' + k);
+    await swipe(620, 260, 250); await wait(2500); log('swiped inside', await state()); await swipe(620, 160, 60); await wait(3000); log('swiped hard inside', await state()); await shot('inside-' + k); log('events', await js(`function(){ return __errs.splice(0).join(' | '); }`));
+    await js(`function(){ document.querySelector('#back').click(); }`); await wait(5000); log('left', await state());
+  }
+  await js(`function(){ scrollTo(0, document.querySelectorAll('.place')[6].offsetTop); }`); await wait(4000); await swipe(620, 160, 60); for (let i = 0; i < 4; i++) { await wait(700); await shot('contact-' + i); } log('contact', await state());
+} catch (e) { log('FAILED', e.message); await shot('failed').catch(() => {}); }
+await call('DELETE', S).catch(() => {}); process.exit(0);
