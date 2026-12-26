@@ -1,10 +1,10 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
-import './old.js?v=74a48a413c';
-import { UI, CHAPTERS, LINKS, CV } from './content.js?v=74a48a413c';
-import { STOPS, FIRST, END, flipped } from './path.js?v=74a48a413c';
+import './old.js?v=abed6209e9';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=abed6209e9';
+import { STOPS, FIRST, END, flipped } from './path.js?v=abed6209e9';
 
-import { build, speaker } from './chapters.js?v=74a48a413c';
-import * as sound from './sound.js?v=74a48a413c';
+import { build, speaker } from './chapters.js?v=abed6209e9';
+import * as sound from './sound.js?v=abed6209e9';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
 const spd = $('spd'); spd.hidden = !/[?&]fps\b/.test(location.search);      // the speed readout stands at the end of the page, away from the main controls, and only for who asks for it with ?fps in the address
@@ -198,11 +198,32 @@ function leaving(now) {
 }
 let opens = false; function opening(on) { if (opens !== on) { opens = on; root.classList.toggle('opening', on); } }      // a chapter is on its way: a second tap or a small swipe does not stop it
 let finger_ = 0, from_ = 0, extra = false;      // extra: the finger came down when the page was already at its end
-addEventListener('touchstart', e => { touching = true; finger_ = from_ = e.touches[0].clientY; extra = atEnd(); if (!out.dir && !tour && !opens) halt(); }, { passive: true });
+// On a phone the page between the parts is turned like a sheet: it follows the finger, and then goes to the next place and no further. Swipes that follow without a pause belong to the same turn, so the hastiest burst goes one step. An open chapter and the contact form scroll like any page
+const PAUSE = 450; let swipe = null, lastTouch = -1e4, pid = null;      // PAUSE: milliseconds without a finger that end a burst
+const sheets = e => finger && shown < 0 && !reduce.matches && !out.dir && !tour && !opens && e.touches.length === 1 && !root.classList.contains('menu') && !(window.visualViewport?.scale > 1.01) && !e.target.closest?.('input, textarea, dialog, .dev-panel'), placeAt = y => { let i = END; while (i && y < marks[i][0] - 2) i--; return i; };
+addEventListener('pointerdown', e => { pid = e.pointerId; }, { capture: true, passive: true });
+addEventListener('touchstart', e => {
+  touching = true; finger_ = from_ = e.touches[0].clientY; extra = atEnd(); const now = performance.now(), going = !!ride.trip; swipe = null;
+  if (sheets(e) && (going || scrollY <= marks[END][0] + 2)) {
+    const far = going ? Math.abs(ride.trip.to - ride.y) : 0, base = going ? placeAt(ride.trip.to) : placeAt(scrollY), locked = now - lastTouch < PAUSE || far > .12 * innerHeight; lastTouch = now;
+    if (!going || !locked) halt(); swipe = { x: e.touches[0].clientX, y: from_, from: scrollY, base, locked, own: false, v: 0, at: now }; return;
+  }
+  lastTouch = now; if (!out.dir && !tour && !opens) halt();
+}, { passive: true });
+addEventListener('touchmove', e => {
+  const s = swipe; if (!s) return; lastTouch = performance.now(); const { clientX: x, clientY: y } = e.touches[0], d = s.y - y;
+  if (e.touches.length > 1 && !s.own) { swipe = null; return; }
+  if (!s.own) { if (Math.hypot(d, x - s.x) < 4) { if (e.cancelable && (s.locked || (d > 0 ? s.base < END : d < 0 ? s.base : s.base && s.base < END))) e.preventDefault(); return; }      /* Safari asks only once, at the first movement */ const back = d < 0; if (Math.abs(x - s.x) > Math.abs(d) || !e.cancelable || !s.locked && (back ? !s.base : s.base === END)) { swipe = null; return; } s.own = true; s.last = s.y; $('gl').dispatchEvent(new PointerEvent('pointercancel', { pointerId: pid ?? 1, pointerType: 'touch', bubbles: true })); }      // sideways the finger belongs to the device
+  e.preventDefault(); if (s.locked) return; const t_ = Math.max(1, lastTouch - s.at); s.v += ((s.last - y) / t_ - s.v) * .5; s.last = y; s.at = lastTouch; root.classList.add('riding'); jump(clamp(s.from + d, marks[Math.max(0, s.base - 1)][0], marks[Math.min(END, s.base + 1)][0])); moved();
+}, { passive: false });
+function turnSheet(e) {      // the finger lets go. Answers whether the swipe was one of ours
+  const s = swipe; swipe = null; lastTouch = performance.now(); if (!s?.own) return false; if (s.locked) { if (!ride.on) later(160); return true; }
+  const d = scrollY - marks[s.base][0], v = lastTouch - s.at < 90 ? s.v : 0, dir = Math.sign(d), on = e.type === 'touchend' && dir && (v * dir > .25 || Math.abs(d) > .12 * innerHeight && v * dir > -.1), i = clamp(s.base + (on ? dir : 0), 0, END); ride.dir = dir; trip(marks[i][0], on ? .75 : .45); if (on) via = null; return true;
+}
 addEventListener('touchmove', e => {      // at the end of a chapter the finger pulls the next one in; it goes when the finger lets go
   const y = e.touches[0].clientY, d = finger_ - y; finger_ = y; if (out.dir || tour) { if (y - from_ > 40) turnBack(); return; } if (!extra || root.classList.contains('menu') || e.touches.length > 1 || !out.e && !atEnd() || !d || d < 0 && !out.e) return; if (!out.on) out.t = performance.now(); out.on = true; out.roll = false; out.last = out.held = performance.now(); out.e = clamp(out.e + d / SWIPE * stiff()); paint(); device?.wake();
 }, { passive: true });
-for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { if (!e.touches.length) { touching = false; if (e.type === 'touchend' && out.e >= 1 && !out.dir) return cross(); if (!tour && !out.dir && !opens) { out.last = out.held = performance.now() - SLACK; later(160); } } }, { passive: true });
+for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { if (!e.touches.length) { touching = false; if (e.type === 'touchend' && out.e >= 1 && !out.dir) return cross(); if (turnSheet(e)) return; if (!tour && !out.dir && !opens) { out.last = out.held = performance.now() - SLACK; later(160); } } }, { passive: true });
 
 // the page moved, by the glide or by hand
 let lastY = 0, lastT = 0, ended = false;      // ended: the page stood at its end, to keep it there when the window changes
@@ -464,7 +485,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   // The memory is gone. In the background that is normal, and the page starts again when the visitor is back. In front it was too much: the picture is shown, and one more try is made with less. Never twice in five minutes, or it would go round and round
   let away = false; const again = () => { const last = +sessionStorage.getItem('again') || 0; if (Date.now() - last < 3e5) return; sessionStorage.setItem('again', Date.now()); location.reload(); };
   const onLost = () => { away = document.hidden; if (away) { fail(new Error('the graphics memory was taken away in the background')); mark_(false); } else picture(new Error('the graphics memory was taken away')); }, onBack = () => { if (!document.hidden) again(); else document.addEventListener('visibilitychange', again, { once: true }); };
-  const { createDevice } = await import('./device.js?v=74a48a413c'), d = await createDevice($('gl'), { day, less, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
+  const { createDevice } = await import('./device.js?v=abed6209e9'), d = await createDevice($('gl'), { day, less, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
   d.onPower = () => setDay(!day, true);
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part
@@ -472,7 +493,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   d.onToy = toy => { if (toy.p === 'axiom') speaker(); else TOY[toy.p]?.(toy); tool?.toy?.(toy); };
   d.onTouch = (kind, v) => { if (kind === 'service') return service(); if (kind === 'plugin' || kind === 'plugout') sound.unplug(d.touch.waiting); if (kind === 'lamp') sound.lamp(v !== false); else if (kind === 'relay') sound.relay(v !== false); else sound.touch(kind, v); };
   let bench = null; async function service() {      // the four screws are out: the service panel
-    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=74a48a413c'); bench = openDev({ device: d, lang, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
+    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=abed6209e9'); bench = openDev({ device: d, lang, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
   let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
   d.onTick = step;
   d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); glassNames(); teeth(); };
