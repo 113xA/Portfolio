@@ -1,0 +1,148 @@
+0.3	boot	{"boots":1,"ua":"Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/69.0.3497.100 Mobile Safari/537.36","size":"981x1437@2.625","webgl2":true,"card":"Android Emulator OpenGL ES Translator (Google SwiftShader)","ext":"EXT_color_buffer_float OES_texture_float_linear","importmap":false,"gunzip":"undefined","bitmap":"function","memory":2,"cores":2}
+1.4	error	Uncaught SyntaxError: Unexpected token . http://localhost:8790/site.js?v=755980059b:99
+1.4	dom ready	
+1.4	wait	fonts.ready
+1.4	done	fonts.ready 0 ms
+2.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":1,"worst":222,"lost":0,"s":null}
+2.3	files	12 last: site.css 60, ibm-plex-mono-latin-500-normal.woff2 5, v2-tall-closed-day.webp 40
+3.1	window load	
+4.4	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":1,"worst":3317,"lost":0,"s":null}
+4.4	files	35 last: __report 557, favicon.ico 11, apple-touch-icon.png 11
+6.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":21,"worst":462,"lost":0,"s":null}
+6.3	files	35 last: __report 557, favicon.ico 11, apple-touch-icon.png 11
+8.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":53,"worst":135,"lost":0,"s":null}
+8.3	files	37 last: apple-touch-icon.png 11, __report 2024, __report 942
+10.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":58,"worst":34,"lost":0,"s":null}
+10.3	files	38 last: __report 2024, __report 942, __report 764
+12.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":58,"worst":34,"lost":0,"s":null}
+12.3	files	39 last: __report 942, __report 764, __report 130
+14.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":56,"worst":68,"lost":0,"s":null}
+14.3	files	41 last: __report 130, __report 40, v2-tall-closed-day.webp 12
+16.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":34,"lost":0,"s":null}
+16.3	files	42 last: __report 40, v2-tall-closed-day.webp 12, __report 91
+18.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":58,"worst":17,"lost":0,"s":null}
+18.3	files	43 last: v2-tall-closed-day.webp 12, __report 91, __report 80
+20.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+20.3	files	44 last: __report 91, __report 80, __report 81
+22.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+22.3	files	45 last: __report 80, __report 81, __report 41
+24.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":58,"worst":17,"lost":0,"s":null}
+24.3	files	46 last: __report 81, __report 41, __report 37
+26.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":58,"worst":51,"lost":0,"s":null}
+26.3	files	47 last: __report 41, __report 37, __report 220
+28.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+28.3	files	48 last: __report 37, __report 220, __report 11
+30.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+30.3	files	49 last: __report 220, __report 11, __report 14
+32.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+32.3	files	50 last: __report 11, __report 14, __report 12
+34.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":57,"worst":68,"lost":0,"s":null}
+34.3	files	51 last: __report 14, __report 12, __report 19
+36.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+36.3	files	52 last: __report 12, __report 19, __report 18
+38.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+38.3	files	53 last: __report 19, __report 18, __report 9
+40.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+40.3	files	54 last: __report 18, __report 9, __report 26
+42.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+42.3	files	55 last: __report 9, __report 26, __report 14
+44.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+44.3	files	56 last: __report 26, __report 14, __report 18
+46.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+46.3	files	57 last: __report 14, __report 18, __report 23
+48.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+48.3	files	58 last: __report 18, __report 23, __report 10
+50.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+50.3	files	59 last: __report 23, __report 10, __report 12
+52.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":56,"worst":103,"lost":0,"s":null}
+52.3	files	60 last: __report 10, __report 12, __report 28
+54.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+54.3	files	61 last: __report 12, __report 28, __report 10
+56.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+56.3	files	62 last: __report 28, __report 10, __report 12
+58.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+58.3	files	63 last: __report 10, __report 12, __report 9
+60.1	no device after 60 s	
+60.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+60.3	files	64 last: __report 12, __report 9, __report 12
+62.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+62.3	files	65 last: __report 9, __report 12, __report 7
+64.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+64.3	files	66 last: __report 12, __report 7, __report 8
+66.3	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+66.3	files	67 last: __report 7, __report 8, __report 8
+68.3	state	{"step":"scroll","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+70.3	state	{"step":"scroll","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+72.3	state	{"step":"scroll","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":34,"lost":0,"s":null}
+74.3	state	{"step":"scroll","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":58,"worst":17,"lost":0,"s":null}
+76.3	state	{"step":"scroll","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":52,"worst":68,"lost":0,"s":null}
+78.3	state	{"step":"scroll","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+80.3	state	{"step":"scroll","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+82.3	state	{"step":"scroll","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+84.3	state	{"step":"studies","pct":"0 %","load":"done","root":"failed plain","still":true,"text":2165,"device":false,"fps":54,"worst":17,"lost":0,"s":null}
+0.2	boot	{"boots":2,"ua":"Mozilla/5.0 (Linux; Android 9; Android SDK built for x86_64 Build/PSR1.180720.122) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/69.0.3497.100 Mobile Safari/537.36","size":"981x1437@2.625","webgl2":true,"card":"Android Emulator OpenGL ES Translator (Google SwiftShader)","ext":"EXT_color_buffer_float OES_texture_float_linear","importmap":false,"gunzip":"undefined","bitmap":"function","memory":2,"cores":2}
+0.3	error	Uncaught SyntaxError: Unexpected token . http://localhost:8790/site.js?v=755980059b:99
+0.3	dom ready	
+0.3	wait	fonts.ready
+0.3	done	fonts.ready 24 ms
+0.3	window load	
+2.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":38,"worst":307,"lost":0,"s":null}
+2.2	files	34 last: v2-tall-closed-day.webp 10, favicon.ico 38, apple-touch-icon.png 43
+4.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+4.2	files	35 last: favicon.ico 38, apple-touch-icon.png 43, __report 9
+6.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+6.2	files	36 last: apple-touch-icon.png 43, __report 9, __report 7
+8.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+8.2	files	37 last: __report 9, __report 7, __report 9
+10.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+10.2	files	38 last: __report 7, __report 9, __report 7
+12.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+12.2	files	39 last: __report 9, __report 7, __report 8
+14.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+14.2	files	41 last: __report 8, __report 11, v2-tall-closed-day.webp 9
+16.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+16.2	files	42 last: __report 11, v2-tall-closed-day.webp 9, __report 12
+18.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+18.2	files	43 last: v2-tall-closed-day.webp 9, __report 12, __report 8
+20.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+20.2	files	44 last: __report 12, __report 8, __report 7
+22.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+22.2	files	45 last: __report 8, __report 7, __report 8
+24.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+24.2	files	46 last: __report 7, __report 8, __report 11
+26.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+26.2	files	47 last: __report 8, __report 11, __report 10
+28.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+28.2	files	48 last: __report 11, __report 10, __report 10
+30.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+30.2	files	49 last: __report 10, __report 10, __report 7
+32.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+32.2	files	50 last: __report 10, __report 7, __report 12
+34.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+34.2	files	51 last: __report 7, __report 12, __report 7
+36.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+36.2	files	52 last: __report 12, __report 7, __report 8
+38.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+38.2	files	53 last: __report 7, __report 8, __report 7
+40.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+40.2	files	54 last: __report 8, __report 7, __report 8
+42.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+42.2	files	55 last: __report 7, __report 8, __report 8
+44.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+44.2	files	56 last: __report 8, __report 8, __report 7
+46.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+46.2	files	57 last: __report 8, __report 7, __report 7
+48.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+48.2	files	58 last: __report 7, __report 7, __report 7
+50.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+50.2	files	59 last: __report 7, __report 7, __report 7
+52.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+52.2	files	60 last: __report 7, __report 7, __report 8
+54.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+54.2	files	61 last: __report 7, __report 8, __report 7
+56.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+56.2	files	62 last: __report 8, __report 7, __report 7
+58.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+58.2	files	63 last: __report 7, __report 7, __report 7
+60.2	state	{"step":"load","pct":"0 %","load":"done","root":"failed plain","still":true,"text":3287,"device":false,"fps":59,"worst":17,"lost":0,"s":null}
+60.2	files	64 last: __report 7, __report 7, __report 6
