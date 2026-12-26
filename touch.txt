@@ -1,0 +1,24 @@
+session session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+ready after 10131 {"cls":"failed","fps":null,"chapter":null,"y":0,"warm":false,"part":null,"path":"/","at":null,"level":null,"less":null,"pieces":null,"ih":695,"place":0}
+hard swipe 1 {"cls":"","fps":1,"chapter":null,"y":0,"warm":false,"part":null,"path":"/","at":0,"level":2,"less":"1","pieces":null,"ih":695,"place":0}
+hard swipe 2 {"cls":"","fps":15,"chapter":null,"y":0,"warm":true,"part":null,"path":"/","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":0}
+hard swipe 3 {"cls":"","fps":13,"chapter":null,"y":0,"warm":true,"part":null,"path":"/","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":0}
+hard swipe 4 {"cls":"","fps":10,"chapter":null,"y":0,"warm":true,"part":null,"path":"/","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":0}
+hard swipe 5 {"cls":"","fps":9,"chapter":null,"y":0,"warm":true,"part":null,"path":"/","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":0}
+hard swipe 6 {"cls":"","fps":9,"chapter":null,"y":0,"warm":true,"part":null,"path":"/","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":0}
+hard swipe 7 {"cls":"","fps":9,"chapter":null,"y":0,"warm":true,"part":null,"path":"/","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":0}
+BURST 1 swipes 0 ms apart: place 0 then 0 / moves (all, too late to stop) 0,0
+BURST 3 swipes 60 ms apart: place 0 then 0 / moves (all, too late to stop) 0,0
+BURST 5 swipes 60 ms apart: place 0 then 0 / moves (all, too late to stop) 0,0
+BURST 8 swipes 30 ms apart: place 0 then 0 / moves (all, too late to stop) 0,0
+BURST 5 swipes 200 ms apart: place 0 then 0 / moves (all, too late to stop) 0,0
+at chapter 1 {"cls":"","fps":15,"chapter":null,"y":1390,"warm":true,"part":"code","path":"/#code","at":2,"level":3,"less":"1","pieces":null,"ih":695,"place":2}
+pressed, and the screen touched twice while it opens
+opened 0 {"cls":"","fps":32,"chapter":null,"y":1390,"warm":true,"part":"code","path":"/#code","at":2,"level":3,"less":"1","pieces":null,"ih":695,"place":2}
+opened 1 {"cls":"","fps":26,"chapter":null,"y":1390,"warm":true,"part":"code","path":"/#code","at":2,"level":3,"less":"1","pieces":null,"ih":695,"place":2}
+opened 2 {"cls":"","fps":24,"chapter":null,"y":1390,"warm":true,"part":"code","path":"/#code","at":2,"level":3,"less":"1","pieces":null,"ih":695,"place":2}
+opened 3 {"cls":"","fps":25,"chapter":null,"y":1390,"warm":true,"part":"code","path":"/#code","at":2,"level":3,"less":"1","pieces":null,"ih":695,"place":2}
+line 1:1390 
+swiped inside {"cls":"","fps":11,"chapter":null,"y":1390,"warm":true,"part":"code","path":"/#code","at":2,"level":3,"less":"1","pieces":null,"ih":695,"place":2}
+swiped hard inside {"cls":"","fps":19,"chapter":null,"y":1390,"warm":true,"part":"code","path":"/#code","at":2,"level":3,"less":"1","pieces":null,"ih":695,"place":2}
+FAILED javascript error A JavaScript exception occured: Can't find variable: __errs
