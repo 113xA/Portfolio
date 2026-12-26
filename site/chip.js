@@ -1,7 +1,6 @@
 // The quantum chip in its gold box, seen from very close: two qubits on a film of niobium, held by threads of aluminium. One unit is about a centimetre.
 import * as THREE from 'three';
 import { V, bag, turned, nut, tube, profile, slab, drawn, lampGlow, smooth, box } from './kit.js?v=15';
-import { simple } from './materials.js?v=92';
 const { PI, sin, cos, min, max, abs, hypot, random } = Math;
 export const zones = [[.2, .75, .5]], span = { at: [0, .1, 0], r: 4.6 }, around = false;
 const TOP = .62, PCB = .30, CHIP = .335, IN = 1.62, EDGE = .80;      // heights; half the opening; half the chip
@@ -55,7 +54,7 @@ export function textures() {
 
 /** one run: the signal goes in, both qubits hesitate, then both give the same answer */
 export function life({ scene, lamps, shared }) {
-  const glow = lampGlow(), all = lamps.map((l, q) => l.map((p, bit) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.066, 28, 14), simple({ color: 0xcfc8bb, roughness: .25, emissive: 0xff4a12, emissiveIntensity: 0 })), h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); m.position.copy(p); h.position.copy(p).add(V(0, .05, .04)); h.scale.setScalar(.95); scene.add(m, h); return { m, h, q, bit }; })).flat();
+  const glow = lampGlow(), all = lamps.map((l, q) => l.map((p, bit) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.066, 28, 14), new THREE.MeshStandardMaterial({ color: 0xcfc8bb, roughness: .25, emissive: 0xff4a12, emissiveIntensity: 0 })), h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); m.position.copy(p); h.position.copy(p).add(V(0, .05, .04)); h.scale.setScalar(.95); scene.add(m, h); return { m, h, q, bit }; })).flat();
   let answer = 0, said = '';
   return { length: 3.4, again: true, wide: () => 1.24, shot: k => ({ at: [0, .10, .12], d: 17.6 - .9 * smooth(0, 1.6, k), up: .80, turn: -.36 + .05 * smooth(0, 2.2, k) }), begin() { answer = random() < .5 ? 0 : 1; said = ''; },
     pose(k, on, { say, sound }) { const go = k <= 0 ? 0 : k < 1.5 ? k / 1.35 : 0, wait = smooth(1.25, 1.45, k) * (1 - smooth(2.25, 2.35, k)), end = smooth(2.3, 2.4, k); shared.time.value = go; shared.ask.value = wait * (1.1 + .5 * sin(k * 22)) + end * 1.5; for (const l of all) { const v = wait * (.18 + .14 * sin(k * 31 + l.bit * PI)) + end * (l.bit === answer ? 1 : 0); l.m.material.emissiveIntensity = v * 6; l.h.material.opacity = min(1, v * 1.1); }

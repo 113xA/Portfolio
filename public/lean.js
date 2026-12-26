@@ -31,6 +31,8 @@ uniform float uBulb[19]; uniform vec2 uBulbAt[19];
 #if NUM_SPOT_LIGHTS > 0
 struct SpotLight { vec3 position; vec3 direction; vec3 color; float distance; float decay; float coneCos; float penumbraCos; }; uniform SpotLight spotLights[NUM_SPOT_LIGHTS];
 #endif
+vec2 threads(vec2 q){ vec2 s = mod(floor(q),2.)*2.-1., f = fract(q)-.5, a = sqrt(1.-3.4*f*f)*.62; return vec2(a.x+s.x*sin(PI*q.y)*.38, a.y-s.y*sin(PI*q.x)*.38); }
+float cloth(vec2 q){ vec2 t = threads(q); return max(t.x,t.y); }
 void main() {
   vec4 diffuseColor = vec4(diffuse, opacity);
   #include <map_fragment>
@@ -53,7 +55,9 @@ void main() {
   } else if(pat == 3.){ float u = vBake.x*87.96, v = pow(max(vBake.y,0.),1.35)*3300., a = sin(u+v), b = sin(u-v), far = clamp(max(fwidth(v),fwidth(u))*.40,0.,1.), s = sin(u*.5)*sin(v*.5), h = mix(max(abs(a)*step(0.,s),abs(b)*step(s,0.)),.62,far); diffuseColor.rgb *= mix(.45,1.35,h); rough += .12*(1.-h); }
   else if(pat == 4.){ float e = vBake.y, fx = vBake.x*15., fw = fwidth(fx), st = smoothstep(.112,.106,e), rim = step(1.5,vBake.x), tr = mix(smoothstep(.50-fw,.50+fw,abs(fract(fx)-.5)*2.),.48,clamp(fw*.9,0.,1.))*(1.-rim)*step(.02,vBake.x)*step(vBake.x,.98); diffuseColor.rgb = mix(vec3(.30,.066,.005),vec3(.80,.27,.055),tr); if(rim > .5){ float y = vBake.x-2.; diffuseColor.rgb = mix(vec3(.62,.24,.045),vec3(.95,.52,.20),smoothstep(.30,.42,y)*smoothstep(.70,.58,y)); } diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.012,.055,.24),st); rough += st*.14; metal = tr*(1.-st)*.85; }
   else if(pat == 5.){ float fx = vBake.x*15., fw = fwidth(fx), tr = mix(smoothstep(.52-fw,.52+fw,fract(fx)),.48,clamp(fw,0.,1.)); diffuseColor.rgb = mix(vec3(.50,.15,.018),vec3(.93,.42,.12),tr); metal = tr*.85; if(dot(normal,vViewPosition) < 0.) normal = -normal; }
-  else if(pat == 6.){ vec2 q = mat2(.7071,.7071,-.7071,.7071)*P.xy*37., s = mod(floor(q),2.)*2.-1.; float far = smoothstep(.95,.30,max(fwidth(q.x),fwidth(q.y))); diffuseColor.rgb *= mix(1.,.86+.20*s.x*s.y*sin(PI*q.x)*sin(PI*q.y),far*min(1.,uSurf.x)); }
+  else if(pat == 6.){ vec2 q = mat2(.7071,.7071,-.7071,.7071)*P.xy*37.; float w = max(fwidth(q.x),fwidth(q.y)), e = max(.05,w*.5), seen = 1.-smoothstep(.30,.95,w), warp = .5;
+    if(seen > 0.){ vec2 slope = mat2(.7071,-.7071,.7071,.7071)*vec2(cloth(q+vec2(e,0.))-cloth(q-vec2(e,0.)),cloth(q+vec2(0.,e))-cloth(q-vec2(0.,e)))/(2.*e)*seen; vec2 t = threads(q); warp = mix(.5,smoothstep(-.10,.10,t.x-t.y),seen); diffuseColor.rgb *= mix(1.,mix(.74,1.08,smoothstep(.10,.80,max(t.x,t.y))),seen); vec3 g = normalMatrix*vec3(slope*mix(.24,.17,uFree)*uSurf.x,0.); normal = normalize(normal-(g-normal*dot(g,normal))); }
+    vec3 a = normalize(normalMatrix*vec3(.7071,.7071,0.)), b = normalize(normalMatrix*vec3(-.7071,.7071,0.)); float sa = 1.-pow(dot(a,eye),2.), sb = 1.-pow(dot(b,eye),2.); diffuseColor.rgb *= mix(1.,mix(sa*.86,sb*1.16,warp)*1.12,uSurf.x*.85); rough += (1.-seen)*.10; }
   else if(pat == 7.){ float u = (P.x+P.y)*95., v = (P.x-P.y)*95., h = mix(sin(u)*sin(v) > 0. ? abs(sin(v)) : abs(sin(u)),.63,clamp(fwidth(u)*.38,0.,1.)); diffuseColor.rgb *= mix(vec3(.42,.5,.5),vec3(1.12,1.6,1.6),h); }
   #endif
   // how far this point is open to the room, and to which side: baked

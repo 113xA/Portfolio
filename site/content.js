@@ -22,7 +22,7 @@ export const UI = {
   title: L('Alexandre Verrechia: engineering student and rawstyle DJ in Liège', 'Alexandre Verrechia : étudiant ingénieur et DJ rawstyle à Liège'),      // for the browser tab and the search engines
   lead: L('Engineering student in Liège. I write software, run the technical side of a festival and make rawstyle as Axiom.', 'Étudiant ingénieur à Liège. Je développe des logiciels, je dirige la technique d’un festival et je produis du rawstyle sous le nom d’Axiom.'),
   seekLine: L('Looking for an internship abroad in AI, summer 2028.', 'Je cherche un stage en IA à l’étranger pour l’été 2028.'), write: L('Contact me', 'Me contacter'),
-  hint: L('Drag to turn it, hold to see inside', 'Glissez pour le tourner, maintenez pour voir dedans'), hintTall: L('Swipe to turn it, hold to see inside', 'Tournez-le, ou maintenez pour voir dedans'),
+  hint: L('Drag to turn it, hold to see inside', 'Glissez pour le tourner, maintenez pour voir dedans'), hintTall: L('Swipe sideways to turn it', 'Glissez de côté pour le tourner'),
   begin: L('Scroll to open', 'Défilez pour ouvrir'), beginAgain: L('Scroll down, the device opens', 'Défilez, l’appareil s’ouvre'), beginTouch: L('Swipe up, the device opens', 'Glissez vers le haut'),
   turn: L('Turn the device', 'Tourner l’appareil'), dial: L('Open the device', 'Ouvrir l’appareil'), lights: L('Studio lights', 'Lumières du studio'), sound: L('Sound', 'Son'), down: L('More below', 'La suite plus bas'),
   board: L('Press a chip to send a signal', 'Appuyez sur une puce pour envoyer un signal'), wheel: L('Spin the wheel', 'Faites tourner la roue'), wheelName: L('Year', 'Année'),

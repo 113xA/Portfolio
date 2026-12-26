@@ -1,7 +1,6 @@
 // A dilution refrigerator, the "golden chandelier" of a quantum computer: real parts, one unit is 10 cm. Returns the parts, merged by floor and by metal.
 import * as THREE from 'three';
 import { V, bag, turned, cyl, box, nut as hexa, tube, profile, slab, drawn, turning, lampGlow, smooth } from './kit.js?v=15';
-import { simple } from './materials.js?v=92';
 const { PI, sin, cos, min, floor } = Math; let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 export const FLOORS = [{ y: 0, r: 2.10 }, { y: -1.22, r: 1.86 }, { y: -2.34, r: 1.64 }, { y: -3.26, r: 1.42 }, { y: -3.96, r: 1.32 }, { y: -4.76, r: 1.24 }];
 
@@ -83,7 +82,7 @@ export function textures() { const holes = drawn(1024, 1024, (g, w) => { g.fillS
 const TEMP = [20, -223, -269, -272.3, -273.05, -273.14], AT = [.5, 1.35, 2.2, 3.05, 3.9, 4.75], OPEN = 5.7;
 /** what the visitor sees move. k: how far the machine is switched on, in seconds */
 export function life({ scene, group, lamps }) {
-  const glow = lampGlow(), lights = lamps.map(p => { const m = new THREE.Mesh(new THREE.SphereGeometry(.021, 16, 10), simple({ color: 0xc9c3b8, roughness: .3, emissive: 0xffa850, emissiveIntensity: 0 })), h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); m.position.copy(p); h.position.copy(p).add(V(.02, 0, .04)); h.scale.setScalar(.36); scene.add(m, h); return { m, h }; });
+  const glow = lampGlow(), lights = lamps.map(p => { const m = new THREE.Mesh(new THREE.SphereGeometry(.021, 16, 10), new THREE.MeshStandardMaterial({ color: 0xc9c3b8, roughness: .3, emissive: 0xffa850, emissiveIntensity: 0 })), h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); m.position.copy(p); h.position.copy(p).add(V(.02, 0, .04)); h.scale.setScalar(.36); scene.add(m, h); return { m, h }; });
   const sweep = new THREE.PointLight(0xfff2de, 0, 9, 1.4), low = new THREE.PointLight(0xffe2ba, 0, 5, 1.6); sweep.position.set(1.2, 1, 3.6); low.position.set(.9, -6.0, 2.2); scene.add(sweep, low); let step = -1;
   return { length: 8.2, back: 1.9, wide: k => .60 + .20 * smooth(OPEN - .5, 8.0, k),
     // the studio goes dark, then every floor gets its light back as the cold reaches it
