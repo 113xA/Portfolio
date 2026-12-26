@@ -1,0 +1,3 @@
+    versionName=83.0.4103.106
+11
+Starting: Intent { act=android.intent.action.VIEW dat=http://localhost:8790/... cmp=com.android.chrome/com.google.android.apps.chrome.Main }
