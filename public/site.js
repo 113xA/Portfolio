@@ -1,10 +1,10 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
-import './old.js?v=abed6209e9';
-import { UI, CHAPTERS, LINKS, CV } from './content.js?v=abed6209e9';
-import { STOPS, FIRST, END, flipped } from './path.js?v=abed6209e9';
+import './old.js?v=68f09cc167';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=68f09cc167';
+import { STOPS, FIRST, END, flipped } from './path.js?v=68f09cc167';
 
-import { build, speaker } from './chapters.js?v=abed6209e9';
-import * as sound from './sound.js?v=abed6209e9';
+import { build, speaker } from './chapters.js?v=68f09cc167';
+import * as sound from './sound.js?v=68f09cc167';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
 const spd = $('spd'); spd.hidden = !/[?&]fps\b/.test(location.search);      // the speed readout stands at the end of the page, away from the main controls, and only for who asks for it with ?fps in the address
@@ -125,8 +125,8 @@ function arrived() { root.classList.remove('riding'); if (shown >= 0 && here_() 
 
 const anchors = () => shown >= 0 ? [...marks.slice(0, shown + FIRST + 1).map(m => m[0]), top] : marks.map(m => m[0]);
 const closest = (y, dir, lean = LEAN) => {      // null: the page stays where the reader leaves it: while the device is not fully open, inside a chapter, and after the last anchor
-  if (shown >= 0 ? y >= top - 1 : y < marks[1][0] || y >= marks[END][0]) return null;
-  const all = shown >= 0 ? [marks[shown + FIRST][0], top] : marks.slice(1).map(m => m[0]); let i = 0; while (i < all.length - 2 && y >= all[i + 1]) i++;
+  if (shown >= 0 ? y >= top - 1 : y < marks[finger ? 0 : 1][0] || y >= marks[END][0]) return null;      // on a phone it never rests half open
+  const all = shown >= 0 ? [marks[shown + FIRST][0], top] : marks.slice(finger ? 0 : 1).map(m => m[0]); let i = 0; while (i < all.length - 2 && y >= all[i + 1]) i++;
   const k = (y - all[i]) / (all[i + 1] - all[i]); return all[k > (dir > 0 ? lean : dir < 0 ? 1 - lean : .5) ? i + 1 : i];
 };
 function settle() {      // the page was moved by something else than the wheel and is still now
@@ -206,7 +206,7 @@ addEventListener('touchstart', e => {
   touching = true; finger_ = from_ = e.touches[0].clientY; extra = atEnd(); const now = performance.now(), going = !!ride.trip; swipe = null;
   if (sheets(e) && (going || scrollY <= marks[END][0] + 2)) {
     const far = going ? Math.abs(ride.trip.to - ride.y) : 0, base = going ? placeAt(ride.trip.to) : placeAt(scrollY), locked = now - lastTouch < PAUSE || far > .12 * innerHeight; lastTouch = now;
-    if (!going || !locked) halt(); swipe = { x: e.touches[0].clientX, y: from_, from: scrollY, base, locked, own: false, v: 0, at: now }; return;
+    if (!going || !locked) halt(); swipe = { x: e.touches[0].clientX, y: from_, from: scrollY, base, locked, own: false, v: 0, at: now, born: e.timeStamp }; return;
   }
   lastTouch = now; if (!out.dir && !tour && !opens) halt();
 }, { passive: true });
@@ -216,9 +216,12 @@ addEventListener('touchmove', e => {
   if (!s.own) { if (Math.hypot(d, x - s.x) < 4) { if (e.cancelable && (s.locked || (d > 0 ? s.base < END : d < 0 ? s.base : s.base && s.base < END))) e.preventDefault(); return; }      /* Safari asks only once, at the first movement */ const back = d < 0; if (Math.abs(x - s.x) > Math.abs(d) || !e.cancelable || !s.locked && (back ? !s.base : s.base === END)) { swipe = null; return; } s.own = true; s.last = s.y; $('gl').dispatchEvent(new PointerEvent('pointercancel', { pointerId: pid ?? 1, pointerType: 'touch', bubbles: true })); }      // sideways the finger belongs to the device
   e.preventDefault(); if (s.locked) return; const t_ = Math.max(1, lastTouch - s.at); s.v += ((s.last - y) / t_ - s.v) * .5; s.last = y; s.at = lastTouch; root.classList.add('riding'); jump(clamp(s.from + d, marks[Math.max(0, s.base - 1)][0], marks[Math.min(END, s.base + 1)][0])); moved();
 }, { passive: false });
-function turnSheet(e) {      // the finger lets go. Answers whether the swipe was one of ours
-  const s = swipe; swipe = null; lastTouch = performance.now(); if (!s?.own) return false; if (s.locked) { if (!ride.on) later(160); return true; }
-  const d = scrollY - marks[s.base][0], v = lastTouch - s.at < 90 ? s.v : 0, dir = Math.sign(d), on = e.type === 'touchend' && dir && (v * dir > .25 || Math.abs(d) > .12 * innerHeight && v * dir > -.1), i = clamp(s.base + (on ? dir : 0), 0, END); ride.dir = dir; trip(marks[i][0], on ? .75 : .45); if (on) via = null; return true;
+function turnSheet(e) {      // the finger lets go. Answers whether the swipe was one of ours. A busy phone may send only its first and its last point, or scroll by itself before it asks: what counts is where the finger went down and where it left
+  const s = swipe, p = e.changedTouches[0]; swipe = null; lastTouch = performance.now(); if (!s || !p) return false;
+  const all = s.y - p.clientY, dir = Math.sign(all), far = Math.abs(all); if (!s.own && (far < 12 || Math.abs(p.clientX - s.x) > far || !s.locked && (dir < 0 ? !s.base : s.base === END))) return false;
+  if (s.locked) { if (!ride.on) later(160); return true; }
+  const v = Math.max((lastTouch - s.at < 90 ? s.v : 0) * dir, far / Math.max(30, e.timeStamp - s.born)), back = s.own && lastTouch - s.at < 90 && s.v * dir < -.1, on = e.type === 'touchend' && dir && !back && (v > .25 || far > .12 * innerHeight), i = clamp(s.base + (on ? dir : 0), 0, END);
+  ride.dir = dir; trip(marks[i][0], on ? .75 : .45); if (on) via = null; return true;
 }
 addEventListener('touchmove', e => {      // at the end of a chapter the finger pulls the next one in; it goes when the finger lets go
   const y = e.touches[0].clientY, d = finger_ - y; finger_ = y; if (out.dir || tour) { if (y - from_ > 40) turnBack(); return; } if (!extra || root.classList.contains('menu') || e.touches.length > 1 || !out.e && !atEnd() || !d || d < 0 && !out.e) return; if (!out.on) out.t = performance.now(); out.on = true; out.roll = false; out.last = out.held = performance.now(); out.e = clamp(out.e + d / SWIPE * stiff()); paint(); device?.wake();
@@ -485,7 +488,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   // The memory is gone. In the background that is normal, and the page starts again when the visitor is back. In front it was too much: the picture is shown, and one more try is made with less. Never twice in five minutes, or it would go round and round
   let away = false; const again = () => { const last = +sessionStorage.getItem('again') || 0; if (Date.now() - last < 3e5) return; sessionStorage.setItem('again', Date.now()); location.reload(); };
   const onLost = () => { away = document.hidden; if (away) { fail(new Error('the graphics memory was taken away in the background')); mark_(false); } else picture(new Error('the graphics memory was taken away')); }, onBack = () => { if (!document.hidden) again(); else document.addEventListener('visibilitychange', again, { once: true }); };
-  const { createDevice } = await import('./device.js?v=abed6209e9'), d = await createDevice($('gl'), { day, less, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
+  const { createDevice } = await import('./device.js?v=68f09cc167'), d = await createDevice($('gl'), { day, less, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
   d.onPower = () => setDay(!day, true);
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part
@@ -493,7 +496,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   d.onToy = toy => { if (toy.p === 'axiom') speaker(); else TOY[toy.p]?.(toy); tool?.toy?.(toy); };
   d.onTouch = (kind, v) => { if (kind === 'service') return service(); if (kind === 'plugin' || kind === 'plugout') sound.unplug(d.touch.waiting); if (kind === 'lamp') sound.lamp(v !== false); else if (kind === 'relay') sound.relay(v !== false); else sound.touch(kind, v); };
   let bench = null; async function service() {      // the four screws are out: the service panel
-    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=abed6209e9'); bench = openDev({ device: d, lang, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
+    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=68f09cc167'); bench = openDev({ device: d, lang, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
   let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
   d.onTick = step;
   d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); glassNames(); teeth(); };
