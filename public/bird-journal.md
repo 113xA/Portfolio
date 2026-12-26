@@ -1,6 +1,6 @@
-# Bird Journal: a notebook for bird sightings
+# Bird Journal: made for Birding with Nora
 
-A life list for birders, on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless you export it.
+I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 
 ![Bird Journal: the journal with the latest sightings](https://113xa.net/assets/shot-bird.webp)The screenshot shows the real tool with invented data.
 
@@ -12,11 +12,15 @@ It keeps your sightings, shows a profile for each species and follows your progr
 
 A script builds the species database from open sources: AviList, GBIF, Wikidata, Wikipedia and Wikimedia Commons, among others. The app carries it along, so it needs no connection.
 
+- **Made for**: Birding with Nora
+
 - **Made with**: TypeScript, Expo, SQLite
 
 - **Licence**: MIT
 
 - [Code on GitHub](https://github.com/113xA/Bird-Journal)
+- [Nora on Instagram](https://www.instagram.com/birding_with_nora/)
+- [Nora’s photographs](https://birding-with-nora.vercel.app/)
 
 ## Other projects
 

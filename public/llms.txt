@@ -29,7 +29,7 @@ The site is a 3D device that opens as you scroll. Every page also exists as Mark
 - [Assolement](https://113xa.net/assolement.md): A linear programme in Julia, JuMP and Gurobi that decides what to sow on an 80-hectare farm over three years. A healthy rotation costs 4.8% of the margin.
 - [Axiom mask](https://113xa.net/axiom-mask.md): A DJ mask drawn in OpenSCAD and printed in one piece, without supports. 21 slots from chin to forehead keep the decks in sight.
 - [autotag](https://113xa.net/autotag.md): A desktop app in Rust and React that cleans the file names, tags and covers of a DJ’s music library. You review every change before it is written.
-- [Bird Journal](https://113xa.net/bird-journal.md): A bird life list for Android and iOS that works offline. Log a sighting in three taps and read species profiles built from open data.
+- [Bird Journal](https://113xa.net/bird-journal.md): A bird life list made for the photographer Birding with Nora. It works offline on Android and iOS, with species profiles built from open data.
 - [EventChecker](https://113xa.net/eventchecker.md): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. Work in progress, code on GitHub.
 
 ## Links

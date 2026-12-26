@@ -33,36 +33,36 @@
 <script>{let t=null;try{t=localStorage.getItem('lights')}catch{}if(t?t==='off':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('night')}</script>
 <script>/* a browser too old for site.js: no loading screen that never ends, but the texts and a picture of the device */function plain(){if(window.__on)return;var r=document.documentElement,l=document.getElementById('load'),s=document.getElementById('still');if(!l||!s)return setTimeout(plain,200);r.classList.add('failed','plain');l.className='done';s.onerror=function(){s.hidden=true};s.src='/assets/v2-'+(innerWidth/innerHeight<.8?'tall-':'')+'closed-'+(r.classList.contains('night')?'night':'day')+'.webp';s.hidden=false}addEventListener('error',function(e){if(e.message||e.target&&e.target.tagName==='SCRIPT')plain()},true);setTimeout(plain,12000)</script>
 <link rel="modulepreload" href="lib/three.module.min.js">
-<link rel="modulepreload" href="site.js?v=54f0a8a711">
-<link rel="modulepreload" href="content.js?v=54f0a8a711">
-<link rel="modulepreload" href="path.js?v=54f0a8a711">
-<link rel="modulepreload" href="chapters.js?v=54f0a8a711">
-<link rel="modulepreload" href="screens.js?v=54f0a8a711">
-<link rel="modulepreload" href="lab.js?v=54f0a8a711">
-<link rel="modulepreload" href="sound.js?v=54f0a8a711">
-<link rel="modulepreload" href="ambiance.js?v=54f0a8a711">
-<link rel="modulepreload" href="cuts.js?v=54f0a8a711">
-<link rel="modulepreload" href="taps.js?v=54f0a8a711">
-<link rel="modulepreload" href="device.js?v=54f0a8a711">
-<link rel="modulepreload" href="materials.js?v=54f0a8a711">
-<link rel="modulepreload" href="finish.js?v=54f0a8a711">
-<link rel="modulepreload" href="pieces.js?v=54f0a8a711">
-<link rel="modulepreload" href="measure.js?v=54f0a8a711">
-<link rel="modulepreload" href="backdrop.js?v=54f0a8a711">
-<link rel="modulepreload" href="fixtures.js?v=54f0a8a711">
-<link rel="modulepreload" href="details.js?v=54f0a8a711">
-<link rel="modulepreload" href="back.js?v=54f0a8a711">
-<link rel="modulepreload" href="wires.js?v=54f0a8a711">
-<link rel="modulepreload" href="touch.js?v=54f0a8a711">
-<link rel="modulepreload" href="screen.js?v=54f0a8a711">
-<link rel="modulepreload" href="speaker.js?v=54f0a8a711">
-<link rel="modulepreload" href="air.js?v=54f0a8a711">
-<link rel="modulepreload" href="hands.js?v=54f0a8a711">
+<link rel="modulepreload" href="site.js?v=755980059b">
+<link rel="modulepreload" href="content.js?v=755980059b">
+<link rel="modulepreload" href="path.js?v=755980059b">
+<link rel="modulepreload" href="chapters.js?v=755980059b">
+<link rel="modulepreload" href="screens.js?v=755980059b">
+<link rel="modulepreload" href="lab.js?v=755980059b">
+<link rel="modulepreload" href="sound.js?v=755980059b">
+<link rel="modulepreload" href="ambiance.js?v=755980059b">
+<link rel="modulepreload" href="cuts.js?v=755980059b">
+<link rel="modulepreload" href="taps.js?v=755980059b">
+<link rel="modulepreload" href="device.js?v=755980059b">
+<link rel="modulepreload" href="materials.js?v=755980059b">
+<link rel="modulepreload" href="finish.js?v=755980059b">
+<link rel="modulepreload" href="pieces.js?v=755980059b">
+<link rel="modulepreload" href="measure.js?v=755980059b">
+<link rel="modulepreload" href="backdrop.js?v=755980059b">
+<link rel="modulepreload" href="fixtures.js?v=755980059b">
+<link rel="modulepreload" href="details.js?v=755980059b">
+<link rel="modulepreload" href="back.js?v=755980059b">
+<link rel="modulepreload" href="wires.js?v=755980059b">
+<link rel="modulepreload" href="touch.js?v=755980059b">
+<link rel="modulepreload" href="screen.js?v=755980059b">
+<link rel="modulepreload" href="speaker.js?v=755980059b">
+<link rel="modulepreload" href="air.js?v=755980059b">
+<link rel="modulepreload" href="hands.js?v=755980059b">
 <link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css?v=54f0a8a711">
-<link rel="stylesheet" href="site.css?v=54f0a8a711">
-<script type="module" src="site.js?v=54f0a8a711"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://113xa.net/#site","url":"https://113xa.net/","name":"Alexandre Verrechia","inLanguage":["en","fr"],"publisher":{"@id":"https://113xa.net/#me"},"about":{"@id":"https://113xa.net/#me"}},{"@type":"WebPage","@id":"https://113xa.net/code#page","url":"https://113xa.net/code","name":"Code projects in Rust, TypeScript and Julia · Alexandre Verrechia","description":"Code projects by Alexandre Verrechia: crop rotation in Julia, a tag cleaner for DJs in Rust, a bird journal in TypeScript, and volunteer work at Frog Tech.","inLanguage":"en","dateModified":"2026-12-24","isPartOf":{"@id":"https://113xa.net/#site"},"primaryImageOfPage":"https://113xa.net/share-code.jpg","about":{"@id":"https://113xa.net/#me"}},{"@type":"Person","@id":"https://113xa.net/#me","name":"Alexandre Verrechia","givenName":"Alexandre","familyName":"Verrechia","alternateName":"Axiom","url":"https://113xa.net/","image":"https://113xa.net/assets/axiom-hand.jpg","description":"Engineering student at the University of Liège, looking for an AI internship abroad in summer 2028. Also Axiom, rawstyle DJ and producer in Belgium.","jobTitle":"Engineering student","email":"mailto:alex.113xA@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Liège","addressCountry":"BE"},"affiliation":{"@type":"CollegeOrUniversity","name":"University of Liège","alternateName":"ULiège","url":"https://www.uliege.be/"},"memberOf":[{"@type":"Organization","name":"Frog Tech"},{"@type":"Organization","name":"Unifestival"}],"knowsLanguage":["fr","en"],"knowsAbout":["Artificial intelligence","Machine learning","Data science","Numerical optimisation","Quantum computing","Python","C","Java","Julia","Rust","TypeScript","PyTorch","Rawstyle","Hardstyle","DJing","Stage, sound and lighting"],"seeks":{"@type":"Demand","name":"internship abroad in AI, summer 2028"},"sameAs":["https://www.linkedin.com/in/alexverr/","https://github.com/113xA"]},{"@type":"CreativeWork","@id":"https://113xa.net/assolement#work","name":"Assolement","url":"https://113xa.net/assolement","description":"A linear programme in Julia, JuMP and Gurobi that decides what to sow on an 80-hectare farm over three years. A healthy rotation costs 4.8% of the margin.","author":{"@id":"https://113xa.net/#me"},"creator":{"@id":"https://113xa.net/#me"},"keywords":"Linear programming, Crop rotation, Julia, JuMP, Gurobi"},{"@type":"CreativeWork","@id":"https://113xa.net/axiom-mask#work","name":"Axiom mask","url":"https://113xa.net/axiom-mask","description":"A DJ mask drawn in OpenSCAD and printed in one piece, without supports. 21 slots from chin to forehead keep the decks in sight.","author":{"@id":"https://113xa.net/#me"},"creator":{"@id":"https://113xa.net/#me"},"keywords":"3D printing, OpenSCAD, DJ mask"},{"@type":"SoftwareSourceCode","@id":"https://113xa.net/autotag#work","name":"autotag","url":"https://113xa.net/autotag","description":"A desktop app in Rust and React that cleans the file names, tags and covers of a DJ’s music library. You review every change before it is written.","author":{"@id":"https://113xa.net/#me"},"creator":{"@id":"https://113xa.net/#me"},"keywords":"DJ music library, Audio metadata, Rekordbox","image":"https://113xa.net/assets/shot-autotag.webp","codeRepository":"https://github.com/113xA/autotag","programmingLanguage":["Rust","TypeScript"]},{"@type":"SoftwareSourceCode","@id":"https://113xa.net/bird-journal#work","name":"Bird Journal","url":"https://113xa.net/bird-journal","description":"A bird life list for Android and iOS that works offline. Log a sighting in three taps and read species profiles built from open data.","author":{"@id":"https://113xa.net/#me"},"creator":{"@id":"https://113xa.net/#me"},"keywords":"Birdwatching, Life list, Open data","image":"https://113xa.net/assets/shot-bird.webp","codeRepository":"https://github.com/113xA/Bird-Journal","programmingLanguage":["TypeScript"]},{"@type":"SoftwareSourceCode","@id":"https://113xa.net/eventchecker#work","name":"EventChecker","url":"https://113xa.net/eventchecker","description":"A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. Work in progress, code on GitHub.","author":{"@id":"https://113xa.net/#me"},"creator":{"@id":"https://113xa.net/#me"},"keywords":"Google Calendar, Chrome extension","image":"https://113xa.net/assets/shot-events.webp","codeRepository":"https://github.com/113xA/EventChecker","programmingLanguage":["JavaScript"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Alexandre Verrechia","item":"https://113xa.net/"},{"@type":"ListItem","position":2,"name":"Code projects","item":"https://113xa.net/code"}]}]}</script>
+<link rel="stylesheet" href="fonts.css?v=755980059b">
+<link rel="stylesheet" href="site.css?v=755980059b">
+<script type="module" src="site.js?v=755980059b"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://113xa.net/#site","url":"https://113xa.net/","name":"Alexandre Verrechia","inLanguage":["en","fr"],"publisher":{"@id":"https://113xa.net/#me"},"about":{"@id":"https://113xa.net/#me"}},{"@type":"WebPage","@id":"https://113xa.net/code#page","url":"https://113xa.net/code","name":"Code projects in Rust, TypeScript and Julia · Alexandre Verrechia","description":"Code projects by Alexandre Verrechia: crop rotation in Julia, a tag cleaner for DJs in Rust, a bird journal in TypeScript, and volunteer work at Frog Tech.","inLanguage":"en","dateModified":"2026-12-26T12:00:00+00:00","isPartOf":{"@id":"https://113xa.net/#site"},"primaryImageOfPage":"https://113xa.net/share-code.jpg","about":{"@id":"https://113xa.net/#me"}},{"@type":"Person","@id":"https://113xa.net/#me","name":"Alexandre Verrechia","givenName":"Alexandre","familyName":"Verrechia","alternateName":"Axiom","url":"https://113xa.net/","image":"https://113xa.net/assets/axiom-hand.jpg","description":"Engineering student at the University of Liège, looking for an AI internship abroad in summer 2028. Also Axiom, rawstyle DJ and producer in Belgium.","jobTitle":"Engineering student","email":"mailto:alex.113xA@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Liège","addressCountry":"BE"},"affiliation":{"@type":"CollegeOrUniversity","name":"University of Liège","alternateName":"ULiège","url":"https://www.uliege.be/"},"memberOf":[{"@type":"Organization","name":"Frog Tech"},{"@type":"Organization","name":"Unifestival"}],"knowsLanguage":["fr","en"],"knowsAbout":["Artificial intelligence","Machine learning","Data science","Numerical optimisation","Quantum computing","Python","C","Java","Julia","Rust","TypeScript","PyTorch","Rawstyle","Hardstyle","DJing","Stage, sound and lighting"],"seeks":{"@type":"Demand","name":"internship abroad in AI, summer 2028"},"sameAs":["https://www.linkedin.com/in/alexverr/","https://github.com/113xA"]},{"@type":"CreativeWork","@id":"https://113xa.net/assolement#work","name":"Assolement","url":"https://113xa.net/assolement","description":"A linear programme in Julia, JuMP and Gurobi that decides what to sow on an 80-hectare farm over three years. A healthy rotation costs 4.8% of the margin.","author":{"@id":"https://113xa.net/#me"},"creator":{"@id":"https://113xa.net/#me"},"keywords":"Linear programming, Crop rotation, Julia, JuMP, Gurobi"},{"@type":"CreativeWork","@id":"https://113xa.net/axiom-mask#work","name":"Axiom mask","url":"https://113xa.net/axiom-mask","description":"A DJ mask drawn in OpenSCAD and printed in one piece, without supports. 21 slots from chin to forehead keep the decks in sight.","author":{"@id":"https://113xa.net/#me"},"creator":{"@id":"https://113xa.net/#me"},"keywords":"3D printing, OpenSCAD, DJ mask"},{"@type":"SoftwareSourceCode","@id":"https://113xa.net/autotag#work","name":"autotag","url":"https://113xa.net/autotag","description":"A desktop app in Rust and React that cleans the file names, tags and covers of a DJ’s music library. You review every change before it is written.","author":{"@id":"https://113xa.net/#me"},"creator":{"@id":"https://113xa.net/#me"},"keywords":"DJ music library, Audio metadata, Rekordbox","image":"https://113xa.net/assets/shot-autotag.webp","codeRepository":"https://github.com/113xA/autotag","programmingLanguage":["Rust","TypeScript"]},{"@type":"SoftwareSourceCode","@id":"https://113xa.net/bird-journal#work","name":"Bird Journal","url":"https://113xa.net/bird-journal","description":"A bird life list made for the photographer Birding with Nora. It works offline on Android and iOS, with species profiles built from open data.","author":{"@id":"https://113xa.net/#me"},"creator":{"@id":"https://113xa.net/#me"},"keywords":"Birdwatching, Life list, Open data","image":"https://113xa.net/assets/shot-bird.webp","codeRepository":"https://github.com/113xA/Bird-Journal","programmingLanguage":["TypeScript"]},{"@type":"SoftwareSourceCode","@id":"https://113xa.net/eventchecker#work","name":"EventChecker","url":"https://113xa.net/eventchecker","description":"A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. Work in progress, code on GitHub.","author":{"@id":"https://113xa.net/#me"},"creator":{"@id":"https://113xa.net/#me"},"keywords":"Google Calendar, Chrome extension","image":"https://113xa.net/assets/shot-events.webp","codeRepository":"https://github.com/113xA/EventChecker","programmingLanguage":["JavaScript"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Alexandre Verrechia","item":"https://113xa.net/"},{"@type":"ListItem","position":2,"name":"Code projects","item":"https://113xa.net/code"}]}]}</script>
 </head>
 <body>
 <canvas id="gl" tabindex="0" role="application"></canvas>
@@ -106,7 +106,7 @@
 <p><img src="/assets/shot-autotag.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="autotag: a track with its proposed title, artist, album and cover"></p>
 <p><a href="/autotag">autotag: project page</a></p>
 <h2>Bird Journal (TypeScript)</h2>
-<p>A notebook for bird sightings.</p>
+<p>A notebook for bird sightings, made for the photographer Birding with Nora.</p>
 <p><a href="https://github.com/113xA/Bird-Journal">Bird Journal</a></p>
 <p><img src="/assets/shot-bird.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Bird Journal: the journal with the latest sightings"></p>
 <p><a href="/bird-journal">Bird Journal: project page</a></p>

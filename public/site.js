@@ -1,10 +1,10 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
-import './old.js?v=54f0a8a711';
-import { UI, CHAPTERS, LINKS, CV } from './content.js?v=54f0a8a711';
-import { STOPS, FIRST, END, flipped } from './path.js?v=54f0a8a711';
+import './old.js?v=755980059b';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=755980059b';
+import { STOPS, FIRST, END, flipped } from './path.js?v=755980059b';
 
-import { build, speaker } from './chapters.js?v=54f0a8a711';
-import * as sound from './sound.js?v=54f0a8a711';
+import { build, speaker } from './chapters.js?v=755980059b';
+import * as sound from './sound.js?v=755980059b';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
 const spd = $('spd'); spd.hidden = !/[?&]fps\b/.test(location.search);      // the speed readout stands at the end of the page, away from the main controls, and only for who asks for it with ?fps in the address
@@ -102,9 +102,9 @@ function trip(to, time, done, near = 0) {      // near: this many pixels before 
 }
 function ticks(now) { step(now); if (!device && ride.on) requestAnimationFrame(ticks); }
 function step(now) {      // called at the start of every picture of the device, so that page and device move together
-  if (want && device?.part === want && device.perform()) want = ''; if (landing && now >= landAt && (!device || device.way > .9)) { const f = landing; landing = null; f(); }
+  if (want && device?.part === want && device.perform()) want = ''; if (landing && now >= landAt && (!device || device.way > .9 || now > landAt + 1600)) { const f = landing; landing = null; f(); }
   if (out.on) leaving(now); if (!ride.on) return;
-  if (Math.abs(scrollY - put) > 4) { halt(); moved(); later(170); return; }      // the scrollbar was pulled: it wins
+  if (Math.abs(scrollY - put) > 4 && !(finger && ride.trip)) { halt(); moved(); later(170); return; }      // the scrollbar was pulled: it wins. A phone has none: there it is Safari, which reports an old place while the page moves
   const dt = clamp((now - ride.t) / 1000, 0, .05), q = ride.trip; ride.t = now; let end = false; const { drag, grip } = feel(), most = innerHeight / FASTEST[feel() === LIGHT ? 1 : 0];
   if (q) {
     q.t += dt; const k = Math.min(1, q.t / q.T), [c1, c3, c4, c5] = q.c; end = k === 1; ride.y = end ? q.to : q.from + k * (c1 + k * k * (c3 + k * (c4 + k * c5))); ride.v = end ? 0 : (c1 + k * k * (3 * c3 + k * (4 * c4 + k * 5 * c5))) / q.T;
@@ -120,7 +120,7 @@ function step(now) {      // called at the start of every picture of the device,
   }
   if (end) { ride.trip = null; via = null; } jump(ride.y); moved(); if (end) { ride.on = false; ride.v = 0; q?.done?.(); if (!ride.on) arrived(); }      // done may set off again
 }
-function halt() { if (out.on) stay(); endTour(); landing = null; ride.on = false; ride.v = ride.push = 0; ride.trip = null; via = null; want = ''; root.classList.remove('riding'); }
+function halt() { opening(false); if (out.on) stay(); endTour(); landing = null; ride.on = false; ride.v = ride.push = 0; ride.trip = null; via = null; want = ''; root.classList.remove('riding'); }
 function arrived() { root.classList.remove('riding'); if (shown >= 0 && here_() <= marks[shown + FIRST][0] + 1) unmount(true); follow(); keep(); }
 
 const anchors = () => shown >= 0 ? [...marks.slice(0, shown + FIRST + 1).map(m => m[0]), top] : marks.map(m => m[0]);
@@ -130,7 +130,7 @@ const closest = (y, dir, lean = LEAN) => {      // null: the page stays where th
   const k = (y - all[i]) / (all[i + 1] - all[i]); return all[k > (dir > 0 ? lean : dir < 0 ? 1 - lean : .5) ? i + 1 : i];
 };
 function settle() {      // the page was moved by something else than the wheel and is still now
-  if (ride.on || out.dir || tour) return; if (device?.busy || touching) { idle = setTimeout(settle, 120); return; }
+  if (ride.on || out.dir || tour || opens) return; if (device?.busy || touching) { idle = setTimeout(settle, 120); return; }
   const to = reduce.matches ? null : closest(scrollY, ride.dir); if (to === null || Math.abs(to - scrollY) < 1) return arrived(); start(); ride.last = 0;
 }
 const later = ms => { clearTimeout(idle); idle = setTimeout(settle, ms); };
@@ -196,12 +196,13 @@ function leaving(now) {
   const i = shown, { sent } = out, to = onward(); out.sent = false; unmount(); if (!sent) write('pushState', { from: here() }, to); else if (here() !== to) write('replaceState', history.state, to); tour = { i, j: i + 1 }; root.classList.add('flying'); ride.dir = 1; via = [-1]; jump(yOf(i + FIRST)); moved();
   if (CHAPTERS[i + 1]) trip(yOf(i + 1 + FIRST), 1.2, () => into(i + 1, 170, 1.35), .03 * innerHeight); else { trip(yOf(END), 1.9, () => { endTour(); const h = places[END].inner.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); }); via = [END]; }
 }
+let opens = false; function opening(on) { if (opens !== on) { opens = on; root.classList.toggle('opening', on); } }      // a chapter is on its way: a second tap or a small swipe does not stop it
 let finger_ = 0, from_ = 0, extra = false;      // extra: the finger came down when the page was already at its end
-addEventListener('touchstart', e => { touching = true; finger_ = from_ = e.touches[0].clientY; extra = atEnd(); if (!out.dir && !tour) halt(); }, { passive: true });
+addEventListener('touchstart', e => { touching = true; finger_ = from_ = e.touches[0].clientY; extra = atEnd(); if (!out.dir && !tour && !opens) halt(); }, { passive: true });
 addEventListener('touchmove', e => {      // at the end of a chapter the finger pulls the next one in; it goes when the finger lets go
   const y = e.touches[0].clientY, d = finger_ - y; finger_ = y; if (out.dir || tour) { if (y - from_ > 40) turnBack(); return; } if (!extra || root.classList.contains('menu') || e.touches.length > 1 || !out.e && !atEnd() || !d || d < 0 && !out.e) return; if (!out.on) out.t = performance.now(); out.on = true; out.roll = false; out.last = out.held = performance.now(); out.e = clamp(out.e + d / SWIPE * stiff()); paint(); device?.wake();
 }, { passive: true });
-for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { if (!e.touches.length) { touching = false; if (e.type === 'touchend' && out.e >= 1 && !out.dir) return cross(); if (!tour && !out.dir) { out.last = out.held = performance.now() - SLACK; later(160); } } }, { passive: true });
+for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { if (!e.touches.length) { touching = false; if (e.type === 'touchend' && out.e >= 1 && !out.dir) return cross(); if (!tour && !out.dir && !opens) { out.last = out.held = performance.now() - SLACK; later(160); } } }, { passive: true });
 
 // the page moved, by the glide or by hand
 let lastY = 0, lastT = 0, ended = false;      // ended: the page stood at its end, to keep it there when the window changes
@@ -338,13 +339,13 @@ document.addEventListener('click', e => { const a = e.target.closest('a[href^="#
 let shown = -1, turn = 0;      // turn: a new order cancels the one before
 async function clear() { const id = ++turn; halt(); sheet?.box.classList.add('gone'); await new Promise(r => setTimeout(r, reduce.matches ? 0 : 220)); if (id !== turn) return false; const at = shown + FIRST; unmount(); jump(yOf(at)); moved(); return true; }      // the page stands at the part again, so the way to the next place starts there
 
-function into(i, wait, time) { via = [-1]; want = c_(i).key; landAt = performance.now() + wait; landing = () => { mount(i); sound.slide(1); trip(top, time, () => { endTour(); focusIn(); }); via = [-1]; }; device?.wake(); if (!device) { const f = landing; landing = null; f(); } }      // the part performs, then the page goes down into its chapter
+function into(i, wait, time) { via = [-1]; want = c_(i).key; landAt = performance.now() + wait; landing = () => { mount(i); sound.slide(1); trip(top, time, () => { opening(false); endTour(); focusIn(); }); via = [-1]; }; if (finger) opening(true); device?.wake(); if (!device) { const f = landing; landing = null; f(); } }      // the part performs, then the page goes down into its chapter
 async function enter(i, how, y) {
   menu(false); if (shown === i) { if (here_() < top - 1) trip(top, 0, focusIn); return; }
   if (shown >= 0 && !await clear()) return; turn++; const at = i + FIRST;
   if (how === 'jump' || failed || instant()) { go(at, true); mount(i); follow(); jump(Math.max(top, y || 0)); moved(); return focusIn(); }
   device?.ready(c_(i).key); const go_ = () => into(i, 420, 1.9);
-  if (Math.abs(yOf(at) - here_()) < .3 * innerHeight) { halt(); if (Math.abs(yOf(at) - here_()) < 2) return go_(); trip(yOf(at), .5, go_, .02 * innerHeight); via = [-1]; return; } go(at); via = [-1]; landing = go_;
+  if (Math.abs(yOf(at) - here_()) < .3 * innerHeight) { halt(); if (Math.abs(yOf(at) - here_()) < 2) return go_(); trip(yOf(at), .5, go_, .02 * innerHeight); via = [-1]; opening(finger); return; } go(at); via = [-1]; landing = go_; opening(finger);
 }
 const c_ = i => CHAPTERS[i], focusIn = () => sheet?.box.focus({ preventScroll: true });
 
@@ -463,7 +464,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   // The memory is gone. In the background that is normal, and the page starts again when the visitor is back. In front it was too much: the picture is shown, and one more try is made with less. Never twice in five minutes, or it would go round and round
   let away = false; const again = () => { const last = +sessionStorage.getItem('again') || 0; if (Date.now() - last < 3e5) return; sessionStorage.setItem('again', Date.now()); location.reload(); };
   const onLost = () => { away = document.hidden; if (away) { fail(new Error('the graphics memory was taken away in the background')); mark_(false); } else picture(new Error('the graphics memory was taken away')); }, onBack = () => { if (!document.hidden) again(); else document.addEventListener('visibilitychange', again, { once: true }); };
-  const { createDevice } = await import('./device.js?v=54f0a8a711'), d = await createDevice($('gl'), { day, less, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
+  const { createDevice } = await import('./device.js?v=755980059b'), d = await createDevice($('gl'), { day, less, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
   d.onPower = () => setDay(!day, true);
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part
@@ -471,7 +472,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   d.onToy = toy => { if (toy.p === 'axiom') speaker(); else TOY[toy.p]?.(toy); tool?.toy?.(toy); };
   d.onTouch = (kind, v) => { if (kind === 'service') return service(); if (kind === 'plugin' || kind === 'plugout') sound.unplug(d.touch.waiting); if (kind === 'lamp') sound.lamp(v !== false); else if (kind === 'relay') sound.relay(v !== false); else sound.touch(kind, v); };
   let bench = null; async function service() {      // the four screws are out: the service panel
-    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=54f0a8a711'); bench = openDev({ device: d, lang, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
+    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=755980059b'); bench = openDev({ device: d, lang, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
   let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
   d.onTick = step;
   d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); glassNames(); teeth(); };
