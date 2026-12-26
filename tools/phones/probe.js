@@ -14,6 +14,7 @@
   if (window.Response) ['blob', 'arrayBuffer'].forEach(function (k) { [Response, Blob].forEach(function (C) { var o = C.prototype[k]; if (o) C.prototype[k] = function () { return watch(C.name + '.' + k, o.apply(this, arguments)); }; }); });
   if (window.createImageBitmap) { var I = window.createImageBitmap, bm = 0; window.createImageBitmap = function () { return watch('bitmap ' + ++bm, I.apply(this, arguments)); }; }
   window.addEventListener('load', function () { say('window load', ''); }); document.addEventListener('DOMContentLoaded', function () { say('dom ready', ''); if (document.fonts) watch('fonts.ready', document.fonts.ready); });
+  var low = 0; setInterval(function () { if (window.scrollY < low) { low = window.scrollY; say('scroll position below zero', low); } }, 10);
   function can(f) { try { return !!f(); } catch (e) { return false; } }
   var c = document.createElement('canvas'), g = null; try { g = c.getContext('webgl2'); } catch (e) {}
   var d = g && g.getExtension('WEBGL_debug_renderer_info');
