@@ -13,8 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: aud-18, device: iPhone 15, version: '18.6', site: 'http://localhost:8790/', test: audio}
-          - {name: aud-26, device: iPhone 15, version: '26.1', site: 'http://localhost:8790/', test: audio}
+          - {name: det-18, device: iPhone 15, version: '18.6', site: 'http://localhost:8790/', test: audio}
+          - {name: det-26, device: iPhone 15, version: '26.1', site: 'http://localhost:8790/', test: audio}
     runs-on: macos-15
     timeout-minutes: 25
     steps:
