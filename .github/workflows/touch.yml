@@ -13,12 +13,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: touch-18, device: iPhone 15, version: '18.6', site: 'http://localhost:8790/'}
+          - {name: tap-18, device: iPhone 15, version: '18.6', site: 'http://localhost:8790/', test: tap}
+          - {name: tap-26, device: iPhone 15, version: '26.1', site: 'http://localhost:8790/', test: tap}
     runs-on: macos-15
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - run: bash tools/phones/touch.sh "${{ matrix.device }}" "${{ matrix.version }}" "${{ matrix.site }}"
+      - run: bash tools/phones/touch.sh "${{ matrix.device }}" "${{ matrix.version }}" "${{ matrix.site }}" "${{ matrix.test }}"
       - if: always()
         env: {GITHUB_TOKEN: '${{ github.token }}'}
         run: bash tools/phones/results.sh "${{ matrix.name }}"
