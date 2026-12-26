@@ -1,7 +1,7 @@
 // The sound of the studio: a machine room, played live from short recordings of real machines (tape machine, geared motor, fan, contactors, sheet metal). No music.
 // It only listens to numbers (see tell): how fast the page scrolls, how far the device is open and how fast it moves, which part stands in front, day or night.
-import { CUTS, FAR } from './cuts.js?v=78a4b26231';
-import { TAPS } from './taps.js?v=78a4b26231';
+import { CUTS, FAR } from './cuts.js?v=abed6209e9';
+import { TAPS } from './taps.js?v=abed6209e9';
 const {abs, min, max, random, exp} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, k) => a + (b - a) * k, any = (a, b) => a + (b - a) * random(), one = a => a[random() * a.length | 0];
 const URL = 'assets/studio.mp3?v=2';
 
