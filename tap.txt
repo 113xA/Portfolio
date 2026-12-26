@@ -1,0 +1,21 @@
+session session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+zz-audio.html finger ready after 1688
+   before   key null session auto undefined active false
+   events nothing
+   1 s   key null session auto undefined active false
+   5 s   key null session auto undefined active false
+zz-audio.html driver ready after 29
+   before   key null session auto undefined active false
+   events nothing
+   1 s   key null session auto undefined active false
+   5 s   key null session auto undefined active false
+site finger ready after 61132
+   before   key false session auto undefined active false
+   events touchstart
+   1 s   key false session auto undefined active false
+   5 s   key false session auto undefined active false
+site driver ready after 6148
+   before   key false session auto undefined active false
+   events touchstart
+   1 s   key false session auto undefined active false
+   5 s   key false session auto undefined active false
