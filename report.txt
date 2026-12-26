@@ -1,0 +1,171 @@
+0.2	boot	{"boots":1,"ua":"Mozilla/5.0 (Linux; Android 13; sdk_gphone64_x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.0.0 Mobile Safari/537.36","size":"980x1444@2.625","webgl2":true,"card":"Android Emulator OpenGL ES Translator (Google SwiftShader)","ext":"EXT_color_buffer_float EXT_color_buffer_half_float OES_texture_float_linear","importmap":true,"gunzip":"function","bitmap":"function","memory":2,"cores":2}
+2.2	state	{"step":"load","pct":"0 %","load":"showing","root":"","still":false,"text":2165,"device":false,"fps":13,"worst":767,"lost":0,"s":null}
+2.2	files	18 last: ibm-plex-sans-latin-400-normal.woff2 2, ibm-plex-sans-latin-700-normal.woff2 7, ibm-plex-mono-latin-500-normal.woff2 5
+3.3	dom ready	
+3.3	wait	fonts.ready
+3.4	window load	
+3.5	done	fonts.ready 187 ms
+4.2	state	{"step":"load","pct":"0 %","load":"showing","root":"","still":false,"text":2454,"device":false,"fps":33,"worst":150,"lost":0,"s":null}
+4.2	files	37 last: ibm-plex-sans-latin-500-normal.woff2 3, favicon.ico 6, apple-touch-icon.png 6
+6.2	state	{"step":"load","pct":"0 %","load":"showing","root":"","still":false,"text":2454,"device":false,"fps":17,"worst":333,"lost":0,"s":null}
+6.2	files	38 last: ibm-plex-sans-latin-500-normal.woff2 3, favicon.ico 6, apple-touch-icon.png 6
+8.2	state	{"step":"load","pct":"0 %","load":"showing","root":"","still":false,"text":2454,"device":false,"fps":20,"worst":167,"lost":0,"s":null}
+8.2	files	40 last: favicon.ico 6, apple-touch-icon.png 6, __report 43
+11.3	wait	fetch assets/wear.webp?v=4
+11.3	wait	fetch assets/device.bin?v=4
+11.3	wait	fetch assets/look.webp?v=4
+11.3	wait	fetch assets/floor.webp?v=4
+11.3	wait	fetch assets/pcb.webp?v=4
+11.3	wait	fetch assets/pcb-n.webp?v=4
+11.3	wait	fetch assets/bake-front.webp?v=4
+11.3	wait	fetch assets/bake-code.webp?v=4
+11.3	wait	fetch assets/bake-study.webp?v=4
+11.3	wait	fetch assets/bake-wheel.webp?v=4
+11.3	wait	fetch assets/bake-axiom.webp?v=4
+11.3	wait	fetch assets/bake-fest.webp?v=4
+11.3	wait	fetch assets/bake-past.webp?v=4
+11.3	wait	fetch assets/bake-module0.webp?v=4
+11.3	wait	fetch assets/bake-module1.webp?v=4
+11.3	wait	fetch assets/bake-module2.webp?v=4
+11.3	wait	fetch assets/bake-shell.webp?v=4
+11.6	state	{"step":"load","pct":"0 %","load":"showing","root":"","still":false,"text":2454,"device":false,"fps":16,"worst":1967,"lost":0,"s":null}
+11.7	files	42 last: __report 43, __report 25, RectAreaLightTexturesLib.js 12
+12.2	state	{"step":"load","pct":"0 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":2,"worst":250,"lost":0,"s":null}
+12.2	files	44 last: RectAreaLightTexturesLib.js 12, __report 60, v2-tall-closed-day.webp 268
+14.2	state	{"step":"load","pct":"0 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":17,"worst":317,"lost":0,"s":null}
+14.2	files	44 last: RectAreaLightTexturesLib.js 12, __report 60, v2-tall-closed-day.webp 268
+14.3	done	fetch assets/wear.webp?v=4 3025 ms
+14.3	wait	Response.blob
+14.3	done	fetch assets/device.bin?v=4 3033 ms
+14.3	wait	Response.blob
+14.3	done	fetch assets/look.webp?v=4 3036 ms
+14.3	wait	Response.blob
+14.3	done	fetch assets/floor.webp?v=4 3036 ms
+14.4	wait	Response.blob
+14.4	done	fetch assets/pcb.webp?v=4 3042 ms
+14.4	wait	Response.blob
+14.4	done	fetch assets/pcb-n.webp?v=4 3050 ms
+14.4	wait	Response.blob
+14.4	done	fetch assets/bake-front.webp?v=4 3051 ms
+14.4	wait	Response.blob
+14.4	done	fetch assets/bake-code.webp?v=4 3051 ms
+14.4	wait	Response.blob
+14.4	done	fetch assets/bake-study.webp?v=4 3090 ms
+14.4	wait	Response.blob
+14.4	done	fetch assets/bake-wheel.webp?v=4 3093 ms
+14.4	wait	Response.blob
+14.4	done	fetch assets/bake-axiom.webp?v=4 3095 ms
+14.4	wait	Response.blob
+14.4	done	fetch assets/bake-fest.webp?v=4 3096 ms
+14.4	wait	Response.blob
+14.4	done	fetch assets/bake-past.webp?v=4 3126 ms
+14.4	wait	Response.blob
+14.4	done	fetch assets/bake-module0.webp?v=4 3133 ms
+14.4	wait	Response.blob
+14.4	done	fetch assets/bake-module1.webp?v=4 3134 ms
+14.4	wait	Response.blob
+14.5	done	fetch assets/bake-module2.webp?v=4 3135 ms
+14.5	wait	Response.blob
+14.5	done	fetch assets/bake-shell.webp?v=4 3136 ms
+14.5	wait	Response.blob
+14.5	done	Response.blob 165 ms
+14.5	wait	bitmap 1
+14.5	done	Response.blob 167 ms
+14.5	wait	Response.arrayBuffer
+14.8	done	Response.blob 443 ms
+14.8	wait	bitmap 2
+14.8	done	Response.blob 444 ms
+14.8	wait	bitmap 3
+14.8	done	Response.blob 437 ms
+14.8	wait	bitmap 4
+14.8	done	Response.blob 431 ms
+14.8	wait	bitmap 5
+14.8	done	Response.blob 430 ms
+14.8	wait	bitmap 6
+14.8	done	Response.blob 398 ms
+14.8	wait	bitmap 7
+14.8	done	Response.blob 389 ms
+14.8	wait	bitmap 8
+14.8	done	Response.blob 388 ms
+14.8	wait	bitmap 9
+14.8	done	Response.blob 387 ms
+14.8	wait	bitmap 10
+14.8	done	Response.blob 362 ms
+14.8	wait	bitmap 11
+14.8	done	Response.blob 351 ms
+14.8	wait	bitmap 12
+14.8	done	Response.blob 350 ms
+14.8	wait	bitmap 13
+14.8	done	Response.blob 350 ms
+14.8	wait	bitmap 14
+14.8	done	Response.blob 350 ms
+14.8	wait	bitmap 15
+14.8	done	Response.blob 349 ms
+14.8	wait	bitmap 16
+14.9	done	Response.arrayBuffer 361 ms
+14.9	done	bitmap 2 95 ms
+14.9	done	bitmap 3 98 ms
+15.4	done	bitmap 5 652 ms
+16.5	done	bitmap 4 1742 ms
+16.6	done	bitmap 7 1783 ms
+16.6	done	bitmap 8 1841 ms
+16.6	done	bitmap 9 1842 ms
+17.1	done	bitmap 6 2263 ms
+17.1	done	bitmap 10 2261 ms
+17.1	done	bitmap 12 2259 ms
+17.1	done	bitmap 13 2260 ms
+17.1	done	bitmap 14 2259 ms
+17.1	done	bitmap 15 2259 ms
+17.1	done	bitmap 16 2259 ms
+17.1	done	bitmap 11 2262 ms
+17.6	done	bitmap 1 3079 ms
+18.6	state	{"step":"load","pct":"83 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":9,"worst":1017,"lost":0,"s":null}
+18.6	files	63 last: __report 314, v2-tall-closed-day.webp 268, __report 9
+20.5	state	{"step":"load","pct":"83 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":4,"worst":1000,"lost":0,"s":null}
+20.5	files	64 last: v2-tall-closed-day.webp 268, __report 9, __report 22
+22.3	state	{"step":"load","pct":"83 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":4,"worst":1150,"lost":0,"s":null}
+22.3	files	65 last: __report 9, __report 22, __report 29
+24.2	state	{"step":"load","pct":"83 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":9,"worst":483,"lost":0,"s":null}
+24.2	files	66 last: __report 22, __report 29, __report 5
+28.9	state	{"step":"load","pct":"90 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":3,"worst":283,"lost":0,"s":null}
+28.9	files	68 last: __report 5, __report 54, __report 11
+33.1	state	{"step":"load","pct":"90 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":1,"worst":3950,"lost":0,"s":null}
+33.1	files	70 last: __report 11, __report 8, ibm-plex-mono-latin-600-normal.woff2 24
+35.8	state	{"step":"load","pct":"90 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":1,"worst":3850,"lost":0,"s":null}
+35.8	files	71 last: __report 8, ibm-plex-mono-latin-600-normal.woff2 24, ibm-plex-mono-latin-400-normal.woff2 30
+36.1	wait	fetch assets/mask.bin?v=4
+37.8	console.warn	THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+37.8	state	{"step":"load","pct":"90 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":1,"worst":2417,"lost":0,"s":null}
+37.8	files	72 last: ibm-plex-mono-latin-600-normal.woff2 24, __report 41, ibm-plex-mono-latin-400-normal.woff2 30
+40.4	done	fetch assets/mask.bin?v=4 4298 ms
+40.4	wait	Response.blob
+40.4	state	{"step":"load","pct":"90 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":1,"worst":1617,"lost":0,"s":null}
+40.4	files	73 last: __report 41, ibm-plex-mono-latin-400-normal.woff2 30, __report 26
+40.6	done	Response.blob 145 ms
+40.6	wait	Response.arrayBuffer
+45.5	state	{"step":"load","pct":"96 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":1,"worst":2583,"lost":0,"s":null}
+45.5	files	76 last: mask.bin 6, __report 43, __report 40
+46.0	done	Response.arrayBuffer 5380 ms
+46.5	state	{"step":"load","pct":"96 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":2,"worst":4567,"lost":0,"s":null}
+46.5	files	76 last: mask.bin 6, __report 43, __report 40
+53.2	state	{"step":"load","pct":"96 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":1,"worst":3533,"lost":0,"s":null}
+53.2	files	77 last: __report 43, __report 40, __report 33
+64.3	state	{"step":"load","pct":"96 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":2,"worst":3483,"lost":0,"s":null}
+64.3	files	79 last: __report 33, __report 10, __report 43
+64.3	no device after 60 s	
+74.8	state	{"step":"load","pct":"97 %","load":"late","root":"","still":true,"text":2454,"device":false,"fps":2,"worst":7267,"lost":0,"s":null}
+74.8	files	80 last: __report 10, __report 43, __report 151
+75.1	console.error	Error: the first picture takes too long |     at firstDraws (http://localhost:8790/device.js?v=755980059b:459:178) |     at async createDevice (http://localhost:8790/device.js?v=755980059b:470:421) |     at async http://localhost:8790/site.js?v=755980059b:467:74
+76.2	state	{"step":"scroll","pct":"97 %","load":"late done","root":"failed","still":true,"text":2450,"device":false,"fps":4,"worst":5183,"lost":0,"s":null}
+78.2	state	{"step":"scroll","pct":"97 %","load":"late done","root":"failed","still":true,"text":2450,"device":false,"fps":13,"worst":250,"lost":0,"s":null}
+80.2	state	{"step":"scroll","pct":"97 %","load":"late done","root":"failed","still":true,"text":2450,"device":false,"fps":21,"worst":350,"lost":0,"s":null}
+82.2	state	{"step":"scroll","pct":"97 %","load":"late done","root":"failed","still":true,"text":2450,"device":false,"fps":29,"worst":150,"lost":0,"s":null}
+84.2	state	{"step":"scroll","pct":"97 %","load":"late done","root":"failed","still":true,"text":2450,"device":false,"fps":36,"worst":150,"lost":0,"s":null}
+86.2	state	{"step":"scroll","pct":"97 %","load":"late done","root":"failed","still":true,"text":2450,"device":false,"fps":10,"worst":333,"lost":0,"s":null}
+88.2	state	{"step":"scroll","pct":"97 %","load":"late done","root":"failed","still":true,"text":2450,"device":false,"fps":37,"worst":417,"lost":0,"s":null}
+90.2	state	{"step":"scroll","pct":"97 %","load":"late done","root":"failed","still":true,"text":2450,"device":false,"fps":60,"worst":17,"lost":0,"s":null}
+92.2	state	{"step":"studies","pct":"97 %","load":"late done","root":"failed reading paged","still":true,"text":5847,"device":false,"fps":24,"worst":633,"lost":0,"s":null}
+94.2	state	{"step":"studies","pct":"97 %","load":"late done","root":"failed reading paged","still":true,"text":5847,"device":false,"fps":52,"worst":267,"lost":0,"s":null}
+96.2	state	{"step":"studies","pct":"97 %","load":"late done","root":"failed reading paged","still":true,"text":5847,"device":false,"fps":58,"worst":67,"lost":0,"s":null}
+98.2	state	{"step":"studies","pct":"97 %","load":"late done","root":"failed reading paged","still":true,"text":5847,"device":false,"fps":60,"worst":17,"lost":0,"s":null}
+100.2	state	{"step":"studies","pct":"97 %","load":"late done","root":"failed reading paged","still":true,"text":5847,"device":false,"fps":60,"worst":17,"lost":0,"s":null}
