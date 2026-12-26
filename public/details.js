@@ -1,8 +1,8 @@
 // What makes the device look used: cables with their plugs, a panel of sockets, small lamps that blink, labels, screws and tape.
 // Axes of a part: x is up, y to the side (-1 is the side the camera sees), z to the front.
-import * as THREE from 'three';
-import {make, patch, SOFT} from './materials.js?v=6ed7bade5b';
-import {createBack, backLamps, FACE, MAINS} from './back.js?v=6ed7bade5b';
+import * as THREE from './lib/three.module.min.js';
+import {make, patch, SOFT} from './materials.js?v=821302647a';
+import {createBack, backLamps, FACE, MAINS} from './back.js?v=821302647a';
 const {PI, sin, cos, min, max, abs, hypot} = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => min(b, max(a, x));
 
 // lamps: part, x, y, z, colour, rhythm. A rhythm is [seconds, [on, off, on, off ...] as shares of it]

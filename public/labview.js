@@ -1,6 +1,6 @@
 // Draws the three laboratory objects with one renderer. The shade between the parts and what every zone mirrors were measured before (_bake.html) and are read from assets/lab-*.
-import * as THREE from 'three';
-import { V, METALS } from './kit.js?v=6ed7bade5b';
+import * as THREE from './lib/three.module.min.js';
+import { V, METALS } from './kit.js?v=821302647a';
 const { PI, sin, cos, sqrt, max, min, exp } = Math, breathe = () => new Promise(r => setTimeout(r, 0)), NIGHT = .42;
 export const MIRROR = [256, 128], SCALE = 6;
 

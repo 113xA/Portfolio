@@ -1,6 +1,6 @@
 // Light that is entangled: a violet laser, a crystal that splits each photon in two, two detectors that click together. One unit is about 10 cm.
-import * as THREE from 'three';
-import { V, bag, turned, cyl, nut, tube, profile, slab, drawn, lampGlow, smooth, box } from './kit.js?v=6ed7bade5b';
+import * as THREE from './lib/three.module.min.js';
+import { V, bag, turned, cyl, nut, tube, profile, slab, drawn, lampGlow, smooth, box } from './kit.js?v=821302647a';
 const { PI, sin, cos, min, max, random, hypot, atan2 } = Math;
 export const zones = [[0, .9, .3]], span = { at: [0, .3, 0], r: 4.4 }, around = false;
 const Y = .92, X0 = -2.62, XC = -.35, FAR = [2.55, 1.02], TW = 6.9, TD = 3.9;

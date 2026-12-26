@@ -1,6 +1,6 @@
 // A net of fine lines over a part that is taken to pieces: small crosses on the vertices around the pointer, hairlines between neighbours, and beside each cross its distance to the pointer in millimetres.
 // Drawn on its own flat canvas above the 3D picture. Every number comes from the 3D model; the device counts as 400 mm wide.
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.min.js';
 const MM = 200, COUNT = 6, {min, max, abs, hypot, round, floor, PI} = Math, calm = matchMedia('(prefers-reduced-motion: reduce)');      // MM: millimetres in one unit of the model; COUNT: crosses at one time
 const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), spot = V(), way = V(), inv = new THREE.Matrix4(), ray = new THREE.Raycaster(), near = new THREE.Ray(), plane = new THREE.Plane(), one = new THREE.Box3(), flat = new THREE.Vector2();
 

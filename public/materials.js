@@ -1,6 +1,6 @@
 // Surfaces of the live device. Same numbers as the Blender file, on top of three.js' standard material.
 // Every point knows which way it is open to the room (baked), so the studio lights can be hidden from it at any angle of the device.
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.min.js';
 
 // colour, metal, roughness, then: pattern, strength, wear, change of gloss
 const M = {

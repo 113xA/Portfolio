@@ -1,6 +1,6 @@
 // The flat cables and the round ones between the parts, with their plugs. Built again whenever the parts move along the rails.
 // Axes: x is up, y to the side, z to the front. Every wire leaves a face straight, hangs free of the plates outside their edge, and comes back straight.
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.min.js';
 const {PI, sin, cos, abs, min, max, hypot} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, step = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
 const wind = u => u < .25 ? u * u / .375 : u > .75 ? 1 - (1 - u) * (1 - u) / .375 : (u - .125) / .75;      // from 0 to 1, slow at both ends
 const EDGE = .862;      // where everything is plugged in: between the round openings of the parts and the edge of the plates

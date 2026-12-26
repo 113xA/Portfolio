@@ -16,6 +16,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #gl{touch-action:pan-y}
 #gl:focus-visible{outline:2px solid var(--lamp);outline-offset:-4px}
 #still{object-fit:cover;transition:opacity .4s}
+/* plain: the browser is too old for site.js, so the texts stand over the whole page and the buttons do nothing (see plain() in index.html) */
+.plain #still{opacity:.2}.plain #keys{display:none}
 .failed #gl,.failed .toy,.failed .hint,.failed #spd,.failed #labels{display:none}
 /* the loading screen: the name and a scale whose needle shows how much is there. If it takes very long (.late) only a thin line stays and the page can be read */
 #load{--k:0;transition:--k .35s ease-out;position:fixed;z-index:60;inset:0;display:grid;place-items:center;background:var(--ground);color:var(--ink)}

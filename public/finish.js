@@ -1,6 +1,6 @@
 // The last step of every picture: close places get darker, smoke is laid in (both from air.js), bright places glow (bloom), the studio behind the objects gets haze, the X-ray is laid over the closed device, then Blender's colour look.
 // The scene writes 1 into the alpha channel where an object is and 0 where only the studio is, so both can be treated apart.
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.min.js';
 export const FINISH = {bloom: [.045, .13], from: [2.6, .8], haze: [.05, .028], vignette: [.14, .72]};      // [by day, by night]
 
 export function createFinish(pass, full, look, noise) {
