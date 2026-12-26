@@ -1,6 +1,6 @@
 // A laboratory object on the page: touch it and it comes alive. One renderer draws the three objects; it is made when the first one comes near and thrown away with the chapter.
-import { UI } from './content.js?v=47';
-import * as sound from './sound.js?v=14';
+import { UI } from './content.js?v=48';
+import * as sound from './sound.js?v=15';
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(Boolean)); return e; };
 let room = null, users = 0, line = Promise.resolve();
 const open = () => room ??= import('./labview.js?v=15').then(L => ({ L, D: L.darkroom(document.createElement('canvas')) }));

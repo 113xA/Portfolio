@@ -1,13 +1,13 @@
 // The live device: one model, lit like the Blender studio. Axes are Blender's: z is up, the device lies along x with its front at 0.
 import * as THREE from 'three';
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import {setPhone, simple, make, glass, patch, noiseCube, shared, setNight, SOFT} from './materials.js?v=92';
+import {setPhone, simple, make, glass, patch, noiseCube, shared, setNight, SOFT} from './materials.js?v=93';
 import {createFinish, FINISH} from './finish.js?v=102';
-import {createPieces} from './pieces.js?v=89';
+import {createPieces} from './pieces.js?v=90';
 import {createMeasure} from './measure.js?v=9';
-import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=10';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=45';
-import {createDetails} from './details.js?v=90';
+import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=11';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=46';
+import {createDetails} from './details.js?v=91';
 import {createWires} from './wires.js?v=6';
 import {createTouch, stringed} from './touch.js?v=27';
 import {createScreen, COLS, ROWS} from './screen.js?v=27';

@@ -1,6 +1,6 @@
 // A dilution refrigerator, the "golden chandelier" of a quantum computer: real parts, one unit is 10 cm. Returns the parts, merged by floor and by metal.
 import * as THREE from './lib/three.module.min.js';
-import { V, bag, turned, cyl, box, nut as hexa, tube, profile, slab, drawn, turning, lampGlow, smooth } from './kit.js?v=e725949107';
+import { V, bag, turned, cyl, box, nut as hexa, tube, profile, slab, drawn, turning, lampGlow, smooth } from './kit.js?v=8a64eddd01';
 const { PI, sin, cos, min, floor } = Math; let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 export const FLOORS = [{ y: 0, r: 2.10 }, { y: -1.22, r: 1.86 }, { y: -2.34, r: 1.64 }, { y: -3.26, r: 1.42 }, { y: -3.96, r: 1.32 }, { y: -4.76, r: 1.24 }];
 

@@ -13,10 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: tap-18, device: iPhone 15, version: '18.6', site: 'http://localhost:8790/', test: tap}
-          - {name: tap-26, device: iPhone 15, version: '26.1', site: 'http://localhost:8790/', test: tap}
-          - {name: tap-18-old, device: iPhone 15, version: '18.6', site: 'https://verral.vercel.app/', test: tap}
-          - {name: tap-26-old, device: iPhone 15, version: '26.1', site: 'https://verral.vercel.app/', test: tap}
+          - {name: ctl-18, device: iPhone 15, version: '18.6', site: 'http://localhost:8790/', test: control}
+          - {name: ctl-26, device: iPhone 15, version: '26.1', site: 'http://localhost:8790/', test: control}
     runs-on: macos-15
     timeout-minutes: 25
     steps:
