@@ -1,0 +1,42 @@
+session session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Booting Simulator.app if not already running.
+ready after 222396 {"cls":"failed","fps":5,"chapter":null,"y":0,"warm":true,"part":null,"path":"/","at":0,"level":2,"less":null,"pieces":null,"ih":695,"place":0}
+hard swipe 1 {"cls":"","fps":7,"chapter":null,"y":0,"warm":true,"part":null,"path":"/","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":0}
+hard swipe 2 {"cls":"failed","fps":6,"chapter":null,"y":0,"warm":true,"part":null,"path":"/","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":0}
+hard swipe 3 {"cls":"failed","fps":6,"chapter":null,"y":0,"warm":true,"part":null,"path":"/","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":0}
+hard swipe 4 {"cls":"failed","fps":6,"chapter":null,"y":0,"warm":true,"part":null,"path":"/","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":0}
+hard swipe 5 {"cls":"failed","fps":6,"chapter":null,"y":0,"warm":true,"part":null,"path":"/","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":0}
+hard swipe 6 {"cls":"failed","fps":6,"chapter":null,"y":0,"warm":true,"part":null,"path":"/","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":0}
+hard swipe 7 {"cls":"failed","fps":6,"chapter":null,"y":0,"warm":true,"part":null,"path":"/","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":0}
+EV 
+BURST 1 swipes 0 ms apart: place 0 then 0 / class failed/failed fps 6 moves (all, too late to stop) 0,0
+EV 
+BURST 3 swipes 60 ms apart: place 0 then 0 / class failed/failed fps 6 moves (all, too late to stop) 0,0
+EV 
+BURST 5 swipes 60 ms apart: place 0 then 0 / class failed/failed fps 6 moves (all, too late to stop) 0,0
+EV 
+BURST 8 swipes 30 ms apart: place 0 then 0 / class failed/failed fps 6 moves (all, too late to stop) 0,0
+EV 
+BURST 5 swipes 200 ms apart: place 0 then 0 / class failed/failed fps 6 moves (all, too late to stop) 0,0
+at chapter 1 {"cls":"failed","fps":6,"chapter":null,"y":1390,"warm":true,"part":null,"path":"/#code","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":2}
+pressed, and the screen touched twice while it opens
+opened 0 {"cls":"failed reading paged","fps":6,"chapter":2189,"y":2189,"warm":true,"part":null,"path":"/code","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":3.15}
+opened 1 {"cls":"failed reading paged","fps":6,"chapter":2189,"y":2189,"warm":true,"part":null,"path":"/code","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":3.15}
+opened 2 {"cls":"failed reading paged","fps":6,"chapter":2189,"y":2189,"warm":true,"part":null,"path":"/code","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":3.15}
+opened 3 {"cls":"failed reading paged","fps":6,"chapter":2189,"y":2189,"warm":true,"part":null,"path":"/code","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":3.15}
+line 0:1390 failed | 472:2189 failed reading paged
+swiped inside {"cls":"failed reading paged","fps":6,"chapter":2189,"y":2189,"warm":true,"part":null,"path":"/code","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":3.15}
+swiped hard inside {"cls":"failed reading paged","fps":6,"chapter":2189,"y":2189,"warm":true,"part":null,"path":"/code","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":3.15}
+events 
+left {"cls":"failed","fps":6,"chapter":null,"y":1390,"warm":true,"part":null,"path":"/#code","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":2}
+at chapter 3 {"cls":"failed","fps":6,"chapter":null,"y":2780,"warm":true,"part":null,"path":"/#axiom","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":4}
+pressed, and the screen touched twice while it opens
+opened 0 {"cls":"failed reading paged","fps":6,"chapter":3579,"y":3579,"warm":true,"part":null,"path":"/axiom","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":5.15}
+opened 1 {"cls":"failed reading paged","fps":6,"chapter":3579,"y":3579,"warm":true,"part":null,"path":"/axiom","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":5.15}
+opened 2 {"cls":"failed reading paged","fps":6,"chapter":3579,"y":3579,"warm":true,"part":null,"path":"/axiom","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":5.15}
+opened 3 {"cls":"failed reading paged","fps":6,"chapter":3579,"y":3579,"warm":true,"part":null,"path":"/axiom","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":5.15}
+line 0:2780 failed | 85:3579 failed reading paged
+swiped inside {"cls":"failed reading paged","fps":6,"chapter":3579,"y":3579,"warm":true,"part":null,"path":"/axiom","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":5.15}
+swiped hard inside {"cls":"failed reading paged","fps":6,"chapter":3579,"y":3579,"warm":true,"part":null,"path":"/axiom","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":5.15}
+events 
+left {"cls":"failed","fps":6,"chapter":null,"y":2780,"warm":true,"part":null,"path":"/#axiom","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":4}
+contact {"cls":"failed","fps":6,"chapter":null,"y":4170,"warm":true,"part":null,"path":"/#earlier","at":0,"level":3,"less":"1","pieces":null,"ih":695,"place":6}
