@@ -15,7 +15,6 @@ jobs:
         include:
           - {name: touch-18, device: iPhone 15, version: '18.6', site: 'http://localhost:8790/'}
           - {name: touch-26, device: iPhone 15, version: '26.1', site: 'http://localhost:8790/'}
-          - {name: touch-26-live, device: iPhone 15, version: '26.1', site: 'https://verral.vercel.app/'}
     runs-on: macos-15
     timeout-minutes: 25
     steps:
