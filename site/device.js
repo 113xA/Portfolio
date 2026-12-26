@@ -445,6 +445,11 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     const shown = new Map(); for (let i = 0; i < px.length; i += 4) if (px[i + 2] > 250) { const m = ids[px[i] + px[i + 1] * 256 - 1]; shown.set(m, (shown.get(m) || 0) + 1); }
     for (const [m, list] of by) if (m.isMeshStandardMaterial && !m.transparent && !(shown.get(m) > 11)) { unseen.set(m, list.map(o => [o, o.layers.mask])); for (const o of list) o.layers.set(7); by.delete(m); } return [...by.values()];
   }
+  async function firstDraws(lists) {      // Safari finishes a shader only when it is first drawn. One material at a time and a few pixels of it, so the page is never held for long and the graphics card gets its breaks
+    const masks = lists.map(l => l.map(o => o.layers.mask)), show = (i, on) => lists[i].forEach((o, k) => { if (on) o.layers.mask = masks[i][k]; else o.layers.set(7); }); lists.forEach((_, i) => show(i, false)); rtv.scissor.set(0, 0, 8, 8); rtv.scissorTest = true;
+    for (let i = 0; i < lists.length; i++) { await new Promise(r => setTimeout(r)); if (lost) break; show(i, true); R.setRenderTarget(rtv); R.clear(); R.render(scene, cam); show(i, false); onLoad(.96 + .03 * (i + 1) / lists.length); }
+    lists.forEach((_, i) => show(i, true)); rtv.scissorTest = false; rtv.scissor.set(0, 0, rtv.width, rtv.height); R.setRenderTarget(null); await new Promise(r => setTimeout(r));
+  }
   async function fillIn() {      // a few at a time, and each is drawn for the first time in a picture of its own
     for (const all = [...unseen]; all.length && !lost;) {
       const some = all.splice(0, 6), old = R.getRenderTarget(); R.setRenderTarget(rtv); const jobs = some.map(([, l]) => prepare(l.map(x => x[0]))); R.setRenderTarget(old); await withLimit(Promise.all(jobs), 60000).catch(() => {});
@@ -453,5 +458,5 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     lit = ''; dirty = 1; wake();
   }
   // All shaders are handed over at once and built side by side, while the page stays free. One after the other they would hold it for seconds
-  { const lens = R.compileAsync(flats, flatCam), room = R.compileAsync(es, cam); await new Promise(r => setTimeout(r)); const firsts = inSight(); let n = 0; await withLimit(Promise.all([lens, room, ...firsts.map(async l => { await prepare(l); onLoad(.9 + .06 * ++n / firsts.length); })]), 60000); } onLoad(.96); await new Promise(r => setTimeout(r)); reflections(); await new Promise(r => setTimeout(r)); frame(performance.now(), true); setNight(mats, 1 - day); lit = ''; dirty = 1; onLoad(1); requestAnimationFrame(frame); warm(); window.__device = api; return api;
+  let firsts; { const lens = R.compileAsync(flats, flatCam), room = R.compileAsync(es, cam); await new Promise(r => setTimeout(r)); firsts = inSight(); let n = 0; await withLimit(Promise.all([lens, room, ...firsts.map(async l => { await prepare(l); onLoad(.9 + .06 * ++n / firsts.length); })]), 60000); } onLoad(.96); await new Promise(r => setTimeout(r)); reflections(); await firstDraws(firsts); frame(performance.now(), true); setNight(mats, 1 - day); lit = ''; dirty = 1; onLoad(1); requestAnimationFrame(frame); warm(); window.__device = api; return api;
 }

@@ -1,20 +1,20 @@
 // The live device: one model, lit like the Blender studio. Axes are Blender's: z is up, the device lies along x with its front at 0.
 import * as THREE from './lib/three.module.min.js';
 import {RectAreaLightUniformsLib} from './lib/lights/RectAreaLightUniformsLib.js';
-import {make, glass, patch, noiseCube, shared, setNight, SOFT} from './materials.js?v=793b49dd84';
-import {createFinish, FINISH} from './finish.js?v=793b49dd84';
-import {createPieces} from './pieces.js?v=793b49dd84';
-import {createMeasure} from './measure.js?v=793b49dd84';
-import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=793b49dd84';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=793b49dd84';
-import {createDetails} from './details.js?v=793b49dd84';
-import {createWires} from './wires.js?v=793b49dd84';
-import {createTouch, stringed} from './touch.js?v=793b49dd84';
-import {createScreen, COLS, ROWS} from './screen.js?v=793b49dd84';
-import {buildSpeaker} from './speaker.js?v=793b49dd84';
-import {createAir, AIR} from './air.js?v=793b49dd84';
-import {createHands} from './hands.js?v=793b49dd84';
-import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=793b49dd84';
+import {make, glass, patch, noiseCube, shared, setNight, SOFT} from './materials.js?v=87b8ac546e';
+import {createFinish, FINISH} from './finish.js?v=87b8ac546e';
+import {createPieces} from './pieces.js?v=87b8ac546e';
+import {createMeasure} from './measure.js?v=87b8ac546e';
+import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=87b8ac546e';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=87b8ac546e';
+import {createDetails} from './details.js?v=87b8ac546e';
+import {createWires} from './wires.js?v=87b8ac546e';
+import {createTouch, stringed} from './touch.js?v=87b8ac546e';
+import {createScreen, COLS, ROWS} from './screen.js?v=87b8ac546e';
+import {buildSpeaker} from './speaker.js?v=87b8ac546e';
+import {createAir, AIR} from './air.js?v=87b8ac546e';
+import {createHands} from './hands.js?v=87b8ac546e';
+import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=87b8ac546e';
 const V = '?v=4', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const ease = u => { u = clamp(u); return u * u * u * (u * (6 * u - 15) + 10); }, soft = (r, dt) => 1 - exp(-r * dt), v3 = a => new THREE.Vector3(...a), lin = (c, k = 1) => new THREE.Color().setRGB(c[0] * k, c[1] * k, c[2] * k, THREE.LinearSRGBColorSpace);
 
@@ -42,7 +42,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
 
   // ---------------------------------------------------------------- files
   const load = u => fetch(A + u + V).then(r => { if (!r.ok) throw new Error(u); return r.blob(); }), bytes = u => load(u).catch(() => new Promise(r => setTimeout(r, 400)).then(() => load(u)));      // a connection that drops once is no reason to go without the device
-  const unzip = async b => typeof DecompressionStream === 'function' ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : (await import('./gunzip.js?v=793b49dd84')).gunzip(await b.arrayBuffer());
+  const unzip = async b => typeof DecompressionStream === 'function' ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : (await import('./gunzip.js?v=87b8ac546e')).gunzip(await b.arrayBuffer());
   const small = n => lite || coarse && n.startsWith('pcb') ? n + '-s' : n;      // half as wide and half as high: a quarter of the memory
   const picture = async (n, o = {}) => { const b = await createImageBitmap(await bytes((o.flat ? n : small(n)) + '.webp'), {premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: o.up ? 'flipY' : 'none'}), t = new THREE.Texture(b); t.flipY = false; t.colorSpace = o.color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.generateMipmaps = !o.flat; t.minFilter = o.flat ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.anisotropy = o.flat ? 1 : 8; t.needsUpdate = true; return t; };
   const BAKED = ['front', 'code', 'study', 'wheel', 'axiom', 'fest', 'past', 'module0', 'module1', 'module2', 'shell'];
@@ -445,6 +445,11 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     const shown = new Map(); for (let i = 0; i < px.length; i += 4) if (px[i + 2] > 250) { const m = ids[px[i] + px[i + 1] * 256 - 1]; shown.set(m, (shown.get(m) || 0) + 1); }
     for (const [m, list] of by) if (m.isMeshStandardMaterial && !m.transparent && !(shown.get(m) > 11)) { unseen.set(m, list.map(o => [o, o.layers.mask])); for (const o of list) o.layers.set(7); by.delete(m); } return [...by.values()];
   }
+  async function firstDraws(lists) {      // Safari finishes a shader only when it is first drawn. One material at a time and a few pixels of it, so the page is never held for long and the graphics card gets its breaks
+    const masks = lists.map(l => l.map(o => o.layers.mask)), show = (i, on) => lists[i].forEach((o, k) => { if (on) o.layers.mask = masks[i][k]; else o.layers.set(7); }); lists.forEach((_, i) => show(i, false)); rtv.scissor.set(0, 0, 8, 8); rtv.scissorTest = true;
+    for (let i = 0; i < lists.length; i++) { await new Promise(r => setTimeout(r)); if (lost) break; show(i, true); R.setRenderTarget(rtv); R.clear(); R.render(scene, cam); show(i, false); onLoad(.96 + .03 * (i + 1) / lists.length); }
+    lists.forEach((_, i) => show(i, true)); rtv.scissorTest = false; rtv.scissor.set(0, 0, rtv.width, rtv.height); R.setRenderTarget(null); await new Promise(r => setTimeout(r));
+  }
   async function fillIn() {      // a few at a time, and each is drawn for the first time in a picture of its own
     for (const all = [...unseen]; all.length && !lost;) {
       const some = all.splice(0, 6), old = R.getRenderTarget(); R.setRenderTarget(rtv); const jobs = some.map(([, l]) => prepare(l.map(x => x[0]))); R.setRenderTarget(old); await withLimit(Promise.all(jobs), 60000).catch(() => {});
@@ -453,5 +458,5 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     lit = ''; dirty = 1; wake();
   }
   // All shaders are handed over at once and built side by side, while the page stays free. One after the other they would hold it for seconds
-  { const lens = R.compileAsync(flats, flatCam), room = R.compileAsync(es, cam); await new Promise(r => setTimeout(r)); const firsts = inSight(); let n = 0; await withLimit(Promise.all([lens, room, ...firsts.map(async l => { await prepare(l); onLoad(.9 + .06 * ++n / firsts.length); })]), 60000); } onLoad(.96); await new Promise(r => setTimeout(r)); reflections(); await new Promise(r => setTimeout(r)); frame(performance.now(), true); setNight(mats, 1 - day); lit = ''; dirty = 1; onLoad(1); requestAnimationFrame(frame); warm(); window.__device = api; return api;
+  let firsts; { const lens = R.compileAsync(flats, flatCam), room = R.compileAsync(es, cam); await new Promise(r => setTimeout(r)); firsts = inSight(); let n = 0; await withLimit(Promise.all([lens, room, ...firsts.map(async l => { await prepare(l); onLoad(.9 + .06 * ++n / firsts.length); })]), 60000); } onLoad(.96); await new Promise(r => setTimeout(r)); reflections(); await firstDraws(firsts); frame(performance.now(), true); setNight(mats, 1 - day); lit = ''; dirty = 1; onLoad(1); requestAnimationFrame(frame); warm(); window.__device = api; return api;
 }

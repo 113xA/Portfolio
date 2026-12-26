@@ -1,4 +1,5 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
+import './old.js?v=1';
 import { UI, CHAPTERS, LINKS, CV } from './content.js?v=47';
 import { STOPS, FIRST, END, flipped } from './path.js?v=7';
 
