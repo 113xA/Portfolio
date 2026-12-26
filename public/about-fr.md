@@ -20,7 +20,7 @@ Python, C, Java, Julia, Rust et TypeScript. Pour le calcul et l’apprentissage 
 
 ## Travaillez-vous sur l’informatique quantique ?
 
-Je suis le cours de mécanique quantique cette année, et j’irai plus loin en informatique quantique pendant mon master.
+Je suis le cours de mécanique quantique cette année. Je veux aller plus loin en informatique quantique pendant mon master, et la combiner à l’intelligence artificielle.
 
 ## Quelles langues parlez-vous ?
 
@@ -47,11 +47,11 @@ Je suis le responsable technique de l’édition 2027 : la scène, le son et la 
 
 ## Projets
 
+- [Bird Journal](https://113xa.net/bird-journal-fr)J’ai créé ce carnet pour Birding with Nora, un compte de photographie d’oiseaux bien connu. Il marche sur Android et iOS. Une observation se note en trois touches, et le journal ne quitte jamais le téléphone, sauf si on l’exporte.
 - [Assolement](https://113xa.net/assolement-fr)Que semer pendant trois ans dans une ferme familiale de 80 hectares ? Un programme linéaire répond : une rotation saine coûte 4,8 % de la marge.
+- [EventChecker](https://113xa.net/eventchecker-fr)Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en cours.
 - [Masque Axiom](https://113xa.net/axiom-mask-fr)J’ai dessiné ce masque dans OpenSCAD pour jouer sous le nom d’Axiom. Les fentes vont du menton au front : les platines restent visibles quand je baisse les yeux.
 - [autotag](https://113xa.net/autotag-fr)Une application de bureau qui nettoie les noms de fichiers, les tags et les pochettes d’une bibliothèque de DJ. Chaque changement est vérifié avant d’être écrit.
-- [Bird Journal](https://113xa.net/bird-journal-fr)J’ai créé ce carnet pour Birding with Nora, un compte de photographie d’oiseaux bien connu. Il marche sur Android et iOS. Une observation se note en trois touches, et le journal ne quitte jamais le téléphone, sauf si on l’exporte.
-- [EventChecker](https://113xa.net/eventchecker-fr)Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en cours.
 
 ---
 Page d’origine: https://113xa.net/about-fr

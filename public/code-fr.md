@@ -1,22 +1,36 @@
 # Projets de code
 
-Je suis développeur bénévole chez Frog Tech, une ASBL liégeoise. À côté, je développe de petits outils pour des besoins précis : la bibliothèque d’un DJ, les notes d’un ornithologue, un agenda.
+Je suis développeur bénévole chez Frog Tech, une ASBL liégeoise. À côté, je développe de petits outils pour des besoins précis : les observations de Nora (Birding with Nora), un agenda, la bibliothèque d’un DJ.
 
 ## Frog Tech
 
-Une ASBL à Liège. J’y développe bénévolement.
+Je développe bénévolement pour cette ASBL liégeoise.
+
+## Bird Journal (TypeScript)
+
+J’ai créé ce carnet d’observations d’oiseaux pour Nora, du compte de photographie Birding with Nora.
+
+[Bird Journal](https://github.com/113xA/Bird-Journal)
+
+![Bird Journal : le journal avec les dernières observations](https://113xa.net/assets/shot-bird.webp)
+
+[Bird Journal: page du projet](https://113xa.net/bird-journal-fr)
 
 ## Assolement (Julia, JuMP, Gurobi)
 
 Mon projet du cours d’optimisation numérique : que semer pendant trois ans dans une ferme familiale de 80 hectares.
 
-**Problème**: La terre, l’eau d’été et la main-d’œuvre d’automne manquent, et une culture ne peut pas revenir trop vite sur la même parcelle.
-
-**Choix**: Un seul programme linéaire pour tout. Trois règles en font une rotation : un délai avant le retour d’une culture, une céréale avant les pommes de terre et un dixième des terres en légumineuses.
-
-**Résultat**: Une rotation saine coûte 4,8 % de la marge, et la règle des légumineuses est la plus chère. Des trois investissements étudiés, seule la location de terre est rentable.
-
 [Assolement: page du projet](https://113xa.net/assolement-fr)
+
+## EventChecker (JavaScript)
+
+Une extension pour cocher les événements de Google Agenda. En cours.
+
+[EventChecker](https://github.com/113xA/EventChecker)
+
+![EventChecker : une semaine d’agenda, avec les événements terminés cochés](https://113xa.net/assets/shot-events.webp)
+
+[EventChecker: page du projet](https://113xa.net/eventchecker-fr)
 
 ## Masque Axiom (OpenSCAD)
 
@@ -39,26 +53,6 @@ Complète les métadonnées des morceaux avant un mix.
 ![autotag : un morceau avec le titre, l’artiste, l’album et la pochette proposés](https://113xa.net/assets/shot-autotag.webp)
 
 [autotag: page du projet](https://113xa.net/autotag-fr)
-
-## Bird Journal (TypeScript)
-
-Un carnet d’observations d’oiseaux, créé pour Birding with Nora, compte de photographie.
-
-[Bird Journal](https://github.com/113xA/Bird-Journal)
-
-![Bird Journal : le journal avec les dernières observations](https://113xa.net/assets/shot-bird.webp)
-
-[Bird Journal: page du projet](https://113xa.net/bird-journal-fr)
-
-## EventChecker (JavaScript)
-
-Une extension pour cocher les événements de Google Agenda. En cours.
-
-[EventChecker](https://github.com/113xA/EventChecker)
-
-![EventChecker : une semaine d’agenda, avec les événements terminés cochés](https://113xa.net/assets/shot-events.webp)
-
-[EventChecker: page du projet](https://113xa.net/eventchecker-fr)
 
 - [Alexandre Verrechia](https://113xa.net/fr)
 - [Études](https://113xa.net/studies-fr)

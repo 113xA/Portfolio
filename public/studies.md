@@ -1,34 +1,34 @@
 # Studies
 
-Third year of a bachelor’s in engineering at the University of Liège. From 2027, a master’s in data science. Between its two years I would like to do an internship abroad, in artificial intelligence. I also want to go further in quantum computing.
+Third year of a bachelor’s in engineering at the University of Liège. From 2027, a master’s in data science. Between its two years I would like to do an internship abroad, in artificial intelligence.
 
 ## Some of my courses
 
-**Artificial intelligence**: Search, games against an opponent, reasoning with probabilities, neural networks.
+**Artificial intelligence**: Search, games, probabilities, neural networks
 
-**Quantum mechanics**: The Schrödinger equation, spin, the hydrogen atom, entanglement.
+**Quantum mechanics**: Spin, the hydrogen atom, entanglement
 
-**Numerical optimisation**: Linear programming and duality: what the best choice is, and what each limit costs.
+**Numerical optimisation**: Linear programming and duality
 
-**Signals and systems**: Models of moving things, stability, control, frequencies.
+**Signals and systems**: Models, stability, control
 
-**Data structures and algorithms**: Sorting, priority queues, search trees, and what they cost in time and memory.
+**Data structures and algorithms**: Sorting, queues, search trees
 
-**Fluid mechanics**: Speed, pressure and lift around an obstacle.
+**Fluid mechanics**: Speed, pressure, lift
 
-**Object-oriented programming**: Programs in Java, made of parts that can change on their own.
+**Object-oriented programming**: In Java
+
+## Quantum mechanics
+
+I am taking this course this year.
 
 ## Quantum computing
 
-**I am taking quantum mechanics this year, and I will go further in quantum computing during my master’s.**: This machine keeps a quantum chip cold. Each floor is colder than the one above, down to almost −273 °C.
+I want to go further in it during my master’s.
 
-## Linked qubits
+## Quantum and AI
 
-A qubit in superposition answers 0 or 1, and nobody can know which in advance. When two qubits are entangled, their answers are linked. Here, they are always the same.
-
-## Linked light
-
-**Now and then, the crystal turns one violet photon into two entangled photons. Each one goes its own way, and both detectors click at the same instant.**: In a real laboratory, the two red beams are infrared, so you would not see them.
+My aim is to combine the two.
 
 ## Course projects
 

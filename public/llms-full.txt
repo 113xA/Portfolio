@@ -4,8 +4,8 @@ Engineering student in Liège. I write software, run the technical side of a fes
 
 Looking for an internship abroad in AI, summer 2028.
 
-- [Code projects](https://113xa.net/code): I am a volunteer developer at Frog Tech, a non-profit in Liège. On my own I build small tools for specific needs: a DJ’s library, a birdwatcher’s notes, a calendar.
-- [Studies](https://113xa.net/studies): Third year of a bachelor’s in engineering at the University of Liège. From 2027, a master’s in data science. Between its two years I would like to do an internship abroad, in artificial intelligence. I also want to go further in quantum computing.
+- [Code projects](https://113xa.net/code): I am a volunteer developer at Frog Tech, a non-profit in Liège. On my own I build small tools for specific needs: the sightings of Nora (Birding with Nora), a calendar, a DJ’s library.
+- [Studies](https://113xa.net/studies): Third year of a bachelor’s in engineering at the University of Liège. From 2027, a master’s in data science. Between its two years I would like to do an internship abroad, in artificial intelligence.
 - [Axiom](https://113xa.net/axiom): Axiom is my stage name. I am a self-taught DJ and rawstyle producer based in Liège, Belgium. I play rawstyle, hardstyle, hardcore and the other hard styles, on CDJ and XDJ, in clubs, festivals and student parties. Bookings are open in Belgium and nearby.
 - [Unifestival](https://113xa.net/unifestival): Technical manager of Unifestival 2027, a free student festival in Liège. I am responsible for the stage, sound and lighting.
 - [Earlier experience](https://113xa.net/earlier): Before that: a start-up, a year in a junior enterprise and a mini-enterprise at school. From 2025 to September 2026 I also volunteered at Centrale des Cours de la FSA, a student non-profit at the University of Liège.
@@ -13,11 +13,11 @@ Looking for an internship abroad in AI, summer 2028.
 
 ## Projects
 
+- [Bird Journal](https://113xa.net/bird-journal): I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [Assolement](https://113xa.net/assolement): What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [EventChecker](https://113xa.net/eventchecker): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask): I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag): A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [Bird Journal](https://113xa.net/bird-journal): I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
-- [EventChecker](https://113xa.net/eventchecker): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 
 ## Contact
 
@@ -47,7 +47,7 @@ Python, C, Java, Julia, Rust and TypeScript. For calculation and machine learnin
 
 ## Do you work on quantum computing?
 
-I am taking quantum mechanics this year, and I will go further in quantum computing during my master’s.
+I am taking quantum mechanics this year. I want to go further in quantum computing during my master’s, and to combine it with artificial intelligence.
 
 ## Which languages do you speak?
 
@@ -74,33 +74,47 @@ I am the technical manager of the 2027 edition, responsible for the stage, sound
 
 ## Projects
 
+- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
-- [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 
 ---
 
 # Code projects
 
-I am a volunteer developer at Frog Tech, a non-profit in Liège. On my own I build small tools for specific needs: a DJ’s library, a birdwatcher’s notes, a calendar.
+I am a volunteer developer at Frog Tech, a non-profit in Liège. On my own I build small tools for specific needs: the sightings of Nora (Birding with Nora), a calendar, a DJ’s library.
 
 ## Frog Tech
 
-A non-profit in Liège. I write code there as a volunteer.
+I write code as a volunteer for this non-profit in Liège.
+
+## Bird Journal (TypeScript)
+
+I made this notebook of bird sightings for Nora, the photographer behind Birding with Nora.
+
+[Bird Journal](https://github.com/113xA/Bird-Journal)
+
+![Bird Journal: the journal with the latest sightings](https://113xa.net/assets/shot-bird.webp)
+
+[Bird Journal: project page](https://113xa.net/bird-journal)
 
 ## Assolement (Julia, JuMP, Gurobi)
 
 My project for the numerical optimisation course: what to sow on an 80-hectare family farm over three years.
 
-**Problem**: Land, summer water and autumn labour all run short, and a crop cannot return too soon to the same field.
-
-**Choice**: One linear programme for everything. Three rules make it a rotation: a delay before a crop returns, a cereal before potatoes, and a tenth of the land in legumes.
-
-**Result**: A healthy rotation costs 4.8% of the margin, and the legumes are the most expensive rule. Of three investments tested, only renting more land pays off.
-
 [Assolement: project page](https://113xa.net/assolement)
+
+## EventChecker (JavaScript)
+
+A browser extension that ticks off Google Calendar events. In progress.
+
+[EventChecker](https://github.com/113xA/EventChecker)
+
+![EventChecker: a week in a calendar, with the finished events ticked off](https://113xa.net/assets/shot-events.webp)
+
+[EventChecker: project page](https://113xa.net/eventchecker)
 
 ## Axiom mask (OpenSCAD)
 
@@ -124,26 +138,6 @@ Fills in track metadata before a mix.
 
 [autotag: project page](https://113xa.net/autotag)
 
-## Bird Journal (TypeScript)
-
-A notebook for bird sightings, made for the photographer Birding with Nora.
-
-[Bird Journal](https://github.com/113xA/Bird-Journal)
-
-![Bird Journal: the journal with the latest sightings](https://113xa.net/assets/shot-bird.webp)
-
-[Bird Journal: project page](https://113xa.net/bird-journal)
-
-## EventChecker (JavaScript)
-
-A browser extension that ticks off Google Calendar events. In progress.
-
-[EventChecker](https://github.com/113xA/EventChecker)
-
-![EventChecker: a week in a calendar, with the finished events ticked off](https://113xa.net/assets/shot-events.webp)
-
-[EventChecker: project page](https://113xa.net/eventchecker)
-
 - [Alexandre Verrechia](https://113xa.net/)
 - [Studies](https://113xa.net/studies)
 - [Axiom](https://113xa.net/axiom)
@@ -155,35 +149,35 @@ A browser extension that ticks off Google Calendar events. In progress.
 
 # Studies
 
-Third year of a bachelor’s in engineering at the University of Liège. From 2027, a master’s in data science. Between its two years I would like to do an internship abroad, in artificial intelligence. I also want to go further in quantum computing.
+Third year of a bachelor’s in engineering at the University of Liège. From 2027, a master’s in data science. Between its two years I would like to do an internship abroad, in artificial intelligence.
 
 ## Some of my courses
 
-**Artificial intelligence**: Search, games against an opponent, reasoning with probabilities, neural networks.
+**Artificial intelligence**: Search, games, probabilities, neural networks
 
-**Quantum mechanics**: The Schrödinger equation, spin, the hydrogen atom, entanglement.
+**Quantum mechanics**: Spin, the hydrogen atom, entanglement
 
-**Numerical optimisation**: Linear programming and duality: what the best choice is, and what each limit costs.
+**Numerical optimisation**: Linear programming and duality
 
-**Signals and systems**: Models of moving things, stability, control, frequencies.
+**Signals and systems**: Models, stability, control
 
-**Data structures and algorithms**: Sorting, priority queues, search trees, and what they cost in time and memory.
+**Data structures and algorithms**: Sorting, queues, search trees
 
-**Fluid mechanics**: Speed, pressure and lift around an obstacle.
+**Fluid mechanics**: Speed, pressure, lift
 
-**Object-oriented programming**: Programs in Java, made of parts that can change on their own.
+**Object-oriented programming**: In Java
+
+## Quantum mechanics
+
+I am taking this course this year.
 
 ## Quantum computing
 
-**I am taking quantum mechanics this year, and I will go further in quantum computing during my master’s.**: This machine keeps a quantum chip cold. Each floor is colder than the one above, down to almost −273 °C.
+I want to go further in it during my master’s.
 
-## Linked qubits
+## Quantum and AI
 
-A qubit in superposition answers 0 or 1, and nobody can know which in advance. When two qubits are entangled, their answers are linked. Here, they are always the same.
-
-## Linked light
-
-**Now and then, the crystal turns one violet photon into two entangled photons. Each one goes its own way, and both detectors click at the same instant.**: In a real laboratory, the two red beams are infrared, so you would not see them.
+My aim is to combine the two.
 
 ## Course projects
 
@@ -321,17 +315,7 @@ Technical manager of Unifestival 2027, a free student festival in Liège. I am r
 
 ## The festival
 
-It takes place on the Sart-Tilman campus, every year on the first Thursday of October. In 2026 it had three stages, 25 artists and more than 20,000 visitors. The next one is on 7 October 2027, and work on it has just started.
-
-**Since**: 2007, modelled on the Nocturne at ULB, a university in Brussels
-
-**Who**: A committee of student volunteers
-
-**Three stages**: Main Stage, Scène Électro and Scène Pôle
-
-**Music**: Rap on the Main Stage, hardcore and techno on the Scène Électro
-
-**In 2026**: 1 October, from 15:00
+In 2026 it had three stages, 25 artists and more than 20,000 visitors on the Sart-Tilman campus. The next one, the first I prepare from the start, is on 7 October 2027.
 
 ## In 2026
 
@@ -364,29 +348,19 @@ The Scène Électro on 1 October 2026, in the afternoon and in the evening. Phot
 
 Before that: a start-up, a year in a junior enterprise and a mini-enterprise at school. From 2025 to September 2026 I also volunteered at Centrale des Cours de la FSA, a student non-profit at the University of Liège.
 
-## VentureLab
+## Start-up co-founder (Opus, at VentureLab, 2026)
 
-2026. Co-founder of Opus, digital tools built with AI, at this start-up incubator in Liège. I have since left the project.
+I co-founded Opus, digital tools built with AI. I have since left the project.
 
-**The incubator**: Founded by the University of Liège and HEC Liège, for students and recent graduates who start a company
+## Developer (N-HiTec, 2024 – 2025)
 
-## N-HiTec
-
-2024 – 2025. Developer for a year in this junior enterprise, run by students at the University of Liège.
+I was a developer for a year in this junior enterprise, run by students at the University of Liège.
 
 [N-HiTec](https://nhitec.com/)
 
-**Founded**: 2005
+## Finance director (Belenos, Institut Sainte-Marie, Huy)
 
-**Team**: More than 30 active members
-
-**Work for clients**: Websites, apps, data analysis, electronics
-
-## Belenos
-
-Finance director of a mini-enterprise at my secondary school, Institut Sainte-Marie in Huy.
-
-**A mini-enterprise**: Pupils set up a small company and run it themselves during a school year
+I kept the finances of a mini-enterprise at my secondary school.
 
 - [Alexandre Verrechia](https://113xa.net/)
 - [Code projects](https://113xa.net/code)
@@ -394,97 +368,6 @@ Finance director of a mini-enterprise at my secondary school, Institut Sainte-Ma
 - [Axiom](https://113xa.net/axiom)
 - [Unifestival](https://113xa.net/unifestival)
 - [About Alexandre Verrechia](https://113xa.net/about)
-
----
-
-# Assolement: a crop rotation, optimised
-
-What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
-
-## The problem
-
-Land, summer water and autumn labour all run short, and a crop cannot return too soon to the same field.
-
-## The model
-
-One linear programme does everything. Three rules make it a rotation: a delay before a crop returns, a cereal before potatoes, and a tenth of the land in legumes.
-
-Its dual gives the value of one more unit of water, land or labour.
-
-## The result
-
-The legumes are the most expensive rule. Of three investments tested, only renting more land pays off.
-
-- **Made for**: Numerical optimisation course, University of Liège
-
-- **Made with**: Julia, JuMP, Gurobi
-
-- **Method**: Linear programming and duality
-
-## Other projects
-
-- [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
-- [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
-- [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
-
-I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
-
----
-
-# A 3D-printed mask to play in
-
-I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
-
-- **Slots**: 21 slots of 3.2 mm, with 2.6 mm of plastic between them
-
-- **Size**: 155 × 219 × 115 mm
-
-- **Printing**: In one piece, without supports
-
-- **Fit**: Two strap slots on each side, and a notch for the earphone cable
-
-- **Made with**: OpenSCAD
-
-- [Axiom](https://113xa.net/axiom)
-
-## Other projects
-
-- [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
-- [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
-- [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
-
-I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
-
----
-
-# autotag: a clean music library before a mix
-
-A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-
-![autotag: a track with its proposed title, artist, album and cover](https://113xa.net/assets/shot-autotag.webp)The screenshot shows the real tool with invented data.
-
-## What it does
-
-It reads the file name, removes the noise and looks the track up in several catalogues, among them Deezer, Spotify, iTunes and MusicBrainz. It then proposes a title, artist, album, year and up to four covers.
-
-You accept or skip each proposal, and you can stop and go on later. It also reads and updates a Rekordbox library through its XML file.
-
-- **For**: DJs with a large library of files
-
-- **Made with**: Rust, Tauri, React, TypeScript
-
-- [Code on GitHub](https://github.com/113xA/autotag)
-
-## Other projects
-
-- [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
-- [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
-- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
-- [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
-
-I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
 
 ---
 
@@ -515,9 +398,44 @@ A script builds the species database from open sources: AviList, GBIF, Wikidata,
 ## Other projects
 
 - [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
+
+I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
+
+---
+
+# Assolement: a crop rotation, optimised
+
+What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+
+## The problem
+
+Land, summer water and autumn labour all run short, and a crop cannot return too soon to the same field.
+
+## The model
+
+One linear programme does everything. Three rules make it a rotation: a delay before a crop returns, a cereal before potatoes, and a tenth of the land in legumes.
+
+Its dual gives the value of one more unit of water, land or labour.
+
+## The result
+
+The legumes are the most expensive rule. Of three investments tested, only renting more land pays off.
+
+- **Made for**: Numerical optimisation course, University of Liège
+
+- **Made with**: Julia, JuMP, Gurobi
+
+- **Method**: Linear programming and duality
+
+## Other projects
+
+- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
+- [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
+- [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
 
@@ -541,9 +459,65 @@ Each event gets a button to mark it as done, and another to undo it. The date of
 
 ## Other projects
 
+- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
 - [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
+
+I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
+
+---
+
+# A 3D-printed mask to play in
+
+I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
+
+- **Slots**: 21 slots of 3.2 mm, with 2.6 mm of plastic between them
+
+- **Size**: 155 × 219 × 115 mm
+
+- **Printing**: In one piece, without supports
+
+- **Fit**: Two strap slots on each side, and a notch for the earphone cable
+
+- **Made with**: OpenSCAD
+
+- [Axiom](https://113xa.net/axiom)
+
+## Other projects
+
 - [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
+- [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
+- [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
+
+I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
+
+---
+
+# autotag: a clean music library before a mix
+
+A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
+
+![autotag: a track with its proposed title, artist, album and cover](https://113xa.net/assets/shot-autotag.webp)The screenshot shows the real tool with invented data.
+
+## What it does
+
+It reads the file name, removes the noise and looks the track up in several catalogues, among them Deezer, Spotify, iTunes and MusicBrainz. It then proposes a title, artist, album, year and up to four covers.
+
+You accept or skip each proposal, and you can stop and go on later. It also reads and updates a Rekordbox library through its XML file.
+
+- **For**: DJs with a large library of files
+
+- **Made with**: Rust, Tauri, React, TypeScript
+
+- [Code on GitHub](https://github.com/113xA/autotag)
+
+## Other projects
+
+- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
+- [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
+- [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)

@@ -1,6 +1,6 @@
 // A part of the device taken to pieces, for the page of its chapter. The pieces stand at places in the page (site.js says where) and move with the scroll.
 import * as THREE from './lib/three.module.min.js';
-import {make, glass} from './materials.js?v=8a64eddd01';
+import {make, glass} from './materials.js?v=439c14b4f9';
 const {PI, sin, cos, min, max, abs, hypot} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), ease = u => { u = clamp(u); return u * u * (3 - 2 * u); }, lerp = (a, b, t) => a + (b - a) * t;
 
 // One kit for every part. of: which piece a triangle belongs to, from the mesh it is in and its middle. apart: how far each piece goes along the axis when the whole part is taken apart.
@@ -19,7 +19,7 @@ const KIT = {
   axiom: {
     from: ['axiom', 'cone'], of: (p, m, x, y, z) => p === 'cone' ? {edge: 'edge', cloth: 'cone', cap: 'dome', trim: 'dome', tube: 'coil', spider: 'spider'}[m] : {dark: z < -.46 ? 'magnet' : 'frame', alu2: z < 0 ? 'magnet' : 'ring', copper: 'coil', steel: 'screws', ink: 'screws', tin: 'frame'}[m],
     apart: {screws: 2.05, ring: 1.6, edge: 1.12, dome: .92, cone: .52, frame: -.18, spider: -.40, coil: -.62, magnet: -1.12},
-    sets: {whole: 0, driver: {edge: 0, cone: 0, dome: 0}, front: {ring: .3, screws: .5, edge: 0, frame: -.2}, voice: {edge: .2, cone: .1, dome: .34, spider: -.1, coil: -.3}, basket: {frame: 0, spider: 0, coil: .1, magnet: -.2}, motor: {magnet: 0, coil: .34, dome: .6}, heart: {frame: .1, spider: .1, cone: .34, dome: .34, magnet: -.3}},
+    sets: {whole: 0, driver: {edge: 0, cone: 0, dome: 0}},
   },
   fest: {
     from: ['fest'], of: (p, m, x, y, z) => { const one = hypot(x, y) < .125; return m === 'alu' ? 'fins' : m === 'dark' || hypot(x, y) > .72 ? 'panel' : {tin: 'cups', lamp: 'bulbs', lens: 'lenses'}[m] + (one ? '1' : ''); },

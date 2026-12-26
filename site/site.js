@@ -1,9 +1,10 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
 import './old.js?v=1';
-import { UI, CHAPTERS, LINKS, CV } from './content.js?v=48';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=50';
 import { STOPS, FIRST, END, flipped } from './path.js?v=8';
+import { arrange, covered, hull, middle, path } from './leaders.js?v=1';
 
-import { build, speaker } from './chapters.js?v=55';
+import { build, speaker } from './chapters.js?v=57';
 import * as sound from './sound.js?v=15';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
@@ -59,7 +60,8 @@ function drawPlaces() {
   const text = (cls, ...kids) => { const d = el('div', '', 'text ' + cls); d.append(...kids); return d; };
   const foot = el('div', '', 'foot'); foot.append(button(t(UI.again), () => visit(''), 'again'), spd);
   const labels = el('div'); labels.id = 'labels';
-  for (const c of CHAPTERS) { const a = el('a', t(c.name)); a.href = '#/' + c.slug; labels.append(a); }
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); labels.append(svg);
+  for (const c of CHAPTERS) { const a = el('a', t(c.name)), g = document.createElementNS(NS, 'g'), dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 3); g.append(dot, document.createElementNS(NS, 'path')); svg.append(g); a.href = '#/' + c.slug; labels.append(a); }
   const seeks = el('p', t(UI.seekLine) + ' ', 'seeks'), write_ = el('a', t(UI.write)); write_.href = '#contact'; seeks.append(write_);
   const links = el('p', '', 'links'); links.append(...LINKS.map(([n, h]) => outside(n, h))); links.children[0].after(outside(t(CV[0]), t(CV[1]))); if (PATHS) { const me = el('a', t(UI.about)); me.href = lang === 'fr' ? '/about-fr' : '/about'; links.children[1].after(me); }
   begin.onclick = () => go(1, false); beginText();
@@ -275,38 +277,23 @@ function glassNames() {
   if (two) for (const n of [1, 3]) { const i = order[n], a = order[n - 1]; X[i] = [X[a][0] + w(a) / 2 + gap / 2, y - h - 8]; at_[i] = n - 2; }      // the two upper names lean away from each other
   order.forEach(i => { const [cx, cy] = X[i]; let bx = clamp(cx, w(i) / 2 + pad, wide - w(i) / 2 - pad); if (two && at_[i]) bx = clamp(cx + at_[i] * (w(i) / 2 - 12), w(i) / 2 + pad, wide - w(i) / 2 - pad); names[i].style.transform = `translate(${(bx - w(i) / 2).toFixed(1)}px,${cy.toFixed(1)}px)`; lines[i].setAttribute('d', `M${cx.toFixed(1)} ${(cy + h).toFixed(1)}V${(y + h + 6).toFixed(1)}L${at[i][0].toFixed(1)} ${at[i][1].toFixed(1)}`); });
 }
-// The names of the parts. Seen from the side they hang under the device; seen from an end, where the parts stand behind each other, they stand beside it. They never cover each other.
-const ROW = ['front', ...STOPS.slice(0, 5), 'shell']; let sized = '', sizes = [], beside = null;
+// The names of the parts, each with a line that leaves its part level, bends and ends at the name. Seen from the side the names stand under the device; seen from an end, where the parts stand behind each other, beside it.
+const ROW = ['front', ...STOPS.slice(0, 5), 'shell'], CORNERS = [-1, 1].flatMap(x => [-1, 1].map(y => [x, y])); let sized = '', sizes = [], beside = null, chosen = null, solvedAt = 0;
 function placeLabels(u) {
   const none = u < .8 || u > 1.3; $('labels').style.visibility = none ? 'hidden' : ''; if (none) return;      // before they have a place they would all lie in the corner
-  const names = [...$('labels').children], key = innerWidth + names[0].textContent; if (key !== sized) { sized = key; sizes = names.map(a => [a.offsetWidth, a.offsetHeight]); }
-  const box = ROW.map(p => { const c = [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => device.spot(p, x, y)), X = c.map(v => v[0]), Y = c.map(v => v[1]); return { l: Math.min(...X), r: Math.max(...X), t: Math.min(...Y), b: Math.max(...Y) }; });
-  const foot = names.map((_, i) => device.spot(STOPS[i], -1.05, 0)), span = Math.abs(foot[4][0] - foot[0][0]), need = sizes.reduce((s, v) => s + v[0], 0); const all = o => Math.max(...box.map(b => b[o])), most = o => Math.min(...box.map(b => b[o])), flat = (all('r') - most('l')) / (all('b') - most('t')); beside = span < need * (beside ? .52 : .44) && flat < (tall.matches ? 1.25 : 1.9) * (beside ? 1.08 : 1);
-  const put = (i, side, x, y, dx, dy) => { const a = names[i]; if (a.className !== side) a.className = side; a.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; a.style.translate = `${dx.toFixed(1)}px ${dy}px`; };
-  if (!beside) {
-    const done = [], low = innerHeight < 500, set = (i, x, y, d) => { const a = names[i], w = sizes[i][0], at = clamp(foot[i][0] - x, 4, w - 4); a.style.setProperty('--drop', d + 'px'); a.style.setProperty('--at', at.toFixed(1) + 'px'); put(i, '', x, y, 0, d); }; let tight = false;
-    for (const i of [0, 2, 4, 1, 3]) {
-      const [w, h] = sizes[i], [at, y] = foot[i], first = i % 2 ? (tall.matches || low ? 58 : 90) : (tall.matches || low ? 22 : 34); let x = 0, d = 0;
-      const free = strict => { for (let n = 0; n < 6; n++) for (const f of [.5, .22, .78]) {      // lower and lower, hanging by its middle or by an end, until nothing is in the way
-        x = clamp(at + (.5 - f) * w, w / 2 + 8, innerWidth - w / 2 - 8); d = first + n * (h + 8); if (at < x - w / 2 + 6 || at > x + w / 2 - 6) continue; const l = x - w / 2, r = x + w / 2, t = y + d, b = t + h;
-        if (b < innerHeight - 60 && !done.some(o => l < o.r + 6 && r > o.l - 6 && t < o.b + 6 && b > o.t - 6 || at > o.l - 4 && at < o.r + 4 && t > o.t && y < o.b || o.at > l - 4 && o.at < r + 4 && o.t > t && o.y < b) && !(strict && foot.some(([X, Y], j) => j !== i && X > l - 6 && X < r + 6 && Y < b))) return true;
-      } return false; };
-      if (!free(true) && !free(false)) { tight = true; break; }
-      done.push({ i, d, l: x - w / 2, r: x + w / 2, t: y + d, b: y + d + h, at, y });
-    }
-    if (!tight) for (const o of done) set(o.i, o.l, o.y, o.d);
-    else {      // no room: a staircase, all names hang towards the side with the most space, so no line crosses a name
-      const byX = [0, 1, 2, 3, 4].sort((a, b) => foot[a][0] - foot[b][0]), slope = foot[byX[4]][1] - foot[byX[0]][1], left = Math.abs(slope) > 60 ? slope > 0 : foot[2][0] > innerWidth / 2; let from = 0;
-      for (const i of left ? byX : byX.reverse()) { const [w, h] = sizes[i], [at, y] = foot[i], ty = Math.max(y + 20, from); from = ty + h + 7; set(i, clamp(left ? at - w + 10 : at - 10, 8, innerWidth - w - 8), y, ty - y); }
-    }
-    return;
-  }
-  const near = box[0].b - box[0].t > box[6].b - box[6].t ? -1 : 1;      // which neighbour stands in front of a part
-  const spots = names.map((_, i) => { const b = box[i + 1], n = box[i + 1 + near], end = n.t > b.t ? Math.min(b.b, n.t) : b.b; return (b.t + Math.max(end, b.t + 12)) / 2; });
-  for (const left of [true, false]) {
-    const list = [0, 1, 2, 3, 4].filter(i => i > 2 === left).sort((a, b) => spots[a] - spots[b]), high = i => sizes[i][1] + 7, top = list.map(i => Math.max(spots[i] - sizes[i][1] / 2, 76)); for (let k = 1; k < top.length; k++) top[k] = Math.max(top[k], top[k - 1] + high(list[k - 1]));
-    const over = Math.min(0, innerHeight - 90 - (top[top.length - 1] + high(list.at(-1)))); list.forEach((i, k) => { const y = top[k] + over, [w, hh] = sizes[i], hit = box.filter(b => b.b > y - 4 && b.t < y + hh + 4), own = box[i + 1], edge = left ? Math.min(own.l, ...hit.map(b => b.l)) : Math.max(own.r, ...hit.map(b => b.r)); put(i, left ? 'side left' : 'side', left ? Math.max(edge - w - 22, 8) : Math.min(edge + 22, innerWidth - w - 8), y, 0, 0); });
-  }
+  const names = [...$('labels').querySelectorAll('a')], lines = [...$('labels').querySelectorAll('g')], key = innerWidth + 'x' + innerHeight + names[0].textContent; if (key !== sized) { sized = key; sizes = names.map(a => [a.offsetWidth, a.offsetHeight]); chosen = null; }
+  const solids = ROW.map(p => hull(CORNERS.flatMap(([x, y]) => p === 'shell' ? [device.spot(p, x, y), device.spot(p, x, y, -1.9)] : [device.spot(p, x, y)]))), mids = solids.map(middle), size = i => { const y = solids[i].map(p => p[1]); return Math.max(...y) - Math.min(...y); };
+  const every = solids.slice(0, 7).flat(), X = every.map(p => p[0]), Y = every.map(p => p[1]), flat = (Math.max(...X) - Math.min(...X)) / (Math.max(...Y) - Math.min(...Y)), span = Math.abs(mids[5][0] - mids[1][0]), need = sizes.reduce((n, v) => n + v[0], 0), was = beside;
+  beside = span < need * (beside ? .52 : .44) && flat < (tall.matches ? 1.25 : 1.9) * (beside ? 1.08 : 1); if (beside !== was) chosen = null;
+  const near = size(0) > size(6) ? -1 : 1;      // which neighbour stands in front of a part
+  const parts = names.map((_, i) => { const n = i + 1, front = solids[n + near], m = mids[n]; return { size: sizes[i], solid: n, from: [...CORNERS.map(([x, y]) => [x * .91, y * .91]), [-1, 0], [1, 0], [-1, .5], [1, .5], [-1, -.5], [1, -.5]].map(([x, y]) => { const p = device.spot(STOPS[i], x, y); return { p, out: p[0] < m[0] ? -1 : 1, bad: covered(p, front), cost: !beside && p[1] < m[1] ? 60 : 0 }; }) }; });
+  if (!beside) { const h = sizes[0][1], low = Math.min(Math.max(...parts.flatMap(q => q.from.map(f => f.p[1]))) + 56, innerHeight - 66 - h), rows = [low - h - 16, low]; for (const q of parts) q.rows = rows; }      // two heights
+  const now = performance.now(), result = arrange({ parts, solids, room: { l: 8, r: root.clientWidth - 8, t: 78, b: innerHeight - (tall.matches ? 92 : 64) }, below: !beside, last: chosen, keep: now - solvedAt < 140 }), fresh = result.choice !== chosen; if (fresh) solvedAt = now;
+  result.at.forEach(({ x, y, line }, i) => {
+    const [dot, way] = lines[i].children; names[i].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; way.setAttribute('d', path(line)); dot.setAttribute('cx', line[0][0].toFixed(1)); dot.setAttribute('cy', line[0][1].toFixed(1));
+    if (fresh && chosen && String(chosen[i]) !== String(result.choice[i]) && !reduce.matches) for (const e of [names[i], lines[i]]) e.animate({ opacity: [0, 1] }, 220);      // it found a better place while the device turned
+  });
+  chosen = result.choice;
 }
 let there = false;      // the page has come to the end of a chapter
 addEventListener('scroll', () => { if (ride.on) return; const e = atEnd(); if (e && !there) out.since = performance.now(); there = e; moved(); later(170); }, { passive: true });
@@ -495,7 +482,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   // The memory is gone. In the background that is normal, and the page starts again when the visitor is back. In front it was too much: the picture is shown, and one more try is made with less. Never twice in five minutes, or it would go round and round
   let away = false; const again = () => { const last = +sessionStorage.getItem('again') || 0; if (Date.now() - last < 3e5) return; sessionStorage.setItem('again', Date.now()); location.reload(); };
   const onLost = () => { away = document.hidden; if (away) { fail(new Error('the graphics memory was taken away in the background')); mark_(false); } else picture(new Error('the graphics memory was taken away')); }, onBack = () => { if (!document.hidden) again(); else document.addEventListener('visibilitychange', again, { once: true }); };
-  const { createDevice } = await import('./device.js?v=128'), d = await createDevice($('gl'), { day, less, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
+  const { createDevice } = await import('./device.js?v=131'), d = await createDevice($('gl'), { day, less, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
   d.onPower = () => setDay(!day, true);
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part

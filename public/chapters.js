@@ -1,10 +1,10 @@
 // The five opened chapters. Each is a long page in the studio of the device, with its own instrument, and each one also moves its part of the device.
 // build() returns lede (what follows the introduction), page(lede, end): the acts of the page, top to bottom, and, where something moves, step(dt); end() stops what is still running.
 // A slot is an empty place in the page: pieces.js puts a piece of the part there.
-import { UI, LINKS } from './content.js?v=8a64eddd01';
-import { demo } from './screens.js?v=8a64eddd01';
-import { lab } from './lab.js?v=8a64eddd01';
-import * as sound from './sound.js?v=8a64eddd01';
+import { UI, LINKS } from './content.js?v=439c14b4f9';
+import { demo } from './screens.js?v=439c14b4f9';
+import { lab } from './lab.js?v=439c14b4f9';
+import * as sound from './sound.js?v=439c14b4f9';
 
 const NS = 'http://www.w3.org/2000/svg', clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), { exp } = Math;
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k !== undefined && k !== null && k !== '')); return e; };
@@ -21,8 +21,8 @@ function code(c, { t, lang, device }) {
   const page = r => { if (!r.page || !('paths' in document.documentElement.dataset)) return ''; const a = el('a', '', t(UI.details)); a.href = '/' + r.page + (lang === 'fr' ? '-fr' : ''); a.setAttribute('aria-label', `${t(UI.details)}: ${t(r.h)}`); return a; };      // the project's own page, on the public site only
   const of = k => c.rows.find(r => r.scr === k), say = r => el('div', 'say', el('h2', '', t(r.h)), r.m ? el('small', '', r.m) : '', el('p', '', t(r.p)), r.a ? out(t(UI.code), r.a) : '', page(r));
   const signal = () => { const d = device(); d?.hands.pulse(0, 0); d?.wake(); }, plan = of('field'), mask = of('mask');
-  const shots = ['tag', 'bird', 'events'].map((k, i) => { const r = of(k), m = el('img'); Object.assign(m, { src: r.img, alt: t(r.alt), width: 1600, height: 1000, loading: 'lazy' }); const f = el('div', 'shot', m); return i % 2 ? act('item', say(r), f) : act('item', f, say(r)); });
-  return { page: (lede, end) => [act('first', lede, slot('whole')), act('lead', say(plan), demo('field', { lang, onAct: signal }), table(plan.facts, t)), act('item tall', el('div', '', say(mask), table(mask.facts, t)), slot('mask', { flip: 1 })), ...shots, el('p', 'note', t(UI.shots)), el('details', 'credits', el('summary', '', t(UI.credits)), el('p', '', t(UI.photos))), act('item', say(of('code')), slot('core')), act('last', end, slot('whole', { close: 1 }))] };
+  const shot = (k, left) => { const r = of(k), m = el('img'); Object.assign(m, { src: r.img, alt: t(r.alt), width: 1600, height: 1000, loading: 'lazy' }); const f = el('div', 'shot', m); return left ? act('item', f, say(r)) : act('item', say(r), f); };
+  return { page: (lede, end) => [act('first', lede, slot('whole')), act('item', say(of('code')), slot('core')), shot('bird', true), act('lead', say(plan), demo('field', { lang, onAct: signal })), shot('events'), act('item tall', slot('mask'), el('div', '', say(mask), table(mask.facts, t))), shot('tag'), el('p', 'note', t(UI.shots)), el('details', 'credits', el('summary', '', t(UI.credits)), el('p', '', t(UI.photos))), act('last', end, slot('whole', { close: 1 }))] };
 }
 
 // ---------------------------------------------------------------- studies: three years on a measuring scale, tied to the wheel
@@ -86,11 +86,10 @@ function axiom(c, { t, device }) {
   early = setTimeout(() => { if (!player) bring(rows[0]); }, 1200);      // the part has shown what it does by then, so the frame does not disturb the movement
   const photos = pictures(c, t);
   const book = el('a', 'solid book', t(c.book[0])); book.href = `${LINKS[0][1]}?subject=${encodeURIComponent(t(c.book[1]))}`;
-  const parts = el('div', 'parts', ...['front', 'voice', 'basket', 'heart', 'motor'].map((p, i) => slot(p, i % 2 ? { flip: 1 } : {})));      // the speaker, taken apart
   const driver = slot('driver'), label = kickLabel(t); driver.removeAttribute('aria-hidden'); driver.append(label.el); driver.onpointerenter = () => label.el.classList.add('hot'); driver.onpointerleave = () => label.el.classList.remove('hot'); const thump = () => { label.hit(speaker()); const d = device(); if (d) { d.hands.cone.v = -5.4; d.wake(); } }; driver.onpointerdown = thump; label.el.onclick = thump;      // the click of the word comes from a keyboard: the pointer goes through it to the speaker
   return {
     lede: [el('p', 'links listen', book, ...c.more.map(([n, h], i) => out(t(n), h, i ? '' : 'solid')))],
-    page: (lede, end) => [act('first', lede, slot('whole')), act('play-it', deck, driver), photos, parts, act('last', end, slot('whole', { close: 1 }))],
+    page: (lede, end) => [act('first', lede, slot('whole')), act('play-it', deck, driver), photos, act('last', end, slot('whole', { close: 1 }))],
     step(dt) {
       const d = device(), b = T.playing && !matchMedia('(prefers-reduced-motion: reduce)').matches ? T.bass() : 0; beat = Math.max(b, beat * exp(-dt * 9)); if (beat > .004) { d?.hands.beat(beat); d?.wake(); moved = true; } else if (moved) { moved = false; d?.hands.beat(0); d?.wake(); }
       if (was !== T.playing) { was = T.playing; paint(); }
@@ -113,7 +112,7 @@ function fest(c, { t, device }) {
 // ---------------------------------------------------------------- earlier experience: three modules. A name pulls its module out.
 function past(c, { t, device }) {
   const pull = i => { const d = device(); if (d) { d.hands.module(i); d.wake(); } }, sets = ['first', 'second', 'third'];
-  const rows = c.rows.map((r, i) => { const say = el('div', 'say', el('h2', '', t(r.h)), el('p', '', t(r.p)), r.facts ? table(r.facts, t) : '', r.a ? out(r.a.replace(/^https:\/\/|\/$/g, ''), r.a) : ''), s = slot(sets[i], i % 2 ? { flip: 1 } : {}); return i % 2 ? act('item', say, s) : act('item', s, say); });
+  const rows = c.rows.map((r, i) => { const say = el('div', 'say', el('h2', '', t(r.h)), el('small', '', t(r.m)), el('p', '', t(r.p)), r.a ? out(r.a.replace(/^https:\/\/|\/$/g, ''), r.a) : ''), s = slot(sets[i], i % 2 ? { flip: 1 } : {}); return i % 2 ? act('item', say, s) : act('item', s, say); });
   return { page: (lede, end) => [act('first', lede, slot('whole')), ...rows, act('last', end, slot('whole', { close: 1 }))], end() { pull(-1); } };
 }
 

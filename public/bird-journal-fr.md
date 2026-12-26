@@ -25,9 +25,9 @@ Un script construit la base des espèces à partir de sources ouvertes, dont Avi
 ## Autres projets
 
 - [Assolement](https://113xa.net/assolement-fr)Que semer pendant trois ans dans une ferme familiale de 80 hectares ? Un programme linéaire répond : une rotation saine coûte 4,8 % de la marge.
+- [EventChecker](https://113xa.net/eventchecker-fr)Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en cours.
 - [Masque Axiom](https://113xa.net/axiom-mask-fr)J’ai dessiné ce masque dans OpenSCAD pour jouer sous le nom d’Axiom. Les fentes vont du menton au front : les platines restent visibles quand je baisse les yeux.
 - [autotag](https://113xa.net/autotag-fr)Une application de bureau qui nettoie les noms de fichiers, les tags et les pochettes d’une bibliothèque de DJ. Chaque changement est vérifié avant d’être écrit.
-- [EventChecker](https://113xa.net/eventchecker-fr)Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en cours.
 
 Je cherche un stage en IA à l’étranger pour l’été 2028. [À propos de moi](https://113xa.net/about-fr)
 

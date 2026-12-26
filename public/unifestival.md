@@ -4,17 +4,7 @@ Technical manager of Unifestival 2027, a free student festival in Liège. I am r
 
 ## The festival
 
-It takes place on the Sart-Tilman campus, every year on the first Thursday of October. In 2026 it had three stages, 25 artists and more than 20,000 visitors. The next one is on 7 October 2027, and work on it has just started.
-
-**Since**: 2007, modelled on the Nocturne at ULB, a university in Brussels
-
-**Who**: A committee of student volunteers
-
-**Three stages**: Main Stage, Scène Électro and Scène Pôle
-
-**Music**: Rap on the Main Stage, hardcore and techno on the Scène Électro
-
-**In 2026**: 1 October, from 15:00
+In 2026 it had three stages, 25 artists and more than 20,000 visitors on the Sart-Tilman campus. The next one, the first I prepare from the start, is on 7 October 2027.
 
 ## In 2026
 

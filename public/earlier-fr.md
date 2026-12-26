@@ -2,29 +2,19 @@
 
 Avant cela : une start-up, un an dans une junior-entreprise et une mini-entreprise à l’école. De 2025 à septembre 2026, j’ai aussi été bénévole à la Centrale des Cours de la FSA, une ASBL étudiante de l’Université de Liège.
 
-## VentureLab
+## Cofondateur de start-up (Opus, chez VentureLab, 2026)
 
-2026. Cofondateur d’Opus (outils numériques à base d’IA), dans cet incubateur de start-up liégeois. J’ai depuis quitté le projet.
+J’ai cofondé Opus, des outils numériques à base d’IA. J’ai depuis quitté le projet.
 
-**L’incubateur**: Fondé par l’Université de Liège et HEC Liège, pour les étudiants et jeunes diplômés qui lancent une entreprise
+## Développeur (N-HiTec, 2024 – 2025)
 
-## N-HiTec
-
-2024 – 2025. Développeur pendant un an dans cette junior-entreprise, gérée par des étudiants de l’Université de Liège.
+J’ai été développeur pendant un an dans cette junior-entreprise, gérée par des étudiants de l’Université de Liège.
 
 [N-HiTec](https://nhitec.com/)
 
-**Fondée**: 2005
+## Directeur financier (Belenos, Institut Sainte-Marie, Huy)
 
-**Équipe**: Plus de 30 membres actifs
-
-**Pour des clients**: Sites, applications, analyse de données, électronique
-
-## Belenos
-
-Directeur financier d’une mini-entreprise dans mon école secondaire, l’Institut Sainte-Marie à Huy.
-
-**Une mini-entreprise**: Des élèves créent une petite entreprise et la font tourner eux-mêmes pendant une année scolaire
+Je gérais les finances d’une mini-entreprise dans mon école secondaire.
 
 - [Alexandre Verrechia](https://113xa.net/fr)
 - [Projets de code](https://113xa.net/code-fr)

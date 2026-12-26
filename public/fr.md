@@ -4,8 +4,8 @@
 
 Je cherche un stage en IA à l’étranger pour l’été 2028.
 
-- [Projets de code](https://113xa.net/code-fr): Je suis développeur bénévole chez Frog Tech, une ASBL liégeoise. À côté, je développe de petits outils pour des besoins précis : la bibliothèque d’un DJ, les notes d’un ornithologue, un agenda.
-- [Études](https://113xa.net/studies-fr): Troisième année du bachelier ingénieur civil à l’Université de Liège. À partir de 2027, un master en science des données. Entre les deux années du master, je voudrais faire un stage à l’étranger, en intelligence artificielle. Je veux aussi aller plus loin en informatique quantique.
+- [Projets de code](https://113xa.net/code-fr): Je suis développeur bénévole chez Frog Tech, une ASBL liégeoise. À côté, je développe de petits outils pour des besoins précis : les observations de Nora (Birding with Nora), un agenda, la bibliothèque d’un DJ.
+- [Études](https://113xa.net/studies-fr): Troisième année du bachelier ingénieur civil à l’Université de Liège. À partir de 2027, un master en science des données. Entre les deux années du master, je voudrais faire un stage à l’étranger, en intelligence artificielle.
 - [Axiom](https://113xa.net/axiom-fr): Axiom est mon nom de scène. Je suis DJ et producteur de rawstyle autodidacte, basé à Liège, en Belgique. Je joue du rawstyle, du hardstyle, du hardcore et les autres genres hard, sur CDJ et XDJ, en club, en festival et en soirée étudiante. Les réservations sont ouvertes en Belgique et dans les pays voisins.
 - [Unifestival](https://113xa.net/unifestival-fr): Responsable technique d’Unifestival 2027, un festival étudiant gratuit à Liège. Je suis responsable de la scène, du son et de la lumière.
 - [Expériences précédentes](https://113xa.net/earlier-fr): Avant cela : une start-up, un an dans une junior-entreprise et une mini-entreprise à l’école. De 2025 à septembre 2026, j’ai aussi été bénévole à la Centrale des Cours de la FSA, une ASBL étudiante de l’Université de Liège.
@@ -13,11 +13,11 @@ Je cherche un stage en IA à l’étranger pour l’été 2028.
 
 ## Projets
 
+- [Bird Journal](https://113xa.net/bird-journal-fr): J’ai créé ce carnet pour Birding with Nora, un compte de photographie d’oiseaux bien connu. Il marche sur Android et iOS. Une observation se note en trois touches, et le journal ne quitte jamais le téléphone, sauf si on l’exporte.
 - [Assolement](https://113xa.net/assolement-fr): Que semer pendant trois ans dans une ferme familiale de 80 hectares ? Un programme linéaire répond : une rotation saine coûte 4,8 % de la marge.
+- [EventChecker](https://113xa.net/eventchecker-fr): Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en cours.
 - [Masque Axiom](https://113xa.net/axiom-mask-fr): J’ai dessiné ce masque dans OpenSCAD pour jouer sous le nom d’Axiom. Les fentes vont du menton au front : les platines restent visibles quand je baisse les yeux.
 - [autotag](https://113xa.net/autotag-fr): Une application de bureau qui nettoie les noms de fichiers, les tags et les pochettes d’une bibliothèque de DJ. Chaque changement est vérifié avant d’être écrit.
-- [Bird Journal](https://113xa.net/bird-journal-fr): J’ai créé ce carnet pour Birding with Nora, un compte de photographie d’oiseaux bien connu. Il marche sur Android et iOS. Une observation se note en trois touches, et le journal ne quitte jamais le téléphone, sauf si on l’exporte.
-- [EventChecker](https://113xa.net/eventchecker-fr): Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en cours.
 
 ## Contact
 

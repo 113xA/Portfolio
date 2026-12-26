@@ -1,34 +1,34 @@
 # Études
 
-Troisième année du bachelier ingénieur civil à l’Université de Liège. À partir de 2027, un master en science des données. Entre les deux années du master, je voudrais faire un stage à l’étranger, en intelligence artificielle. Je veux aussi aller plus loin en informatique quantique.
+Troisième année du bachelier ingénieur civil à l’Université de Liège. À partir de 2027, un master en science des données. Entre les deux années du master, je voudrais faire un stage à l’étranger, en intelligence artificielle.
 
 ## Quelques cours
 
-**Intelligence artificielle**: Recherche, jeux à deux joueurs, raisonnement probabiliste, réseaux de neurones.
+**Intelligence artificielle**: Recherche, jeux, probabilités, réseaux de neurones
 
-**Mécanique quantique**: L’équation de Schrödinger, le spin, l’atome d’hydrogène, l’intrication.
+**Mécanique quantique**: Spin, atome d’hydrogène, intrication
 
-**Optimisation numérique**: Programmation linéaire et dualité : quel est le meilleur choix, et ce que coûte chaque limite.
+**Optimisation numérique**: Programmation linéaire et dualité
 
-**Signaux et systèmes**: Modèles de systèmes en mouvement, stabilité, contrôle, fréquences.
+**Signaux et systèmes**: Modèles, stabilité, contrôle
 
-**Structures de données et algorithmes**: Tris, files à priorité, arbres de recherche, et leur coût en temps et en mémoire.
+**Structures de données et algorithmes**: Tris, files, arbres de recherche
 
-**Mécanique des fluides**: Vitesse, pression et portance autour d’un obstacle.
+**Mécanique des fluides**: Vitesse, pression, portance
 
-**Programmation orientée objet**: Des programmes en Java, faits de parties qui peuvent évoluer séparément.
+**Programmation orientée objet**: En Java
+
+## Mécanique quantique
+
+Je suis ce cours cette année.
 
 ## Informatique quantique
 
-**Je suis le cours de mécanique quantique cette année, et j’irai plus loin en informatique quantique pendant mon master.**: Cette machine garde une puce quantique au froid. Chaque étage est plus froid que celui du dessus, jusqu’à presque −273 °C.
+Je veux aller plus loin dans ce domaine pendant mon master.
 
-## Des qubits liés
+## Quantique et IA
 
-Un qubit en superposition répond 0 ou 1, et personne ne peut le savoir à l’avance. Quand deux qubits sont intriqués, leurs réponses sont liées. Ici, elles sont toujours les mêmes.
-
-## De la lumière liée
-
-**De temps en temps, le cristal transforme un photon violet en deux photons intriqués. Chacun part de son côté, et les deux détecteurs réagissent au même instant.**: Dans un vrai laboratoire, les deux faisceaux rouges sont infrarouges : on ne les verrait pas.
+Mon but est de combiner les deux.
 
 ## Projets de cours
 

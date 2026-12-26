@@ -23,7 +23,7 @@ varying vec3 vPart, vSky, vGlow; varying vec2 vBake; uniform highp mat3 normalMa
 uniform float uNight, uBounce, uGlowK, uShade, uInner, uGlowP, uGone, uFree; uniform vec3 uEmitK; uniform vec4 uSurf, uTune, uKin[4];
 uniform vec4 uKind;      // 0: ways of baking (0 none, 1 in the points, 2 in a picture), 1: pattern, 2: wear, 3: 1 the shell, 2 moves, 3 has no neighbours
 #ifdef BOARD
-uniform sampler2D uPcb, uPcbN; uniform vec4 uPulse[3];
+uniform sampler2D uPcb, uPcbN, uWire; uniform vec4 uPulse[3];
 #endif
 #ifdef LENS
 uniform float uBulb[19]; uniform vec2 uBulbAt[19];
@@ -83,7 +83,7 @@ void main() {
   if(spotLights[0].color.r > 0.){ vec3 l = spotLights[0].position+vViewPosition; float d2 = max(dot(l,l),.01); l *= inversesqrt(d2); float c = smoothstep(spotLights[0].coneCos,spotLights[0].penumbraCos,dot(l,spotLights[0].direction)), n = max(0.,dot(normal,l)); vec3 h = normalize(l+eye); float p = 2./(rough*rough*rough*rough+.002); outgoingLight += spotLights[0].color*c/d2*n*(base*RECIPROCAL_PI+f0*pow(max(0.,dot(normal,h)),p)*(p+8.)*.04)*skyAmt; }
   #endif
   #ifdef BOARD
-  { vec2 e = texture(uPcbN,P.xy/1.84+.5).xy*2.-1.; float line = smoothstep(.05,.35,length(e)); for(int i = 0; i < 3; i++){ float r = distance(P.xy,uPulse[i].xy)-uPulse[i].z; outgoingLight += vec3(1.,.56,.20)*uPulse[i].w*(exp(-r*r*90.)*(.10+2.6*line)+step(r,0.)*exp(r*2.6)*.55*line); } }
+  { float wire = texture(uWire,P.xy/1.84+.5).r; for(int i = 0; i < 3; i++){ float r = distance(P.xy,uPulse[i].xy)-uPulse[i].z; float k = uPulse[i].w*wire*(exp(-r*r*60.)*3.4+step(r,0.)*exp(r*2.2)*1.3); outgoingLight = mix(outgoingLight,vec3(1.,.20,.0),clamp(k,0.,1.)*(1.-uNight))+vec3(1.,.50,.14)*k*mix(.12,1.,uNight); } }
   #endif
   if(uFree > .5){ float l = max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); outgoingLight /= metal > .5 ? 1.+max(0.,l-.16)*mix(1.2,3.8,uNight) : 1.+max(0.,l-.8)*.8; float e = 1.-nv; outgoingLight *= 1.-(1.-uNight)*(.10+.42*e*e); outgoingLight += mix(vec3(0.),vec3(.50,.56,.62),uNight)*e*e*e*.10; }
   else if(metal > .5){ vec3 r = max(outgoingLight-totalEmissiveRadiance,0.); float l = max(r.r,max(r.g,r.b)), k = mix(1.25,.42,uNight), o = max(l-k,0.); outgoingLight = totalEmissiveRadiance+r*(min(l,k)+o/(1.+o/k))/max(l,1e-4); }

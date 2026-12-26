@@ -20,7 +20,7 @@ Python, C, Java, Julia, Rust and TypeScript. For calculation and machine learnin
 
 ## Do you work on quantum computing?
 
-I am taking quantum mechanics this year, and I will go further in quantum computing during my master’s.
+I am taking quantum mechanics this year. I want to go further in quantum computing during my master’s, and to combine it with artificial intelligence.
 
 ## Which languages do you speak?
 
@@ -47,11 +47,11 @@ I am the technical manager of the 2027 edition, responsible for the stage, sound
 
 ## Projects
 
+- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
-- [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 
 ---
 Original page: https://113xa.net/about

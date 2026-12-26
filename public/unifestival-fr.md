@@ -4,17 +4,7 @@ Responsable technique d’Unifestival 2027, un festival étudiant gratuit à Li�
 
 ## Le festival
 
-Il a lieu sur le campus du Sart-Tilman, chaque année le premier jeudi d’octobre. En 2026 : trois scènes, 25 artistes et plus de 20 000 visiteurs. La prochaine a lieu le 7 octobre 2027 et sa préparation vient de commencer.
-
-**Depuis**: 2007, sur le modèle de la Nocturne de l’ULB, à Bruxelles
-
-**Qui**: Un comité d’étudiants bénévoles
-
-**Trois scènes**: Main Stage, Scène Électro et Scène Pôle
-
-**Musique**: Rap sur la Main Stage, hardcore et techno sur la Scène Électro
-
-**En 2026**: Le 1er octobre, dès 15 h
+En 2026 : trois scènes, 25 artistes et plus de 20 000 visiteurs sur le campus du Sart-Tilman. La prochaine édition, la première que je prépare depuis le début, a lieu le 7 octobre 2027.
 
 ## En 2026
 

@@ -1,7 +1,7 @@
 // Surfaces of the live device. Same numbers as the Blender file, on top of three.js' standard material.
 // Every point knows which way it is open to the room (baked), so the studio lights can be hidden from it at any angle of the device.
 import * as THREE from 'three';
-import {lean} from './lean.js?v=1';
+import {lean} from './lean.js?v=3';
 
 let phone = false;
 /** Phones get one small shader for all surfaces (lean.js). To be called before the first material is made. */
@@ -16,8 +16,8 @@ const M = {
   copper: [[.93, .47, .26], 1, .22], rib: [[.03, .032, .036], .9, .36], red: [[.80, .012, .006], 0, .38, 'WEAVE', 1.6, .5, .08], redm: [[.85, .02, .012], 1, .26],
   tape: [[.42, .13, .014], 0, .36, 'TAPE'], ivory: [[.66, .63, .55], 0, .45], cabs: [[.60, .026, .010], 0, .40, 'GRAIN', 0, 0, .10],      // the flat cables and the lock of their plugs, red wire
   edge: [[.016, .016, .018], 0, .50, 'GRAIN', 0, 0, .14], cloth: [[.70, .010, .004], 0, .46, 'CLOTH', 1], cap: [[.72, .014, .008], .55, .40, 'TURNED', 1.1, .25, .05], trim: [[.80, .52, .30], 1, .24], tube: [[.46, .20, .05], 0, .42], spider: [[.50, .27, .07], 0, .80, 'CLOTH', .35],      // the loudspeaker
-  btn: [[.85, .02, .012], .3, .3], lamp: [[1, 1, 1], 0, .4], dot: [[1, 1, 1], 0, .4], led: [[.9, .5, .2], 0, .4], ink: [[.02, .022, .025], 0, .5], print: [[.62, .64, .66], 0, .5],
-  glow: [[.9, .9, .9], 0, .5], label: [[.03, .032, .036], 0, .30], cable: [[.015, .015, .017], 0, .42, 'GRAIN', 0, 0, .14], pcb: [[.8, .8, .8], 0, .34, 'BOARD'], flex: [[.55, .17, .02], 0, .26, 'FLEX'], pla: [[.50, .50, .49], 0, .52, 'LAYERS', .8, 0, .05],
+  btn: [[.85, .02, .012], .3, .3], lamp: [[1, 1, 1], 0, .4], dot: [[1, 1, 1], 0, .4], led: [[.9, .5, .2], 0, .4], ink: [[.02, .022, .025], 0, .5], print: [[.10, .105, .112], 0, .62],
+  glow: [[.9, .9, .9], 0, .5], label: [[.03, .032, .036], 0, .30], cable: [[.015, .015, .017], 0, .42, 'GRAIN', 0, 0, .14], pcb: [[.8, .8, .8], 0, .34, 'BOARD'], flex: [[.55, .17, .02], 0, .26, 'FLEX'], pla: [[.022, .022, .024], 0, .46, 'LAYERS', .8, 0, .05],
 };
 // how much of the wear picture each one carries
 const WORN = {alu: 1, face: 1, alu2: .7, dark: 1, steel: .5, titan: .8, rubber: .8, chip: .5, rib: .6, edge: .6, pla: .5, cabk: .4, cable: .4, redm: .5, label: .5, ivory: .5};
@@ -26,7 +26,7 @@ const EMIT = {btn: [[1, .03, .01], .12, 5], rocker: [[1, .03, .01], .04, .30], l
 // very bright points are pressed together before the edges are smoothed, and pulled apart again in the last pass
 // a point without a valid colour becomes black instead of a coloured speck (the comparison is false for "not a number")
 export const SOFT = 'if(!(min(gl_FragColor.r,min(gl_FragColor.g,gl_FragColor.b)) >= 0. && gl_FragColor.r+gl_FragColor.g+gl_FragColor.b < 1e5)) gl_FragColor.rgb = vec3(0.); gl_FragColor.rgb /= 1.+max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));';
-export const shared = {uNoise: {value: null}, uNight: {value: 0}, uBounce: {value: 0}, uGlowK: {value: .34}, uPcb: {value: null}, uPcbN: {value: null}, uWear: {value: null}, uPush: {value: new THREE.Vector2()}, uTune: {value: new THREE.Vector4(1, 1, 1, 1)},
+export const shared = {uNoise: {value: null}, uNight: {value: 0}, uBounce: {value: 0}, uGlowK: {value: .34}, uPcb: {value: null}, uPcbN: {value: null}, uWire: {value: null}, uWear: {value: null}, uPush: {value: new THREE.Vector2()}, uTune: {value: new THREE.Vector4(1, 1, 1, 1)},
   uPulse: {value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 9, 0))}, uBulb: {value: new Float32Array(19)}, uBulbAt: {value: Array.from({length: 19}, () => new THREE.Vector2())}};
 
 /** Soft noise in a small cube that repeats, 16 waves per side. */
@@ -47,7 +47,7 @@ varying vec3 vPart; varying vec3 vSky; varying vec3 vGlow; varying vec2 vBake;
 uniform sampler2D uBake;
 #endif
 #ifdef BOARD
-uniform sampler2D uPcb, uPcbN; uniform vec4 uPulse[3];
+uniform sampler2D uPcb, uPcbN, uWire; uniform vec4 uPulse[3];
 #endif
 #ifdef LENS
 uniform float uBulb[19]; uniform vec2 uBulbAt[19];
@@ -332,7 +332,7 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
 `)
       .replace('#include <opaque_fragment>', `
       #ifdef BOARD
-      { vec2 e = texture(uPcbN, vPart.xy/1.84+.5).xy*2.-1.; float line = smoothstep(.05,.35,length(e)); for(int i=0;i<3;i++){ float r = distance(vPart.xy,uPulse[i].xy)-uPulse[i].z; outgoingLight += vec3(1.,.56,.20)*uPulse[i].w*(exp(-r*r*90.)*(.10+2.6*line)+step(r,0.)*exp(r*2.6)*.55*line); } }
+      { float wire = texture(uWire, vPart.xy/1.84+.5).r; for(int i=0;i<3;i++){ float r = distance(vPart.xy,uPulse[i].xy)-uPulse[i].z; float k = uPulse[i].w*wire*(exp(-r*r*60.)*3.4+step(r,0.)*exp(r*2.2)*1.3); outgoingLight = mix(outgoingLight,vec3(1.,.20,.0),clamp(k,0.,1.)*(1.-uNight))+vec3(1.,.50,.14)*k*mix(.12,1.,uNight); } }      // a press sends light along the wires, and only there
       #endif
       if(uFree > .5){ float l = max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); outgoingLight /= metalnessFactor > .5 ? 1.+max(0.,l-.16)*mix(1.2,3.8,uNight) : 1.+max(0.,l-.8)*.8; float e = 1.-abs(dot(normalize(vViewPosition),normal)); outgoingLight *= 1.-(1.-uNight)*(.10+.42*e*e); outgoingLight += mix(vec3(0.),vec3(.50,.56,.62),uNight)*e*e*e*.10; }      // loose pieces stand close to the lamps: no burnt-out metal, and a thin edge of light in the dark
       else if(metalnessFactor > .5){ vec3 r = max(outgoingLight-totalEmissiveRadiance,0.); float l = max(r.r,max(r.g,r.b)), k = mix(1.25,.42,uNight), o = max(l-k,0.); outgoingLight = totalEmissiveRadiance+r*(min(l,k)+o/(1.+o/k))/max(l,1e-4); }      // a lamp's reflection in metal stays below what glows: only real lights have a halo, and the brushing stays visible in the bright places
@@ -345,7 +345,8 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
 }
 
 export function make(name, kind, {bake, shade, night, inner, glow = 1, shell, gone, free, kin}) {
-  const [c, metal, rough, pat, ...s] = M[name], e = EMIT[name], m = new (name === 'cloth' && !phone ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({metalness: metal, roughness: rough, envMapIntensity: 1}); if (name === 'cloth' && !phone) { m.clearcoat = .6; m.clearcoatRoughness = .16; m.specularIntensity = .5; } m.color.setRGB(...c, THREE.LinearSRGBColorSpace);
+  const [c, metal, rough, pat, ...s] = M[name], e = EMIT[name], m = new ((name === 'cloth' || name === 'pla') && !phone ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({metalness: metal, roughness: rough, envMapIntensity: 1}); if (name === 'cloth' && !phone) { m.clearcoat = .6; m.clearcoatRoughness = .16; m.specularIntensity = .5; } if (name === 'pla' && !phone) m.specularIntensity = .35;      // black plastic stays black in the bright studio
+  m.color.setRGB(...c, THREE.LinearSRGBColorSpace);
   if (pat === 'FLEX' || name === 'blade') m.side = THREE.DoubleSide;
   if (free && name === 'alu') s[1] = .2;
   const defs = {[kind]: 1}; if (pat) defs[pat] = 1; if (name === 'ink') defs.INKED = 1; if (WORN[name]) defs.WEAR = WORN[name].toFixed(2); if (kin) defs.KIN = 1; if (shell) defs.SHELL = 1; if (['edge', 'cloth', 'cap', 'trim', 'tube', 'spider'].includes(name)) defs.MOVE = 1; if (kind === 'PLAIN') delete defs.PLAIN;
@@ -358,7 +359,7 @@ export function simple(set) {
   const {clearcoat, ...rest} = set; return lean(new THREE.MeshStandardMaterial(rest), shared, SOFT, {});
 }
 /** Lamp colours follow the light mode. power: 0 when the device is unplugged. */
-export function setNight(mats, k, power = 1) { shared.uNight.value = k; for (const m of mats) if (m.userData.emit && m.userData.u) { const [c, a, b] = m.userData.emit; m.userData.u.uEmitK.value.set(...c).multiplyScalar((a + (b - a) * k) * power); } }
+export function setNight(mats, k, power = 1) { shared.uNight.value = k; for (const m of mats) if (m.name === 'print') m.color.setRGB(.10 + .42 * k, .105 + .43 * k, .112 + .44 * k, THREE.LinearSRGBColorSpace); /* engraved with a laser: darker than the bright metal by day, paler than the dark metal by night */ else if (m.userData.emit && m.userData.u) { const [c, a, b] = m.userData.emit; m.userData.u.uEmitK.value.set(...c).multiplyScalar((a + (b - a) * k) * power); } }
 
 /** Clear glass: shows its reflections and dims what is behind. */
 export function glass(lens, shade, gone, free) {
