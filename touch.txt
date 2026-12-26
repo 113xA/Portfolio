@@ -1,0 +1,4 @@
+session session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+ready after 29325 {"cls":"","fps":9,"chapter":null,"y":0,"warm":false,"part":null,"path":"/","at":0,"level":2,"less":null,"pieces":null,"ih":659,"place":0}
+hard swipe 1 {"cls":"","fps":29,"chapter":null,"y":659,"warm":true,"part":null,"path":"/","at":1,"level":2,"less":null,"pieces":null,"ih":659,"place":1}
+FAILED move target out of bounds 
