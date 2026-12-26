@@ -42,7 +42,7 @@ Complète les métadonnées des morceaux avant un mix.
 
 ## Bird Journal (TypeScript)
 
-Un carnet pour noter ses observations d’oiseaux.
+Un carnet d’observations d’oiseaux, créé pour Birding with Nora, compte de photographie.
 
 [Bird Journal](https://github.com/113xA/Bird-Journal)
 

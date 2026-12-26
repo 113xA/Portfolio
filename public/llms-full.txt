@@ -16,7 +16,7 @@ Looking for an internship abroad in AI, summer 2028.
 - [Assolement](https://113xa.net/assolement): What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
 - [Axiom mask](https://113xa.net/axiom-mask): I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag): A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [Bird Journal](https://113xa.net/bird-journal): A life list for birders, on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless you export it.
+- [Bird Journal](https://113xa.net/bird-journal): I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [EventChecker](https://113xa.net/eventchecker): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 
 ## Contact
@@ -77,7 +77,7 @@ I am the technical manager of the 2027 edition, responsible for the stage, sound
 - [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
 - [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [Bird Journal](https://113xa.net/bird-journal)A life list for birders, on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless you export it.
+- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 
 ---
@@ -126,7 +126,7 @@ Fills in track metadata before a mix.
 
 ## Bird Journal (TypeScript)
 
-A notebook for bird sightings.
+A notebook for bird sightings, made for the photographer Birding with Nora.
 
 [Bird Journal](https://github.com/113xA/Bird-Journal)
 
@@ -425,7 +425,7 @@ The legumes are the most expensive rule. Of three investments tested, only renti
 
 - [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [Bird Journal](https://113xa.net/bird-journal)A life list for birders, on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless you export it.
+- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
@@ -452,7 +452,7 @@ I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to
 
 - [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
 - [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [Bird Journal](https://113xa.net/bird-journal)A life list for birders, on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless you export it.
+- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
@@ -481,16 +481,16 @@ You accept or skip each proposal, and you can stop and go on later. It also read
 
 - [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
 - [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
-- [Bird Journal](https://113xa.net/bird-journal)A life list for birders, on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless you export it.
+- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
 
 ---
 
-# Bird Journal: a notebook for bird sightings
+# Bird Journal: made for Birding with Nora
 
-A life list for birders, on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless you export it.
+I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 
 ![Bird Journal: the journal with the latest sightings](https://113xa.net/assets/shot-bird.webp)The screenshot shows the real tool with invented data.
 
@@ -502,11 +502,15 @@ It keeps your sightings, shows a profile for each species and follows your progr
 
 A script builds the species database from open sources: AviList, GBIF, Wikidata, Wikipedia and Wikimedia Commons, among others. The app carries it along, so it needs no connection.
 
+- **Made for**: Birding with Nora
+
 - **Made with**: TypeScript, Expo, SQLite
 
 - **Licence**: MIT
 
 - [Code on GitHub](https://github.com/113xA/Bird-Journal)
+- [Nora on Instagram](https://www.instagram.com/birding_with_nora/)
+- [Nora’s photographs](https://birding-with-nora.vercel.app/)
 
 ## Other projects
 
@@ -540,6 +544,6 @@ Each event gets a button to mark it as done, and another to undo it. The date of
 - [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
 - [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [Bird Journal](https://113xa.net/bird-journal)A life list for birders, on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless you export it.
+- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)

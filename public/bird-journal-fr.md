@@ -1,6 +1,6 @@
-# Bird Journal : un carnet d’observations
+# Bird Journal : créé pour Birding with Nora
 
-Un carnet pour ornithologues, sur Android et iOS. Une observation se note en trois touches, et le journal ne quitte jamais le téléphone, sauf si on l’exporte.
+J’ai créé ce carnet pour Birding with Nora, un compte de photographie d’oiseaux bien connu. Il marche sur Android et iOS. Une observation se note en trois touches, et le journal ne quitte jamais le téléphone, sauf si on l’exporte.
 
 ![Bird Journal : le journal avec les dernières observations](https://113xa.net/assets/shot-bird.webp)La capture montre le vrai outil avec des données inventées.
 
@@ -12,11 +12,15 @@ Il garde les observations, montre une fiche pour chaque espèce et suit les prog
 
 Un script construit la base des espèces à partir de sources ouvertes, dont AviList, GBIF, Wikidata, Wikipédia et Wikimedia Commons. L’application l’emporte avec elle et n’a donc pas besoin de connexion.
 
+- **Créé pour**: Birding with Nora
+
 - **Outils**: TypeScript, Expo, SQLite
 
 - **Licence**: MIT
 
 - [Code sur GitHub](https://github.com/113xA/Bird-Journal)
+- [Nora sur Instagram](https://www.instagram.com/birding_with_nora/)
+- [Les photos de Nora](https://birding-with-nora.vercel.app/)
 
 ## Autres projets
 

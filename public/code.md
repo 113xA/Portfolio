@@ -42,7 +42,7 @@ Fills in track metadata before a mix.
 
 ## Bird Journal (TypeScript)
 
-A notebook for bird sightings.
+A notebook for bird sightings, made for the photographer Birding with Nora.
 
 [Bird Journal](https://github.com/113xA/Bird-Journal)
 

@@ -1,9 +1,9 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
-import { UI, CHAPTERS, LINKS, CV } from './content.js?v=821302647a';
-import { STOPS, FIRST, END, flipped } from './path.js?v=821302647a';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=2aae5e697c';
+import { STOPS, FIRST, END, flipped } from './path.js?v=2aae5e697c';
 
-import { build, speaker } from './chapters.js?v=821302647a';
-import * as sound from './sound.js?v=821302647a';
+import { build, speaker } from './chapters.js?v=2aae5e697c';
+import * as sound from './sound.js?v=2aae5e697c';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
 const spd = $('spd'); spd.hidden = !/[?&]fps\b/.test(location.search);      // the speed readout stands at the end of the page, away from the main controls, and only for who asks for it with ?fps in the address
@@ -462,7 +462,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   // The memory is gone. In the background that is normal, and the page starts again when the visitor is back. In front it was too much: the picture is shown, and one more try is made with less. Never twice in five minutes, or it would go round and round
   let away = false; const again = () => { const last = +sessionStorage.getItem('again') || 0; if (Date.now() - last < 3e5) return; sessionStorage.setItem('again', Date.now()); location.reload(); };
   const onLost = () => { away = document.hidden; if (away) { fail(new Error('the graphics memory was taken away in the background')); mark_(false); } else picture(new Error('the graphics memory was taken away')); }, onBack = () => { if (!document.hidden) again(); else document.addEventListener('visibilitychange', again, { once: true }); };
-  const { createDevice } = await import('./device.js?v=821302647a'), d = await createDevice($('gl'), { day, less, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
+  const { createDevice } = await import('./device.js?v=2aae5e697c'), d = await createDevice($('gl'), { day, less, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
   d.onPower = () => setDay(!day, true);
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part
@@ -470,7 +470,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   d.onToy = toy => { if (toy.p === 'axiom') speaker(); else TOY[toy.p]?.(toy); tool?.toy?.(toy); };
   d.onTouch = (kind, v) => { if (kind === 'service') return service(); if (kind === 'plugin' || kind === 'plugout') sound.unplug(d.touch.waiting); if (kind === 'lamp') sound.lamp(v !== false); else if (kind === 'relay') sound.relay(v !== false); else sound.touch(kind, v); };
   let bench = null; async function service() {      // the four screws are out: the service panel
-    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=821302647a'); bench = openDev({ device: d, lang, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
+    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=2aae5e697c'); bench = openDev({ device: d, lang, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
   let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
   d.onTick = step;
   d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); glassNames(); teeth(); };
