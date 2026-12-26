@@ -517,7 +517,7 @@ export function openDev({ device, lang, onClose }) {
   }
 
   // the panel stays hidden until its styles are there
-  const link = h('link', { rel: 'stylesheet', href: new URL('./dev.css?v=ab3db8d3c7', import.meta.url).href });
+  const link = h('link', { rel: 'stylesheet', href: new URL('./dev.css?v=c4b81f74dc', import.meta.url).href });
   const show = () => {
     if (closed) return;
     panel.hidden = false;

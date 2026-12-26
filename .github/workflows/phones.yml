@@ -12,6 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - {name: ios-15, device: iPhone 8, version: '15.5'}
+          - {name: ios-16, device: iPhone 8, version: '16.4'}
+          - {name: ios-17, device: iPhone SE (3rd generation), version: '17.5'}
           - {name: ios-18-live, device: iPhone 16, version: '18.6', site: main}
           - {name: ios-18-new, device: iPhone 16, version: '18.6'}
           - {name: ios-26-live, device: iPhone 17, version: '26.1', site: main}
@@ -33,7 +36,7 @@ jobs:
         api: [28, 30, 33]
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'all phones')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
