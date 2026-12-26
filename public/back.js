@@ -1,6 +1,6 @@
 // The back of the device: a plate of brushed metal with what a real rack unit has there. Fan, balanced sockets, speaker posts, network, mains.
 // Places on the plate are (u, v): u to the right and v up, as seen by somebody who stands behind the device. In the shell that is y = u and x = v.
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.min.js';
 const {PI, sin, cos, min} = Math;
 export const Z0 = -1.953, FACE = -1.992;      // where the plate starts, and its outer face
 export const FAN = [-.42, .20, .262], SWITCH = [.60, -.60], MAINS = [.30, -.60];

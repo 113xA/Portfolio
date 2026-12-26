@@ -1,6 +1,6 @@
 // Everything on the device and in the room that answers to a finger, apart from the dial, the button and the show piece of each part (hands.js).
 // An item is a ball or a box in the space of a part. Under the pointer it stirs a little, pressed it does something. Axes of a part: x is up, y to the side (-1 is the side the camera sees), z to the front.
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.min.js';
 const {PI, sin, cos, exp, abs, min, max, random, hypot} = Math, V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const CORNER = .748;      // the four service screws of the front
 

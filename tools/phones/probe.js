@@ -8,6 +8,12 @@
   window.addEventListener('unhandledrejection', function (e) { say('rejected', String(e.reason && (e.reason.stack || e.reason)).slice(0, 600)); });
   ['error', 'warn'].forEach(function (k) { var o = console[k]; console[k] = function () { say('console.' + k, Array.prototype.map.call(arguments, function (a) { return String(a && a.stack || a); }).join(' ').slice(0, 900)); return o.apply(console, arguments); }; });
   document.addEventListener('webglcontextlost', function () { lost++; say('context lost', ''); }, true);
+  // every wait that could last for ever: said when it begins and when it ends
+  function watch(name, p) { var at = Date.now(); say('wait', name); p.then(function () { say('done', name + ' ' + (Date.now() - at) + ' ms'); }, function (e) { say('failed', name + ' ' + e); }); return p; }
+  if (window.fetch) { var F = window.fetch; window.fetch = function (u) { return watch('fetch ' + u, F.apply(this, arguments)); }; }
+  if (window.Response) ['blob', 'arrayBuffer'].forEach(function (k) { [Response, Blob].forEach(function (C) { var o = C.prototype[k]; if (o) C.prototype[k] = function () { return watch(C.name + '.' + k, o.apply(this, arguments)); }; }); });
+  if (window.createImageBitmap) { var I = window.createImageBitmap, bm = 0; window.createImageBitmap = function () { return watch('bitmap ' + ++bm, I.apply(this, arguments)); }; }
+  window.addEventListener('load', function () { say('window load', ''); }); document.addEventListener('DOMContentLoaded', function () { say('dom ready', ''); if (document.fonts) watch('fonts.ready', document.fonts.ready); });
   function can(f) { try { return !!f(); } catch (e) { return false; } }
   var c = document.createElement('canvas'), g = null; try { g = c.getContext('webgl2'); } catch (e) {}
   var d = g && g.getExtension('WEBGL_debug_renderer_info');
@@ -18,7 +24,7 @@
   function state() {
     var L = document.getElementById('load'), p = L && L.querySelector('p span:last-child'), v = window.__device, s = v && v.stats ? v.stats() : null, still = document.getElementById('still');
     say('state', {step: step, pct: p && p.textContent, load: L && (L.className || 'showing'), root: document.documentElement.className, still: !!(still && !still.hidden), text: (document.getElementById('path') || {textContent: ''}).textContent.length, device: !!v, fps: Math.round(frames / 2), worst: Math.round(worst), lost: lost, s: s && {l: s.level, k: +(s.scale || 0).toFixed(2), calls: s.calls, tris: s.tris, lite: s.lite}});
-    frames = worst = 0;
+    frames = worst = 0; if (window.performance && performance.getEntriesByType && step === 'load') { var r = performance.getEntriesByType('resource'); say('files', r.length + ' last: ' + r.slice(-3).map(function (x) { return x.name.split('/').pop().split('?')[0] + ' ' + Math.round(x.duration); }).join(', ')); }
   }
   setInterval(function () { state(); send(); }, 2000); send();
   // a visit: wait for the device, scroll through all its parts, open two chapters, come back

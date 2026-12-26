@@ -16,6 +16,9 @@ await cp('tools/public', out, {recursive: true});
 await cp(join(three, 'build/three.module.min.js'), join(out, 'lib/three.module.min.js')); await cp(join(three, 'LICENSE'), join(out, 'lib/three.LICENSE.txt'));
 for (const f of ['RectAreaLightUniformsLib.js', 'RectAreaLightTexturesLib.js']) await cp(join(three, 'examples/jsm/lights', f), join(out, 'lib/lights', f));
 
+// the short names of three.js become real addresses
+for (const d of ['', 'lib/lights']) for (const f of await readdir(join(out, d))) if (/\.js$/.test(f)) { const p = join(out, d, f), up = d ? '../' : './lib/', s = await readFile(p, 'utf8'), n = s.replace(/from\s*'three'/g, `from '${up}three.module.min.js'`).replace(/from\s*'three\/addons\//g, `from './lib/`); if (/from\s*['"]three['"\/]/.test(n)) throw new Error(f + ' still asks for three by name'); if (n !== s) await writeFile(p, n); }
+
 // the fonts, latin and extended latin (for names such as Sławek)
 const RANGE = {latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD', 'latin-ext': 'U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF'};
 let faces = ''; for (const [dir, slug, name, weights] of [[sans, 'ibm-plex-sans', 'IBM Plex Sans', [400, 500, 600, 700]], [mono, 'ibm-plex-mono', 'IBM Plex Mono', [400, 500, 600]]]) {
@@ -58,7 +61,7 @@ swap(/<meta name="claude:search"[^>]*>\n/, `<meta name="description" content="${
 <meta name="twitter:card" content="summary_large_image">
 `);
 swap(/<link rel="icon" type="image\/svg\+xml" href="data:[^>]*>\n/, '');      // the test page carries its icon in itself
-swap(/<script type="importmap">.*<\/script>/, '<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script>\n' + AHEAD);
+swap(/<script type="importmap">.*<\/script>/, () => AHEAD);      // no import map: Safari knows them only since 16.4, and without one the whole page stayed empty there
 swap(/<link rel="preconnect"[^>]*>\n<link rel="preconnect"[^>]*>\n<link rel="stylesheet" href="https:[^>]*>/, '<link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="stylesheet" href="fonts.css?v=' + tag + '">');
 swap(/<noscript>.*<\/noscript>/, '<noscript><style>#load,#gl,#bar,#keys,#back{display:none}main{pointer-events:auto}</style></noscript>');
 if (/https?:\/\/(cdn|fonts)\./.test(h)) throw new Error('the page still loads something from another server');

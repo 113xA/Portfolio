@@ -1,5 +1,5 @@
 // Shapes and metals shared by the three laboratory objects. A bag collects the parts and gives one mesh for each zone, metal and moving group.
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.min.js';
 const { PI, sin, cos, min } = Math, M4 = THREE.Matrix4;
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /** a turned solid from bands [r0, y0, r1, y1], each with its own flat or conical normal: sharp edges and no wasted triangle */

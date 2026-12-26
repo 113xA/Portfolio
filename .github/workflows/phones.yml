@@ -6,23 +6,22 @@ on:
     branches: [apple-and-old-phones]
 permissions:
   contents: write
-concurrency:
-  group: phones
-  cancel-in-progress: true
 jobs:
   iphone:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {name: ios-15, device: iPhone 8, version: '15.5'}
-          - {name: ios-16, device: iPhone 8, version: '16.4'}
-          - {name: ios-17, device: iPhone SE (3rd generation), version: '17.5'}
-          - {name: ios-18, device: iPhone 16, version: '18'}
+          - {name: ios-18-live, device: iPhone 16, version: '18.6', site: main}
+          - {name: ios-18-new, device: iPhone 16, version: '18.6'}
+          - {name: ios-26-live, device: iPhone 17, version: '26.1', site: main}
+          - {name: ios-26-new, device: iPhone 17, version: '26.1'}
     runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - if: matrix.site      # the site as it is online now, to compare
+        run: git fetch -q --depth 1 origin ${{ matrix.site }} && git rm -rqf public && git checkout FETCH_HEAD -- public
       - run: bash tools/phones/ios.sh "${{ matrix.device }}" "${{ matrix.version }}"
       - if: always()
         env: {GITHUB_TOKEN: '${{ github.token }}'}
@@ -32,6 +31,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [28, 30, 33]
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'all phones')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

@@ -1,6 +1,6 @@
 // The moving parts of the loudspeaker: rubber edge, woven cone, dust cap, the tube of the voice coil and the spider that keeps it in the middle.
 // They replace the ones from Blender, and take over the light that was baked for those, as an average around the axis.
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.min.js';
 const {PI, sin, cos, min, max, hypot, round, abs, sqrt, exp} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), step = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
 const IN = .642, NECK = .218, cone = r => .030 - .292 * clamp((IN - r) / (IN - .205)) ** 1.32;      // height of the cone at a distance from the axis: flat at the rim, steep at the neck
 const span = (n, f) => Array.from({length: n + 1}, (_, i) => f(i / n));
