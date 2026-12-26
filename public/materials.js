@@ -1,6 +1,11 @@
 // Surfaces of the live device. Same numbers as the Blender file, on top of three.js' standard material.
 // Every point knows which way it is open to the room (baked), so the studio lights can be hidden from it at any angle of the device.
 import * as THREE from './lib/three.module.min.js';
+import {lean} from './lean.js?v=ecf26413b9';
+
+let phone = false;
+/** Phones get one small shader for all surfaces (lean.js). To be called before the first material is made. */
+export function setPhone(on) { phone = on; }
 
 // colour, metal, roughness, then: pattern, strength, wear, change of gloss
 const M = {
@@ -268,6 +273,7 @@ skyAmt = .92*(.22+.78*smoothstep(0.,.26,vBake.y)); skyCos = sqrt(1.-skyAmt); sky
 /** Adds the baked light and the surface pattern to a standard material. */
 let BEGIN = null, MAPS = null;      // the lamps' part of the shader text: the same for all materials, so it is put together once
 export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glow = 1, bake = null, gone = {value: 0}, free = {value: 0}, emit = [0, 0, 0], surf = [1, 0, 0, 0], kin = null}) {
+  if (phone) return lean(m, shared, SOFT, arguments[1]);
   m.defines = {...m.defines, ...defs}; m.customProgramCacheKey = () => 'dev' + JSON.stringify(defs);
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, shared, {uShade: shade, uInner: inner, uGlowP: {value: glow}, uBake: {value: bake}, uGone: gone, uFree: free, uEmitK: {value: new THREE.Vector3(...emit)}, uSurf: {value: new THREE.Vector4(...surf)}, ...(kin ? {uKin: {value: kin}} : {})});
@@ -339,12 +345,17 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
 }
 
 export function make(name, kind, {bake, shade, night, inner, glow = 1, shell, gone, free, kin}) {
-  const [c, metal, rough, pat, ...s] = M[name], e = EMIT[name], m = new (name === 'cloth' ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({metalness: metal, roughness: rough, envMapIntensity: 1}); if (name === 'cloth') { m.clearcoat = .6; m.clearcoatRoughness = .16; m.specularIntensity = .5; } m.color.setRGB(...c, THREE.LinearSRGBColorSpace);
+  const [c, metal, rough, pat, ...s] = M[name], e = EMIT[name], m = new (name === 'cloth' && !phone ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({metalness: metal, roughness: rough, envMapIntensity: 1}); if (name === 'cloth' && !phone) { m.clearcoat = .6; m.clearcoatRoughness = .16; m.specularIntensity = .5; } m.color.setRGB(...c, THREE.LinearSRGBColorSpace);
   if (pat === 'FLEX' || name === 'blade') m.side = THREE.DoubleSide;
   if (free && name === 'alu') s[1] = .2;
   const defs = {[kind]: 1}; if (pat) defs[pat] = 1; if (name === 'ink') defs.INKED = 1; if (WORN[name]) defs.WEAR = WORN[name].toFixed(2); if (kin) defs.KIN = 1; if (shell) defs.SHELL = 1; if (['edge', 'cloth', 'cap', 'trim', 'tube', 'spider'].includes(name)) defs.MOVE = 1; if (kind === 'PLAIN') delete defs.PLAIN;
   patch(m, {defs, shade, inner, glow, bake, gone, free, kin, surf: [...s, 0, 0, 0, 0].slice(0, 4), emit: e ? e[0].map(v => v * e[night ? 2 : 1]) : undefined});
   m.userData.emit = e; m.name = name; return m;
+}
+/** A plain surface for small things. set: as for MeshStandardMaterial or MeshPhysicalMaterial. */
+export function simple(set) {
+  if (!phone) return new (set.clearcoat ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)(set);
+  const {clearcoat, ...rest} = set; return lean(new THREE.MeshStandardMaterial(rest), shared, SOFT, {});
 }
 /** Lamp colours follow the light mode. power: 0 when the device is unplugged. */
 export function setNight(mats, k, power = 1) { shared.uNight.value = k; for (const m of mats) if (m.userData.emit && m.userData.u) { const [c, a, b] = m.userData.emit; m.userData.u.uEmitK.value.set(...c).multiplyScalar((a + (b - a) * k) * power); } }
@@ -364,5 +375,5 @@ export function glass(lens, shade, gone, free) {
     #include <opaque_fragment>
     gl_FragColor.a = .42;
     #endif`); };
-  m.customProgramCacheKey = () => 'glass' + lens; return m;
+  if (!phone) m.customProgramCacheKey = () => 'glass' + lens; return m;
 }

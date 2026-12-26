@@ -105,6 +105,7 @@ main{position:relative;z-index:2;pointer-events:none}
 .stop .toy{margin-top:18px;font:500 max(15px,.9em)/1.5 var(--mono);color:var(--ink)}
 .go{display:inline-flex;align-items:center;min-height:48px;margin-top:26px;padding:0 22px;border-radius:6px;background:var(--ink);color:var(--face);font-weight:600;text-decoration:none}
 .go:hover{background:var(--soft)}
+.go.hit{background:var(--soft);scale:.97}
 .links{display:flex;flex-wrap:wrap;gap:6px 28px;font-weight:600}
 .hero .links{font-size:clamp(20px,1.9vw,30px);color:var(--ink)}
 .links a{padding:6px 0}

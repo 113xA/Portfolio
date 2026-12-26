@@ -213,7 +213,7 @@ addEventListener('touchstart', e => {
 addEventListener('touchmove', e => {
   stamp = e.timeStamp; const s = swipe; if (!s) return; lastTouch = performance.now(); const { clientX: x, clientY: y } = e.touches[0], d = s.y - y;
   if (e.touches.length > 1 && !s.own) { swipe = null; return; }
-  if (!s.own) { if (Math.hypot(d, x - s.x) < 4) { if (e.cancelable && (s.locked || (d > 0 ? s.base < END : d < 0 ? s.base : s.base && s.base < END))) e.preventDefault(); return; }      /* Safari asks only once, at the first movement */ const back = d < 0; if (Math.abs(x - s.x) > Math.abs(d) || !e.cancelable || !s.locked && (back ? !s.base : s.base === END)) { swipe = null; return; } s.own = true; s.last = s.y; $('gl').dispatchEvent(new PointerEvent('pointercancel', { pointerId: pid ?? 1, pointerType: 'touch', bubbles: true })); }      // sideways the finger belongs to the device
+  if (!s.own) { if (Math.hypot(d, x - s.x) < 10) { if (e.cancelable && (s.locked || (d > 0 ? s.base < END : d < 0 ? s.base : s.base && s.base < END))) e.preventDefault(); return; }      /* Safari asks only once, at the first movement */ const back = d < 0; if (Math.abs(x - s.x) > Math.abs(d) || !e.cancelable || !s.locked && (back ? !s.base : s.base === END)) { swipe = null; return; } s.own = true; s.last = s.y; $('gl').dispatchEvent(new PointerEvent('pointercancel', { pointerId: pid ?? 1, pointerType: 'touch', bubbles: true })); }      // sideways the finger belongs to the device
   e.preventDefault(); if (s.locked) return; const t_ = Math.max(1, lastTouch - s.at); s.v += ((s.last - y) / t_ - s.v) * .5; s.last = y; s.at = lastTouch; root.classList.add('riding'); jump(clamp(s.from + d, marks[Math.max(0, s.base - 1)][0], marks[Math.min(END, s.base + 1)][0])); moved();
 }, { passive: false });
 function turnSheet(e) {      // the finger lets go. Answers whether the swipe was one of ours. A busy phone may send only its first and its last point, or scroll by itself before it asks: what counts is where the finger went down and where it left
@@ -431,8 +431,15 @@ $('gl').addEventListener('keydown', e => {
 
 // ---------------------------------------------------------------- sound. Browsers allow it only after a click, a tap or a key: the first one, wherever it lands, starts the ambiance
 const hear = () => $('sound').setAttribute('aria-checked', sound.playing());
-$('sound').onclick = () => { if (sound.playing()) sound.setMuted(true); else { sound.setMuted(false); sound.start(); } hear(); };
-for (const e of ['pointerup', 'keydown', 'click']) addEventListener(e, x => { if (x.isTrusted === false || /^(Escape|Tab|Shift|Control|Alt|Meta)$/.test(x.key) || x.target.closest?.('#sound')) return; sound.start(); hear(); }, true);
+$('sound').onclick = () => { if (sound.playing()) sound.setMuted(true); else { sound.setMuted(false); sound.start(true); } hear(); };
+// A finger never holds quite still, and Safari gives no click after a movement the page has kept for itself. So a short press is answered here, as soon as the finger lifts, and the browser's own click does not follow
+{ let tap = null; const off = () => { tap?.el.classList.remove('hit'); tap = null; };
+  addEventListener('touchstart', e => { off(); const p = e.touches[0], el = e.touches.length === 1 && e.target.closest?.('a[href],button,summary'); if (!el || el.disabled) return; tap = { el, x: p.clientX, y: p.clientY, at: e.timeStamp }; el.classList.add('hit'); }, { passive: true, capture: true });
+  addEventListener('touchmove', e => { const p = e.touches[0]; if (tap && (e.touches.length > 1 || Math.hypot(p.clientX - tap.x, p.clientY - tap.y) > 14)) off(); }, { passive: true, capture: true });
+  addEventListener('touchcancel', off, { passive: true, capture: true });
+  addEventListener('touchend', e => { const s = tap; if (!s) return; tap = null; setTimeout(() => s.el.classList.remove('hit'), 220); if (e.touches.length || !e.cancelable || e.timeStamp - s.at > 700 || !s.el.isConnected) return;
+    e.preventDefault(); if (!s.el.closest('#sound')) { sound.start(); hear(); } s.el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: s.x, clientY: s.y })); }, { passive: false, capture: true }); }
+for (const e of ['touchend', 'pointerup', 'keydown', 'click']) addEventListener(e, x => { if (x.isTrusted === false || /^(Escape|Tab|Shift|Control|Alt|Meta)$/.test(x.key) || x.target.closest?.('#sound')) return; sound.start(); hear(); }, true);
 document.addEventListener('click', e => { if (e.target.closest?.('a,button') && !e.target.closest('#sound,#lights,.pp')) sound.tick(); });
 hear(); let ear = null;
 { const still_ = matchMedia('(prefers-reduced-motion: reduce)'), k = $('sound'); let was = ''; setInterval(() => { if (document.hidden || still_.matches || !sound.playing()) return; const l = sound.levels().map(x => (.22 + .95 * x).toFixed(2)), s = l + ''; if (s !== was) { was = s; l.forEach((x, i) => k.style.setProperty('--l' + (i + 1), x)); } }, 110); }
