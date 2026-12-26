@@ -8,6 +8,6 @@ http.createServer(async (q, r) => {
   if (q.method === 'POST') { let b = ''; for await (const x of q) b += x; try { for (const [t, k, v] of JSON.parse(b)) await appendFile(join(OUT, 'report.txt'), `${t}\t${k}\t${typeof v === 'string' ? v.replace(/\n/g, ' | ') : JSON.stringify(v)}\n`); } catch {} r.end(); return; }
   let p = normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^([.][.][/\\])+/, ''); if (/[/\\]$/.test(p)) p += 'index.html';
   let f = join('public', p), b = await readFile(f).catch(() => null); if (!b) b = await readFile(f += '.html').catch(() => null); if (!b) { r.writeHead(404); r.end(); await appendFile(join(OUT, 'report.txt'), `-\t404\t${p}\n`); return; }
-  if (f.endsWith('.html')) b = b.toString().replace('<head>', () => '<head><script>' + probe + '</script>');
+  if (f.endsWith('.html') && process.env.PROBE !== '0') b = b.toString().replace('<head>', () => '<head><script>' + probe + '</script>');
   r.writeHead(200, {'Content-Type': TYPE[extname(f)] || 'text/plain', 'Cache-Control': 'no-store'}); r.end(b);
 }).listen(PORT, () => console.log('serving on ' + PORT));
