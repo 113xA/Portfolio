@@ -1,5 +1,5 @@
 // Sound engine: the ambiance of the studio, the interface sounds, the kicks of the speaker and the music player. Nothing sounds before the first click.
-import { createAmbiance, room, load as loadStudio, loaded } from './ambiance.js?v=7ef8a565df';
+import { createAmbiance, room, load as loadStudio, loaded } from './ambiance.js?v=8a64eddd01';
 
 const URL_MUSIC = 'assets/power.mp3';
 export const KICKS = 31; const URL_KICKS = 'assets/kicks.mp3?v=1', STEP = .64, LONG = 60 / 155 * 1.5;      // 31 kicks behind each other, one every .64 s, each 1.5 beats long at 155 bpm
@@ -19,11 +19,13 @@ const biquad = (type, f, q, to) => { const b = ctx.createBiquadFilter(); b.type 
 function build() {
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 3; comp.attack.value = .003; comp.release.value = .12;
-  uiOut = gain(mute ? 0 : 1, ctx.destination);
+  // the small speaker of a phone needs about three times as much, and a limiter for the loudest clicks
+  let out = ctx.destination; if (matchMedia('(pointer: coarse)').matches) { const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .16; lim.connect(ctx.destination); out = gain(2.4, lim); }
+  uiOut = gain(mute ? 0 : 1, out);
   comp.connect(gain(.62, uiOut)); // trim: the compressor adds its own make-up gain
   ui = gain(1, comp);
   // the ambiance: fades in on its own, steps back under a kick, silent while music plays
-  ambOut = gain(mute ? 0 : 1, ctx.destination); duck = gain(1, ambOut); amb = gain(0, duck);
+  ambOut = gain(mute ? 0 : 1, out); duck = gain(1, ambOut); amb = gain(0, duck);
   const hall = room(ctx); hall.connect(gain(.8, duck));      // one hall for everything, so the small sounds stand in the same place as the machines
   studio = createAmbiance(ctx, amb, hall);
 
@@ -64,8 +66,9 @@ export function setMuted(on) {
 
 // ---------------------------------------------------------------- the ambiance
 /** The first click: from here on the studio is heard, unless the visitor has muted it. */
-export function start() {
+export function start(asked) {      // asked: with the sound key itself. Then an iPhone plays it like music, also with its silent switch on; otherwise the switch is respected, and the visitor's own music goes on
   if (mute) return;
+  if (asked) try { navigator.audioSession.type = 'playback'; } catch { }
   if (!live || !ctx) {
     live = true; unlock(); const t = performance.now(); setTimeout(() => loadKicks().catch(() => { }), 900);
     loadStudio().then(() => { if (!quiet() && performance.now() - t < 4000) studio.shot('power', {v: .5, room: .35, out: ambOut}); }).catch(() => { });      // the studio is switched on: two contactors, then the drive runs up

@@ -1,10 +1,10 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
-import './old.js?v=7ef8a565df';
-import { UI, CHAPTERS, LINKS, CV } from './content.js?v=7ef8a565df';
-import { STOPS, FIRST, END, flipped } from './path.js?v=7ef8a565df';
+import './old.js?v=8a64eddd01';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=8a64eddd01';
+import { STOPS, FIRST, END, flipped } from './path.js?v=8a64eddd01';
 
-import { build, speaker } from './chapters.js?v=7ef8a565df';
-import * as sound from './sound.js?v=7ef8a565df';
+import { build, speaker } from './chapters.js?v=8a64eddd01';
+import * as sound from './sound.js?v=8a64eddd01';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
 const spd = $('spd'); spd.hidden = !/[?&]fps\b/.test(location.search);      // the speed readout stands at the end of the page, away from the main controls, and only for who asks for it with ?fps in the address
@@ -213,7 +213,7 @@ addEventListener('touchstart', e => {
 addEventListener('touchmove', e => {
   stamp = e.timeStamp; const s = swipe; if (!s) return; lastTouch = performance.now(); const { clientX: x, clientY: y } = e.touches[0], d = s.y - y;
   if (e.touches.length > 1 && !s.own) { swipe = null; return; }
-  if (!s.own) { if (Math.hypot(d, x - s.x) < 4) { if (e.cancelable && (s.locked || (d > 0 ? s.base < END : d < 0 ? s.base : s.base && s.base < END))) e.preventDefault(); return; }      /* Safari asks only once, at the first movement */ const back = d < 0; if (Math.abs(x - s.x) > Math.abs(d) || !e.cancelable || !s.locked && (back ? !s.base : s.base === END)) { swipe = null; return; } s.own = true; s.last = s.y; $('gl').dispatchEvent(new PointerEvent('pointercancel', { pointerId: pid ?? 1, pointerType: 'touch', bubbles: true })); }      // sideways the finger belongs to the device
+  if (!s.own) { if (Math.hypot(d, x - s.x) < 10) { if (e.cancelable && (s.locked || (d > 0 ? s.base < END : d < 0 ? s.base : s.base && s.base < END))) e.preventDefault(); return; }      /* Safari asks only once, at the first movement */ const back = d < 0; if (Math.abs(x - s.x) > Math.abs(d) || !e.cancelable || !s.locked && (back ? !s.base : s.base === END)) { swipe = null; return; } s.own = true; s.last = s.y; $('gl').dispatchEvent(new PointerEvent('pointercancel', { pointerId: pid ?? 1, pointerType: 'touch', bubbles: true })); }      // sideways the finger belongs to the device
   e.preventDefault(); if (s.locked) return; const t_ = Math.max(1, lastTouch - s.at); s.v += ((s.last - y) / t_ - s.v) * .5; s.last = y; s.at = lastTouch; root.classList.add('riding'); jump(clamp(s.from + d, marks[Math.max(0, s.base - 1)][0], marks[Math.min(END, s.base + 1)][0])); moved();
 }, { passive: false });
 function turnSheet(e) {      // the finger lets go. Answers whether the swipe was one of ours. A busy phone may send only its first and its last point, or scroll by itself before it asks: what counts is where the finger went down and where it left
@@ -431,8 +431,15 @@ $('gl').addEventListener('keydown', e => {
 
 // ---------------------------------------------------------------- sound. Browsers allow it only after a click, a tap or a key: the first one, wherever it lands, starts the ambiance
 const hear = () => $('sound').setAttribute('aria-checked', sound.playing());
-$('sound').onclick = () => { if (sound.playing()) sound.setMuted(true); else { sound.setMuted(false); sound.start(); } hear(); };
-for (const e of ['pointerup', 'keydown', 'click']) addEventListener(e, x => { if (x.isTrusted === false || /^(Escape|Tab|Shift|Control|Alt|Meta)$/.test(x.key) || x.target.closest?.('#sound')) return; sound.start(); hear(); }, true);
+$('sound').onclick = () => { if (sound.playing()) sound.setMuted(true); else { sound.setMuted(false); sound.start(true); } hear(); };
+// A finger never holds quite still, and Safari gives no click after a movement the page has kept for itself. So a short press is answered here, as soon as the finger lifts, and the browser's own click does not follow
+{ let tap = null; const off = () => { tap?.el.classList.remove('hit'); tap = null; };
+  addEventListener('touchstart', e => { off(); const p = e.touches[0], el = e.touches.length === 1 && e.target.closest?.('a[href],button,summary'); if (!el || el.disabled) return; tap = { el, x: p.clientX, y: p.clientY, at: e.timeStamp }; el.classList.add('hit'); }, { passive: true, capture: true });
+  addEventListener('touchmove', e => { const p = e.touches[0]; if (tap && (e.touches.length > 1 || Math.hypot(p.clientX - tap.x, p.clientY - tap.y) > 14)) off(); }, { passive: true, capture: true });
+  addEventListener('touchcancel', off, { passive: true, capture: true });
+  addEventListener('touchend', e => { const s = tap; if (!s) return; tap = null; setTimeout(() => s.el.classList.remove('hit'), 220); if (e.touches.length || !e.cancelable || e.timeStamp - s.at > 700 || !s.el.isConnected) return;
+    e.preventDefault(); if (!s.el.closest('#sound')) { sound.start(); hear(); } s.el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: s.x, clientY: s.y })); }, { passive: false, capture: true }); }
+for (const e of ['touchend', 'pointerup', 'keydown', 'click']) addEventListener(e, x => { if (x.isTrusted === false || /^(Escape|Tab|Shift|Control|Alt|Meta)$/.test(x.key) || x.target.closest?.('#sound')) return; sound.start(); hear(); }, true);
 document.addEventListener('click', e => { if (e.target.closest?.('a,button') && !e.target.closest('#sound,#lights,.pp')) sound.tick(); });
 hear(); let ear = null;
 { const still_ = matchMedia('(prefers-reduced-motion: reduce)'), k = $('sound'); let was = ''; setInterval(() => { if (document.hidden || still_.matches || !sound.playing()) return; const l = sound.levels().map(x => (.22 + .95 * x).toFixed(2)), s = l + ''; if (s !== was) { was = s; l.forEach((x, i) => k.style.setProperty('--l' + (i + 1), x)); } }, 110); }
@@ -488,7 +495,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   // The memory is gone. In the background that is normal, and the page starts again when the visitor is back. In front it was too much: the picture is shown, and one more try is made with less. Never twice in five minutes, or it would go round and round
   let away = false; const again = () => { const last = +sessionStorage.getItem('again') || 0; if (Date.now() - last < 3e5) return; sessionStorage.setItem('again', Date.now()); location.reload(); };
   const onLost = () => { away = document.hidden; if (away) { fail(new Error('the graphics memory was taken away in the background')); mark_(false); } else picture(new Error('the graphics memory was taken away')); }, onBack = () => { if (!document.hidden) again(); else document.addEventListener('visibilitychange', again, { once: true }); };
-  const { createDevice } = await import('./device.js?v=7ef8a565df'), d = await createDevice($('gl'), { day, less, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
+  const { createDevice } = await import('./device.js?v=8a64eddd01'), d = await createDevice($('gl'), { day, less, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
   d.onPower = () => setDay(!day, true);
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part
@@ -496,7 +503,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   d.onToy = toy => { if (toy.p === 'axiom') speaker(); else TOY[toy.p]?.(toy); tool?.toy?.(toy); };
   d.onTouch = (kind, v) => { if (kind === 'service') return service(); if (kind === 'plugin' || kind === 'plugout') sound.unplug(d.touch.waiting); if (kind === 'lamp') sound.lamp(v !== false); else if (kind === 'relay') sound.relay(v !== false); else sound.touch(kind, v); };
   let bench = null; async function service() {      // the four screws are out: the service panel
-    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=7ef8a565df'); bench = openDev({ device: d, lang, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
+    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=8a64eddd01'); bench = openDev({ device: d, lang, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
   let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
   d.onTick = step;
   d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); glassNames(); teeth(); };
