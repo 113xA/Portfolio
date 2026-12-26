@@ -1,0 +1,8 @@
+session session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+zz-control.html ready after 0
+#b release 0 hold 90 shake 0 : nothing 
+#a release 0 hold 90 shake 0 : nothing 
+#d release 0 hold 90 shake 0 : nothing 
+#b release 1 hold 90 shake 0 : nothing 
+#a release 1 hold 90 shake 0 : pointercancel touchstart 
+FAILED unknown error 
