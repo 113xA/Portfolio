@@ -199,25 +199,25 @@ function leaving(now) {
 let opens = false; function opening(on) { if (opens !== on) { opens = on; root.classList.toggle('opening', on); } }      // a chapter is on its way: a second tap or a small swipe does not stop it
 let finger_ = 0, from_ = 0, extra = false;      // extra: the finger came down when the page was already at its end
 // On a phone the page between the parts is turned like a sheet: it follows the finger, and then goes to the next place and no further. Swipes that follow without a pause belong to the same turn, so the hastiest burst goes one step. An open chapter and the contact form scroll like any page
-const PAUSE = 450; let swipe = null, lastTouch = -1e4, pid = null;      // PAUSE: milliseconds without a finger that end a burst
+const PAUSE = 450; let swipe = null, lastTouch = -1e4, stamp = -1e4, pid = null;      // PAUSE: milliseconds without a finger that end a burst, by the clock of the finger (stamp) and by ours: a phone that stutters hears of a touch late
 const sheets = e => finger && shown < 0 && !reduce.matches && !out.dir && !tour && !opens && e.touches.length === 1 && !root.classList.contains('menu') && !(window.visualViewport?.scale > 1.01) && !e.target.closest?.('input, textarea, dialog, .dev-panel'), placeAt = y => { let i = END; while (i && y < marks[i][0] - 2) i--; return i; };
 addEventListener('pointerdown', e => { pid = e.pointerId; }, { capture: true, passive: true });
 addEventListener('touchstart', e => {
   touching = true; finger_ = from_ = e.touches[0].clientY; extra = atEnd(); const now = performance.now(), going = !!ride.trip; swipe = null;
   if (sheets(e) && (going || scrollY <= marks[END][0] + 2)) {
-    const far = going ? Math.abs(ride.trip.to - ride.y) : 0, base = going ? placeAt(ride.trip.to) : placeAt(scrollY), locked = now - lastTouch < PAUSE || far > .12 * innerHeight; lastTouch = now;
+    const far = going ? Math.abs(ride.trip.to - ride.y) : 0, base = going ? placeAt(ride.trip.to) : placeAt(scrollY), locked = Math.min(now - lastTouch, e.timeStamp - stamp) < PAUSE || far > .12 * innerHeight; lastTouch = now;
     if (!going || !locked) halt(); swipe = { x: e.touches[0].clientX, y: from_, from: scrollY, base, locked, own: false, v: 0, at: now, born: e.timeStamp }; return;
   }
   lastTouch = now; if (!out.dir && !tour && !opens) halt();
 }, { passive: true });
 addEventListener('touchmove', e => {
-  const s = swipe; if (!s) return; lastTouch = performance.now(); const { clientX: x, clientY: y } = e.touches[0], d = s.y - y;
+  stamp = e.timeStamp; const s = swipe; if (!s) return; lastTouch = performance.now(); const { clientX: x, clientY: y } = e.touches[0], d = s.y - y;
   if (e.touches.length > 1 && !s.own) { swipe = null; return; }
   if (!s.own) { if (Math.hypot(d, x - s.x) < 4) { if (e.cancelable && (s.locked || (d > 0 ? s.base < END : d < 0 ? s.base : s.base && s.base < END))) e.preventDefault(); return; }      /* Safari asks only once, at the first movement */ const back = d < 0; if (Math.abs(x - s.x) > Math.abs(d) || !e.cancelable || !s.locked && (back ? !s.base : s.base === END)) { swipe = null; return; } s.own = true; s.last = s.y; $('gl').dispatchEvent(new PointerEvent('pointercancel', { pointerId: pid ?? 1, pointerType: 'touch', bubbles: true })); }      // sideways the finger belongs to the device
   e.preventDefault(); if (s.locked) return; const t_ = Math.max(1, lastTouch - s.at); s.v += ((s.last - y) / t_ - s.v) * .5; s.last = y; s.at = lastTouch; root.classList.add('riding'); jump(clamp(s.from + d, marks[Math.max(0, s.base - 1)][0], marks[Math.min(END, s.base + 1)][0])); moved();
 }, { passive: false });
 function turnSheet(e) {      // the finger lets go. Answers whether the swipe was one of ours. A busy phone may send only its first and its last point, or scroll by itself before it asks: what counts is where the finger went down and where it left
-  const s = swipe, p = e.changedTouches[0]; swipe = null; lastTouch = performance.now(); if (!s || !p) return false;
+  const s = swipe, p = e.changedTouches[0]; swipe = null; stamp = e.timeStamp; lastTouch = performance.now(); if (!s || !p) return false;
   const all = s.y - p.clientY, dir = Math.sign(all), far = Math.abs(all); if (!s.own && (far < 12 || Math.abs(p.clientX - s.x) > far || !s.locked && (dir < 0 ? !s.base : s.base === END))) return false;
   if (s.locked) { if (!ride.on) later(160); return true; }
   const v = Math.max((lastTouch - s.at < 90 ? s.v : 0) * dir, far / Math.max(30, e.timeStamp - s.born)), back = s.own && lastTouch - s.at < 90 && s.v * dir < -.1, on = e.type === 'touchend' && dir && !back && (v > .25 || far > .12 * innerHeight), i = clamp(s.base + (on ? dir : 0), 0, END);
