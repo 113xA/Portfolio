@@ -1,0 +1,14 @@
+session session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+site ready after 16760
+TAP #sound shake 0 hold 90 touchstart[heard 60653 stamp 59327 on [object SVGAnimatedString] down 1 can true stopped false]
+   then  key false y 0
+TAP #sound shake 3 hold 90 touchend[heard 95960 stamp 95759 on [object SVGAnimatedString] down 0 can true stopped false] touchstart[heard 97524 stamp 96146 on [object SVGAnimatedString] down 1 can true stopped false] touchmove[heard 97910 stamp 97872 on [object SVGAnimatedString] down 1 can true stopped true] touchmove[heard 98980 stamp 98927 on [object SVGAnimatedString] down 1 can true stopped true]
+   then  key false y 0
+TAP #sound shake 0 hold 250 touchend[heard 133853 stamp 133816 on [object SVGAnimatedString] down 0 can true stopped false] touchstart[heard 133912 stamp 133848 on [object SVGAnimatedString] down 1 can false stopped false]
+   then  key false y 0
+TAP .place a[href="#contact"] shake 0 hold 90 touchend[heard 140561 stamp 140551 on [object SVGAnimatedString] down 0 can true stopped false] touchstart[heard 140597 stamp 140560 on hit down 1 can false stopped false] pointercancel[heard 140820 stamp 140560 on A] touchcancel[heard 140820 stamp 140560 on A down 0 can false stopped false]
+   then  key false y 0
+TAP .place a[href="#contact"] shake 3 hold 90 nothing
+   then  key false y 0
+TAP #sound shake 0 hold 90 nothing
+   then  key false y 0
