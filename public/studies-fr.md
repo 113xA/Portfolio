@@ -18,17 +18,9 @@ Troisième année du bachelier ingénieur civil à l’Université de Liège. À
 
 **Programmation orientée objet**: En Java
 
-## Mécanique quantique
-
-Je suis ce cours cette année.
-
 ## Informatique quantique
 
-Je veux aller plus loin dans ce domaine pendant mon master.
-
-## Quantique et IA
-
-Mon but est de combiner les deux.
+Je suis le cours de mécanique quantique cette année. Pendant mon master, je veux aller plus loin en informatique quantique, et mon but est de la combiner avec l’IA.
 
 ## Projets de cours
 

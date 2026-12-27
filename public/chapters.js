@@ -1,10 +1,10 @@
 // The five opened chapters. Each is a long page in the studio of the device, with its own instrument, and each one also moves its part of the device.
 // build() returns lede (what follows the introduction), page(lede, end): the acts of the page, top to bottom, and, where something moves, step(dt); end() stops what is still running.
 // A slot is an empty place in the page: pieces.js puts a piece of the part there.
-import { UI, LINKS } from './content.js?v=439c14b4f9';
-import { demo } from './screens.js?v=439c14b4f9';
-import { lab } from './lab.js?v=439c14b4f9';
-import * as sound from './sound.js?v=439c14b4f9';
+import { UI, LINKS } from './content.js?v=e38aeb09d3';
+import { demo } from './screens.js?v=e38aeb09d3';
+import { lab } from './lab.js?v=e38aeb09d3';
+import * as sound from './sound.js?v=e38aeb09d3';
 
 const NS = 'http://www.w3.org/2000/svg', clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), { exp } = Math;
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k !== undefined && k !== null && k !== '')); return e; };
@@ -27,7 +27,7 @@ function code(c, { t, lang, device }) {
 
 // ---------------------------------------------------------------- studies: three years on a measuring scale, tied to the wheel
 function study(c, { t, lang, device }) {
-  const labs = ['cryo', 'chip', 'laser'].map(n => lab(n, { t, lang })), quantum = labs.map((l, i) => { const q = c.quantum[i], say = el('div', 'say', el('h2', '', t(q.h)), ...q.p.map(p => el('p', '', t(p)))); return act('item quantum' + (i % 2 ? ' flip' : ''), say, l.bench); });
+  const machine = lab({ t }), quantum = act('item quantum', el('div', 'say', el('h2', '', t(c.quantum.h)), ...c.quantum.p.map(p => el('p', '', t(p)))), machine.bench);
   const a = new Date(2026, 8, 14), b = new Date(2029, 8, 14), now = clamp((Date.now() - a) / (b - a)), svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'); let d = '', year = -1;
   for (let i = 0; i <= 108; i++) d += `M${i * 10} 46V${46 - (i % 36 === 0 ? 46 : i % 9 === 0 ? 26 : i % 3 === 0 ? 16 : 9)}`; path.setAttribute('d', d); svg.setAttribute('viewBox', '0 0 1080 46'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true'); svg.append(path);
   const mark = el('i', 'mark'), today = el('i', 'today', el('span', '', t(UI.today))); today.style.setProperty('--at', now);
@@ -38,9 +38,9 @@ function study(c, { t, lang, device }) {
   show(device()?.hands.year() ?? 0);
   const drive = slot('drive'); drive.onpointerdown = () => { const d = device(); if (d) { d.hands.wheel.v += 9; d.wake(); } };
   return {
-    page: (lede, end) => [act('first', lede, slot('whole')), act('over', drive, box), act('item long', el('div', 'say', el('h2', '', t(c.courses.h)), table(c.courses.list, t)), slot('winding', { flip: 1 })), ...quantum, act('works', el('h2', '', t(c.works.h)), el('div', 'grid', ...c.works.list.map(w => { const go = w.to ? el('a', '', t(w.h)) : t(w.h); if (w.to) go.href = w.to; return el('div', '', el('h3', '', go), el('small', '', w.m), el('p', '', t(w.p))); })), table(c.tools, t)), act('item', el('div', 'say', el('time', '', t(then[0])), el('h2', '', t(then[1])), el('p', '', t(then[2])), find), slot('between', { flip: 1 })), act('last', end, slot('whole', { close: 1 }))],
+    page: (lede, end) => [act('first', lede, slot('whole')), act('over', drive, box), act('item long', el('div', 'say', el('h2', '', t(c.courses.h)), table(c.courses.list, t)), slot('winding', { flip: 1 })), quantum, act('works', el('h2', '', t(c.works.h)), el('div', 'grid', ...c.works.list.map(w => { const go = w.to ? el('a', '', t(w.h)) : t(w.h); if (w.to) go.href = w.to; return el('div', '', el('h3', '', go), el('small', '', w.m), el('p', '', t(w.p))); })), table(c.tools, t)), act('item', el('div', 'say', el('time', '', t(then[0])), el('h2', '', t(then[1])), el('p', '', t(then[2])), find), slot('between', { flip: 1 })), act('last', end, slot('whole', { close: 1 }))],
     step() { const d = device(); if (d) show(d.hands.year()); },
-    end() { labs.forEach(l => l.end()); }, labs,
+    end() { machine.end(); }, labs: [machine],
   };
 }
 

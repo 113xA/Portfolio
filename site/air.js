@@ -2,7 +2,7 @@
 // Everything here is read from the depth of the finished picture, in small pictures of their own, so it costs little and the scene does not have to be drawn again when only the smoke moves.
 import * as THREE from 'three';
 const {min, max, exp, abs, hypot, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
-export const AIR = {ao: .85, reach: .42, smoke: [.48, .64], beam: [.0012, .13], puff: 1};      // strength of the dark corners, how far they reach; smoke and beams: [by day, by night]
+export const AIR = {ao: 1, reach: .50, smoke: [.48, .64], beam: [.0012, .13], puff: 1};      // strength of the dark corners, how far they reach; smoke and beams: [by day, by night]
 const PUFFS = 8, SPARKS = 16;
 
 export function createAir({pass, full, noise, shadow, pool, floorZ, coarse, scene}) {

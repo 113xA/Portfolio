@@ -73,7 +73,7 @@ function h(tag, props, ...kids) {
   return el;
 }
 
-export function openDev({ device, lang, onClose }) {
+export function openDev({ device, lang, onClose, onFull }) {
   if (current) return current;
   const li = lang === 'fr' ? 1 : 0;
   const t = k => T[k][li];
@@ -436,7 +436,10 @@ export function openDev({ device, lang, onClose }) {
         }
         dev().auto = on;
       }),
-      segments(t('quality'), t('levels'), () => (dev().auto ? device.stats().level : dev().level) + 1, i => { dev().level = i - 1; }, () => dev().auto),
+      segments(t('quality'), t('levels'), () => (dev().auto ? device.stats().level : dev().level) + 1, i => {
+        if (device.slim && i < 3 && onFull) return onFull();      // this phone has the light version: the better levels need the page to start again with everything
+        dev().level = i - 1;
+      }, () => dev().auto),
       slider(t('sharp'), .35, 1, .01, () => dev().auto ? clamp(device.stats().scale, .35, 1) : dev().scale, v => { dev().scale = v; }, pct, { disabled: () => dev().auto }),
       ...['smoke', 'glow', 'dark', 'mirror', 'shadow'].map(k => slider(t(k), 0, 1, .01, () => dev().fx[k], v => { dev().fx[k] = v; }, pct)),
       toggle(t('wire'), () => dev().wire, on => { dev().wire = on; })),
@@ -517,7 +520,7 @@ export function openDev({ device, lang, onClose }) {
   }
 
   // the panel stays hidden until its styles are there
-  const link = h('link', { rel: 'stylesheet', href: new URL('./dev.css?v=439c14b4f9', import.meta.url).href });
+  const link = h('link', { rel: 'stylesheet', href: new URL('./dev.css?v=e38aeb09d3', import.meta.url).href });
   const show = () => {
     if (closed) return;
     panel.hidden = false;

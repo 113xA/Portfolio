@@ -1,4 +1,4 @@
-// Draws the three laboratory objects with one renderer. The shade between the parts and what every zone mirrors were measured before (_bake.html) and are read from assets/lab-*.
+// Draws the quantum computer. The shade between the parts and what every zone mirrors were measured before (_bake.html) and are read from assets/lab-*.
 import * as THREE from 'three';
 import { V, METALS } from './kit.js?v=15';
 const { PI, sin, cos, sqrt, max, min, exp } = Math, breathe = () => new Promise(r => setTimeout(r, 0)), NIGHT = .42;

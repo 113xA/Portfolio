@@ -1,7 +1,7 @@
 // The last step of every picture: close places get darker, smoke is laid in (both from air.js), bright places glow (bloom), the studio behind the objects gets haze, the X-ray is laid over the closed device, then Blender's colour look.
 // The scene writes 1 into the alpha channel where an object is and 0 where only the studio is, so both can be treated apart.
 import * as THREE from 'three';
-export const FINISH = {bloom: [.045, .13], from: [2.6, .8], haze: [.05, .028], vignette: [.14, .72]};      // [by day, by night]
+export const FINISH = {bloom: [.080, .145], from: [2.2, .75], haze: [.05, .028], vignette: [.14, .72]};      // [by day, by night]
 
 export function createFinish(pass, full, look, noise) {
   const mix = (a, k) => a[0] + (a[1] - a[0]) * k, L = 6, down = [], up = [], u = {t: {value: null}, d: {value: new THREE.Vector2()}, from: {value: 1}}, a = {t: {value: null}, low: {value: null}, d: {value: new THREE.Vector2()}};
@@ -20,9 +20,11 @@ export function createFinish(pass, full, look, noise) {
     vec4 smoke(float z){ vec4 s = vec4(0.); float w = 0.; vec2 g = v/md.zw-.5, b = floor(g), f = g-b; for(int i=0;i<4;i++){ vec2 o = vec2(i&1,i>>1), c = (b+o+.5)*md.zw; float k = (i&1)==0 ? 1.-f.x : f.x; k *= (i>>1)==0 ? 1.-f.y : f.y; k = (k+.02)*(exp(-abs(far(texture2D(D,c).r)-z)*2.2/max(1.,z*.12))+2e-3); s += texture2D(M,c)*k; w += k; } return s/w; }
     float n(vec3 p){ return texture(N,p/16.).r; }
     float hash(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+    // the colours of a film: deeper blacks, shadows a little blue-green, light on the device a little orange. The grey of the studio stays grey, so that the text on it reads as before
+    vec3 film(vec3 c, float on){ float l = dot(c,vec3(.2126,.7152,.0722)); c = mix(vec3(l),c,1.+.12*on); c = mix(c,c*c*(3.-2.*c),mix(.20,.32,on)); float dark_ = (1.-smoothstep(.02,.42,l))*smoothstep(0.,.05,l), light_ = smoothstep(.42,.86,l); return clamp(c+vec3(-.030,.009,.028)*dark_*mix(.8,1.,on)+vec3(.026,.006,-.026)*light_*on+vec3(-.004,0.,.005)*light_*(1.-on),0.,1.); }
     void main(){ vec4 s = texture2D(t,v); if(rest > 0.) s = clamp(s+rest*(texture2D(F,v)-texture2D(K,v)),0.,1.); float soft = mild*(1.-rest); if(soft > 0.){ vec2 o = .5/vec2(textureSize(t,0)), q = vec2(o.x,-o.y); s.rgb = mix(s.rgb,(texture2D(t,v+o).rgb+texture2D(t,v-o).rgb+texture2D(t,v+q).rgb+texture2D(t,v-q).rgb)*.25,soft); }      /* phones in motion: a little softer, so that fine metal does not flicker and edges show no steps */ vec3 h = un(s.rgb); float bg = 1.-clamp(s.a,0.,1.), solid = 1.-bg, m = 0., edge = 9.; if(ray.w > 0.){ edge = length((v-ray.xy)*vec2(asp,1.))-ray.z; m = ray.w*(1.-smoothstep(-.003,0.,edge)); if(m > .001){ vec4 i = texture2D(I,v); h = mix(h,un(i.rgb)*mix(1.,mix(1.06,1.25,night),clamp(i.a,0.,1.)*solid),m); bg = mix(bg,1.-clamp(i.a,0.,1.),m); } } vec2 p = (v-at)*vec2(asp,1.);
       float air = n(vec3(p*2.1+vec2(drift,0.),drift*.6))*.55+n(vec3(p*4.7-vec2(drift*1.6,3.),5.+drift))*.3+n(vec3(p*9.5+7.,drift*2.))*.15, pool = exp(-dot(p,p)*2.4);
-      float zz = ao > 0. || mk > 0. ? (rest > 0. ? texture2D(Z,v).r : far(texture2D(D,v).r)) : 1.; if(ao > 0.){ float o = corner(zz), lum = max(h.r,max(h.g,h.b)); o = mix(1.,o,ao*(1.-m*solid)*(1.-smoothstep(1.2,4.,lum))); h *= mix(vec3(o),pow(vec3(o),vec3(.82,.94,1.)),.6); }      // what shines by itself keeps its light
+      float zz = ao > 0. || mk > 0. ? (rest > 0. ? texture2D(Z,v).r : far(texture2D(D,v).r)) : 1.; if(ao > 0.){ float o = corner(zz); o *= mix(1.,o,.7); float lum = max(h.r,max(h.g,h.b)); o = mix(1.,o,ao*(1.-m*solid)*(1.-smoothstep(1.2,4.,lum))); h *= mix(vec3(o),pow(vec3(o),vec3(.82,.94,1.)),.6); }      // what shines by itself keeps its light
       h *= 1.-bg*dark*(1.-pool); h += bg*haze*tint*mix(air-.5, (.18+pool)*(.42+air*.55), night);      // by day the haze only moves the light about, by night it is lit by the lamps
       if(mk > 0.){ vec4 s = smoke(zz); h = h*s.a+s.rgb; }
       if(m > .001){      // the X-ray: the case is clear glass, only its edges and a thin blue sheen lie over the real parts. The circle opens from the finger
@@ -31,7 +33,7 @@ export function createFinish(pass, full, look, noise) {
         vec3 lit = h*(1.-.25*sheen)+vec3(.30,.62,1.)*(line*.22+sheen*.05), ink = mix(mix(h,vec3(.50,.66,.80),sheen*.62),vec3(1.),sheen*sheen*.30)*(1.-line*vec3(.80,.62,.46)), film = mix(ink,lit,night);
         film = mix(film,mix(vec3(.10,.30,.62),vec3(.55,1.05,1.7),night),exp(-edge*edge/2.2e-5)*.85*solid); h = mix(h,film,m);
       }
-      h += texture2D(B,v).rgb*bloom*(1.-.6*m*solid); vec3 c = grade(max(h,0.));
+      h += texture2D(B,v).rgb*bloom*(1.-.6*m*solid); vec3 c = film(grade(max(h,0.)),solid);
       c += (hash(gl_FragCoord.xy)+hash(gl_FragCoord.yx+71.7)-1.)/255.;      // less than one step of brightness: nothing to see, but no bands in soft gradients
       gl_FragColor = vec4(c,1.); }`);
   // A phone draws the moving picture smaller than its screen. It is made larger here, and what is fine gets its contrast back without a bright line along the edges

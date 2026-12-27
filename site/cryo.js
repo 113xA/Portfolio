@@ -53,7 +53,7 @@ export function build() {
     const bar = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, h / 2); s.lineTo(-w / 2, h / 2); for (let v = -h / 2 + .12; v < h / 2 - .06; v += .13) for (const u of [-w / 4, w / 4]) s.holes.push(new THREE.Path().absarc(u, v, .022, 0, PI * 2, true)); const g = new THREE.ExtrudeGeometry(s, { depth: .035, bevelEnabled: true, bevelSize: .006, bevelThickness: .006, bevelSegments: 2, curveSegments: 6 }); g.translate(0, 0, -.0175); return g; };
     for (const e of [-1, 1]) put(5, 'gold', bar(.26, 1.16), e * .47, y - .585, .10, PI / 2); put(5, 'gold', turned(.60, .06, .012, 72), 0, y - 1.18, .10); for (let j = 0; j < 14; j++) { const a = j / 14 * PI * 2; screw(5, cos(a) * .54, y - 1.15, .10 + sin(a) * .54); }
     for (let j = 0; j < 16; j++) { const a = j / 16 * PI * 2; put(5, 'brass', nut, cos(a) * .30, y - 1.13, .10 + sin(a) * .30); }
-    // the can, that slides down when the machine is cold
+    // the can, that slides down to show the chip
     B.group = 'can'; put(5, 'shield', profile([[0, -1.10], [.36, -1.10], [.40, -1.085], [.425, -1.05], [.43, -1.0], [.43, -.66], [.43, -.33], [.43, 0], [.46, 0], [.46, .05], [.40, .05], [.40, -1.0], [0, -1.05]], 72), 0, y - 1.265, .10); for (let j = 0; j < 10; j++) { const a = j / 10 * PI * 2 + .2; screw(5, cos(a) * .445, y - 1.265, .10 + sin(a) * .445, -1, .6); } B.group = '';
     // what it hides: a cold finger, the gold box, the chip behind its lines
     put(5, 'gold', turned(.10, .12, .01, 28), 0, y - 1.27, .02); put(5, 'gold', box(.30, .84, .05), 0, y - 1.70, -.02); for (const v of [-1.40, -2.04]) for (const u of [-.10, .10]) screw(5, u, y + v, .005, 1, .5);
@@ -65,7 +65,7 @@ export function build() {
   for (let j = 0; j < 3; j++) { const a = j / 3 * PI * 2 + .55, x = cos(a) * 1.78, z = sin(a) * 1.78; put(0, 'steel', cyl(.05, 2.4, 20, 6), x, 1.27, z); put(0, 'black', turned(.12, .10, .015, 32), x, .125, z); }
   { const x = .55, z = -.45; put(0, 'steel', profile([[.20, -.02], [.29, -.02], [.29, .03], [.20, .05], [.20, 1.9]], 36), x, .10, z); for (let j = 0; j < 22; j++) put(0, 'steel', new THREE.TorusGeometry(.205, .017, 6, 32), x, .42 + j * .043, z, 0, PI / 2); }
 
-  // a small lamp on the edge of every plate: it lights when this floor is cold
+  // a small lamp on the edge of every plate
   const lamps = FLOORS.map(({ y, r }, i) => { const a = 1.475, d = r + .035; put(i, 'black', box(.17, .075, .05), cos(a) * d, y, sin(a) * d, PI / 2 - a); return V(cos(a) * (d + .034), y, sin(a) * (d + .034)); });
   return { parts: B.parts(), lamps };
 }
@@ -79,14 +79,11 @@ export function textures() { const holes = drawn(1024, 1024, (g, w) => { g.fillS
   const film = drawn(512, 512, (g, w) => { g.fillStyle = '#e3bd78'; g.fillRect(0, 0, w, w); g.strokeStyle = '#2b2415'; g.lineWidth = 3; for (let i = 0; i < 9; i++) { const p = 40 + i * 54; for (const [a, b, c, d] of [[p, 0, 150 + i * 26, 128], [p, w, 150 + i * 26, w - 128], [0, p, 128, 150 + i * 26], [w, p, w - 128, 150 + i * 26]]) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); } } g.fillStyle = '#8d99a6'; g.fillRect(128, 128, 256, 256); g.strokeStyle = '#26303a'; g.lineWidth = 3; for (const s of [-1, 1]) for (const e of [-1, 1]) { g.beginPath(); for (let i = 0; i < 7; i++) { const x = w / 2 + s * (38 + i * 11), h = 38; g.moveTo(x, w / 2 + e * 34); g.lineTo(x, w / 2 + e * (34 + h)); if (i < 6) g.lineTo(x + s * 11, w / 2 + e * (i % 2 ? 34 : 34 + h)); } g.stroke(); } g.lineWidth = 7; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(w / 2 + s * 40 - 18, w / 2); g.lineTo(w / 2 + s * 40 + 18, w / 2); g.moveTo(w / 2 + s * 40, w / 2 - 18); g.lineTo(w / 2 + s * 40, w / 2 + 18); g.stroke(); } });
   return { plate: { color: 0xfddba2, map: holes, roughness: .34, metalness: 1, anisotropy: .75, ...turning() }, platealu: { color: 0xb4b8bb, map: holes, roughness: .42, metalness: 1, anisotropy: .75, ...turning() }, film: { color: 0xffffff, map: film, roughness: .24, metalness: .9 } }; }
 
-const TEMP = [20, -223, -269, -272.3, -273.05, -273.14], AT = [.5, 1.35, 2.2, 3.05, 3.9, 4.75], OPEN = 5.7;
-/** what the visitor sees move. k: how far the machine is switched on, in seconds */
+const LAST = 3.6;
+/** what the visitor sees move: the view glides down along the lines while the shield slides off the chip. k: how far it is open, in seconds */
 export function life({ scene, group, lamps }) {
-  const glow = lampGlow(), lights = lamps.map(p => { const m = new THREE.Mesh(new THREE.SphereGeometry(.021, 16, 10), new THREE.MeshStandardMaterial({ color: 0xc9c3b8, roughness: .3, emissive: 0xffa850, emissiveIntensity: 0 })), h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); m.position.copy(p); h.position.copy(p).add(V(.02, 0, .04)); h.scale.setScalar(.36); scene.add(m, h); return { m, h }; });
-  const sweep = new THREE.PointLight(0xfff2de, 0, 9, 1.4), low = new THREE.PointLight(0xffe2ba, 0, 5, 1.6); sweep.position.set(1.2, 1, 3.6); low.position.set(.9, -6.0, 2.2); scene.add(sweep, low); let step = -1;
-  return { length: 8.2, back: 1.9, wide: k => .60 + .20 * smooth(OPEN - .5, 8.0, k),
-    // the studio goes dark, then every floor gets its light back as the cold reaches it
-    levels: k => { const d = smooth(0, .45, k), l = AT.map(a => 1 - .72 * d * (1 - smooth(a, a + .45, k)) + .25 * smooth(a, a + .2, k) * (1 - smooth(a + .3, a + 1.3, k))); l.key = 1 - .8 * d * (1 - smooth(3.4, 5.4, k)); return l; }, shot: k => { const z = smooth(OPEN - .5, 8.0, k); return { at: [0, -3.22 - 2.62 * z, .05 * z], d: 26.8 - 16.9 * z, up: .057 + .06 * z, turn: .09 + .10 * z }; },
-    pose(k, on, { say, sound }) { lights.forEach((l, i) => { const v = smooth(AT[i], AT[i] + .18, k); l.m.material.emissiveIntensity = v * 4; l.h.material.opacity = v * .8; }); const p = smooth(.2, 5.2, k); sweep.position.y = .6 - 6.4 * p; sweep.intensity = 16 * smooth(.1, .8, k) * (1 - smooth(4.9, 6.0, k)); const o = smooth(OPEN, 7.7, k); group('can').position.y = -3.4 * o * o; low.intensity = 7 * o;
-      if (on) { let s = -1; AT.forEach((a, i) => { if (k > a) s = i; }); if (k > 7.4) s = 6; if (s !== step) { step = s; if (s >= 0 && s < 6) { say('floor', TEMP[s]); sound.touch('cool'); } if (s === 6) { say('open'); sound.latch(true); } } } else if (step !== -1) { step = -1; say('start'); } } };
+  const glow = lampGlow(); for (const p of lamps) { const m = new THREE.Mesh(new THREE.SphereGeometry(.021, 16, 10), new THREE.MeshStandardMaterial({ color: 0xc9c3b8, roughness: .3, emissive: 0xffa850, emissiveIntensity: 4 })), h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, opacity: .8, depthWrite: false, toneMapped: false })); m.position.copy(p); h.position.copy(p).add(V(.02, 0, .04)); h.scale.setScalar(.36); scene.add(m, h); }
+  const low = new THREE.PointLight(0xffe2ba, 0, 5, 1.6); low.position.set(.9, -6.0, 2.2); scene.add(low); let step = -1;
+  return { length: LAST, back: 1.6, wide: k => .60 + .20 * smooth(.2, LAST, k), shot: k => { const z = smooth(.1, LAST, k); return { at: [0, -3.22 - 2.62 * z, .05 * z], d: 26.8 - 16.9 * z, up: .057 + .06 * z, turn: .09 + .10 * z }; },
+    pose(k, on, { say, sound }) { const o = smooth(.9, 3.1, k); group('can').position.y = -3.4 * o * o; low.intensity = 7 * o; const s = on ? k > .85 ? 1 : 0 : -1; if (s === step) return; if (s === 1) { say('open'); sound.latch(true); } if (s < 0 && step >= 0) { say('start'); if (step) sound.unlatch(); } step = s; } };
 }

@@ -167,17 +167,9 @@ Third year of a bachelor’s in engineering at the University of Liège. From 20
 
 **Object-oriented programming**: In Java
 
-## Quantum mechanics
-
-I am taking this course this year.
-
 ## Quantum computing
 
-I want to go further in it during my master’s.
-
-## Quantum and AI
-
-My aim is to combine the two.
+I am taking the quantum mechanics course this year. I want to go further in quantum computing during my master’s, and my aim is to combine it with AI.
 
 ## Course projects
 

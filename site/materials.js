@@ -72,8 +72,11 @@ vec3 groove; float grooved = 0.;
 // Metal brushed in one direction mirrors a lamp as a long streak across the lines: the normal leans towards the lamp, but only across them
 vec3 across(vec3 n, vec3 l, vec3 v){ if(grooved <= 0.) return n; vec3 h = l+v; h -= groove*dot(h,groove); h = normalize(h); return normalize(mix(n,h,grooved*smoothstep(0.,.5,dot(h,n)))); }
 #endif
+#ifdef RAIL
+uniform float uRailZ[7]; uniform vec3 uRailC[28], uRailG; varying vec3 vRail;      // the rods: where each part stands on them, the colours of its face and of its back (middle, rim), and the light of the lamps
+#endif
 #ifdef KIN
-uniform vec4 uKin[4];      // the neighbours: before (middle and distance, rim), behind (the same)
+uniform vec4 uKin[5];      // the neighbours: before (middle and distance, rim), behind (the same). Last: what shines in the middle of this part, and how far out it goes
 #endif
 // one finger, once: arched ridges in an oval. x: how much grease, y: the ridges
 vec2 finger(vec2 q, float turn, float px){ float c = cos(turn), s = sin(turn); q = mat2(c,s,-s,c)*q/vec2(.056,.076); float r = dot(q,q); if(r > 1.6) return vec2(0.); float a = length(q*vec2(1.,.72)+vec2(0.,.42)+(n3(vec3(q*2.3,turn*5.))-.5)*.55); float far_ = clamp(px*230.,0.,1.); return vec2(smoothstep(1.25,.55,r+n3(vec3(q*3.,7.))*.5), mix(smoothstep(-.35,.35,sin(a*62.)),.5,far_)); }
@@ -187,9 +190,9 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.63,.64), uNight*step(.119,P.z
     float over = length(P.xy), along_ = abs(atan(P.y,P.x))*.010;
     #endif
     float oX = dFdx(over), oY = dFdy(over); brush = (textureGrad(uWear, vec2(along_,over*2.1), vec2(0.,oX*2.1), vec2(0.,oY*2.1)).a-.5)*.6+(textureGrad(uWear, vec2(along_*2.3+.4,over*.61), vec2(0.,oX*.61), vec2(0.,oY*.61)).a-.5)*.7; }
-  roughnessFactor += (smear-.45)*uSurf.z*.10+brush*.17*(1.-.5*uFree)+scuffs*.22+grease*.09; diffuseColor.rgb *= 1.+brush*.10-.26*scuffs-.025*smear-.12*grease*smear; high += (-scuffs*.0008+brush*.00014+(wearFine.a-.5)*.00010*near_)*WEAR;
+  roughnessFactor += (smear-.45)*(uSurf.z*.10+.055*keep)+(wearFine.b-.5)*.06*keep*near_+brush*.20*(1.-.5*uFree)+scuffs*.22+grease*.11; diffuseColor.rgb *= 1.+brush*.10-.26*scuffs-.025*smear-.12*grease*smear; high += (-scuffs*.0008+brush*.00014+(wearFine.a-.5)*.00010*near_)*WEAR;
   #elif defined(POWDER)
-  high = ((wearFine.a-.5)*.00045-scuffs*.00040)*near_; roughnessFactor += (smear-.45)*.02+scuffs*.05;
+  high = ((wearFine.a-.5)*.00045-scuffs*.00040)*near_; roughnessFactor += (smear-.45)*.12*keep+(wearFine.b-.5)*.08*near_+scuffs*.05;
   { vec3 vn = normalize(vNormal); float dn = length(fwidth(vn)), cv = dn/max(length(fwidth(vViewPosition)),1e-5), edge_ = smoothstep(25.,70.,cv)*smoothstep(.55,.20,dn)*smoothstep(.998,.985,max(on.x,max(on.y,on.z))); bare = smoothstep(.55,.74,edge_*(.10+.75*wearTex.b+.55*wearFine.g)+hot*.16+scuffs*.42)*keep*WEAR; }      // the coat has come off the sharp edges in small chips, and where a scratch goes deep
   diffuseColor.rgb = mix(diffuseColor.rgb*(1.+.9*scuffs), vec3(.34,.345,.35), bare*.8); roughnessFactor = mix(roughnessFactor,.30,bare); high -= bare*.0005*near_;
   #elif defined(MOULD)
@@ -197,7 +200,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.63,.64), uNight*step(.119,P.z
   #elif defined(PAPER)
   roughnessFactor += (smear-.45)*.20; diffuseColor.rgb = mix(diffuseColor.rgb*(1.-.12*smear), vec3(.62,.61,.58), smoothstep(.30,.55,scuffs+wearFine.r*.35)*.8);      // where the print is scratched the paper shows
   #else
-  roughnessFactor += (smear-.45)*.015*step(.05,roughness)+scuffs*.12; diffuseColor.rgb *= 1.-.10*scuffs; high -= scuffs*.00025*near_;
+  roughnessFactor += (smear-.45)*.10*keep*step(.05,roughness)+scuffs*.12; diffuseColor.rgb *= 1.-.10*scuffs; high -= scuffs*.00025*near_;
   #endif
   // dust settles on what faces up; it is laid on after the baked light is known, because it stays in closed corners too
   dustAt = smoothstep(.30,.98,upIn.x)*.62*WEAR*(1.-.75*uFree);
@@ -272,15 +275,18 @@ skyAmt = .92*(.22+.78*smoothstep(0.,.26,vBake.y)); skyCos = sqrt(1.-skyAmt); sky
 
 /** Adds the baked light and the surface pattern to a standard material. */
 let BEGIN = null, MAPS = null;      // the lamps' part of the shader text: the same for all materials, so it is put together once
-export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glow = 1, bake = null, gone = {value: 0}, free = {value: 0}, emit = [0, 0, 0], surf = [1, 0, 0, 0], kin = null}) {
+export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glow = 1, bake = null, gone = {value: 0}, free = {value: 0}, emit = [0, 0, 0], surf = [1, 0, 0, 0], kin = null, rail = null}) {
   if (phone) return lean(m, shared, SOFT, arguments[1]);
   m.defines = {...m.defines, ...defs}; m.customProgramCacheKey = () => 'dev' + JSON.stringify(defs);
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, shared, {uShade: shade, uInner: inner, uGlowP: {value: glow}, uBake: {value: bake}, uGone: gone, uFree: free, uEmitK: {value: new THREE.Vector3(...emit)}, uSurf: {value: new THREE.Vector4(...surf)}, ...(kin ? {uKin: {value: kin}} : {})});
+    Object.assign(s.uniforms, shared, {uShade: shade, uInner: inner, uGlowP: {value: glow}, uBake: {value: bake}, uGone: gone, uFree: free, uEmitK: {value: new THREE.Vector3(...emit)}, uSurf: {value: new THREE.Vector4(...surf)}, ...(kin ? {uKin: {value: kin}} : {}), ...rail});
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       varying vec3 vPart; varying vec3 vSky; varying vec3 vGlow; varying vec2 vBake;
       #ifdef MOVE
       attribute vec2 aMove; uniform vec2 uPush; float stroke;
+      #endif
+      #ifdef RAIL
+      varying vec3 vRail;
       #endif
       #ifdef SMALL
       attribute vec3 aSky; attribute vec3 aGlow;
@@ -294,6 +300,9 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
       #ifdef MOVE
       { float half_ = 4.*aMove.x*(1.-aMove.x); transformed.xy += normalize(position.xy+1e-5)*half_*stroke*.32; transformed.z -= half_*abs(stroke)*.25; }      // the roll follows with its crest, and flattens as it is stretched
       transformed.z += aMove.x*stroke;      // the middle goes first, the rim of the cone follows, the outside of the rubber stays
+      #endif
+      #ifdef RAIL
+      vRail = (instanceMatrix*vec4(position,1.)).xyz;
       #endif
       vPart = position; vBake = vec2(0.); vSky = normal*.46+.5; vGlow = vec3(0.);
       #ifdef SMALL
@@ -317,8 +326,15 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
           vec3 axis = normalize(normalMatrix*vec3(0.,0.,1.)); vec3 lp = vec3(dot(rd,normalize(normalMatrix*vec3(1.,0.,0.))),dot(rd,normalize(normalMatrix*vec3(0.,1.,0.))),dot(rd,axis)); float up = step(0.,lp.z), nz = dot(geometryNormal,axis);
           for(int i = 0; i < 2; i++){ vec4 mid = uKin[i*2], rim = uKin[i*2+1]; if(mid.w <= 0.) continue; float s = i == 0 ? 1. : -1., gap = max(mid.w-s*vPart.z,.03), open_ = smoothstep(.05,1.1,mid.w); vec3 E = getIBLIrradiance(-s*axis)*RECIPROCAL_PI*mix(.25,.9,open_);
             float blur = .06+material.roughness*gap*.9; vec2 h = vPart.xy+lp.xy/max(abs(lp.z),.05)*gap; float in_ = smoothstep(.96+blur,.96-blur,max(abs(h.x),abs(h.y)))*step(0.,s*lp.z); vec3 c = mix(rim.rgb,mid.rgb,smoothstep(.70+blur,.70-blur,length(h)));
-            radiance = mix(radiance, max(radiance*.35,c*E*1.5), in_*(1.-.55*vis)*(1.-material.roughness*.45));
-            iblIrradiance += mix(rim.rgb,mid.rgb,.62)*E*PI*max(0.,s*nz)*.85/(1.+gap*gap*1.4)*smoothstep(1.02,.80,max(abs(vPart.x),abs(vPart.y))); } }
+            radiance = mix(radiance, max(radiance*.30,c*E*2.0), in_*(1.-.40*vis)*(1.-material.roughness*.45));
+            iblIrradiance += mix(rim.rgb,mid.rgb,.62)*E*PI*max(0.,s*nz)*.85/(1.+gap*gap*1.4)*smoothstep(1.02,.80,max(abs(vPart.x),abs(vPart.y))); }
+          float far_ = length(vPart.xy), k = smoothstep(uKin[4].w-.02,uKin[4].w+.05,far_)*exp(-max(0.,far_-uKin[4].w)*3.2)*smoothstep(-.1,.75,dot(lp.xy,-vPart.xy)/max(far_,1e-3))*step(-.20,vPart.z); if(uKin[4].w > 0.){ radiance += uKin[4].rgb*k*(1.-material.roughness*.5); iblIrradiance += uKin[4].rgb*k*.5; } }      // a ring or a plate around something that shines carries its colour
+        #endif
+        #ifdef RAIL
+        {      // a rod mirrors the part it runs towards, as it is lit now: the red speaker, the lamps, the board
+          vec3 lp = vec3(dot(rd,normalize(normalMatrix*vec3(1.,0.,0.))),dot(rd,normalize(normalMatrix*vec3(0.,1.,0.))),dot(rd,normalize(normalMatrix*vec3(0.,0.,1.)))); float s = lp.z > 0. ? 1. : -1., gap = 1e3; int at = -1; for(int i = 0; i < 7; i++){ float g = (uRailZ[i]-vRail.z)*s; if(g > .03 && g < gap){ gap = g; at = i; } }
+          if(at >= 0){ vec2 h = vRail.xy+lp.xy/max(abs(lp.z),.04)*gap; float blur = .05+material.roughness*gap*.6, in_ = smoothstep(.97+blur,.97-blur,max(abs(h.x),abs(h.y)))*smoothstep(3.2,.4,gap), r = length(h), mid = smoothstep(.68+blur,.68-blur,r); int c = at*4+(s > 0. ? 2 : 0);
+            vec3 seen = mix(uRailC[c+1],uRailC[c],mid)*getIBLIrradiance(-s*normalize(normalMatrix*vec3(0.,0.,1.)))*RECIPROCAL_PI*1.9; if(at == 4 && s < 0.) seen += uRailG*smoothstep(.66+blur,.66-blur,r); radiance = mix(radiance,seen,in_*.92); } }
         #endif`);
     // light that bounces between the parts: closed places are a little brighter than their opening alone, more so on bright material
     f = f.replace('#include <lights_fragment_begin>', begin).replace('#include <lights_fragment_maps>', maps).replace('#include <aomap_fragment>', `
@@ -344,13 +360,13 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
   return m;
 }
 
-export function make(name, kind, {bake, shade, night, inner, glow = 1, shell, gone, free, kin}) {
+export function make(name, kind, {bake, shade, night, inner, glow = 1, shell, gone, free, kin, rail}) {
   const [c, metal, rough, pat, ...s] = M[name], e = EMIT[name], m = new ((name === 'cloth' || name === 'pla') && !phone ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({metalness: metal, roughness: rough, envMapIntensity: 1}); if (name === 'cloth' && !phone) { m.clearcoat = .6; m.clearcoatRoughness = .16; m.specularIntensity = .5; } if (name === 'pla' && !phone) m.specularIntensity = .35;      // black plastic stays black in the bright studio
   m.color.setRGB(...c, THREE.LinearSRGBColorSpace);
   if (pat === 'FLEX' || name === 'blade') m.side = THREE.DoubleSide;
   if (free && name === 'alu') s[1] = .2;
-  const defs = {[kind]: 1}; if (pat) defs[pat] = 1; if (name === 'ink') defs.INKED = 1; if (WORN[name]) defs.WEAR = WORN[name].toFixed(2); if (kin) defs.KIN = 1; if (shell) defs.SHELL = 1; if (['edge', 'cloth', 'cap', 'trim', 'tube', 'spider'].includes(name)) defs.MOVE = 1; if (kind === 'PLAIN') delete defs.PLAIN;
-  patch(m, {defs, shade, inner, glow, bake, gone, free, kin, surf: [...s, 0, 0, 0, 0].slice(0, 4), emit: e ? e[0].map(v => v * e[night ? 2 : 1]) : undefined});
+  const defs = {[kind]: 1}; if (pat) defs[pat] = 1; if (name === 'ink') defs.INKED = 1; if (WORN[name]) defs.WEAR = WORN[name].toFixed(2); if (kin) defs.KIN = 1; if (rail) defs.RAIL = 1; if (shell) defs.SHELL = 1; if (['edge', 'cloth', 'cap', 'trim', 'tube', 'spider'].includes(name)) defs.MOVE = 1; if (kind === 'PLAIN') delete defs.PLAIN;
+  patch(m, {defs, shade, inner, glow, bake, gone, free, kin, rail, surf: [...s, 0, 0, 0, 0].slice(0, 4), emit: e ? e[0].map(v => v * e[night ? 2 : 1]) : undefined});
   m.userData.emit = e; m.name = name; return m;
 }
 /** A plain surface for small things. set: as for MeshStandardMaterial or MeshPhysicalMaterial. */

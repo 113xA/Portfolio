@@ -1,11 +1,11 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
-import './old.js?v=439c14b4f9';
-import { UI, CHAPTERS, LINKS, CV } from './content.js?v=439c14b4f9';
-import { STOPS, FIRST, END, flipped } from './path.js?v=439c14b4f9';
-import { arrange, covered, hull, middle, path } from './leaders.js?v=439c14b4f9';
+import './old.js?v=e38aeb09d3';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=e38aeb09d3';
+import { STOPS, FIRST, END, flipped } from './path.js?v=e38aeb09d3';
+import { arrange, covered, hull, middle, path } from './leaders.js?v=e38aeb09d3';
 
-import { build, speaker } from './chapters.js?v=439c14b4f9';
-import * as sound from './sound.js?v=439c14b4f9';
+import { build, speaker } from './chapters.js?v=e38aeb09d3';
+import * as sound from './sound.js?v=e38aeb09d3';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
 const spd = $('spd'); spd.hidden = !/[?&]fps\b/.test(location.search);      // the speed readout stands at the end of the page, away from the main controls, and only for who asks for it with ?fps in the address
@@ -27,29 +27,34 @@ const SEND = local || /^(www\.)?113xa\.net$/.test(location.hostname) ? '/api/con
 let contact;
 function contactForm() {
   if (contact) { contact.relabel(); return contact.form; }
-  const form = el('form', '', 'contact'), button_ = el('button', '', 'solid'), note = el('p', '', 'small'), rights = el('details', '', 'small rights'), status = el('p', '', 'status'); let said = null, sending = false;
+  const form = el('form', '', 'contact'), button_ = el('button', '', 'solid'), note = el('p', '', 'small'), rights = el('details', '', 'small rights'), status = el('p', '', 'status'); let said = null, sending = false, begun = 0;
   form.noValidate = true; button_.type = 'submit'; status.setAttribute('role', 'status'); status.tabIndex = -1;
-  const fields = [['name', 'input', 200, 'name', v => v], ['email', 'input', 320, 'email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)], ['message', 'textarea', 20000, 'off', v => v]].map(([key, tag, max, auto, ok]) => {
+  // what it is about: the choice decides which other questions appear, and the title of the email
+  const about = el('fieldset', '', 'about'), legend = el('legend'), missing = el('p', '', 'err'), choices = ['internship', 'booking', 'festival', 'other'].map(key => { const input = el('input'), words = el('span'), label = el('label'); Object.assign(input, { type: 'radio', name: 'subject', value: key }); label.append(input, words); return { key, input, words, label }; }), row = el('div', '', 'choices');
+  missing.id = 'f-subject-err'; missing.hidden = true; about.setAttribute('aria-describedby', missing.id); row.append(...choices.map(c => c.label)); about.append(legend, row, missing); const chosen = () => choices.find(c => c.input.checked)?.key || '';
+  const any = () => true, fields = [['name', 'input', 200, 'name', v => v], ['email', 'input', 320, 'email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)], ['company', 'input', 200, 'organization', any, 'internship'], ['dates', 'input', 200, 'off', any, 'internship'], ['date', 'input', 10, 'off', any, 'booking'], ['place', 'input', 200, 'off', any, 'booking'], ['budget', 'input', 200, 'off', any, 'booking'], ['message', 'textarea', 20000, 'off', v => v]].map(([key, tag, max, auto, ok, only]) => {
     const input = el(tag), label = el('label'), error = el('p', '', 'err'), box = el('div', '', 'field');
-    Object.assign(input, { id: 'f-' + key, name: key, maxLength: max, required: true }); input.setAttribute('autocomplete', auto); if (key === 'email') { input.type = 'email'; input.spellcheck = false; } if (tag === 'textarea') input.rows = 4;
+    Object.assign(input, { id: 'f-' + key, name: key, maxLength: max, required: !only }); if (key === 'date') input.type = 'date'; if (only) box.classList.add('more'); input.setAttribute('autocomplete', auto); if (key === 'email') { input.type = 'email'; input.spellcheck = false; } if (tag === 'textarea') input.rows = 4;
     label.htmlFor = input.id; error.id = input.id + '-err'; error.hidden = true; input.setAttribute('aria-describedby', error.id); box.append(label, input, error);
-    const f = { key, input, label, error, box, check() { const good = !!ok(input.value.trim()); input.setAttribute('aria-invalid', !good); error.hidden = good; return good; } };
+    const f = { key, input, label, error, box, only, check() { const good = !!ok(input.value.trim()); input.setAttribute('aria-invalid', !good); error.hidden = good; return good; } };
     input.oninput = () => { if (!error.hidden) f.check(); };
     return f;
   });
+  const some = f => !f.only || f.only === chosen(), sort = () => { for (const f of fields) f.box.hidden = !some(f); if (chosen()) missing.hidden = true; }; about.onchange = sort;
+  form.addEventListener('input', () => { begun ||= performance.now(); });
   const trap = el('input'), hidden = el('div', '', 'trap'); Object.assign(trap, { name: 'website', tabIndex: -1 }); trap.setAttribute('autocomplete', 'off'); trap.setAttribute('aria-label', 'website'); hidden.setAttribute('aria-hidden', 'true'); hidden.append(trap);
-  const say = key => { said = key; status.className = 'status' + (key === 'failed' || key === 'limited' ? ' bad' : ''); status.replaceChildren(); if (!key) return; status.append(t(UI.form[key])); if (key === 'failed' || key === 'limited') status.append(' ', outside(LINKS[0][0], LINKS[0][1])); };
-  const relabel = () => { form.setAttribute('aria-label', t(UI.contact)); for (const f of fields) { f.label.textContent = t(UI.form[f.key]); f.error.textContent = t(UI.form[f.key + 'Error']); } button_.textContent = t(UI.form[sending ? 'sending' : 'send']); note.textContent = t(UI.form.note); rights.replaceChildren(el('summary', t(UI.form.privacy)), ...UI.form.rights.map(x => el('p', t(x)))); say(said); };
+  const say = key => { said = key; status.className = 'status' + (key && key !== 'sent' ? ' bad' : ''); status.replaceChildren(); if (!key) return; status.append(t(UI.form[key])); if (key === 'failed' || key === 'limited') status.append(' ', outside(LINKS[0][0], LINKS[0][1])); };
+  const relabel = () => { form.setAttribute('aria-label', t(UI.contact)); legend.textContent = t(UI.form.subject); missing.textContent = t(UI.form.subjectError); for (const c of choices) c.words.textContent = t(UI.form.subjects[c.key]); for (const f of fields) { f.label.textContent = t(UI.form[f.key]); if (f.only) f.label.append(' ', el('small', t(UI.form.optional))); else f.error.textContent = t(UI.form[f.key + 'Error']); } button_.textContent = t(UI.form[sending ? 'sending' : 'send']); note.textContent = t(UI.form.note); rights.replaceChildren(el('summary', t(UI.form.privacy)), ...UI.form.rights.map(x => el('p', t(x)))); say(said); };
   form.onsubmit = async e => {
     e.preventDefault(); if (sending) return;
-    const bad = fields.filter(f => !f.check()); say(null); if (bad.length) return bad[0].input.focus();
-    const data = Object.fromEntries([...fields.map(f => [f.key, f.input.value.trim()]), ['website', trap.value]]);
+    const bad = fields.filter(f => some(f) && !f.check()); say(null); missing.hidden = !!chosen(); if (!chosen()) return choices[0].input.focus(); if (bad.length) return bad[0].input.focus();
+    const data = Object.fromEntries([['subject', chosen()], ...fields.filter(some).map(f => [f.key, f.input.value.trim()]), ['website', trap.value], ['took', Math.round((performance.now() - begun) / 100) / 10]]);      // took: seconds since the first letter, programs fill it in at once
     sending = true; button_.disabled = true; relabel(); let result = 'failed';
-    try { const r = await fetch(SEND, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: AbortSignal.timeout(20000) }); if (r.status === 429) result = 'limited'; else if (r.ok && (await r.json()).ok === true) result = 'sent'; } catch { }
-    sending = false; button_.disabled = false; if (result === 'sent') form.reset(); relabel(); say(result); (result === 'sent' ? status : button_).focus({ preventScroll: true });
+    try { const r = await fetch(SEND, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: AbortSignal.timeout(20000) }); if (r.status === 429) result = 'limited'; else { const a = await r.json(); if (r.ok && a.ok === true) result = 'sent'; else if (a.error === 'domain') result = 'domain'; } } catch { }
+    sending = false; button_.disabled = false; if (result === 'sent') { form.reset(); begun = 0; sort(); } relabel(); say(result); (result === 'sent' ? status : result === 'domain' ? fields[1].input : button_).focus({ preventScroll: true });
   };
   form.addEventListener('wheel', e => { const a = e.target.closest('textarea'); if (a && (e.deltaY < 0 ? a.scrollTop > 0 : a.scrollTop + a.clientHeight < a.scrollHeight - 1)) e.stopPropagation(); });      // a long message scrolls in its box, not the page
-  form.append(...fields.map(f => f.box), hidden, button_, note, rights, status); contact = { form, relabel }; relabel();
+  sort(); form.append(about, ...fields.map(f => f.box), hidden, button_, note, rights, status); contact = { form, relabel }; relabel();
   return form;
 }
 
@@ -470,10 +475,10 @@ document.fonts?.ready.then(() => { const into = shown >= 0 ? scrollY - top : 0, 
 // So a note is kept while the 3D is in use and taken away when the visitor leaves. A note that is still there at the next start means that it ended badly: then one step less, for two weeks.
 const NOTE = 'three', FORTNIGHT = 12096e5, ua = navigator.userAgent, version = (ua.match(/(?:iPhone|iPad|iPod).* OS (\d+)_/) || [])[1], robot = (ua.match(/Android (\d+)/) || [])[1];
 const aged = version && version < 17 || robot && robot < 11 || finger && (navigator.deviceMemory || 8) <= 3;      // these iPhones are from 2017 or older, or run a system from that time
-let note = {}, noted = 0; try { note = JSON.parse(store(NOTE)) || {}; } catch {} if (note.less && !(Date.now() - note.since < FORTNIGHT)) note.less = 0;
-const died = note.open && Date.now() - note.at < 6e5 && (finger || note.loading), less = Math.min(2, Math.max(aged ? 1 : 0, (note.less || 0) + (died ? 1 : 0)));
-function mark_(open, step = note.less || 0, loading = false) { note = { less: step, since: step > (note.less || 0) ? Date.now() : note.since, open, loading, at: Date.now() }; store(NOTE, JSON.stringify(note)); }
-function picture(err) { mark_(false, Math.min(2, less + 1)); clearInterval(noted); fail(err); }
+let note = {}, noted = 0; try { note = JSON.parse(store(NOTE)) || {}; } catch {} if (note.less && !(Date.now() - note.since < FORTNIGHT)) note.less = 0; if (note.noFull && !(Date.now() - note.noFull < FORTNIGHT)) note.noFull = 0;
+const died = note.open && Date.now() - note.at < 6e5 && (finger || note.loading), less = Math.min(2, Math.max(aged ? 1 : 0, (note.less || 0) + (died && !note.strong ? 1 : 0))); if (died && note.strong) { note.noFull = Date.now(); note.force = 0; } let strong = false;      // strong: a phone that gets the whole picture. If that ends badly, it gets the light one, like other phones
+function mark_(open, step = note.less || 0, loading = false) { note = { less: step, since: step > (note.less || 0) ? Date.now() : note.since, open, loading, at: Date.now(), strong, noFull: note.noFull, force: note.force }; store(NOTE, JSON.stringify(note)); }
+function picture(err) { if (strong && !document.hidden) { strong = false; note.noFull = Date.now(); note.force = 0; mark_(false); clearInterval(noted); console.warn(err); try { if (JSON.parse(store(NOTE)).noFull) return location.reload(); } catch {} } mark_(false, Math.min(2, less + 1)); clearInterval(noted); fail(err); }
 if (died) mark_(false, less);
 window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('failed', 'plain'); $('still').hidden = true; }      // everything up to here has worked: see plain() in index.html
 (async () => { try {      // (a function, because browsers before 2021 know no await outside of one)
@@ -482,7 +487,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   // The memory is gone. In the background that is normal, and the page starts again when the visitor is back. In front it was too much: the picture is shown, and one more try is made with less. Never twice in five minutes, or it would go round and round
   let away = false; const again = () => { const last = +sessionStorage.getItem('again') || 0; if (Date.now() - last < 3e5) return; sessionStorage.setItem('again', Date.now()); location.reload(); };
   const onLost = () => { away = document.hidden; if (away) { fail(new Error('the graphics memory was taken away in the background')); mark_(false); } else picture(new Error('the graphics memory was taken away')); }, onBack = () => { if (!document.hidden) again(); else document.addEventListener('visibilitychange', again, { once: true }); };
-  const { createDevice } = await import('./device.js?v=439c14b4f9'), d = await createDevice($('gl'), { day, less, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
+  const { createDevice } = await import('./device.js?v=e38aeb09d3'), d = await createDevice($('gl'), { day, less, noFull: !!note.noFull, force: !!note.force, onKind: v => { strong = v; mark_(!document.hidden, note.less, true); }, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
   d.onPower = () => setDay(!day, true);
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part
@@ -490,7 +495,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   d.onToy = toy => { if (toy.p === 'axiom') speaker(); else TOY[toy.p]?.(toy); tool?.toy?.(toy); };
   d.onTouch = (kind, v) => { if (kind === 'service') return service(); if (kind === 'plugin' || kind === 'plugout') sound.unplug(d.touch.waiting); if (kind === 'lamp') sound.lamp(v !== false); else if (kind === 'relay') sound.relay(v !== false); else sound.touch(kind, v); };
   let bench = null; async function service() {      // the four screws are out: the service panel
-    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=439c14b4f9'); bench = openDev({ device: d, lang, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
+    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=e38aeb09d3'); bench = openDev({ device: d, lang, onFull() { note.noFull = 0; note.force = 1; mark_(false); location.reload(); }, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
   let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
   d.onTick = step;
   d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); glassNames(); teeth(); };
