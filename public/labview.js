@@ -1,6 +1,6 @@
 // Draws the quantum computer. The shade between the parts and what every zone mirrors were measured before (_bake.html) and are read from assets/lab-*.
 import * as THREE from './lib/three.module.min.js';
-import { V, METALS } from './kit.js?v=26c69746a2';
+import { V, METALS } from './kit.js?v=8b2dbaf902';
 const { PI, sin, cos, sqrt, max, min, exp } = Math, breathe = () => new Promise(r => setTimeout(r, 0)), NIGHT = .42;
 export const MIRROR = [256, 128], SCALE = 6;
 

@@ -79,9 +79,12 @@ export const CHAPTERS = [
     ]},
   {key: 'axiom', clip: 'cone', rest: 2, slug: 'axiom', focus: [.72, .5], focusTall: .74, name: L('Axiom', 'Axiom'), title: L('Axiom: rawstyle DJ and producer, Liège, Belgium', 'Axiom : DJ et producteur rawstyle, Belgique'), short: L('DJ and rawstyle producer', 'DJ et producteur rawstyle'),
     intro: L('Axiom is my stage name. I am a self-taught DJ and rawstyle producer based in Liège, Belgium. I play rawstyle, hardstyle, hardcore and other hard dance, on CDJ and XDJ. I am available for clubs, festivals and student parties in Belgium and nearby.', 'Axiom est mon nom de scène. Je suis DJ et producteur de rawstyle autodidacte, basé à Liège, en Belgique. Je joue du rawstyle, du hardstyle, du hardcore et d’autres styles de hard dance, sur CDJ et XDJ. Je suis disponible pour clubs, festivals et soirées étudiantes, en Belgique et dans les pays voisins.'), sound: true, book: L('Book Axiom', 'Réserver Axiom'),
-    booking: {h: L('Book a set', 'Réserver un set'), p: L('Tell me the date, the place and the kind of evening. I answer by email.', 'Indiquez la date, le lieu et le type de soirée. Je réponds par e-mail.'), go: L('Book Axiom', 'Réserver Axiom'), facts: [
+    booking: {h: L('Book a set', 'Réserver un set'), p: L('Tell me the date, the place and the kind of evening. I answer by email within a day.', 'Indiquez la date, le lieu et le type de soirée. Je réponds par e-mail sous 24 heures.'), go: L('Book Axiom', 'Réserver Axiom'), facts: [
       [L('I play', 'Je joue'), L('Rawstyle, hardstyle, hardcore and other hard dance', 'Rawstyle, hardstyle, hardcore et d’autres styles de hard dance')],
       [L('On', 'Sur'), 'CDJ, XDJ'],
+      [L('Set', 'Set'), L('One to two hours', 'Une à deux heures')],
+      [L('Equipment', 'Matériel'), L('Yours or mine, by agreement: I can bring decks if the place has none', 'Le vôtre ou le mien, selon accord : je peux apporter des platines s’il n’y en a pas sur place')],
+      [L('Recorded set', 'Set enregistré'), L('On request', 'Sur demande')],
       [L('Already played at', 'Déjà joué à'), L('CB Isis, CB Saint-Lo, CB Sciences and private parties', 'CB Isis, CB Saint-Lo, CB Sciences et soirées privées')],
       [L('Where', 'Où'), L('Belgium and nearby: clubs, festivals, student parties', 'Belgique et pays voisins : clubs, festivals, soirées étudiantes')]]},
     rows: [

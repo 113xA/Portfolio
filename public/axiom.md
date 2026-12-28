@@ -4,11 +4,17 @@ Axiom is my stage name. I am a self-taught DJ and rawstyle producer based in Li√
 
 ## Book a set
 
-Tell me the date, the place and the kind of evening. I answer by email.
+Tell me the date, the place and the kind of evening. I answer by email within a day.
 
 **I play**: Rawstyle, hardstyle, hardcore and other hard dance
 
 **On**: CDJ, XDJ
+
+**Set**: One to two hours
+
+**Equipment**: Yours or mine, by agreement: I can bring decks if the place has none
+
+**Recorded set**: On request
 
 **Already played at**: CB Isis, CB Saint-Lo, CB Sciences and private parties
 

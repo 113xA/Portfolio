@@ -4,11 +4,17 @@ Axiom est mon nom de scène. Je suis DJ et producteur de rawstyle autodidacte, b
 
 ## Réserver un set
 
-Indiquez la date, le lieu et le type de soirée. Je réponds par e-mail.
+Indiquez la date, le lieu et le type de soirée. Je réponds par e-mail sous 24 heures.
 
 **Je joue** : Rawstyle, hardstyle, hardcore et d’autres styles de hard dance
 
 **Sur** : CDJ, XDJ
+
+**Set** : Une à deux heures
+
+**Matériel** : Le vôtre ou le mien, selon accord : je peux apporter des platines s’il n’y en a pas sur place
+
+**Set enregistré** : Sur demande
 
 **Déjà joué à** : CB Isis, CB Saint-Lo, CB Sciences et soirées privées
 
