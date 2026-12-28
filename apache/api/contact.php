@@ -1,7 +1,7 @@
 <?php
 // Contact form endpoint on OVH web hosting: goes to www/api/contact.php on 113xa.net.
 // Takes POST JSON {name, email, message, website, subject, took, and the questions of that subject} and sends it by email. No copy of a message is kept,
-// except when mail() fails: then it goes to a private log, outside the public folder.
+// except when mail() fails, or when the message is marked [Spam], because the mail servers on the way refuse some of these and tell nobody. Copies go to a private folder, outside the public one.
 // Every message gets points for signs of advertising: from DOUBT on it is sent with [Spam?] in front of its title, from SPAM on with [Spam].
 // A message with an insult or a threat is sent with [Rude?] in front. None is dropped,
 // except when the hidden field is filled in (only programs do that) or when the same person sends the same text and answers twice within a day.
@@ -14,7 +14,8 @@ const TO = 'alex.113xA@gmail.com';
 const FROM = 'no-reply@113xa.net';
 const MAX_PER_HOUR = 5;
 const MAX_ALL_PER_HOUR = 60;      // all visitors together, against a flood from many addresses
-const KEEP_DAYS = 30;             // how long a message that could not be sent waits in the private log
+const KEEP_DAYS = 30;             // how long a copy waits in the private folder
+const MAX_COPIES = 5000000;       // bytes of [Spam] copies, against a flood
 const MAX_BODY = 65536;
 const DOUBT = 3;
 const SPAM = 8;
@@ -163,11 +164,12 @@ if (!is_dir($private)) @mkdir($private, 0700, true);
 $now = time();
 
 $log = $private . '/messages.log';
-if (is_file($log)) {
-    $lines = @file($log, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+$copies = $private . '/spam.log';
+foreach ([$log, $copies] as $file) if (is_file($file)) {
+    $lines = @file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
     $kept = array_filter($lines, fn($l) => strtotime((string)(json_decode($l, true)['at'] ?? '')) > $now - KEEP_DAYS * 86400);
-    if (!$kept) @unlink($log);
-    elseif (count($kept) < count($lines)) @file_put_contents($log, implode("\n", $kept) . "\n", LOCK_EX);
+    if (!$kept) @unlink($file);
+    elseif (count($kept) < count($lines)) @file_put_contents($file, implode("\n", $kept) . "\n", LOCK_EX);
 }
 
 // Rate limit: 5 messages per visitor per hour. The address is only kept as a salted hash; it is ignored after an hour and deleted with the next message.
@@ -235,7 +237,8 @@ if ($insults) $mark .= '[Rude?] ';
 // A header word holds 75 characters at most, so a long name is cut into several.
 // Plain English letters stay as they are: spam filters distrust text that is encoded without need.
 $encode = fn(string $s) => preg_match('/^[A-Za-z0-9 .:\'-]{1,60}$/', $s) ? $s : implode("\r\n ", array_map(fn($p) => '=?UTF-8?B?' . base64_encode(implode('', $p)) . '?=', array_chunk(mb_str_split($s, 1, 'UTF-8'), 10)));
-$subject = $mark . $encode('113xA.net: ' . ($about === '' || $about === 'other' ? '' : $about . ' ') . 'message from ' . $name);
+// The name stays out of a marked title: "[Spam] ... message from SEO Test" was refused on the way, twice, with the same text as one that arrived.
+$subject = $mark . $encode('113xA.net: ' . ($about === '' || $about === 'other' ? '' : $about . ' ') . 'message' . ($mark === '' ? ' from ' . $name : ''));
 $headers = implode("\r\n", [
     'From: 113xA.net <' . FROM . '>',
     'Reply-To: ' . (preg_match('/^[A-Za-z0-9 .:\'-]{1,60}$/', $name) ? '"' . $name . '"' : $encode($name)) . ' <' . $email . '>',      // a dot or a colon in a name needs the quotes
@@ -251,8 +254,9 @@ $notes = ($doubt ? 'Marked as doubtful: ' . implode('; ', array_keys($signs)) . 
 $words .= "\n$message\n" . ($notes === '' ? '' : "\n--\n$notes");
 $body = quoted_printable_encode(preg_replace('/\r\n|\r|\n/', "\r\n", $words));
 
+$line = json_encode(['at' => date('c', $now), 'name' => $name, 'email' => $email, 'subject' => $about, 'details' => $details, 'message' => $message], JSON_UNESCAPED_UNICODE) . "\n";
+if ($weight >= SPAM && (int)@filesize($copies) < MAX_COPIES) @file_put_contents($copies, $line, FILE_APPEND | LOCK_EX);
 if (!@mail(TO, $subject, $body, $headers, '-f' . FROM)) {
-    $line = json_encode(['at' => date('c', $now), 'name' => $name, 'email' => $email, 'subject' => $about, 'details' => $details, 'message' => $message], JSON_UNESCAPED_UNICODE) . "\n";
     if (@file_put_contents($log, $line, FILE_APPEND | LOCK_EX) === false) reply(500, ['error' => 'send']);
 }
 if ($handle) {

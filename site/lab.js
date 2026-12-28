@@ -1,5 +1,5 @@
 // The quantum computer on the page: touch it and it opens on its chip. Its renderer is made when it comes near and thrown away with the chapter.
-import { UI } from './content.js?v=64';
+import { UI } from './content.js?v=65';
 import * as sound from './sound.js?v=19';
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(Boolean)); return e; };
 let room = null, users = 0, line = Promise.resolve();

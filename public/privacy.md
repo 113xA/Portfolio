@@ -10,7 +10,7 @@ I delete messages that lead to nothing after two years at the latest.
 
 ## Against abuse
 
-The server stores coded forms of your IP address, your email address and your message, with the time. The first counts for one hour, the others for one day; they are deleted with the next message after that. The server also looks for signs of advertising and for insults. A suspicious message reaches me with a mark in its subject. If an email cannot be sent, the message waits on the server, for 30 days or until the first message after that.
+The server stores coded forms of your IP address, your email address and your message, with the time. The first counts for one hour, the others for one day; they are deleted with the next message after that. The server also looks for signs of advertising and for insults. A suspicious message reaches me with a mark in its subject. If an email cannot be sent, the message waits on the server, for 30 days or until the first message after that. If a message shows strong signs of advertising, a copy stays on the server for the same time.
 
 ## Spotify
 
