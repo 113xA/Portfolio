@@ -10,13 +10,13 @@ Indiquez la date, le lieu et le type de soirée. Je réponds par e-mail.
 
 Demander une date
 
-**Je joue**: Rawstyle, hardstyle, hardcore et les autres genres hard
+**Je joue** : Rawstyle, hardstyle, hardcore et les autres genres hard
 
-**Sur**: CDJ, XDJ
+**Sur** : CDJ, XDJ
 
-**Déjà joué à**: CB Isis, CB Saint-Lo, CB Sciences et soirées privées
+**Déjà joué à** : CB Isis, CB Saint-Lo, CB Sciences et soirées privées
 
-**Où**: Belgique et pays voisins : clubs, festivals, soirées étudiantes
+**Où** : Belgique et pays voisins : clubs, festivals, soirées étudiantes
 
 ## Power
 

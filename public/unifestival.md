@@ -4,7 +4,7 @@ Technical manager of Unifestival 2027, a free student festival in Liège. I am r
 
 ## The festival
 
-In 2026 it had three stages, 25 artists and more than 20,000 visitors on the Sart-Tilman campus. The next one, the first I prepare from the start, is on 7 October 2027.
+In 2026 it had three stages, 25 artists and more than 20,000 visitors on the Sart-Tilman campus. The next one, the first I am preparing from the start, is on 7 October 2027.
 
 ## In 2026
 
@@ -12,7 +12,7 @@ I joined late, as deputy technical manager, when the preparation was already fin
 
 ## In 2027
 
-Three stages, the entrance gate, the giant screens, the fences and the crowd barriers. I list what is needed, compare the suppliers’ quotes, then plan the layout and the build. During the build week I will be on site from build to teardown.
+Three stages, the entrance gate, the giant screens, the fences and the crowd barriers. I list what is needed, compare the suppliers’ quotes, then plan the layout and the build. I will be on site from the first day of the build to the end of teardown.
 
 ## Sound and light
 

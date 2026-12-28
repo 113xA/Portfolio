@@ -33,44 +33,44 @@
 <script>{let t=null;try{t=localStorage.getItem('lights')}catch{}if(t?t==='off':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('night')}</script>
 <script>/* a browser too old for site.js: no loading screen that never ends, but the texts and a picture of the device */function plain(){if(window.__on)return;var r=document.documentElement,l=document.getElementById('load'),s=document.getElementById('still');if(!l||!s)return setTimeout(plain,200);r.classList.add('failed','plain');l.className='done';s.onerror=function(){s.hidden=true};s.src='/assets/still/home-'+(innerWidth/innerHeight<.8?'tall-':'wide-')+(r.classList.contains('night')?'night':'day')+'.webp';s.hidden=false}addEventListener('error',function(e){if(e.message||e.target&&e.target.tagName==='SCRIPT')plain()},true);setTimeout(plain,12000)</script>
 <link rel="modulepreload" href="lib/three.module.min.js">
-<link rel="modulepreload" href="site.js?v=f4105f6f72">
-<link rel="modulepreload" href="content.js?v=f4105f6f72">
-<link rel="modulepreload" href="path.js?v=f4105f6f72">
-<link rel="modulepreload" href="leaders.js?v=f4105f6f72">
-<link rel="modulepreload" href="chapters.js?v=f4105f6f72">
-<link rel="modulepreload" href="pages.js?v=f4105f6f72">
-<link rel="modulepreload" href="screens.js?v=f4105f6f72">
-<link rel="modulepreload" href="pac.js?v=f4105f6f72">
-<link rel="modulepreload" href="lab.js?v=f4105f6f72">
-<link rel="modulepreload" href="sound.js?v=f4105f6f72">
-<link rel="modulepreload" href="ambiance.js?v=f4105f6f72">
-<link rel="modulepreload" href="cuts.js?v=f4105f6f72">
-<link rel="modulepreload" href="taps.js?v=f4105f6f72">
-<link rel="modulepreload" href="device.js?v=f4105f6f72">
-<link rel="modulepreload" href="lamps.js?v=f4105f6f72">
-<link rel="modulepreload" href="clock.js?v=f4105f6f72">
-<link rel="modulepreload" href="materials.js?v=f4105f6f72">
-<link rel="modulepreload" href="lean.js?v=f4105f6f72">
-<link rel="modulepreload" href="lens.js?v=f4105f6f72">
-<link rel="modulepreload" href="finish.js?v=f4105f6f72">
-<link rel="modulepreload" href="pieces.js?v=f4105f6f72">
-<link rel="modulepreload" href="measure.js?v=f4105f6f72">
-<link rel="modulepreload" href="backdrop.js?v=f4105f6f72">
-<link rel="modulepreload" href="fixtures.js?v=f4105f6f72">
-<link rel="modulepreload" href="details.js?v=f4105f6f72">
-<link rel="modulepreload" href="back.js?v=f4105f6f72">
-<link rel="modulepreload" href="wires.js?v=f4105f6f72">
-<link rel="modulepreload" href="touch.js?v=f4105f6f72">
-<link rel="modulepreload" href="screen.js?v=f4105f6f72">
-<link rel="modulepreload" href="speaker.js?v=f4105f6f72">
-<link rel="modulepreload" href="lampset.js?v=f4105f6f72">
-<link rel="modulepreload" href="marks.js?v=f4105f6f72">
-<link rel="modulepreload" href="air.js?v=f4105f6f72">
-<link rel="modulepreload" href="hands.js?v=f4105f6f72">
+<link rel="modulepreload" href="site.js?v=c8edbf45b9">
+<link rel="modulepreload" href="content.js?v=c8edbf45b9">
+<link rel="modulepreload" href="path.js?v=c8edbf45b9">
+<link rel="modulepreload" href="leaders.js?v=c8edbf45b9">
+<link rel="modulepreload" href="chapters.js?v=c8edbf45b9">
+<link rel="modulepreload" href="pages.js?v=c8edbf45b9">
+<link rel="modulepreload" href="screens.js?v=c8edbf45b9">
+<link rel="modulepreload" href="pac.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lab.js?v=c8edbf45b9">
+<link rel="modulepreload" href="sound.js?v=c8edbf45b9">
+<link rel="modulepreload" href="ambiance.js?v=c8edbf45b9">
+<link rel="modulepreload" href="cuts.js?v=c8edbf45b9">
+<link rel="modulepreload" href="taps.js?v=c8edbf45b9">
+<link rel="modulepreload" href="device.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lamps.js?v=c8edbf45b9">
+<link rel="modulepreload" href="clock.js?v=c8edbf45b9">
+<link rel="modulepreload" href="materials.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lean.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lens.js?v=c8edbf45b9">
+<link rel="modulepreload" href="finish.js?v=c8edbf45b9">
+<link rel="modulepreload" href="pieces.js?v=c8edbf45b9">
+<link rel="modulepreload" href="measure.js?v=c8edbf45b9">
+<link rel="modulepreload" href="backdrop.js?v=c8edbf45b9">
+<link rel="modulepreload" href="fixtures.js?v=c8edbf45b9">
+<link rel="modulepreload" href="details.js?v=c8edbf45b9">
+<link rel="modulepreload" href="back.js?v=c8edbf45b9">
+<link rel="modulepreload" href="wires.js?v=c8edbf45b9">
+<link rel="modulepreload" href="touch.js?v=c8edbf45b9">
+<link rel="modulepreload" href="screen.js?v=c8edbf45b9">
+<link rel="modulepreload" href="speaker.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lampset.js?v=c8edbf45b9">
+<link rel="modulepreload" href="marks.js?v=c8edbf45b9">
+<link rel="modulepreload" href="air.js?v=c8edbf45b9">
+<link rel="modulepreload" href="hands.js?v=c8edbf45b9">
 <link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css?v=f4105f6f72">
-<link rel="stylesheet" href="site.css?v=f4105f6f72">
-<script type="module" src="site.js?v=f4105f6f72"></script>
+<link rel="stylesheet" href="fonts.css?v=c8edbf45b9">
+<link rel="stylesheet" href="site.css?v=c8edbf45b9">
+<script type="module" src="site.js?v=c8edbf45b9"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://113xa.net/#site","url":"https://113xa.net/","name":"Alexandre Verrechia","inLanguage":["en","fr"],"publisher":{"@id":"https://113xa.net/#me"},"about":{"@id":"https://113xa.net/#me"}},{"@type":"WebPage","@id":"https://113xa.net/studies-fr#page","url":"https://113xa.net/studies-fr","name":"Études d’ingénieur, stage en IA en 2028 · Alexandre Verrechia","description":"Bachelier ingénieur civil à l’Université de Liège, puis master en science des données. À la recherche d’un stage en IA à l’étranger pour l’été 2028.","inLanguage":"fr","dateModified":"2026-12-28T12:00:00+00:00","isPartOf":{"@id":"https://113xa.net/#site"},"primaryImageOfPage":"https://113xa.net/share-studies.jpg","about":{"@id":"https://113xa.net/#me"}},{"@type":"Person","@id":"https://113xa.net/#me","name":"Alexandre Verrechia","givenName":"Alexandre","familyName":"Verrechia","alternateName":"Axiom","url":"https://113xa.net/","image":"https://113xa.net/assets/axiom-hand.jpg","description":"Étudiant ingénieur à l’Université de Liège, à la recherche d’un stage en IA à l’étranger pour l’été 2028. Aussi Axiom, DJ et producteur rawstyle en Belgique.","jobTitle":"Étudiant ingénieur civil","email":"mailto:alex.113xA@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Liège","addressCountry":"BE"},"affiliation":{"@type":"CollegeOrUniversity","name":"University of Liège","alternateName":"ULiège","url":"https://www.uliege.be/"},"memberOf":[{"@type":"Organization","name":"Frog Tech"},{"@type":"Organization","name":"Unifestival"}],"knowsLanguage":["fr","en"],"knowsAbout":["Artificial intelligence","Machine learning","Data science","Numerical optimisation","Quantum computing","Python","C","Java","Julia","Rust","TypeScript","PyTorch","Rawstyle","Hardstyle","DJing","Stage, sound and lighting"],"seeks":{"@type":"Demand","name":"stage en IA à l’étranger pour l’été 2028"},"sameAs":["https://www.linkedin.com/in/alexverr/","https://github.com/113xA"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Alexandre Verrechia","item":"https://113xa.net/fr"},{"@type":"ListItem","position":2,"name":"Études","item":"https://113xa.net/studies-fr"}]}]}</script>
 </head>
 <body>
@@ -97,13 +97,13 @@
 <h1>Études</h1>
 <p>Troisième année du bachelier ingénieur civil à l’Université de Liège. À partir de 2027, un master en science des données. Entre les deux années du master, je voudrais faire un stage à l’étranger, en intelligence artificielle.</p>
 <h2>Quelques cours</h2>
-<p><strong>Intelligence artificielle</strong>: Recherche, jeux, probabilités, réseaux de neurones</p>
-<p><strong>Mécanique quantique</strong>: Spin, atome d’hydrogène, intrication</p>
-<p><strong>Optimisation numérique</strong>: Programmation linéaire et dualité</p>
-<p><strong>Signaux et systèmes</strong>: Modèles, stabilité, contrôle</p>
-<p><strong>Structures de données et algorithmes</strong>: Tris, files, arbres de recherche</p>
-<p><strong>Mécanique des fluides</strong>: Vitesse, pression, portance</p>
-<p><strong>Programmation orientée objet</strong>: En Java</p>
+<p><strong>Intelligence artificielle</strong> : Recherche, jeux, probabilités, réseaux de neurones</p>
+<p><strong>Mécanique quantique</strong> : Spin, atome d’hydrogène, intrication</p>
+<p><strong>Optimisation numérique</strong> : Programmation linéaire et dualité</p>
+<p><strong>Signaux et systèmes</strong> : Modèles, stabilité, contrôle</p>
+<p><strong>Structures de données et algorithmes</strong> : Tris, files, arbres de recherche</p>
+<p><strong>Mécanique des fluides</strong> : Vitesse, pression, portance</p>
+<p><strong>Programmation orientée objet</strong> : En Java</p>
 <h2>Informatique quantique</h2>
 <p>Je suis le cours de mécanique quantique cette année. Pendant mon master, je veux aller plus loin en informatique quantique, et mon but est de la combiner avec l’IA.</p>
 <h2>Projets de cours</h2>
@@ -118,12 +118,13 @@
 <h2>L’air autour d’une aile (Python, NumPy)</h2>
 <p>Un programme qui calcule l’écoulement autour d’un profil d’aile : la vitesse et la pression en chaque point, puis la portance.</p>
 <h2>Assolement (Julia, JuMP, Gurobi)</h2>
-<p>Que semer pendant trois ans dans une ferme familiale. À essayer dans les projets de code.</p>
-<p><strong>Langages</strong>: Python, C, Java, Julia, Rust, TypeScript</p>
-<p><strong>Calcul et apprentissage</strong>: NumPy, PyTorch, JuMP, Gurobi</p>
-<p><strong>Rapports et versions</strong>: LaTeX, Git</p>
-<p><strong>Olympiades</strong>: Demi-finaliste aux olympiades belges de mathématiques (OMB) et d’informatique (be-OI)</p>
-<h2>2026 – 2027 · Bachelier ingénieur civil</h2>
+<p>Que semer pendant trois ans dans une ferme familiale. Voir les projets de code.</p>
+<p><strong>Langages</strong> : Python, C, Java, Julia, Rust, TypeScript</p>
+<p><strong>Calcul et IA</strong> : NumPy, PyTorch, JuMP, Gurobi</p>
+<p><strong>Langues</strong> : Français (langue maternelle), anglais (C2)</p>
+<p><strong>Rapports et versions</strong> : LaTeX, Git</p>
+<p><strong>Olympiades</strong> : Demi-finaliste aux olympiades belges de mathématiques (OMB) et d’informatique (be-OI)</p>
+<h2>2024 – 2027 · Bachelier ingénieur civil</h2>
 <p>Troisième et dernière année, Université de Liège.</p>
 <h2>2027 – 2028 · Master en science des données</h2>
 <p>Première année.</p>

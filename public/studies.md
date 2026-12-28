@@ -46,17 +46,19 @@ A solver that computes the flow around a wing profile: the speed and pressure at
 
 ## Assolement (Julia, JuMP, Gurobi)
 
-What to sow on a family farm over three years. You can try it in the code projects.
+What to sow on a family farm over three years. See the code projects.
 
 **Languages**: Python, C, Java, Julia, Rust, TypeScript
 
-**Calculation and learning**: NumPy, PyTorch, JuMP, Gurobi
+**Maths and AI**: NumPy, PyTorch, JuMP, Gurobi
+
+**Spoken languages**: French (mother tongue), English (C2)
 
 **Reports and versions**: LaTeX, Git
 
 **Olympiads**: Semi-finalist at the Belgian olympiads in mathematics (OMB) and informatics (be-OI)
 
-## 2026 – 2027 · Bachelor’s in engineering
+## 2024 – 2027 · Bachelor’s in engineering
 
 Third and last year, University of Liège. In Belgium, “ingénieur civil” is a university engineering degree, not civil engineering.
 

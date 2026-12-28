@@ -1,6 +1,6 @@
 # Earlier experience
 
-Before that: a start-up, a year in a junior enterprise and a mini-enterprise at school. From 2025 to September 2026 I also volunteered at Centrale des Cours de la FSA, a student non-profit at the University of Liège.
+Earlier: a start-up, a year in a junior enterprise and a mini-enterprise at school. From 2025 to September 2026 I also volunteered at Centrale des Cours de la FSA, a student non-profit at the University of Liège.
 
 ## Start-up co-founder (Opus, at VentureLab, 2026)
 

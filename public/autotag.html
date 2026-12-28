@@ -33,44 +33,44 @@
 <script>{let t=null;try{t=localStorage.getItem('lights')}catch{}if(t?t==='off':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('night')}</script>
 <script>/* a browser too old for site.js: no loading screen that never ends, but the texts and a picture of the device */function plain(){if(window.__on)return;var r=document.documentElement,l=document.getElementById('load'),s=document.getElementById('still');if(!l||!s)return setTimeout(plain,200);r.classList.add('failed','plain');l.className='done';s.onerror=function(){s.hidden=true};s.src='/assets/still/home-'+(innerWidth/innerHeight<.8?'tall-':'wide-')+(r.classList.contains('night')?'night':'day')+'.webp';s.hidden=false}addEventListener('error',function(e){if(e.message||e.target&&e.target.tagName==='SCRIPT')plain()},true);setTimeout(plain,12000)</script>
 <link rel="modulepreload" href="lib/three.module.min.js">
-<link rel="modulepreload" href="site.js?v=f4105f6f72">
-<link rel="modulepreload" href="content.js?v=f4105f6f72">
-<link rel="modulepreload" href="path.js?v=f4105f6f72">
-<link rel="modulepreload" href="leaders.js?v=f4105f6f72">
-<link rel="modulepreload" href="chapters.js?v=f4105f6f72">
-<link rel="modulepreload" href="pages.js?v=f4105f6f72">
-<link rel="modulepreload" href="screens.js?v=f4105f6f72">
-<link rel="modulepreload" href="pac.js?v=f4105f6f72">
-<link rel="modulepreload" href="lab.js?v=f4105f6f72">
-<link rel="modulepreload" href="sound.js?v=f4105f6f72">
-<link rel="modulepreload" href="ambiance.js?v=f4105f6f72">
-<link rel="modulepreload" href="cuts.js?v=f4105f6f72">
-<link rel="modulepreload" href="taps.js?v=f4105f6f72">
-<link rel="modulepreload" href="device.js?v=f4105f6f72">
-<link rel="modulepreload" href="lamps.js?v=f4105f6f72">
-<link rel="modulepreload" href="clock.js?v=f4105f6f72">
-<link rel="modulepreload" href="materials.js?v=f4105f6f72">
-<link rel="modulepreload" href="lean.js?v=f4105f6f72">
-<link rel="modulepreload" href="lens.js?v=f4105f6f72">
-<link rel="modulepreload" href="finish.js?v=f4105f6f72">
-<link rel="modulepreload" href="pieces.js?v=f4105f6f72">
-<link rel="modulepreload" href="measure.js?v=f4105f6f72">
-<link rel="modulepreload" href="backdrop.js?v=f4105f6f72">
-<link rel="modulepreload" href="fixtures.js?v=f4105f6f72">
-<link rel="modulepreload" href="details.js?v=f4105f6f72">
-<link rel="modulepreload" href="back.js?v=f4105f6f72">
-<link rel="modulepreload" href="wires.js?v=f4105f6f72">
-<link rel="modulepreload" href="touch.js?v=f4105f6f72">
-<link rel="modulepreload" href="screen.js?v=f4105f6f72">
-<link rel="modulepreload" href="speaker.js?v=f4105f6f72">
-<link rel="modulepreload" href="lampset.js?v=f4105f6f72">
-<link rel="modulepreload" href="marks.js?v=f4105f6f72">
-<link rel="modulepreload" href="air.js?v=f4105f6f72">
-<link rel="modulepreload" href="hands.js?v=f4105f6f72">
+<link rel="modulepreload" href="site.js?v=c8edbf45b9">
+<link rel="modulepreload" href="content.js?v=c8edbf45b9">
+<link rel="modulepreload" href="path.js?v=c8edbf45b9">
+<link rel="modulepreload" href="leaders.js?v=c8edbf45b9">
+<link rel="modulepreload" href="chapters.js?v=c8edbf45b9">
+<link rel="modulepreload" href="pages.js?v=c8edbf45b9">
+<link rel="modulepreload" href="screens.js?v=c8edbf45b9">
+<link rel="modulepreload" href="pac.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lab.js?v=c8edbf45b9">
+<link rel="modulepreload" href="sound.js?v=c8edbf45b9">
+<link rel="modulepreload" href="ambiance.js?v=c8edbf45b9">
+<link rel="modulepreload" href="cuts.js?v=c8edbf45b9">
+<link rel="modulepreload" href="taps.js?v=c8edbf45b9">
+<link rel="modulepreload" href="device.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lamps.js?v=c8edbf45b9">
+<link rel="modulepreload" href="clock.js?v=c8edbf45b9">
+<link rel="modulepreload" href="materials.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lean.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lens.js?v=c8edbf45b9">
+<link rel="modulepreload" href="finish.js?v=c8edbf45b9">
+<link rel="modulepreload" href="pieces.js?v=c8edbf45b9">
+<link rel="modulepreload" href="measure.js?v=c8edbf45b9">
+<link rel="modulepreload" href="backdrop.js?v=c8edbf45b9">
+<link rel="modulepreload" href="fixtures.js?v=c8edbf45b9">
+<link rel="modulepreload" href="details.js?v=c8edbf45b9">
+<link rel="modulepreload" href="back.js?v=c8edbf45b9">
+<link rel="modulepreload" href="wires.js?v=c8edbf45b9">
+<link rel="modulepreload" href="touch.js?v=c8edbf45b9">
+<link rel="modulepreload" href="screen.js?v=c8edbf45b9">
+<link rel="modulepreload" href="speaker.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lampset.js?v=c8edbf45b9">
+<link rel="modulepreload" href="marks.js?v=c8edbf45b9">
+<link rel="modulepreload" href="air.js?v=c8edbf45b9">
+<link rel="modulepreload" href="hands.js?v=c8edbf45b9">
 <link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css?v=f4105f6f72">
-<link rel="stylesheet" href="site.css?v=f4105f6f72">
-<script type="module" src="site.js?v=f4105f6f72"></script>
+<link rel="stylesheet" href="fonts.css?v=c8edbf45b9">
+<link rel="stylesheet" href="site.css?v=c8edbf45b9">
+<script type="module" src="site.js?v=c8edbf45b9"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://113xa.net/#site","url":"https://113xa.net/","name":"Alexandre Verrechia","inLanguage":["en","fr"],"publisher":{"@id":"https://113xa.net/#me"},"about":{"@id":"https://113xa.net/#me"}},{"@type":"WebPage","@id":"https://113xa.net/autotag#page","url":"https://113xa.net/autotag","name":"autotag: clean tags and covers for a DJ library · Alexandre Verrechia","description":"A desktop app in Rust and React that cleans the file names, tags and covers of a DJ’s music library. You review every change before it is written.","inLanguage":"en","dateModified":"2026-12-28T12:00:00+00:00","isPartOf":{"@id":"https://113xa.net/#site"},"about":{"@id":"https://113xa.net/autotag#work"},"mainEntity":{"@id":"https://113xa.net/autotag#work"}},{"@type":"Person","@id":"https://113xa.net/#me","name":"Alexandre Verrechia","givenName":"Alexandre","familyName":"Verrechia","alternateName":"Axiom","url":"https://113xa.net/","image":"https://113xa.net/assets/axiom-hand.jpg","description":"Engineering student at the University of Liège, looking for an AI internship abroad in summer 2028. Also Axiom, rawstyle DJ and producer in Belgium.","jobTitle":"Engineering student","email":"mailto:alex.113xA@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Liège","addressCountry":"BE"},"affiliation":{"@type":"CollegeOrUniversity","name":"University of Liège","alternateName":"ULiège","url":"https://www.uliege.be/"},"memberOf":[{"@type":"Organization","name":"Frog Tech"},{"@type":"Organization","name":"Unifestival"}],"knowsLanguage":["fr","en"],"knowsAbout":["Artificial intelligence","Machine learning","Data science","Numerical optimisation","Quantum computing","Python","C","Java","Julia","Rust","TypeScript","PyTorch","Rawstyle","Hardstyle","DJing","Stage, sound and lighting"],"seeks":{"@type":"Demand","name":"internship abroad in AI, summer 2028"},"sameAs":["https://www.linkedin.com/in/alexverr/","https://github.com/113xA"]},{"@type":"SoftwareSourceCode","@id":"https://113xa.net/autotag#work","name":"autotag","url":"https://113xa.net/autotag","description":"A desktop app in Rust and React that cleans the file names, tags and covers of a DJ’s music library. You review every change before it is written.","author":{"@id":"https://113xa.net/#me"},"creator":{"@id":"https://113xa.net/#me"},"keywords":"DJ music library, Audio metadata, Rekordbox","image":"https://113xa.net/assets/shot-autotag.webp","codeRepository":"https://github.com/113xA/autotag","programmingLanguage":["Rust","TypeScript"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Alexandre Verrechia","item":"https://113xa.net/"},{"@type":"ListItem","position":2,"name":"Code projects","item":"https://113xa.net/code"},{"@type":"ListItem","position":3,"name":"autotag","item":"https://113xa.net/autotag"}]}]}</script>
 </head>
 <body>
@@ -113,12 +113,12 @@
 </aside></div>
 <section><h2>Other projects</h2>
 <ul class="list">
-<li><a href="/bird-journal">Bird Journal</a><span>I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.</span></li>
-<li><a href="/assolement">Assolement</a><span>What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.</span></li>
-<li><a href="/pacman">Pac-Man that plays itself</a><span>A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.</span></li>
-<li><a href="/eventchecker">EventChecker</a><span>A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.</span></li>
-<li><a href="/axiom-mask">Axiom mask</a><span>I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.</span></li>
-<li><a href="/this-device">This device</a><span>I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.</span></li>
+<li><a href="/bird-journal">Bird Journal</a>: <span>I made this life list for Birding with Nora, a bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.</span></li>
+<li><a href="/assolement">Assolement</a>: <span>What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.</span></li>
+<li><a href="/pacman">Pac-Man that plays itself</a>: <span>A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.</span></li>
+<li><a href="/eventchecker">EventChecker</a>: <span>A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.</span></li>
+<li><a href="/axiom-mask">Axiom mask</a>: <span>I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.</span></li>
+<li><a href="/this-device">This device</a>: <span>I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.</span></li>
 </ul></section>
 <p class="seek">I am looking for an internship abroad in AI, summer 2028. <a href="/about">About me</a></p>
 <p><a href="/">Alexandre Verrechia</a> / <a href="/code">Code projects</a></p>

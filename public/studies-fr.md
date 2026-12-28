@@ -4,19 +4,19 @@ Troisième année du bachelier ingénieur civil à l’Université de Liège. À
 
 ## Quelques cours
 
-**Intelligence artificielle**: Recherche, jeux, probabilités, réseaux de neurones
+**Intelligence artificielle** : Recherche, jeux, probabilités, réseaux de neurones
 
-**Mécanique quantique**: Spin, atome d’hydrogène, intrication
+**Mécanique quantique** : Spin, atome d’hydrogène, intrication
 
-**Optimisation numérique**: Programmation linéaire et dualité
+**Optimisation numérique** : Programmation linéaire et dualité
 
-**Signaux et systèmes**: Modèles, stabilité, contrôle
+**Signaux et systèmes** : Modèles, stabilité, contrôle
 
-**Structures de données et algorithmes**: Tris, files, arbres de recherche
+**Structures de données et algorithmes** : Tris, files, arbres de recherche
 
-**Mécanique des fluides**: Vitesse, pression, portance
+**Mécanique des fluides** : Vitesse, pression, portance
 
-**Programmation orientée objet**: En Java
+**Programmation orientée objet** : En Java
 
 ## Informatique quantique
 
@@ -46,17 +46,19 @@ Un programme qui calcule l’écoulement autour d’un profil d’aile : la vite
 
 ## Assolement (Julia, JuMP, Gurobi)
 
-Que semer pendant trois ans dans une ferme familiale. À essayer dans les projets de code.
+Que semer pendant trois ans dans une ferme familiale. Voir les projets de code.
 
-**Langages**: Python, C, Java, Julia, Rust, TypeScript
+**Langages** : Python, C, Java, Julia, Rust, TypeScript
 
-**Calcul et apprentissage**: NumPy, PyTorch, JuMP, Gurobi
+**Calcul et IA** : NumPy, PyTorch, JuMP, Gurobi
 
-**Rapports et versions**: LaTeX, Git
+**Langues** : Français (langue maternelle), anglais (C2)
 
-**Olympiades**: Demi-finaliste aux olympiades belges de mathématiques (OMB) et d’informatique (be-OI)
+**Rapports et versions** : LaTeX, Git
 
-## 2026 – 2027 · Bachelier ingénieur civil
+**Olympiades** : Demi-finaliste aux olympiades belges de mathématiques (OMB) et d’informatique (be-OI)
+
+## 2024 – 2027 · Bachelier ingénieur civil
 
 Troisième et dernière année, Université de Liège.
 

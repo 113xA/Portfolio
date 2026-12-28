@@ -33,44 +33,44 @@
 <script>{let t=null;try{t=localStorage.getItem('lights')}catch{}if(t?t==='off':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('night')}</script>
 <script>/* a browser too old for site.js: no loading screen that never ends, but the texts and a picture of the device */function plain(){if(window.__on)return;var r=document.documentElement,l=document.getElementById('load'),s=document.getElementById('still');if(!l||!s)return setTimeout(plain,200);r.classList.add('failed','plain');l.className='done';s.onerror=function(){s.hidden=true};s.src='/assets/still/home-'+(innerWidth/innerHeight<.8?'tall-':'wide-')+(r.classList.contains('night')?'night':'day')+'.webp';s.hidden=false}addEventListener('error',function(e){if(e.message||e.target&&e.target.tagName==='SCRIPT')plain()},true);setTimeout(plain,12000)</script>
 <link rel="modulepreload" href="lib/three.module.min.js">
-<link rel="modulepreload" href="site.js?v=f4105f6f72">
-<link rel="modulepreload" href="content.js?v=f4105f6f72">
-<link rel="modulepreload" href="path.js?v=f4105f6f72">
-<link rel="modulepreload" href="leaders.js?v=f4105f6f72">
-<link rel="modulepreload" href="chapters.js?v=f4105f6f72">
-<link rel="modulepreload" href="pages.js?v=f4105f6f72">
-<link rel="modulepreload" href="screens.js?v=f4105f6f72">
-<link rel="modulepreload" href="pac.js?v=f4105f6f72">
-<link rel="modulepreload" href="lab.js?v=f4105f6f72">
-<link rel="modulepreload" href="sound.js?v=f4105f6f72">
-<link rel="modulepreload" href="ambiance.js?v=f4105f6f72">
-<link rel="modulepreload" href="cuts.js?v=f4105f6f72">
-<link rel="modulepreload" href="taps.js?v=f4105f6f72">
-<link rel="modulepreload" href="device.js?v=f4105f6f72">
-<link rel="modulepreload" href="lamps.js?v=f4105f6f72">
-<link rel="modulepreload" href="clock.js?v=f4105f6f72">
-<link rel="modulepreload" href="materials.js?v=f4105f6f72">
-<link rel="modulepreload" href="lean.js?v=f4105f6f72">
-<link rel="modulepreload" href="lens.js?v=f4105f6f72">
-<link rel="modulepreload" href="finish.js?v=f4105f6f72">
-<link rel="modulepreload" href="pieces.js?v=f4105f6f72">
-<link rel="modulepreload" href="measure.js?v=f4105f6f72">
-<link rel="modulepreload" href="backdrop.js?v=f4105f6f72">
-<link rel="modulepreload" href="fixtures.js?v=f4105f6f72">
-<link rel="modulepreload" href="details.js?v=f4105f6f72">
-<link rel="modulepreload" href="back.js?v=f4105f6f72">
-<link rel="modulepreload" href="wires.js?v=f4105f6f72">
-<link rel="modulepreload" href="touch.js?v=f4105f6f72">
-<link rel="modulepreload" href="screen.js?v=f4105f6f72">
-<link rel="modulepreload" href="speaker.js?v=f4105f6f72">
-<link rel="modulepreload" href="lampset.js?v=f4105f6f72">
-<link rel="modulepreload" href="marks.js?v=f4105f6f72">
-<link rel="modulepreload" href="air.js?v=f4105f6f72">
-<link rel="modulepreload" href="hands.js?v=f4105f6f72">
+<link rel="modulepreload" href="site.js?v=c8edbf45b9">
+<link rel="modulepreload" href="content.js?v=c8edbf45b9">
+<link rel="modulepreload" href="path.js?v=c8edbf45b9">
+<link rel="modulepreload" href="leaders.js?v=c8edbf45b9">
+<link rel="modulepreload" href="chapters.js?v=c8edbf45b9">
+<link rel="modulepreload" href="pages.js?v=c8edbf45b9">
+<link rel="modulepreload" href="screens.js?v=c8edbf45b9">
+<link rel="modulepreload" href="pac.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lab.js?v=c8edbf45b9">
+<link rel="modulepreload" href="sound.js?v=c8edbf45b9">
+<link rel="modulepreload" href="ambiance.js?v=c8edbf45b9">
+<link rel="modulepreload" href="cuts.js?v=c8edbf45b9">
+<link rel="modulepreload" href="taps.js?v=c8edbf45b9">
+<link rel="modulepreload" href="device.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lamps.js?v=c8edbf45b9">
+<link rel="modulepreload" href="clock.js?v=c8edbf45b9">
+<link rel="modulepreload" href="materials.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lean.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lens.js?v=c8edbf45b9">
+<link rel="modulepreload" href="finish.js?v=c8edbf45b9">
+<link rel="modulepreload" href="pieces.js?v=c8edbf45b9">
+<link rel="modulepreload" href="measure.js?v=c8edbf45b9">
+<link rel="modulepreload" href="backdrop.js?v=c8edbf45b9">
+<link rel="modulepreload" href="fixtures.js?v=c8edbf45b9">
+<link rel="modulepreload" href="details.js?v=c8edbf45b9">
+<link rel="modulepreload" href="back.js?v=c8edbf45b9">
+<link rel="modulepreload" href="wires.js?v=c8edbf45b9">
+<link rel="modulepreload" href="touch.js?v=c8edbf45b9">
+<link rel="modulepreload" href="screen.js?v=c8edbf45b9">
+<link rel="modulepreload" href="speaker.js?v=c8edbf45b9">
+<link rel="modulepreload" href="lampset.js?v=c8edbf45b9">
+<link rel="modulepreload" href="marks.js?v=c8edbf45b9">
+<link rel="modulepreload" href="air.js?v=c8edbf45b9">
+<link rel="modulepreload" href="hands.js?v=c8edbf45b9">
 <link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css?v=f4105f6f72">
-<link rel="stylesheet" href="site.css?v=f4105f6f72">
-<script type="module" src="site.js?v=f4105f6f72"></script>
+<link rel="stylesheet" href="fonts.css?v=c8edbf45b9">
+<link rel="stylesheet" href="site.css?v=c8edbf45b9">
+<script type="module" src="site.js?v=c8edbf45b9"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://113xa.net/#site","url":"https://113xa.net/","name":"Alexandre Verrechia","inLanguage":["en","fr"],"publisher":{"@id":"https://113xa.net/#me"},"about":{"@id":"https://113xa.net/#me"}},{"@type":"WebPage","@id":"https://113xa.net/pacman-fr#page","url":"https://113xa.net/pacman-fr","name":"Un réseau de neurones qui joue à Pac-Man · Alexandre Verrechia","description":"Un réseau de neurones en PyTorch apprend Pac-Man en copiant un expert. Regardez-le après 0, 1, 3 et 15 tours d’entraînement, dans un labyrinthe inconnu.","inLanguage":"fr","dateModified":"2026-12-28T12:00:00+00:00","isPartOf":{"@id":"https://113xa.net/#site"},"about":{"@id":"https://113xa.net/pacman#work"},"mainEntity":{"@id":"https://113xa.net/pacman#work"}},{"@type":"Person","@id":"https://113xa.net/#me","name":"Alexandre Verrechia","givenName":"Alexandre","familyName":"Verrechia","alternateName":"Axiom","url":"https://113xa.net/","image":"https://113xa.net/assets/axiom-hand.jpg","description":"Étudiant ingénieur à l’Université de Liège, à la recherche d’un stage en IA à l’étranger pour l’été 2028. Aussi Axiom, DJ et producteur rawstyle en Belgique.","jobTitle":"Étudiant ingénieur civil","email":"mailto:alex.113xA@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Liège","addressCountry":"BE"},"affiliation":{"@type":"CollegeOrUniversity","name":"University of Liège","alternateName":"ULiège","url":"https://www.uliege.be/"},"memberOf":[{"@type":"Organization","name":"Frog Tech"},{"@type":"Organization","name":"Unifestival"}],"knowsLanguage":["fr","en"],"knowsAbout":["Artificial intelligence","Machine learning","Data science","Numerical optimisation","Quantum computing","Python","C","Java","Julia","Rust","TypeScript","PyTorch","Rawstyle","Hardstyle","DJing","Stage, sound and lighting"],"seeks":{"@type":"Demand","name":"stage en IA à l’étranger pour l’été 2028"},"sameAs":["https://www.linkedin.com/in/alexverr/","https://github.com/113xA"]},{"@type":"CreativeWork","@id":"https://113xa.net/pacman#work","name":"Pac-Man that plays itself","url":"https://113xa.net/pacman-fr","description":"Un réseau de neurones en PyTorch apprend Pac-Man en copiant un expert. Regardez-le après 0, 1, 3 et 15 tours d’entraînement, dans un labyrinthe inconnu.","author":{"@id":"https://113xa.net/#me"},"creator":{"@id":"https://113xa.net/#me"},"keywords":"Imitation learning, Convolutional neural network, PyTorch"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Alexandre Verrechia","item":"https://113xa.net/fr"},{"@type":"ListItem","position":2,"name":"Projets de code","item":"https://113xa.net/code-fr"},{"@type":"ListItem","position":3,"name":"Un Pac-Man qui joue seul","item":"https://113xa.net/pacman-fr"}]}]}</script>
 </head>
 <body>
@@ -118,12 +118,12 @@
 </aside></div>
 <section><h2>Autres projets</h2>
 <ul class="list">
-<li><a href="/bird-journal-fr">Bird Journal</a><span>J’ai créé ce carnet pour Birding with Nora, un compte de photographie d’oiseaux bien connu. Il marche sur Android et iOS. Une observation se note en trois touches, et le journal ne quitte jamais le téléphone, sauf si on l’exporte.</span></li>
-<li><a href="/assolement-fr">Assolement</a><span>Que semer pendant trois ans dans une ferme familiale de 80 hectares ? Un programme linéaire répond : une rotation saine coûte 4,8 % de la marge.</span></li>
-<li><a href="/eventchecker-fr">EventChecker</a><span>Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en cours.</span></li>
-<li><a href="/axiom-mask-fr">Masque Axiom</a><span>J’ai dessiné ce masque dans OpenSCAD pour jouer sous le nom d’Axiom. Les fentes vont du menton au front : les platines restent visibles quand je baisse les yeux.</span></li>
-<li><a href="/autotag-fr">autotag</a><span>Une application de bureau qui nettoie les noms de fichiers, les tags et les pochettes d’une bibliothèque de DJ. Chaque changement est vérifié avant d’être écrit.</span></li>
-<li><a href="/this-device-fr">Cet appareil</a><span>Je voulais un portfolio que l’on ouvre au lieu de le lire. Chaque pièce de l’appareil contient une partie de ma vie, et tout ce que vous voyez est dessiné en direct.</span></li>
+<li><a href="/bird-journal-fr">Bird Journal</a> : <span>J’ai créé ce carnet pour Birding with Nora, un compte de photographie d’oiseaux. Il marche sur Android et iOS. Une observation se note en trois touches, et le journal ne quitte jamais le téléphone, sauf si on l’exporte.</span></li>
+<li><a href="/assolement-fr">Assolement</a> : <span>Que semer pendant trois ans dans une ferme familiale de 80 hectares ? Un programme linéaire répond : une rotation saine coûte 4,8 % de la marge.</span></li>
+<li><a href="/eventchecker-fr">EventChecker</a> : <span>Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en cours.</span></li>
+<li><a href="/axiom-mask-fr">Masque Axiom</a> : <span>J’ai dessiné ce masque dans OpenSCAD pour jouer sous le nom d’Axiom. Les fentes vont du menton au front : les platines restent visibles quand je baisse les yeux.</span></li>
+<li><a href="/autotag-fr">autotag</a> : <span>Une application de bureau qui nettoie les noms de fichiers, les tags et les pochettes d’une bibliothèque de DJ. Chaque changement est vérifié avant d’être écrit.</span></li>
+<li><a href="/this-device-fr">Cet appareil</a> : <span>Je voulais un portfolio que l’on ouvre au lieu de le lire. Chaque pièce de l’appareil contient une partie de ma vie, et tout ce que vous voyez est dessiné en direct.</span></li>
 </ul></section>
 <p class="seek">Je cherche un stage en IA à l’étranger pour l’été 2028. <a href="/about-fr">À propos de moi</a></p>
 <p><a href="/fr">Alexandre Verrechia</a> / <a href="/code-fr">Projets de code</a></p>

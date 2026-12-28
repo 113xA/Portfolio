@@ -1,6 +1,6 @@
 # Expériences précédentes
 
-Avant cela : une start-up, un an dans une junior-entreprise et une mini-entreprise à l’école. De 2025 à septembre 2026, j’ai aussi été bénévole à la Centrale des Cours de la FSA, une ASBL étudiante de l’Université de Liège.
+Plus tôt : une start-up, un an dans une junior-entreprise et une mini-entreprise à l’école. De 2025 à septembre 2026, j’ai aussi été bénévole à la Centrale des Cours de la FSA, une ASBL étudiante de l’Université de Liège.
 
 ## Cofondateur de start-up (Opus, chez VentureLab, 2026)
 
@@ -14,7 +14,7 @@ J’ai été développeur pendant un an dans cette junior-entreprise, gérée pa
 
 ## Directeur financier (Belenos, Institut Sainte-Marie, Huy)
 
-Je gérais les finances d’une mini-entreprise dans mon école secondaire.
+Je gérais les finances d’une mini-entreprise à mon école secondaire.
 
 - [Alexandre Verrechia](https://113xa.net/fr)
 - [Projets de code](https://113xa.net/code-fr)

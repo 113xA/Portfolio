@@ -8,11 +8,11 @@ En 2026 : trois scènes, 25 artistes et plus de 20 000 visiteurs sur le campus d
 
 ## En 2026
 
-Je suis arrivé tard, comme suppléant technique, quand la préparation était déjà bouclée. J’ai été sur place presque tous les jours de la semaine de montage : barrières, montage et coups de main partout. La leçon : tout se joue avant.
+Je suis arrivé tard, comme suppléant technique, quand la préparation était déjà bouclée. J’ai été sur place presque tous les jours de la semaine de montage : barrières, montage et aide là où il en fallait. La leçon : tout se joue avant.
 
 ## En 2027
 
-Trois scènes, le portique d’entrée, les écrans géants, les clôtures et les barrières anti-foule. Je liste les besoins, je compare les devis des prestataires, puis je prépare l’implantation et le montage. Pendant la semaine de montage, je serai sur place du montage au démontage.
+Trois scènes, le portique d’entrée, les écrans géants, les clôtures et les barrières anti-foule. Je liste les besoins, je compare les devis des prestataires, puis je prépare l’implantation et le montage. Je serai sur place du début du montage à la fin du démontage.
 
 ## Son et lumière
 

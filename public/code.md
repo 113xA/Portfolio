@@ -1,6 +1,6 @@
 # Code projects
 
-I am a volunteer developer at Frog Tech, a non-profit in Liège. On my own I build small tools for specific needs: the sightings of Nora (Birding with Nora), a calendar, a DJ’s library.
+I am a volunteer developer at Frog Tech, a non-profit in Liège. On my own I build small tools for specific needs: bird sightings for the photographer Birding with Nora, a calendar, a DJ’s library.
 
 ## Frog Tech
 
@@ -30,7 +30,7 @@ My project for the artificial intelligence course: a neural network learns Pac-M
 
 ## EventChecker (JavaScript)
 
-A browser extension that ticks off Google Calendar events. In progress.
+A Chrome extension that ticks off Google Calendar events. In progress.
 
 [EventChecker](https://github.com/113xA/EventChecker)
 
@@ -52,7 +52,7 @@ A 3D-printed mask to play in as Axiom. The slots run from the chin to the forehe
 
 ## autotag (Rust)
 
-Fills in track metadata before a mix.
+Cleans file names, tags and covers in a DJ’s music library.
 
 [autotag](https://github.com/113xA/autotag)
 
