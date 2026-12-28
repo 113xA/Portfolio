@@ -62,7 +62,7 @@ swap(/<meta name="claude:search"[^>]*>\n/, `<meta name="description" content="${
 `);
 swap(/<link rel="icon" type="image\/svg\+xml" href="data:[^>]*>\n/, '');      // the test page carries its icon in itself
 swap(/<script type="importmap">.*<\/script>/, () => AHEAD);      // no import map: Safari knows them only since 16.4, and without one the whole page stayed empty there
-swap(/<link rel="preconnect"[^>]*>\n<link rel="preconnect"[^>]*>\n<link rel="stylesheet" href="https:[^>]*>/, '<link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="stylesheet" href="fonts.css?v=' + tag + '">');
+swap(/<link rel="preconnect"[^>]*>\n<link rel="preconnect"[^>]*>\n<link rel="stylesheet" href="https:[^>]*>/, '<link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="stylesheet" href="fonts.css?v=' + tag + '">');
 swap(/<noscript>.*<\/noscript>/, '<noscript><style>#load,#gl,#bar,#keys,#back{display:none}main{pointer-events:auto}</style></noscript>');
 if (/https?:\/\/(cdn|fonts)\./.test(h)) throw new Error('the page still loads something from another server');
 swap('<html lang="en">', '<html lang="en" data-paths>');      // tells site.js that every chapter has an address of its own
