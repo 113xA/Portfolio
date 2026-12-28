@@ -14,6 +14,8 @@ const T = {
   calls: ['Draw calls', 'Appels de dessin'],
   sharp: ['Sharpness', 'Netteté'],
   level: ['Level', 'Niveau'],
+  kind: ['Version', 'Version'],
+  chip: ['Graphics chip', 'Puce graphique'],
   camera: ['Camera', 'Caméra'],
   free: ['Free camera', 'Caméra libre'],
   help: [
@@ -27,6 +29,7 @@ const T = {
   picture: ['Picture', 'Image'],
   auto: ['Auto quality', 'Qualité auto'],
   quality: ['Quality level', 'Niveau de qualité'],
+  kinds: [['Full', 'Light', 'Lightest'], ['Complète', 'Légère', 'Minimale']],
   levels: [['Ultra', 'Full', 'High', 'Medium', 'Low'], ['Ultra', 'Complet', 'Élevé', 'Moyen', 'Bas']],
   smoke: ['Smoke', 'Fumée'],
   glow: ['Glow', 'Halo'],
@@ -144,7 +147,7 @@ export function openDev({ device, lang, onClose, onFull }) {
   const stillTag = h('span', { className: 'dev-still', textContent: t('still'), hidden: true });
   const read = {};
   const list = h('dl', { className: 'dev-read' });
-  for (const k of ['ms', 'tris', 'calls', 'sharp', 'level']) {
+  for (const k of ['ms', 'tris', 'calls', 'sharp', 'level', 'kind', 'chip']) {
     read[k] = h('dd');
     list.append(h('dt', { textContent: t(k) }), read[k]);
   }
@@ -161,6 +164,8 @@ export function openDev({ device, lang, onClose, onFull }) {
     read.calls.textContent = nf.format(s.calls);
     read.sharp.textContent = pct(s.scale);
     read.level.textContent = t('levels')[s.level + 1];
+    read.kind.textContent = t('kinds')[s.kind];
+    read.chip.textContent = s.chip;
     drawGraph();
   }
 

@@ -1,7 +1,7 @@
 // Surfaces of the live device. Same numbers as the Blender file, on top of three.js' standard material.
 // Every point knows which way it is open to the room (baked), so the studio lights can be hidden from it at any angle of the device.
 import * as THREE from './lib/three.module.min.js';
-import {lean} from './lean.js?v=e38aeb09d3';
+import {lean} from './lean.js?v=224a5de7d5';
 
 let phone = false;
 /** Phones get one small shader for all surfaces (lean.js). To be called before the first material is made. */
@@ -354,7 +354,7 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
       else if(metalnessFactor > .5){ vec3 r = max(outgoingLight-totalEmissiveRadiance,0.); float l = max(r.r,max(r.g,r.b)), k = mix(1.25,.42,uNight), o = max(l-k,0.); outgoingLight = totalEmissiveRadiance+r*(min(l,k)+o/(1.+o/k))/max(l,1e-4); }      // a lamp's reflection in metal stays below what glows: only real lights have a halo, and the brushing stays visible in the bright places
       outgoingLight += inner*uNight*uGlowK*uGlowP+uEmitK; outgoingLight = min(outgoingLight, vec3(24.));
       #include <opaque_fragment>`);
-    f = f.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= clamp(skyAmt*1.25,0.,1.);\n#endif');      // the lacquer has nothing to mirror in a closed device
+    f = f.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= clamp(skyAmt*1.25,0.,1.);\n#endif\n{ vec3 nx = dFdx(normal), ny = dFdy(normal); float a2 = material.roughness*material.roughness; material.roughness = pow(a2*a2+min(.15*(dot(nx,nx)+dot(ny,ny)),.04),.25); }');      /* fine bumps smaller than a point of the screen make the metal a little duller instead of glittering (Tokuyoshi and Kaplanyan) */      // the lacquer has nothing to mirror in a closed device
     s.fragmentShader = f.replace('#include <dithering_fragment>', SOFT); m.userData.u = s.uniforms;
   };
   return m;

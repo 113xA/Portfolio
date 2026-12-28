@@ -473,7 +473,7 @@ const first = parse(); if (PATHS) write('replaceState', history.state, here()); 
 document.fonts?.ready.then(() => { const into = shown >= 0 ? scrollY - top : 0, u = where(scrollY); measure(); if (ride.on) return; jump(shown >= 0 && into >= 0 ? top + into : yOf(u)); moved(); });
 // How much 3D this device gets: 0 all of it, 1 a light version, 2 a picture. An iPhone whose memory is full ends the page without a word and loads it again, and the same thing happens again.
 // So a note is kept while the 3D is in use and taken away when the visitor leaves. A note that is still there at the next start means that it ended badly: then one step less, for two weeks.
-const NOTE = 'three', FORTNIGHT = 12096e5, ua = navigator.userAgent, version = (ua.match(/(?:iPhone|iPad|iPod).* OS (\d+)_/) || [])[1], robot = (ua.match(/Android (\d+)/) || [])[1];
+const NOTE = 'three2', FORTNIGHT = 12096e5, ua = navigator.userAgent, version = (ua.match(/(?:iPhone|iPad|iPod).* OS (\d+)_/) || [])[1], robot = (ua.match(/Android (\d+)/) || [])[1];
 const aged = version && version < 17 || robot && robot < 11 || finger && (navigator.deviceMemory || 8) <= 3;      // these iPhones are from 2017 or older, or run a system from that time
 let note = {}, noted = 0; try { note = JSON.parse(store(NOTE)) || {}; } catch {} if (note.less && !(Date.now() - note.since < FORTNIGHT)) note.less = 0; if (note.noFull && !(Date.now() - note.noFull < FORTNIGHT)) note.noFull = 0;
 const died = note.open && Date.now() - note.at < 6e5 && (finger || note.loading), less = Math.min(2, Math.max(aged ? 1 : 0, (note.less || 0) + (died && !note.strong ? 1 : 0))); if (died && note.strong) { note.noFull = Date.now(); note.force = 0; } let strong = false;      // strong: a phone that gets the whole picture. If that ends badly, it gets the light one, like other phones
@@ -495,7 +495,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   d.onToy = toy => { if (toy.p === 'axiom') speaker(); else TOY[toy.p]?.(toy); tool?.toy?.(toy); };
   d.onTouch = (kind, v) => { if (kind === 'service') return service(); if (kind === 'plugin' || kind === 'plugout') sound.unplug(d.touch.waiting); if (kind === 'lamp') sound.lamp(v !== false); else if (kind === 'relay') sound.relay(v !== false); else sound.touch(kind, v); };
   let bench = null; async function service() {      // the four screws are out: the service panel
-    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=4'); bench = openDev({ device: d, lang, onFull() { note.noFull = 0; note.force = 1; mark_(false); location.reload(); }, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
+    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=4'); bench = openDev({ device: d, lang, onFull() { note.noFull = 0; note.force = 1; mark_(false, 0); location.reload(); }, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
   let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
   d.onTick = step;
   d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); glassNames(); teeth(); };
