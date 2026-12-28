@@ -2,7 +2,7 @@
 // page head for search engines and shared links, 404 page, and the redirects from the old addresses for Vercel and for Apache.
 // usage: node tools/build_public.mjs <folder with the unpacked npm packages> <output folder>
 import {readFileSync} from 'node:fs'; import {readFile, writeFile, mkdir, cp, readdir} from 'node:fs/promises'; import {createHash} from 'node:crypto'; import {join} from 'node:path';
-import {CHAPTERS, UI, LINKS, CV} from '../site/content.js'; import {PAGES as LIGHT, WORDS} from './pages.mjs'; import {execFileSync} from 'node:child_process';
+import {CHAPTERS, UI, LINKS, CV} from '../site/content.js'; import {STOPS} from '../site/path.js'; import {PAGES as LIGHT, WORDS} from './pages.mjs'; import {execFileSync} from 'node:child_process';
 const [, , vendor, out] = process.argv, HOME = 'https://113xa.net/', pick = async s => join(vendor, (await readdir(vendor)).find(f => f.startsWith('x-' + s)), 'package');
 const three = await pick('three'), sans = await pick('fontsource-ibm-plex-sans'), mono = await pick('fontsource-ibm-plex-mono');
 for (const d of ['lib', 'fonts', 'assets']) await mkdir(join(out, d), {recursive: true});
@@ -10,7 +10,7 @@ for (const d of ['lib', 'fonts', 'assets']) await mkdir(join(out, d), {recursive
 // the page itself
 for (const f of await readdir('site')) if (/^[^_].*\.(js|css)$/.test(f)) await cp(join('site', f), join(out, f));
 const DATA = ['device', 'mask'];      // 3D data: ends in .bin here, because an FTP program sends .txt as text and damages it
-for (const f of await readdir('site/assets')) await cp(join('site/assets', f), join(out, 'assets', DATA.includes(f.replace('.txt', '')) ? f.replace('.txt', '.bin') : f));
+for (const f of (await readdir('site/assets')).filter(f => !f.startsWith('v2-'))) await cp(join('site/assets', f), join(out, 'assets', DATA.includes(f.replace('.txt', '')) ? f.replace('.txt', '.bin') : f), {recursive: true});
 { const f = join(out, 'device.js'); let s = await readFile(f, 'utf8'); for (const d of DATA) { if (!s.includes(d + '.txt')) throw new Error(d + '.txt is not named in device.js'); s = s.replaceAll(d + '.txt', d + '.bin'); } await writeFile(f, s); }
 await cp('tools/public', out, {recursive: true});
 await cp(join(three, 'build/three.module.min.js'), join(out, 'lib/three.module.min.js')); await cp(join(three, 'LICENSE'), join(out, 'lib/three.LICENSE.txt'));
@@ -121,6 +121,7 @@ for (const l of ['en', 'fr']) for (const c of [null, ...CHAPTERS]) {
   let page = h; const put = (a, b) => { if (!page.includes(a)) throw new Error('not found in the page: ' + a); page = page.replaceAll(a, () => b); };
   put('<title>Alexandre Verrechia</title>', `<title>${esc(title)}</title>`); put('og:title" content="Alexandre Verrechia"', `og:title" content="${esc(title)}"`); put('og:image:alt" content="Alexandre Verrechia"', `og:image:alt" content="${esc(title)}"`); put(DESC, esc(desc)); put(`"${HOME}"`, `"${url}"`); if (c) put('share.jpg', `share-${slug}.jpg`);
   put('<!--languages-->', hreflang(slug)); put('<!--markdown-->', md(slug, l));
+  if (c) put(' data-paths', ` data-paths data-view="${STOPS[CHAPTERS.indexOf(c)]}"`);
   if (l === 'fr') { put('<html lang="en"', '<html lang="fr"'); put('content="fr_BE"', 'content="LOCALE"'); put('content="en_GB"', 'content="fr_BE"'); put('content="LOCALE"', 'content="en_GB"'); }
   put('<main id="path"></main>', `<main id="path"><div class="plain">\n${body}</div></main>`); put('</head>', data(graph) + '</head>');
   await save(slug, l, page, body);

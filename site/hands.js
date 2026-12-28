@@ -16,7 +16,7 @@ export function createHands(H, calm) {
   const bulb = new Float32Array(19), bulbTo = new Float32Array(19), pulses = [0, 1, 2].map(() => ({x: 0, y: 0, r: 9, k: 0})), out = [0, 0, 0], outTo = [0, 0, 0], cone = {x: 0, v: 0, to: 0, lag: 0}, wheel = {a: 0, v: 0, to: 0, held: false}, order = H.bulbs.map(([x, y]) => Math.hypot(x, y) * .9);
   let shine = -1, desk = null;      // shine: seconds since the lamps started to come on; desk: brightness of each lamp from the light desk, while its chapter is open
   const drawer = [0, 0, 0], jolt = {x: 0, v: 0, to: 0}, orbit = {side: 0, up: 0}; let act = null, push = 0, float = 0, lose = 0, lift = null;      // act: the performance that is running
-  const stir = {code: 0, study: 0, axiom: 0, fest: 0, past: 0}, poke = Object.fromEntries(INNER.map(p => [p, 0])); let over = null, near_ = null, breath = 0, on_ = true;      // what a pointer does that only rests on something. on_: false while the device has no power
+  const stir = {code: 0, study: 0, axiom: 0, fest: 0, past: 0}, poke = Object.fromEntries(INNER.map(p => [p, 0])); let over = null, near_ = null, breath = 0, on_ = true, pressed = -1, let_go = false; const STROKE = .11;      // what a pointer does that only rests on something. on_: false while the device has no power
   let held = null, focus = null, f = 0, S = null, next = 0, cursor = 0, T = 0, fold = 1;      // fold: how much of its length the open device keeps while it is being turned
 
   // a weight on a spring; reduced motion goes straight to the end
@@ -59,7 +59,7 @@ export function createHands(H, calm) {
     tidy() { held = null; for (const p of INNER) off[p].to = 0; },
 
     // ---- at a part. The way there comes from path.js; here the visitor arrives, and looks around.
-    arrive(p) { if (p === focus) return; stopAct(); over = near_ = null; focus = p; cone.to = 0; wheel.held = false; desk = null; if (p === 'fest') shine = 0; else { shine = -1; bulbTo.fill(0); } }, face() { turn.side = turn.up = 0; },
+    arrive(p) { if (p === focus) return; stopAct(); over = near_ = null; focus = p; cone.to = 0; pressed = -1; wheel.held = false; desk = null; if (p === 'fest') shine = 0; else { shine = -1; bulbTo.fill(0); } }, face() { turn.side = turn.up = 0; },
     look(dx, dy) { if (!focus) return; const a = S.side, e = S.up; const m = a < 0 ? -1.05 : .46; turn.side = clamp(turn.side - dx * .004, m - a, m + .59 - a); turn.up = clamp(turn.up + dy * .004, -.06 - e, .55 - e); },
 
     // ---- the small parts. x and y are places on the face of the part.
@@ -72,7 +72,7 @@ export function createHands(H, calm) {
     },
     press(toy) {
       if (toy.p === 'code') { Object.assign(pulses[next], {x: toy.x, y: toy.y, r: 0, k: 1}); next = (next + 1) % 3; }
-      if (toy.p === 'axiom') cone.to = -.085;
+      if (toy.p === 'axiom') { cone.to = -.085; pressed = 0; let_go = false; }
       if (toy.p === 'fest') { shine = -1; bulbTo[toy.i] = bulbTo[toy.i] ? 0 : 1; toy.set = bulbTo[toy.i]; cursor = toy.i; }
       if (toy.p === 'study') { toy.a = Math.atan2(toy.y, toy.x); toy.moved = 0; wheel.held = true; wheel.v = 0; }
       if (toy.p === 'past') { const was = outTo[toy.i]; outTo.fill(0); outTo[toy.i] = was ? 0 : 1; cursor = toy.i; }
@@ -82,7 +82,7 @@ export function createHands(H, calm) {
       if (toy.p === 'study') { const a = Math.atan2(y, x); let d = a - toy.a; if (d > PI) d -= TAU; if (d < -PI) d += TAU; toy.a = a; toy.moved += abs(d); wheel.a += d; wheel.v = wheel.v * .6 + d / max(dt, .004) * .4; }
     },
     release(toy, idle) {
-      cone.to = 0; if (toy.p === 'axiom') cone.v += 2.4;
+      if (toy.p === 'axiom') let_go = true; else { cone.to = 0; pressed = -1; }      /* the cone comes back in tick(), once the stroke could be seen */
       if (toy.p === 'study') { wheel.held = false; if (toy.moved < .05) me.step(1); else { if (idle || calm) wheel.v = 0; wheel.v = clamp(wheel.v, -14, 14); wheel.to = round((wheel.a + wheel.v * .45) / THIRD) * THIRD; } }
     },
     // the same with keys: step to the next one, or press
@@ -107,6 +107,7 @@ export function createHands(H, calm) {
       if (act?.p !== 'fest') for (let i = 0; i < 19; i++) { const to = on_ ? max(bulbTo[i], over?.p === 'fest' && over.i === i ? .26 : 0) : 0, v = near(bulb[i], to, to ? 14 : 6, dt, .004); if (v !== bulb[i]) { bulb[i] = v; on = true; } }
       for (let i = 0; i < 3; i++) { const v = near(out[i], max(outTo[i], over?.p === 'past' && over.i === i ? .22 : 0), 7, dt); if (v !== out[i]) { out[i] = v; on = true; } }
       for (const w of pulses) if (w.k) { w.r += dt * (calm ? 9 : 1.35); w.k = clamp(1.35 - w.r / 2.1); if (w.r > 2.8) w.k = 0; on = true; }
+      if (pressed >= 0) { pressed += dt; on = true; if (let_go && pressed > STROKE) { pressed = -1; cone.to = 0; cone.v += 2.4; } }      // a quick tap of 30 thousandths of a second gives the same full stroke as a long one
       if (spring(cone, 2300, 34, dt)) on = true; { const v = near(cone.lag, cone.x, calm ? 1e3 : 48, dt, 2e-4); if (v !== cone.lag) { cone.lag = v; on = true; } }      // a stiff cone: a hard stroke, one swing back, and it stands; its rim comes a moment later
       if (act?.p !== 'study' && !wheel.held && (wheel.a !== wheel.to || wheel.v)) { const s = {x: wheel.a, v: wheel.v, to: wheel.to}; spring(s, 26, 6.6, dt); wheel.a = s.x; wheel.v = s.v; on = true; }
 

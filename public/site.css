@@ -15,18 +15,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #gl,#still{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0}
 #gl{touch-action:pan-y}
 #gl:focus-visible{outline:2px solid var(--lamp);outline-offset:-4px}
-#still{object-fit:cover;transition:opacity .4s}
+html[data-view] #still,.paged:is(.failed,.waiting) #still{opacity:.12}
+#still{object-fit:cover;pointer-events:none;transition:opacity .6s}
 /* plain: the browser is too old for site.js, so the texts stand over the whole page and the buttons do nothing (see plain() in index.html) */
 .plain #still{opacity:.2}.plain #keys{display:none}
-.failed #gl,.failed .toy,.failed .hint,.failed #spd,.failed #labels{display:none}
-/* the loading screen: the name and a scale whose needle shows how much is there. If it takes very long (.late) only a thin line stays and the page can be read */
-#load{--k:0;transition:--k .35s ease-out;position:fixed;z-index:60;inset:0;display:grid;place-items:center;background:var(--ground);color:var(--ink)}
-#load>div{width:min(420px,100vw - 2*var(--pad))}#load b{display:block;font-size:clamp(26px,3vw,38px);line-height:1.1;letter-spacing:-.02em}
-#load i{display:block;position:relative;height:16px;margin:26px 0 12px;background:linear-gradient(90deg,var(--ink) calc(var(--k)*100%),#0000 0) 0 100%/100% 2px no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 1px,#0000 1px calc(12.5%)) 0 100%/100.3% 11px no-repeat,repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 45%,#0000) 0 1px,#0000 1px 2.5%) 0 100%/100.3% 6px no-repeat}
-#load i::after{content:"";position:absolute;left:calc(var(--k)*100%);bottom:-5px;width:2px;height:24px;margin-left:-1px;border-radius:1px;background:var(--red)}
-#load i::before{content:"";position:absolute;right:0;bottom:0;width:1px;height:11px;background:var(--ink)}#load{animation:giveup 0s 25s forwards}@keyframes giveup{to{visibility:hidden}}#load.late{animation:none}
-#load p{display:flex;justify-content:space-between;margin:0;font:500 16px/1.4 var(--mono);color:var(--soft);font-variant-numeric:tabular-nums}
-#load.late{inset:0 0 auto;height:3px;display:block;pointer-events:none;background:linear-gradient(90deg,var(--ink) calc(var(--k)*100%),#0000 0)}#load.late>div{display:none}
+.failed #gl,:is(.failed,.waiting) :is(.toy,.hint,#spd,#labels){display:none}
+html[data-view] #gl,.waiting #gl{opacity:0}      /* an empty canvas is black */
+/* loading: a thin line above the page that grows with what is there. The page can be read and used meanwhile */
+#load{--k:0;position:fixed;z-index:60;inset:0 0 auto;height:3px;pointer-events:none;background:linear-gradient(90deg,var(--ink) calc(var(--k)*100%),#0000 0);transition:--k .35s ease-out}
 @media (scripting:none){#load{display:none}}
 #load.done{opacity:0;visibility:hidden;transition:--k .2s,opacity .6s,visibility 0s .6s}
 /* the names of the parts while the case is glass */
