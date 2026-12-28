@@ -332,10 +332,11 @@ let landing = null, landAt = 0;      // what follows a flight, or the first beat
 // ---------------------------------------------------------------- addresses: #axiom is the stop, #/axiom the open chapter
 const bySlug = s => CHAPTERS.findIndex(c => c.slug === s), known = s => bySlug(s) >= 0 || !!pageOf(s);
 let own = null;      // the address kept here, where a frame around the page refuses to change the real one
-const PATHS = 'paths' in root.dataset, url = h => !PATHS ? h || location.pathname + location.search : h.startsWith('#/') ? h.slice(1) + (lang === 'fr' ? '-fr' : '') : (lang === 'fr' ? '/fr' : '/') + h, pageSlug = () => location.pathname.slice(1).replace(/-fr$/, '');      // the public site has a page for every chapter (/axiom), so that a shared link shows its own title and picture
+const PATHS = 'paths' in root.dataset, url = (h, l = lang) => !PATHS ? h || location.pathname + location.search : h.startsWith('#/') ? h.slice(1) + (l === 'fr' ? '-fr' : '') : (l === 'fr' ? '/fr' : '/') + h, pageSlug = () => location.pathname.slice(1).replace(/-fr$/, '');      // the public site has a page for every chapter (/axiom), so that a shared link shows its own title and picture
 const real = box => { if (PATHS) for (const a of box.querySelectorAll('a[href^="#/"],a[href="#"]')) { a.dataset.to = a.getAttribute('href'); a.href = url(a.dataset.to === '#' ? '' : a.dataset.to); } };      // the address a search engine can follow, or a visitor can open in a new tab
 const here = () => own ?? (location.hash || (PATHS && known(pageSlug()) ? '#/' + pageSlug() : ''));
-const write = (how, state, hash) => { try { history[how](state, '', url(hash)); own = null; } catch { own = hash; } };
+const twins = () => { if (PATHS) for (const a of $('lang').children) a.href = url(here(), a.dataset.l); };      // EN and FR lead to this same place in the other language
+const write = (how, state, hash) => { try { history[how](state, '', url(hash)); own = null; } catch { own = hash; } twins(); };
 const parse = () => { const h = here().slice(1), open = h[0] === '/', page = open && pageOf(h.slice(1)) || null, i = page ? under(page) : bySlug(open ? h.slice(1) : h); return { i, open: open && i >= 0, page }; };      // page: one project below a chapter
 try { history.scrollRestoration = 'manual'; } catch {}
 const keep = () => { try { history.replaceState({ ...history.state, y: scrollY }, ''); } catch {} };
@@ -356,7 +357,7 @@ async function route(back) {
   else if (back && y !== undefined) { const u = where(y); if (Math.abs(u - where(scrollY)) > .3) go(u); }
   else if (!back) go(0);
 }
-addEventListener('popstate', () => route(true));
+addEventListener('popstate', () => { twins(); route(true); });
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"],a[data-to]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = a.dataset.to ?? a.getAttribute('href'); if (a.dataset.about) contact?.pick(a.dataset.about); visit(h === '#' ? '' : h); });
 
 // ---------------------------------------------------------------- a full chapter: the page scrolls to its part, the part performs, and the page goes on into the chapter without a stop
@@ -407,12 +408,12 @@ function menu(on) { const was = root.classList.contains('menu'); root.classList.
 $('more').onclick = () => menu(!root.classList.contains('menu'));
 addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (root.classList.contains('menu')) { menu(false); $('more').focus(); } else if (tour || out.dir) turnBack(); else if (shown >= 0) leave(); });
 function drawTexts() {
-  root.lang = lang; for (const b of $('lang').children) b.setAttribute('aria-pressed', b.dataset.l === lang);
+  root.lang = lang; for (const b of $('lang').children) b.setAttribute('aria-current', b.dataset.l === lang);
   $('lang').setAttribute('aria-label', t(UI.language)); $('menu').setAttribute('aria-label', t(UI.chapters)); $('lights').setAttribute('aria-label', t(UI.lights)); $('sound').setAttribute('aria-label', t(UI.sound)); $('lights').title = t(UI.lights); $('sound').title = t(UI.sound); $('gl').setAttribute('aria-label', t(UI.canvas)); spd.textContent = t(UI.speed);
   $('menu').replaceChildren(...CHAPTERS.map(c => { const a = el('a', t(c.name)); a.href = '#/' + c.slug; a.dataset.key = c.key; return a; }), Object.assign(el('a', t(UI.contact)), { href: '#contact' })); $('menu').lastChild.dataset.key = 'contact'; $('menu').append(el('i')); dial = null; document.fonts?.ready.then(() => { dial = null; });
   seen = []; { const a = cv(); a.id = 'cv'; $('cv').replaceWith(a); } $('skip').textContent = t(UI.skip); $('me').textContent = t(UI.about); $('back').textContent = t(UI.home); $('load').setAttribute('aria-label', t(UI.loading)); drawPlaces(); $('name').setAttribute('href', '#'); menu(root.classList.contains('menu')); real(document); if (shown >= 0) redraw(); else document.title = t(UI.title); if (failed || waiting) still();
 }
-$('lang').onclick = e => { const l = e.target.dataset.l; if (!l || l === lang) return; const h = here(); lang = l; store('lang', l); if (PATHS) write('replaceState', history.state, h); drawTexts(); };
+$('lang').onclick = $('lang').onauxclick = e => { const l = e.target.dataset.l; if (!l || e.button > 1) return; store('lang', l); if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (l === lang) return; const h = here(); lang = l; if (PATHS) write('replaceState', history.state, h); drawTexts(); };      // a new tab opens by itself, and the start page there reads the stored language
 function setDay(on, byHand) {
   day = on ? 1 : 0; root.classList.toggle('night', !day); document.querySelector('meta[name=theme-color]').content = day ? '#b9bec1' : '#0a0c0e'; $('lights').setAttribute('aria-checked', !!day);
   if (byHand) { store('lights', day ? 'on' : 'off'); sound.relay(!!day); } if (device) device.day = day; if (failed || waiting) still();

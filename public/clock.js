@@ -12,7 +12,7 @@ export function createClock(gl, run, race) {
     c.passed = seen; seen = 0; drawnAt = t; run(t);
   };
   const page = t => { if (over) return; requestAnimationFrame(page); turn(t); }; requestAnimationFrame(page);      // goes on beside the worker: nothing stands still if the worker does
-  if (race) try { worker = new Worker(new URL('./tick.js?v=44255868ec', import.meta.url)); worker.onmessage = e => { const t = e.data - performance.timeOrigin; if (performance.now() - t < 25) turn(t); }; worker.onerror = () => {}; } catch {}
+  if (race) try { worker = new Worker(new URL('./tick.js?v=26c69746a2', import.meta.url)); worker.onmessage = e => { const t = e.data - performance.timeOrigin; if (performance.now() - t < 25) turn(t); }; worker.onerror = () => {}; } catch {}
   c.drawn = () => { if (race) { const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (f) fences.push(f); gl.flush(); } };
   return c;
 }

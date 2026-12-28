@@ -46,8 +46,8 @@ header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--
 .night #menu{--tick:var(--lamp)}      /* at night the scale is lit from behind */
 #tools{grid-column:3;display:flex;align-items:center;gap:16px;font-size:.83em}
 #name,#back{grid-column:1;grid-row:1}#tools,#keys{grid-row:1}
-#me{display:none}.menu #me{display:inline-flex;align-items:center;min-height:44px}#cv{display:inline-flex;align-items:center;min-height:44px;font-weight:600;white-space:nowrap}#lang{display:flex}#lang button{min-height:44px;min-width:44px;color:var(--soft)}
-#lang button[aria-pressed=true]{font-weight:700;color:var(--ink)}
+#me{display:none}.menu #me{display:inline-flex;align-items:center;min-height:44px}#cv{display:inline-flex;align-items:center;min-height:44px;font-weight:600;white-space:nowrap}#lang{display:flex}#lang a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:var(--soft);text-decoration:none;touch-action:manipulation}
+#lang a[aria-current=true]{font-weight:700;color:var(--ink)}
 #spd[hidden]{display:none}#spd{min-height:44px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 
 /* keys like those of the device: they stand out of the panel and go down under the finger */

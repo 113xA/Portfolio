@@ -115,7 +115,7 @@ const md = (slug, l) => `<link rel="alternate" type="text/markdown" href="${HOME
 function frame({slug, l, title, desc, share, view, graph, body}) {
   let page = h; const url = HOME + at(slug, l), put = (a, b) => { if (!page.includes(a)) throw new Error('not found in the page: ' + a); page = page.replaceAll(a, () => b); };
   put('<title>Alexandre Verrechia</title>', `<title>${esc(title)}</title>`); put('og:title" content="Alexandre Verrechia"', `og:title" content="${esc(title)}"`); put('og:image:alt" content="Alexandre Verrechia"', `og:image:alt" content="${esc(title)}"`); put(DESC, esc(desc)); put(`"${HOME}"`, `"${url}"`); if (share !== 'share.jpg') put('share.jpg', share);
-  put('<!--languages-->', hreflang(slug)); put('<!--markdown-->', md(slug, l));
+  put('<!--languages-->', hreflang(slug)); for (const x of ['en', 'fr']) put(`href="?lang=${x}"`, `href="/${at(slug, x)}"`); put('<!--markdown-->', md(slug, l));
   if (view) put(' data-paths', ` data-paths data-view="${view}"`);
   if (l === 'fr') { put('<html lang="en"', '<html lang="fr"'); put('content="fr_BE"', 'content="LOCALE"'); put('content="en_GB"', 'content="fr_BE"'); put('content="LOCALE"', 'content="en_GB"'); }
   put('<main id="path"></main>', `<main id="path"><div class="plain">\n${body}</div></main>`); put('</head>', data(graph) + '</head>');
