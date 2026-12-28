@@ -6,5 +6,5 @@ const rules = conf.redirects.map(r => [new RegExp('^' + r.source.replace(/\/:res
 http.createServer(async (q, a) => {
   const path = decodeURIComponent(new URL(q.url, 'http://x').pathname); for (const h of conf.headers[0].headers) if (h.key !== 'Strict-Transport-Security') a.setHeader(h.key, h.value);
   const to = rules.find(([r]) => r.test(path)); if (to) { a.writeHead(307, {Location: to[1]}); return a.end(); }
-  const f = join(dir, normalize(path === '/' ? '/index.html' : path)); try { const b = await readFile(f); a.setHeader('Content-Type', TYPE[extname(f)] || 'application/octet-stream'); a.end(b); } catch { a.writeHead(404, {'Content-Type': TYPE['.html']}); a.end(await readFile(join(dir, '404.html'))); }
+  const f = join(dir, normalize(path === '/' ? '/index.html' : extname(path) ? path : path + '.html')); try { const b = await readFile(f); a.setHeader('Content-Type', TYPE[extname(f)] || 'application/octet-stream'); a.end(b); } catch { a.writeHead(404, {'Content-Type': TYPE['.html']}); a.end(await readFile(join(dir, '404.html'))); }
 }).listen(+port, '127.0.0.1');

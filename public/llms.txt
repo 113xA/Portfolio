@@ -28,6 +28,7 @@ The site is a 3D device that opens as you scroll. Every page also exists as Mark
 
 - [Bird Journal](https://113xa.net/bird-journal.md): A bird life list made for the photographer Birding with Nora. It works offline on Android and iOS, with species profiles built from open data.
 - [Assolement](https://113xa.net/assolement.md): A linear programme in Julia, JuMP and Gurobi that decides what to sow on an 80-hectare farm over three years. A healthy rotation costs 4.8% of the margin.
+- [Pac-Man that plays itself](https://113xa.net/pacman.md): A neural network in PyTorch learns Pac-Man by copying an expert. Watch it after 0, 1, 3 and 15 rounds of training, in a maze it has never seen.
 - [EventChecker](https://113xa.net/eventchecker.md): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. Work in progress, code on GitHub.
 - [Axiom mask](https://113xa.net/axiom-mask.md): A DJ mask drawn in OpenSCAD and printed in one piece, without supports. 21 slots from chin to forehead keep the decks in sight.
 - [autotag](https://113xa.net/autotag.md): A desktop app in Rust and React that cleans the file names, tags and covers of a DJ’s music library. You review every change before it is written.
@@ -49,6 +50,8 @@ The site is a 3D device that opens as you scroll. Every page also exists as Mark
 - [À propos](https://113xa.net/about-fr.md): en français
 - [Bird Journal](https://113xa.net/bird-journal-fr.md): en français
 - [Assolement](https://113xa.net/assolement-fr.md): en français
+- [Un Pac-Man qui joue seul](https://113xa.net/pacman-fr.md): en français
 - [EventChecker](https://113xa.net/eventchecker-fr.md): en français
 - [Masque Axiom](https://113xa.net/axiom-mask-fr.md): en français
 - [autotag](https://113xa.net/autotag-fr.md): en français
+- [Vie privée en détail](https://113xa.net/privacy-fr.md): en français

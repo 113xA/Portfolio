@@ -1,22 +1,24 @@
 // The live device: one model, lit like the Blender studio. Axes are Blender's: z is up, the device lies along x with its front at 0.
 import * as THREE from './lib/three.module.min.js';
 import {RectAreaLightUniformsLib} from './lib/lights/RectAreaLightUniformsLib.js';
-import {fastLamps} from './lamps.js?v=fa0b1c7127';
-import {canRace, createClock} from './clock.js?v=fa0b1c7127';
-import {setPhone, simple, make, glass, patch, noiseCube, shared, setNight, SOFT} from './materials.js?v=fa0b1c7127';
-import {createFinish, FINISH} from './finish.js?v=fa0b1c7127';
-import {createPieces} from './pieces.js?v=fa0b1c7127';
-import {createMeasure} from './measure.js?v=fa0b1c7127';
-import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=fa0b1c7127';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=fa0b1c7127';
-import {createDetails} from './details.js?v=fa0b1c7127';
-import {createWires} from './wires.js?v=fa0b1c7127';
-import {createTouch, stringed} from './touch.js?v=fa0b1c7127';
-import {createScreen, COLS, ROWS} from './screen.js?v=fa0b1c7127';
-import {buildSpeaker} from './speaker.js?v=fa0b1c7127';
-import {createAir, AIR} from './air.js?v=fa0b1c7127';
-import {createHands} from './hands.js?v=fa0b1c7127';
-import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=fa0b1c7127';
+import {fastLamps} from './lamps.js?v=cd97eb0580';
+import {canRace, createClock} from './clock.js?v=cd97eb0580';
+import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=cd97eb0580';
+import {createFinish, FINISH} from './finish.js?v=cd97eb0580';
+import {createPieces} from './pieces.js?v=cd97eb0580';
+import {createMeasure} from './measure.js?v=cd97eb0580';
+import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=cd97eb0580';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=cd97eb0580';
+import {createDetails} from './details.js?v=cd97eb0580';
+import {createWires} from './wires.js?v=cd97eb0580';
+import {createTouch, stringed} from './touch.js?v=cd97eb0580';
+import {createScreen, COLS, ROWS} from './screen.js?v=cd97eb0580';
+import {buildSpeaker} from './speaker.js?v=cd97eb0580';
+import {buildLamps} from './lampset.js?v=cd97eb0580';
+import {chipMarks, newAddress} from './marks.js?v=cd97eb0580';
+import {createAir, AIR} from './air.js?v=cd97eb0580';
+import {createHands} from './hands.js?v=cd97eb0580';
+import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=cd97eb0580';
 const V = '?v=5', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const ease = u => { u = clamp(u); return u * u * u * (u * (6 * u - 15) + 10); }, soft = (r, dt) => 1 - exp(-r * dt), v3 = a => new THREE.Vector3(...a), lin = (c, k = 1) => new THREE.Color().setRGB(c[0] * k, c[1] * k, c[2] * k, THREE.LinearSRGBColorSpace);
 
@@ -56,7 +58,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
 
   // ---------------------------------------------------------------- files
   const load = u => fetch(A + u + V).then(r => { if (!r.ok) throw new Error(u); return r.blob(); }), bytes = u => load(u).catch(() => new Promise(r => setTimeout(r, 400)).then(() => load(u)));      // a connection that drops once is no reason to go without the device
-  const unzip = async b => typeof DecompressionStream === 'function' ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : (await import('./gunzip.js?v=fa0b1c7127')).gunzip(await b.arrayBuffer());
+  const unzip = async b => typeof DecompressionStream === 'function' ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : (await import('./gunzip.js?v=cd97eb0580')).gunzip(await b.arrayBuffer());
   const small = n => slim ? n + '-s' : n;      // half as wide and half as high: a quarter of the memory
   const picture = async (n, o = {}) => { const b = await createImageBitmap(await bytes((o.flat ? n : small(n)) + '.webp'), {premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: o.up ? 'flipY' : 'none'}), t = new THREE.Texture(b); t.flipY = false; if (o.red) t.format = THREE.RedFormat; t.colorSpace = o.color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.generateMipmaps = !o.flat; t.minFilter = o.flat ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.anisotropy = o.flat ? 1 : slim ? 8 : 16; t.needsUpdate = true; return t; };
   const BAKED = ['front', 'code', 'study', 'wheel', 'axiom', 'fest', 'past', 'module0', 'module1', 'module2', 'shell'];
@@ -65,7 +67,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   const [raw, look, floorGlow, pcb, pcbN, ...bakes] = await Promise.all([bytes('device.bin').then(unzip).then(step(.4)), picture('look', {flat: 1}), picture('floor', {flat: 1}), picture('pcb', {color: 1, up: 1}).then(step(.1)), picture('pcb-n', {up: 1}), ...BAKED.map(p => picture('bake-' + p).then(step(.03)))]);
   const hl = new DataView(raw).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, hl))), B = new Uint8Array(raw, 4 + hl);
   const column = (at, n, c) => { const o = new Int32Array(n), p = at + c * n * 3; let s = 0; for (let i = 0; i < n; i++) { const z = B[p + i] | B[p + n + i] << 8 | B[p + 2 * n + i] << 16; s += (z >>> 1) ^ -(z & 1); o[i] = s; } return o; };
-  shared.uNoise.value = noiseCube(); shared.uPcb.value = pcb; shared.uPcbN.value = pcbN; shared.uWear.value = await wear;
+  shared.uNoise.value = noiseCube(); shared.uGrain.value = grainMap(); shared.uPcb.value = pcb; shared.uPcbN.value = pcbN; shared.uWear.value = await wear;
 
   // ---------------------------------------------------------------- scene
   const scene = new THREE.Scene(); scene.matrixWorldAutoUpdate = false;      /* one picture draws the scene up to four times (shadow, mirror, X-ray, picture): the places are worked out once, see frame() */ const DEV = new THREE.Group(), turnG = new THREE.Group(), node = {}, shade = {}, gone = {}, links = new THREE.Group(), mats = [], extras = []; scene.add(turnG); turnG.add(DEV); DEV.rotation.set(0, -PI / 2, 0); DEV.matrixAutoUpdate = true;
@@ -76,7 +78,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   // what stands before and behind each part, for the reflections: colour in the middle, colour of the rim, and the way there along the rails (0: nothing)
   const OWNER = {dial: 'front', button: 'front', wheel: 'study', cone: 'axiom', module0: 'past', module1: 'past', module2: 'past'}, KIN = Object.fromEntries(PARTS.map(p => [p, Array.from({length: 5}, () => new THREE.Vector4())]));
   const SEEN = {front: [[.10, .10, .11], [.42, .43, .44]], code: [[.34, .33, .31], [.60, .58, .54]], study: [[.30, .29, .28], [.42, .41, .39]], axiom: [[.62, .014, .008], [.05, .052, .056]], fest: [[.30, .30, .31], [.05, .052, .056]], past: [[.10, .10, .11], [.38, .37, .36]], shell: [[.03, .03, .03], [.45, .46, .47]]}, BEHIND = {code: [[.30, .30, .29], [.50, .48, .44]], axiom: [[.06, .06, .065], [.045, .048, .052]], fest: [[.05, .05, .055], [.045, .048, .052]]};      // the face of each part, and its back where that is different
-  const old = {}, hang = (part, name, kind, g) => { const mat = kind === 'clear' ? glass(name === 'lens', shade[part], gone[part]) : make(name, kind.toUpperCase(), {bake: bakes[BAKED.indexOf(part)], shade: shade[part], night: 1 - day, inner: within, kin: KIN[OWNER[part] || part], shell: part === 'shell', gone: gone[part], glow: {fest: .4, axiom: 1.7, cone: 1.7, study: 1.8, wheel: 1.8, shell: .42}[part]}), o = new THREE.Mesh(g, mat); if (kind === 'clear') { o.renderOrder = name === 'lens' ? 2 : 3; o.userData.clear = 1; } if (slim && name === 'cloth') mat.clearcoat = 0; mats.push(mat); node[part].add(o); if (!['front', 'dial', 'button', 'shell'].includes(part)) loose.push({part, mat: name, kind, g}); return o; };
+  const old = {}, hang = (part, name, kind, g) => { const mat = kind === 'clear' ? glass(name === 'lens', shade[part], gone[part]) : make(name, kind.toUpperCase(), {bake: bakes[BAKED.indexOf(part)], shade: shade[part], night: 1 - day, inner: within, mark: part === 'code', kin: KIN[OWNER[part] || part], shell: part === 'shell', gone: gone[part], glow: {fest: .4, axiom: 1.7, cone: 1.7, study: 1.8, wheel: 1.8, shell: .42}[part]}), o = new THREE.Mesh(g, mat); if (kind === 'clear') { o.renderOrder = name === 'lens' ? 2 : 3; o.userData.clear = 1; } if (slim && name === 'cloth') mat.clearcoat = 0; mats.push(mat); node[part].add(o); if (!['front', 'dial', 'button', 'shell'].includes(part)) loose.push({part, mat: name, kind, g}); return o; };
   let slice = performance.now(); const breath = async () => { if (performance.now() - slice > 24) { await new Promise(r => setTimeout(r)); slice = performance.now(); } };      // while it is being built, the page gets a turn many times a second
   for (const m of H.meshes) {
     await breath();
@@ -93,6 +95,9 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     if (m.part === 'axiom' && m.mat === 'copper') { const P = g.attributes.position; for (let i = 0; i < n; i++) P.setZ(i, -.452 + (P.getZ(i) + .452) * .05); }      // the winding sits on the moving tube now; what is left of the fixed one lies in the gap of the magnet
     if (m.part === 'axiom') { const P = g.attributes.position; for (let i = 0; i < n; i++) if (P.getZ(i) > -.44 && P.getZ(i) < .02 && hypot(P.getX(i), P.getY(i)) < .235) P.setZ(i, -.44); }      // so does the middle of the magnet
     if (m.part === 'cone') { old[m.mat] = g; continue; }      // made anew in speaker.js
+    if (m.part === 'fest' && ['tin', 'lamp', 'lens'].includes(m.mat)) { if (m.mat === 'tin') for (const l of buildLamps(g, H.bulbs)) hang('fest', l.mat, l.kind, l.g); continue; }      // made anew in lampset.js
+    if (m.part === 'front' && m.mat === 'ink' && !newAddress(g)) console.warn('the lettering of the front was not found');
+    if (m.part === 'code' && m.mat === 'chip') shared.uMark.value = chipMarks(g, 1.84, (x, y) => hypot(x, y) < .12);      // the large one in the middle has a lid of its own
     const o = hang(m.part, m.mat, m.kind, g); if (m.part === 'code') layers.push([o, LIFT[layers.length] ?? .2]);
     if (m.part.startsWith('module') && m.mat === 'glow') o.visible = false;      // the small names made in Blender
     if (m.part.startsWith('module') && m.mat === 'label') { g.computeBoundingBox(); plates.push([m.part, g.boundingBox]); }
@@ -173,7 +178,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
       .replace('#include <aomap_fragment>', capture ? 'reflectedLight.indirectDiffuse += uAmbient*BRDF_Lambert(material.diffuseColor);' : `
       float fl = smoothstep(${FLOOR + 1.5}, ${FLOOR}, vW.z); float b = texture(uSh2,(vW.xy-vec2(-3.,-4.))/vec2(16.,8.)).r*fl;
       float ka = (1.-b*uShK.y)*uFE; float under = texture(uSh1,(vW.xy-vec2(-3.,-4.))/vec2(16.,8.)).r*fl; under = 1.-uShK.z*under*under; if(uFine > 0. && fl > .5){ float c = texture(uSh0,(vW.xy-vec2(-3.,-4.))/vec2(16.,8.)).r*uFine; under *= 1.-c*mix(.62,.80,uNight); } ka *= under; reflectedLight.directDiffuse *= under; reflectedLight.directSpecular *= .12*under; reflectedLight.indirectDiffuse *= ka*mix(1.,uDim,uNight); reflectedLight.indirectSpecular *= ka*mix(1.,uDim,uNight);
-      vec2 g = vec2((vW.x+5.)/20.,(vW.y+6.)/12.); vec3 pool = pow(texture(uFG, vec2(g.x,1.-g.y)).rgb, vec3(3.)); totalEmissiveRadiance += pool*uNight*uOpen*uFK*fl+vec3(1.,.36,.06)*mark*mix(.12,.5,uNight);
+      vec2 g = vec2((vW.x+5.)/20.,(vW.y+6.)/12.); vec3 pool = pow(texture(uFG, vec2(g.x,1.-g.y)).rgb, vec3(3.)); pool = pool/(1.+pool*1.1); totalEmissiveRadiance += pool*.55*uNight*uOpen*uFK*fl+vec3(1.,.36,.06)*mark*mix(.12,.5,uNight);
       if(vWall.y > 9.){ float up = vWall.y-${UP.toFixed(3)}; for(int i = 0; i < 2; i++){ vec3 b = i == 0 ? vec3(${PLAN.strips[0].map(v => v.toFixed(2)).join(',')}) : vec3(${PLAN.strips[1].map(v => v.toFixed(2)).join(',')}); vec2 d = vec2(vWall.x*uFlip-b.x, max(max(b.y-up,up-b.z),0.)); float r = dot(d,d); totalEmissiveRadiance += diffuseColor.rgb*vec3(1.,.70,.42)*uStrip[i]*(1.-uBare)*(.055/(.05+r)*smoothstep(.07,.17,length(d))+.30/(1.4+r))*mix(.55,.42,uNight)*smoothstep(-6.,.2,up); } }      // the light strips graze the concrete: every ridge shows
       if(uHeat.w > 0.){ vec3 q = vec3(vW.x,vW.y*uFlip,vW.z)-uHeat.xyz; totalEmissiveRadiance += diffuseColor.rgb*vec3(1.,.84,.64)*uHeat.w*exp(-dot(q,q)*1.1)*mix(.10,.05,uNight)*(1.-uBare); }
       { float x = vWall.x*.92+vWall.y*.40, pane = smoothstep(-14.,-7.,x)*smoothstep(3.,-1.,x)+.6*smoothstep(4.,8.,x)*smoothstep(17.,11.,x), up = smoothstep(9.,17.,vWall.y)*smoothstep(44.,24.,vWall.y); totalEmissiveRadiance += vec3(.80,.90,1.)*pane*up*relief*relief*mix(.022,.0110,uNight); }      // light of a tall window, far off, falls across the wall
@@ -271,7 +276,8 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
 
   // ---------------------------------------------------------------- camera: the version 2 framing, cut out of its 16:9 (or 9:16) picture
   const cam = new THREE.PerspectiveCamera(30, 1, .3, 160); cam.up.set(0, 0, 1); const gauge = createMeasure(canvas, pieces, cam); let W = 1, Hh = 1, isTall = false, scale = lite ? .6 : weak ? .8 : 1, spread = 0;      // spread: a narrow phone steps back while the device opens, so that both ends stay visible
-  const frameOf = () => { const s = W / Hh, i = isTall ? 9 / 16 : 16 / 9, z = isTall ? lerp(1, clamp(s / i / .98, .7, 1), spread) : clamp(s / i / .94, .48, 1), kx = (s > i ? 1 : s / i) / z, ky = (s > i ? i / s : 1) / z, lim = (f, k) => k > 1 ? f : clamp(f, k / 2, 1 - k / 2); return [kx, ky, lim(isTall ? lerp(.48, .5, spread) : .48, kx), lim(.5, ky)]; };
+  const frameOf = () => { const s = W / Hh, i = isTall ? 9 / 16 : 16 / 9, z = isTall ? lerp(1, clamp(s / i / .98, .7, 1), spread) : clamp(s / i / .94, .48, 1), kx = (s > i ? 1 : s / i) / z, ky = (s > i ? i / s : 1) / z, lim = (f, k) => k > 1 ? f : clamp(f, k / 2, 1 - k / 2); return [kx, ky, lim(isTall ? lerp(.48, .5, spread) : .48, kx), lim(isTall ? lerp(.575, .5, clamp(t * 1.5)) : .5, ky)]; };      // on a phone the closed device stands higher: the name and two buttons are below it
+
   function aim(t) { const [a, b] = CAM[isTall ? 'tall' : 'wide'], u = ease(t * 1.22), L = lerp(a.lens, b.lens, u), pw = isTall ? 900 : 1600, ph = isTall ? 1600 : 900; spread = u; cam.position.set(...mixv(a.loc, b.loc, u)); cam.lookAt(goalAt.set(...mixv(a.tgt, b.tgt, u))); cam.aspect = pw / ph; cam.fov = 2 * Math.atan(18 / L * (isTall ? 1 : 9 / 16)) * 180 / PI; cam.updateMatrixWorld(); return u; }
   // When the device is turned or half open, the view steps back just enough to keep all of it in sight (and above the buttons on a low screen).
   const crop = [1, 1, .5, .5], pt = new THREE.Vector3(), fly = new THREE.Vector3(), goalAt = new THREE.Vector3();
@@ -471,7 +477,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     if (lensK) { dirty = 1; lensAt += dt; spinIn += dt * 1.1 * lensK; } else spinIn = 0;
     const bare = page ? page.gone : 0; if (goneK !== bare) { goneK = bare; floorU.uBare.value = goneK; fixed_.group.visible = goneK < .8; }
     const rise = page ? page.rise : 0; let rails = t.toFixed(4); for (const p of PARTS) rails += '|' + hands.z[p].toFixed(4); if (rails !== laid) { layout(t); laid = rails; }
-    for (const [o, k] of layers) o.position.z = hands.lift(k); node.cone.position.z = hands.float; shared.uPush.value.set(hands.cone.x, hands.cone.lag).multiplyScalar(page ? 1.6 : 1); node.wheel.rotation.z = hands.wheel.a + spinIn; for (const p of PARTS) { const n = node[p], own = page?.key === p, back = own && page.home > 0; n.position.x = back ? 0 : rise * 2 * halfView * (own ? 1.32 : 1.3 + max(0, Z[page?.key] - Z[p]) / 6.4 || 0); n.rotation.set(own && !back ? -2.1 * smooth(rise) : 0, own && !back ? .22 * sin(PI * clamp(rise)) : 0, 0); n.visible = rise < 1.1 && !back && !(slim && filled && t < .012 && !lensK && p !== 'front' && p !== 'shell'); } links.position.x = rise * 2 * halfView * 1.7; links.visible = rise < 1.1; node.wheel.position.z = hands.pop; for (let i = 0; i < 3; i++) { const m = node['module' + i].position; m.z = hands.out[i] * .13 + hands.drawer[i] * .72; m.x = hands.out[i] * .16; } hands.pulses.forEach((w, i) => shared.uPulse.value[i].set(w.x, w.y, w.r, w.k)); let lit19 = 0; for (const v of hands.bulb) lit19 += v; { const l = lit19 / 19, d = lerp(.05, .42, day_), beat = 1 + min(1, abs(hands.cone.v) * .12); RAIL.uRailG.value.set(1, .84, .62).multiplyScalar(l * 5); KIN.axiom[4].set(.62 * d * beat * 2.2, .016 * d, .010 * d, .72); KIN.fest[4].set(1, .84, .62, .66).multiplyScalar(l * .32 + .001); KIN.fest[4].w = .66; }      /* what the metal around the speaker and the lamps carries of their colour */ stage.intensity = rise > 1.1 ? 0 : lit19 * lerp(3.2, lerp(16, 3.2, day_), hands.f);      // the whole device leaves upwards with the page; the part of the chapter turns away. On the way back (home) the others come down onto their rails, and the last piece of the page flies to the place of its part
+    for (const [o, k] of layers) o.position.z = hands.lift(k); node.cone.position.z = hands.float; shared.uPush.value.set(hands.cone.x, hands.cone.lag).multiplyScalar(page ? 1.6 : 1); node.wheel.rotation.z = hands.wheel.a + spinIn; for (const p of PARTS) { const n = node[p], own = page?.key === p, back = own && page.home > 0; n.position.x = back ? 0 : rise * 2 * halfView * (own ? 1.32 : 1.3 + max(0, Z[page?.key] - Z[p]) / 6.4 || 0); n.rotation.set(own && !back ? -2.1 * smooth(rise) : 0, own && !back ? .22 * sin(PI * clamp(rise)) : 0, 0); n.visible = rise < 1.1 && !back && !(slim && filled && t < .012 && !lensK && p !== 'front' && p !== 'shell'); } links.position.x = rise * 2 * halfView * 1.7; links.visible = rise < 1.1; node.wheel.position.z = hands.pop; for (let i = 0; i < 3; i++) { const m = node['module' + i].position; m.z = hands.out[i] * .13 + hands.drawer[i] * .72; m.x = hands.out[i] * .16; } hands.pulses.forEach((w, i) => shared.uPulse.value[i].set(w.x, w.y, w.r, w.k)); let lit19 = 0; for (const v of hands.bulb) lit19 += v; { const l = lit19 / 19, d = lerp(.05, .42, day_), beat = 1 + min(1, abs(hands.cone.v) * .12); RAIL.uRailG.value.set(1, .84, .62).multiplyScalar(l * 5); KIN.axiom[4].set(.62 * d * beat * 2.2, .016 * d, .010 * d, .72); KIN.fest[4].set(1, .84, .62, .66).multiplyScalar(l * .32 + .001); KIN.fest[4].w = .66; }      /* what the metal around the speaker and the lamps carries of their colour */ stage.intensity = rise > 1.1 ? 0 : lit19 * lerp(1.5, 3.2, day_);      // the whole device leaves upwards with the page; the part of the chapter turns away. On the way back (home) the others come down onto their rails, and the last piece of the page flies to the place of its part
     const u = aim(t), cx = lerp(.975, 4.5, ease(t)); turnG.quaternion.copy(q); if (S.spin) turnG.quaternion.premultiply(dq.setFromAxisAngle(ups, S.spin)); if (heft) turnG.quaternion.premultiply(dq.setFromAxisAngle(side.setFromMatrixColumn(cam.matrixWorld, 0), heft * .034 * (1 - .7 * S.f))); if (touch.rock.x) turnG.quaternion.premultiply(dq.setFromAxisAngle(touch.axis, touch.rock.x * (1 - .5 * S.f))); turnG.position.set(cx, 0, lift(hands.fold, t, turnG.quaternion)); DEV.position.set(-middle(hands.fold, t), 0, 0); notch = t * PI * 1.35; node.dial.rotation.z = -notch; node.button.position.z = -press * .02; dispU.uRing.value = t; scene.updateMatrixWorld(); carry.matrix.copy(node.fest.matrixWorld); carry.updateMatrixWorld(true); details.lead(max(0, -Z.shell - .12), page ? page.gone : 0); fit(); if (dev.cam) { cam.clearViewOffset(); cam.aspect = W / Hh; cam.fov = dev.cam.fov; cam.position.set(...dev.cam.pos); cam.lookAt(...dev.cam.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); } pieces.place(page ? page.items : [], cam, W, Hh, hands, eased, heft, node); gauge.follow(W, Hh); if (pieces.any && (now - turned < 700 || abs(eased.x - ptr.x) > 1e-4 || abs(hands.cone.v) > .01)) dirty = 1;      // a piece seen for the first time can miss its first picture: a few more are drawn
     { const a = pt.set(cx, 0, 0).project(cam), f = hands.f; finish.f.at.value.set(lerp((a.x + 1) / 2, .5, f), lerp((a.y + 1) / 2, .5, f)); finish.f.ray.value.set(eased.x, 1 - eased.y, lerp(.04, 3.2, lensK * lensK), clamp(lensK * 5)); }
     const beam = day_ + (1 - day_) * (TUNE.visit + .22 * goneK) * hands.f, gleam = day_ + (1 - day_) * .34 * goneK, key = u.toFixed(4) + day_.toFixed(3) + goneK.toFixed(2);      // gleam: what the metal mirrors. In an open chapter at night it mirrors a little of the lit studio, or a face turned to the reader is black
@@ -489,7 +495,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   }
   new ResizeObserver(() => { late = true; wake(); }).observe(canvas); addEventListener('visibilitychange', wake); resize(); layout(0); setNight(mats, 1 - day);
   // Four in five of the shaders belong to parts inside the closed device. Safari needs long for each one, so the page starts as soon as the outside is ready, and fillIn() brings the rest while the visitor reads
-  let filled = false; const unseen = new Map(), prepare = list => R.compileAsync({traverse: f => list.forEach(f), traverseVisible() {}}, cam, scene);
+  const INNER_ = ['code', 'study', 'wheel', 'axiom', 'cone', 'fest', 'past', 'module0', 'module1', 'module2'], waiting_ = []; let filled = false; const unseen = new Map(), prepare = list => R.compileAsync({traverse: f => list.forEach(f), traverseVisible() {}}, cam, scene);
   function inSight() {      // every piece is drawn once in a colour of its own, very small: what leaves no colour is not visible
     const draw = R.render, by = new Map(), was = new Map(), ids = []; R.render = () => {}; frame(performance.now(), true); R.render = draw; shKey = ''; scene.updateMatrixWorld(true);
     scene.traverse(o => { if (o.material) { by.has(o.material) || by.set(o.material, []); by.get(o.material).push(o); } });
@@ -497,7 +503,9 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     const w = 320, h = max(2, round(w * Hh / W)), rt = new THREE.WebGLRenderTarget(w, h), px = new Uint8Array(w * h * 4), env = scene.environment, prev = R.getRenderTarget(); scene.environment = null; R.setRenderTarget(rt); R.setClearColor(0, 1); R.clear(); R.render(scene, cam); R.readRenderTargetPixels(rt, 0, 0, w, h, px); R.setRenderTarget(prev); rt.dispose(); scene.environment = env;
     for (const [o, [m, v]] of was) { if (o.material !== m) { o.material.dispose(); o.material = m; } o.visible = v; }
     const shown = new Map(); for (let i = 0; i < px.length; i += 4) if (px[i + 2] > 250) { const m = ids[px[i] + px[i + 1] * 256 - 1]; shown.set(m, (shown.get(m) || 0) + 1); }
-    for (const [m, list] of by) if (m.isMeshStandardMaterial && !m.transparent && !(shown.get(m) > 11)) { unseen.set(m, list.map(o => [o, o.layers.mask])); for (const o of list) o.layers.set(7); by.delete(m); } return [...by.values()];
+    for (const [m, list] of by) if (m.isMeshStandardMaterial && !m.transparent && !(shown.get(m) > 11)) { unseen.set(m, list.map(o => [o, o.layers.mask])); for (const o of list) o.layers.set(7); by.delete(m); }
+    if (!u_) for (const [m, list] of by) if (!m.isMeshStandardMaterial || m.transparent) { const inside = list.filter(o => INNER_.some(k => { for (let p = o.parent; p; p = p.parent) if (p === node[k]) return true; return false; })); if (inside.length) waiting_.push(...inside.map(o => [o, o.layers.mask])); for (const o of inside) o.layers.set(7); }      // names and lenses of parts that are not there yet would float in the air
+    return [...by.values()];
   }
   async function firstDraws(lists) {      // Safari finishes a shader only when it is first drawn. One material at a time and a few pixels of it, so the page is never held for long and the graphics card gets its breaks
     const masks = lists.map(l => l.map(o => o.layers.mask)), show = (i, on) => lists[i].forEach((o, k) => { if (on) o.layers.mask = masks[i][k]; else o.layers.set(7); }); lists.forEach((_, i) => show(i, false)); rtv.scissor.set(0, 0, 8, 8); rtv.scissorTest = true;
@@ -510,7 +518,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
       const some = all.splice(0, slowly ? 6 : 16), old = R.getRenderTarget(); R.setRenderTarget(rtv); const jobs = some.map(([, l]) => prepare(l.map(x => x[0]))); R.setRenderTarget(old); await withLimit(Promise.all(jobs), 60000).catch(() => {});
       for (const [m, list] of some) { if (lost) return; for (const [o, k] of list) o.layers.mask = k; unseen.delete(m); dirty = 1; wake(); await new Promise(r => slowly ? setTimeout(r, 40) : requestAnimationFrame(() => r())); }
     }
-    filled = true; lit = ''; dirty = 1; wake();
+    for (const [o, k] of waiting_.splice(0)) o.layers.mask = k; filled = true; lit = ''; dirty = 1; wake();
   }
   // On a phone all surfaces share a few small shaders (lean.js). So everything is got ready before the page opens, and nothing is left to do behind the visitor's back: first one surface for each shader, then all shapes and pictures, part by part
   async function allAtOnce() {

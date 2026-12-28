@@ -14,13 +14,19 @@ J’ai créé ce carnet d’observations d’oiseaux pour Nora, du compte de pho
 
 ![Bird Journal : le journal avec les dernières observations](https://113xa.net/assets/shot-bird.webp)
 
-[Bird Journal: page du projet](https://113xa.net/bird-journal-fr)
+[Bird Journal: en savoir plus](https://113xa.net/bird-journal-fr)
 
 ## Assolement (Julia, JuMP, Gurobi)
 
 Mon projet du cours d’optimisation numérique : que semer pendant trois ans dans une ferme familiale de 80 hectares.
 
-[Assolement: page du projet](https://113xa.net/assolement-fr)
+[Assolement: en savoir plus](https://113xa.net/assolement-fr)
+
+## Un Pac-Man qui joue seul (Python, PyTorch)
+
+Mon projet du cours d’intelligence artificielle : un réseau de neurones apprend Pac-Man en regardant jouer un expert.
+
+[Un Pac-Man qui joue seul: en savoir plus](https://113xa.net/pacman-fr)
 
 ## EventChecker (JavaScript)
 
@@ -30,7 +36,7 @@ Une extension pour cocher les événements de Google Agenda. En cours.
 
 ![EventChecker : une semaine d’agenda, avec les événements terminés cochés](https://113xa.net/assets/shot-events.webp)
 
-[EventChecker: page du projet](https://113xa.net/eventchecker-fr)
+[EventChecker: en savoir plus](https://113xa.net/eventchecker-fr)
 
 ## Masque Axiom (OpenSCAD)
 
@@ -42,7 +48,7 @@ Un masque imprimé en 3D pour jouer sous le nom d’Axiom. Les fentes vont du me
 
 **Impression**: 155 × 219 × 115 mm, en une pièce, sans supports
 
-[Masque Axiom: page du projet](https://113xa.net/axiom-mask-fr)
+[Masque Axiom: en savoir plus](https://113xa.net/axiom-mask-fr)
 
 ## autotag (Rust)
 
@@ -52,7 +58,7 @@ Complète les métadonnées des morceaux avant un mix.
 
 ![autotag : un morceau avec le titre, l’artiste, l’album et la pochette proposés](https://113xa.net/assets/shot-autotag.webp)
 
-[autotag: page du projet](https://113xa.net/autotag-fr)
+[autotag: en savoir plus](https://113xa.net/autotag-fr)
 
 - [Alexandre Verrechia](https://113xa.net/fr)
 - [Études](https://113xa.net/studies-fr)
@@ -60,6 +66,7 @@ Complète les métadonnées des morceaux avant un mix.
 - [Unifestival](https://113xa.net/unifestival-fr)
 - [Expériences précédentes](https://113xa.net/earlier-fr)
 - [À propos d’Alexandre Verrechia](https://113xa.net/about-fr)
+- [Vie privée en détail](https://113xa.net/privacy-fr)
 
 ---
 Page d’origine: https://113xa.net/code-fr

@@ -33,43 +33,47 @@
 <script>{let t=null;try{t=localStorage.getItem('lights')}catch{}if(t?t==='off':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('night')}</script>
 <script>/* a browser too old for site.js: no loading screen that never ends, but the texts and a picture of the device */function plain(){if(window.__on)return;var r=document.documentElement,l=document.getElementById('load'),s=document.getElementById('still');if(!l||!s)return setTimeout(plain,200);r.classList.add('failed','plain');l.className='done';s.onerror=function(){s.hidden=true};s.src='/assets/still/home-'+(innerWidth/innerHeight<.8?'tall-':'wide-')+(r.classList.contains('night')?'night':'day')+'.webp';s.hidden=false}addEventListener('error',function(e){if(e.message||e.target&&e.target.tagName==='SCRIPT')plain()},true);setTimeout(plain,12000)</script>
 <link rel="modulepreload" href="lib/three.module.min.js">
-<link rel="modulepreload" href="site.js?v=fa0b1c7127">
-<link rel="modulepreload" href="content.js?v=fa0b1c7127">
-<link rel="modulepreload" href="path.js?v=fa0b1c7127">
-<link rel="modulepreload" href="leaders.js?v=fa0b1c7127">
-<link rel="modulepreload" href="chapters.js?v=fa0b1c7127">
-<link rel="modulepreload" href="screens.js?v=fa0b1c7127">
-<link rel="modulepreload" href="lab.js?v=fa0b1c7127">
-<link rel="modulepreload" href="sound.js?v=fa0b1c7127">
-<link rel="modulepreload" href="ambiance.js?v=fa0b1c7127">
-<link rel="modulepreload" href="cuts.js?v=fa0b1c7127">
-<link rel="modulepreload" href="taps.js?v=fa0b1c7127">
-<link rel="modulepreload" href="device.js?v=fa0b1c7127">
-<link rel="modulepreload" href="lamps.js?v=fa0b1c7127">
-<link rel="modulepreload" href="clock.js?v=fa0b1c7127">
-<link rel="modulepreload" href="materials.js?v=fa0b1c7127">
-<link rel="modulepreload" href="lean.js?v=fa0b1c7127">
-<link rel="modulepreload" href="finish.js?v=fa0b1c7127">
-<link rel="modulepreload" href="pieces.js?v=fa0b1c7127">
-<link rel="modulepreload" href="measure.js?v=fa0b1c7127">
-<link rel="modulepreload" href="backdrop.js?v=fa0b1c7127">
-<link rel="modulepreload" href="fixtures.js?v=fa0b1c7127">
-<link rel="modulepreload" href="details.js?v=fa0b1c7127">
-<link rel="modulepreload" href="back.js?v=fa0b1c7127">
-<link rel="modulepreload" href="wires.js?v=fa0b1c7127">
-<link rel="modulepreload" href="touch.js?v=fa0b1c7127">
-<link rel="modulepreload" href="screen.js?v=fa0b1c7127">
-<link rel="modulepreload" href="speaker.js?v=fa0b1c7127">
-<link rel="modulepreload" href="air.js?v=fa0b1c7127">
-<link rel="modulepreload" href="hands.js?v=fa0b1c7127">
+<link rel="modulepreload" href="site.js?v=cd97eb0580">
+<link rel="modulepreload" href="content.js?v=cd97eb0580">
+<link rel="modulepreload" href="path.js?v=cd97eb0580">
+<link rel="modulepreload" href="leaders.js?v=cd97eb0580">
+<link rel="modulepreload" href="chapters.js?v=cd97eb0580">
+<link rel="modulepreload" href="pages.js?v=cd97eb0580">
+<link rel="modulepreload" href="screens.js?v=cd97eb0580">
+<link rel="modulepreload" href="pac.js?v=cd97eb0580">
+<link rel="modulepreload" href="lab.js?v=cd97eb0580">
+<link rel="modulepreload" href="sound.js?v=cd97eb0580">
+<link rel="modulepreload" href="ambiance.js?v=cd97eb0580">
+<link rel="modulepreload" href="cuts.js?v=cd97eb0580">
+<link rel="modulepreload" href="taps.js?v=cd97eb0580">
+<link rel="modulepreload" href="device.js?v=cd97eb0580">
+<link rel="modulepreload" href="lamps.js?v=cd97eb0580">
+<link rel="modulepreload" href="clock.js?v=cd97eb0580">
+<link rel="modulepreload" href="materials.js?v=cd97eb0580">
+<link rel="modulepreload" href="lean.js?v=cd97eb0580">
+<link rel="modulepreload" href="lens.js?v=cd97eb0580">
+<link rel="modulepreload" href="finish.js?v=cd97eb0580">
+<link rel="modulepreload" href="pieces.js?v=cd97eb0580">
+<link rel="modulepreload" href="measure.js?v=cd97eb0580">
+<link rel="modulepreload" href="backdrop.js?v=cd97eb0580">
+<link rel="modulepreload" href="fixtures.js?v=cd97eb0580">
+<link rel="modulepreload" href="details.js?v=cd97eb0580">
+<link rel="modulepreload" href="back.js?v=cd97eb0580">
+<link rel="modulepreload" href="wires.js?v=cd97eb0580">
+<link rel="modulepreload" href="touch.js?v=cd97eb0580">
+<link rel="modulepreload" href="screen.js?v=cd97eb0580">
+<link rel="modulepreload" href="speaker.js?v=cd97eb0580">
+<link rel="modulepreload" href="lampset.js?v=cd97eb0580">
+<link rel="modulepreload" href="marks.js?v=cd97eb0580">
+<link rel="modulepreload" href="air.js?v=cd97eb0580">
+<link rel="modulepreload" href="hands.js?v=cd97eb0580">
 <link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css?v=fa0b1c7127">
-<link rel="stylesheet" href="site.css?v=fa0b1c7127">
-<script type="module" src="site.js?v=fa0b1c7127"></script>
+<link rel="stylesheet" href="fonts.css?v=cd97eb0580">
+<link rel="stylesheet" href="site.css?v=cd97eb0580">
+<script type="module" src="site.js?v=cd97eb0580"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://113xa.net/#site","url":"https://113xa.net/","name":"Alexandre Verrechia","inLanguage":["en","fr"],"publisher":{"@id":"https://113xa.net/#me"},"about":{"@id":"https://113xa.net/#me"}},{"@type":"WebPage","@id":"https://113xa.net/studies-fr#page","url":"https://113xa.net/studies-fr","name":"Études d’ingénieur, stage en IA en 2028 · Alexandre Verrechia","description":"Bachelier ingénieur civil à l’Université de Liège, puis master en science des données. À la recherche d’un stage en IA à l’étranger pour l’été 2028.","inLanguage":"fr","dateModified":"2026-12-28T12:00:00+00:00","isPartOf":{"@id":"https://113xa.net/#site"},"primaryImageOfPage":"https://113xa.net/share-studies.jpg","about":{"@id":"https://113xa.net/#me"}},{"@type":"Person","@id":"https://113xa.net/#me","name":"Alexandre Verrechia","givenName":"Alexandre","familyName":"Verrechia","alternateName":"Axiom","url":"https://113xa.net/","image":"https://113xa.net/assets/axiom-hand.jpg","description":"Étudiant ingénieur à l’Université de Liège, à la recherche d’un stage en IA à l’étranger pour l’été 2028. Aussi Axiom, DJ et producteur rawstyle en Belgique.","jobTitle":"Étudiant ingénieur civil","email":"mailto:alex.113xA@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Liège","addressCountry":"BE"},"affiliation":{"@type":"CollegeOrUniversity","name":"University of Liège","alternateName":"ULiège","url":"https://www.uliege.be/"},"memberOf":[{"@type":"Organization","name":"Frog Tech"},{"@type":"Organization","name":"Unifestival"}],"knowsLanguage":["fr","en"],"knowsAbout":["Artificial intelligence","Machine learning","Data science","Numerical optimisation","Quantum computing","Python","C","Java","Julia","Rust","TypeScript","PyTorch","Rawstyle","Hardstyle","DJing","Stage, sound and lighting"],"seeks":{"@type":"Demand","name":"stage en IA à l’étranger pour l’été 2028"},"sameAs":["https://www.linkedin.com/in/alexverr/","https://github.com/113xA"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Alexandre Verrechia","item":"https://113xa.net/fr"},{"@type":"ListItem","position":2,"name":"Études","item":"https://113xa.net/studies-fr"}]}]}</script>
 </head>
 <body>
-<canvas id="gl" tabindex="0" role="application"></canvas>
 <img id="still" alt="" fetchpriority="high" hidden>
 <script>/* the picture is asked for before the big scripts, so it is there first */{const r=document.documentElement,s=document.getElementById('still');s.src='/assets/still/'+(r.dataset.view||'home')+(innerWidth/innerHeight<.8?'-tall-':'-wide-')+(r.classList.contains('night')?'night':'day')+'.webp';s.hidden=false}</script>
 <div id="load" role="progressbar" aria-label="Loading the 3D device" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
@@ -78,8 +82,9 @@
   <div id="bar">
     <nav id="menu"></nav>
     <div id="tools">
+      <a id="cv"></a>
       <button type="button" id="spd" aria-pressed="false" aria-controls="speed"></button>
-      <div id="lang" role="group"><button type="button" data-l="en" lang="en" aria-label="English">EN</button><button type="button" data-l="fr" lang="fr" aria-label="Français">FR</button></div>
+      <div id="lang" role="group"><button type="button" data-l="en" lang="en" aria-label="EN, English">EN</button><button type="button" data-l="fr" lang="fr" aria-label="FR, Français">FR</button></div>
     </div>
   </div>
   <div id="keys">
@@ -134,8 +139,10 @@
 <li><a href="/unifestival-fr">Unifestival</a></li>
 <li><a href="/earlier-fr">Expériences précédentes</a></li>
 <li><a href="/about-fr">À propos d’Alexandre Verrechia</a></li>
+<li><a href="/privacy-fr">Vie privée en détail</a></li>
 </ul></nav>
 </div></main>
+<canvas id="gl" tabindex="0" role="application"></canvas>
 <dl id="speed" hidden><dt>Images per second</dt><dd id="s-fps">-</dd><dt>Graphics time</dt><dd id="s-ms">-</dd><dt>Sharpness</dt><dd id="s-scale">-</dd></dl>
 <noscript><style>#load,#gl,#bar,#keys,#back{display:none}main{pointer-events:auto}</style></noscript>
 </body>

@@ -1,4 +1,6 @@
 // Five working miniatures on the device's dot-matrix screen: 56 x 28 dots, warm orange on near-black.
+import { pac } from './pac.js?v=1';
+
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const C = 56, R = 28, P = 10, BG = '#070808', OFF = '#191b1c';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), fr = x => x - Math.floor(x), h2 = (a, b) => fr(Math.sin(a * 127.1 + b * 311.7) * 43758.5453);
@@ -7,6 +9,10 @@ const ARROWS = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowD
 const isAct = k => k === 'Enter' || k === ' ';
 
 const TEXT = {
+  pac: {
+    en: ['A neural network plays, and I only watch. It learned by copying an expert, and it has never seen this maze. Choose how long it has learned.', 'A recorded game of Pac-Man, played by a neural network. The result is given below, with the buttons.'],
+    fr: ['Un réseau de neurones joue, et je ne fais que regarder. Il a appris en copiant un expert et n’a jamais vu ce labyrinthe. Choisissez combien de temps il a appris.', 'Une partie de Pac-Man enregistrée, jouée par un réseau de neurones. Le résultat est indiqué plus bas, avec les boutons.']
+  },
   code: {
     en: ['Press keys, click or swipe to write code.', 'Code editor demo. Press any key to write code.'],
     fr: ['Tapez, cliquez ou glissez pour écrire du code.', 'Démo d’éditeur de code. Appuyez sur une touche pour écrire du code.']
@@ -229,16 +235,16 @@ function code(api) {
   };
 }
 
-const DEMOS = {code, field, tag, bird, events};
+const DEMOS = {code, field, tag, bird, events, pac};
 
 /** One working screen with its instruction and live readout. `onAct('tick' | 'done')` follows user actions. */
 export function demo(name, {lang = 'en', onAct} = {}) {
   const fre = lang === 'fr', [how, label] = TEXT[name][fre ? 'fr' : 'en'];
   const box = el('div', 'demo'), cv = el('canvas', 'screen'), read = el('output', 'read'), g = cv.getContext('2d');
-  cv.width = C * P; cv.height = R * P; cv.tabIndex = 0; cv.style.touchAction = 'pan-y';
+  cv.tabIndex = 0; cv.style.touchAction = 'pan-y';
   cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', label); read.setAttribute('aria-live', 'polite');
   box.append(cv, el('p', 'how', how), read);
-  const d = DEMOS[name]({fr: fre, act: kind => onAct?.(kind), wake: () => wake()}); if (d.more) { cv.after(d.more[0], read, d.more[1]); cv.before(box.querySelector('.how'), d.heads); cv.tabIndex = -1; cv.setAttribute('role', 'img'); box.classList.add('own'); }
+  const d = DEMOS[name]({fr: fre, act: kind => onAct?.(kind), wake: () => wake(), calm: calm.matches}), [C, R] = d.grid || [56, 28]; cv.width = C * P; cv.height = R * P; if (d.more) { cv.after(d.more[0], read, d.more[1]); cv.before(box.querySelector('.how'), d.heads); cv.tabIndex = -1; cv.setAttribute('role', 'img'); box.classList.add('own'); }
 
   const shown = new Int8Array(C * R).fill(-1);
   let glow = null, kb = false, vis = false, raf = 0, last = 0, said = '';

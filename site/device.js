@@ -3,20 +3,20 @@ import * as THREE from 'three';
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import {fastLamps} from './lamps.js?v=1';
 import {canRace, createClock} from './clock.js?v=2';
-import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=107';
+import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=111';
 import {createFinish, FINISH} from './finish.js?v=104';
-import {createPieces} from './pieces.js?v=104';
+import {createPieces} from './pieces.js?v=108';
 import {createMeasure} from './measure.js?v=9';
 import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=14';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=60';
-import {createDetails} from './details.js?v=105';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=64';
+import {createDetails} from './details.js?v=109';
 import {createWires} from './wires.js?v=6';
-import {createTouch, stringed} from './touch.js?v=37';
-import {createScreen, COLS, ROWS} from './screen.js?v=37';
+import {createTouch, stringed} from './touch.js?v=41';
+import {createScreen, COLS, ROWS} from './screen.js?v=41';
 import {buildSpeaker} from './speaker.js?v=13';
 import {buildLamps} from './lampset.js?v=1';
 import {chipMarks, newAddress} from './marks.js?v=2';
-import {createAir, AIR} from './air.js?v=44';
+import {createAir, AIR} from './air.js?v=48';
 import {createHands} from './hands.js?v=12';
 import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=8';
 const V = '?v=5', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
@@ -276,7 +276,8 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
 
   // ---------------------------------------------------------------- camera: the version 2 framing, cut out of its 16:9 (or 9:16) picture
   const cam = new THREE.PerspectiveCamera(30, 1, .3, 160); cam.up.set(0, 0, 1); const gauge = createMeasure(canvas, pieces, cam); let W = 1, Hh = 1, isTall = false, scale = lite ? .6 : weak ? .8 : 1, spread = 0;      // spread: a narrow phone steps back while the device opens, so that both ends stay visible
-  const frameOf = () => { const s = W / Hh, i = isTall ? 9 / 16 : 16 / 9, z = isTall ? lerp(1, clamp(s / i / .98, .7, 1), spread) : clamp(s / i / .94, .48, 1), kx = (s > i ? 1 : s / i) / z, ky = (s > i ? i / s : 1) / z, lim = (f, k) => k > 1 ? f : clamp(f, k / 2, 1 - k / 2); return [kx, ky, lim(isTall ? lerp(.48, .5, spread) : .48, kx), lim(.5, ky)]; };
+  const frameOf = () => { const s = W / Hh, i = isTall ? 9 / 16 : 16 / 9, z = isTall ? lerp(1, clamp(s / i / .98, .7, 1), spread) : clamp(s / i / .94, .48, 1), kx = (s > i ? 1 : s / i) / z, ky = (s > i ? i / s : 1) / z, lim = (f, k) => k > 1 ? f : clamp(f, k / 2, 1 - k / 2); return [kx, ky, lim(isTall ? lerp(.48, .5, spread) : .48, kx), lim(isTall ? lerp(.59, .5, clamp(t * 1.5)) : .5, ky)]; };      // on a phone the closed device stands higher: the name and two buttons are below it
+
   function aim(t) { const [a, b] = CAM[isTall ? 'tall' : 'wide'], u = ease(t * 1.22), L = lerp(a.lens, b.lens, u), pw = isTall ? 900 : 1600, ph = isTall ? 1600 : 900; spread = u; cam.position.set(...mixv(a.loc, b.loc, u)); cam.lookAt(goalAt.set(...mixv(a.tgt, b.tgt, u))); cam.aspect = pw / ph; cam.fov = 2 * Math.atan(18 / L * (isTall ? 1 : 9 / 16)) * 180 / PI; cam.updateMatrixWorld(); return u; }
   // When the device is turned or half open, the view steps back just enough to keep all of it in sight (and above the buttons on a low screen).
   const crop = [1, 1, .5, .5], pt = new THREE.Vector3(), fly = new THREE.Vector3(), goalAt = new THREE.Vector3();

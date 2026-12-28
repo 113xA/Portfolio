@@ -2,7 +2,7 @@
 // page head for search engines and shared links, 404 page, and the redirects from the old addresses for Vercel and for Apache.
 // usage: node tools/build_public.mjs <folder with the unpacked npm packages> <output folder>
 import {readFileSync} from 'node:fs'; import {readFile, writeFile, mkdir, cp, readdir} from 'node:fs/promises'; import {createHash} from 'node:crypto'; import {join} from 'node:path';
-import {CHAPTERS, UI, LINKS, CV} from '../site/content.js'; import {STOPS} from '../site/path.js'; import {PAGES as LIGHT, WORDS} from './pages.mjs'; import {execFileSync} from 'node:child_process';
+import {CHAPTERS, UI, LINKS, CV} from '../site/content.js'; import {STOPS} from '../site/path.js'; import {PAGES as LIGHT, WORDS} from '../site/pages.js'; import {execFileSync} from 'node:child_process';
 const [, , vendor, out] = process.argv, HOME = 'https://113xa.net/', pick = async s => join(vendor, (await readdir(vendor)).find(f => f.startsWith('x-' + s)), 'package');
 const three = await pick('three'), sans = await pick('fontsource-ibm-plex-sans'), mono = await pick('fontsource-ibm-plex-mono');
 for (const d of ['lib', 'fonts', 'assets']) await mkdir(join(out, d), {recursive: true});
@@ -79,14 +79,14 @@ function words(v, l) {
     return typeof v[0] === 'string' ? '' : v.map(x => words(x, l)).join('');
   }
   const head = v.h ? `<h2>${[v.when, v.h].filter(Boolean).map(t).join(' · ')}${v.m && says(v.m) && t(v.m) ? ` (${t(v.m)})` : ''}</h2>\n` : '';
-  return head + Object.entries(v).filter(([k]) => !['h', 'when', 'm', 'alt', 'name', 'short', 'intro', 'book', 'focus', 'title', 'page', 'img', 'site'].includes(k)).map(([k, x]) => k === 'a' && typeof x === 'string' ? `<p><a href="${esc(x)}">${t(v.site || v.h || x)}</a></p>\n` : words(x, l)).join('') + (v.img ? img(v.img, ...size(v.img), v.alt ? t(v.alt) : t(v.h) + (l === 'fr' ? ', pochette du morceau' : ', cover of the track')) : '') + (v.page ? `<p><a href="/${at(v.page, l)}">${t(v.h)}: ${t(UI.details).toLowerCase()}</a></p>\n` : '');
+  return head + Object.entries(v).filter(([k]) => !['h', 'when', 'm', 'alt', 'name', 'short', 'intro', 'focus', 'title', 'page', 'img', 'site'].includes(k)).map(([k, x]) => k === 'a' && typeof x === 'string' ? `<p><a href="${esc(x)}">${t(v.site || v.h || x)}</a></p>\n` : words(x, l)).join('') + (v.img ? img(v.img, ...size(v.img), v.alt ? t(v.alt) : t(v.h) + (l === 'fr' ? ', pochette du morceau' : ', cover of the track')) : '') + (v.page ? `<p><a href="/${at(v.page, l)}">${t(v.h)}: ${t(UI.details).toLowerCase()}</a></p>\n` : '');
 }
 function size(f) {      // width and height of a picture, read from its first bytes
   const b = readFileSync(join('site', f)); if (f.endsWith('.webp')) { const k = b.toString('latin1', 12, 16); if (k === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)]; if (k === 'VP8 ') return [b.readUInt16LE(26) & 16383, b.readUInt16LE(28) & 16383]; const n = b.readUInt32LE(21); return [1 + (n & 16383), 1 + (n >> 14 & 16383)]; }
   for (let i = 2; i < b.length; i += 2 + b.readUInt16BE(i + 2)) if (b[i + 1] >= 0xc0 && b[i + 1] <= 0xc3) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; throw new Error('no size in ' + f);
 }
 const at = (slug, l) => slug ? slug + (l === 'fr' ? '-fr' : '') : l === 'fr' ? 'fr' : '', DESCS = {en: DESC, fr: 'Étudiant ingénieur à l’Université de Liège, à la recherche d’un stage en IA à l’étranger pour l’été 2028. Aussi Axiom, DJ et producteur rawstyle en Belgique.'};
-const day = changedOn(['site/content.js', 'tools/pages.mjs']), DESC_OF = {      // for the search results: about 150 signs, the facts first
+const day = changedOn(['site/content.js', 'site/pages.js']), DESC_OF = {      // for the search results: about 150 signs, the facts first
   code: {en: 'Code projects by Alexandre Verrechia: volunteer work at Frog Tech, a bird journal for Birding with Nora, crop rotation in Julia, a tag cleaner for DJs.', fr: 'Projets de code d’Alexandre Verrechia : bénévolat chez Frog Tech, carnet d’oiseaux pour Birding with Nora, rotation des cultures, tags pour DJ.'},
   studies: {en: 'Bachelor’s in engineering at the University of Liège, then a master’s in data science. Looking for an AI internship abroad in summer 2028.', fr: 'Bachelier ingénieur civil à l’Université de Liège, puis master en science des données. À la recherche d’un stage en IA à l’étranger pour l’été 2028.'},
   axiom: {en: 'Axiom is a rawstyle DJ and producer from Liège, Belgium. Rawstyle, hardstyle and hardcore for clubs, festivals and student parties. Listen and book.', fr: 'Axiom est un DJ et producteur de rawstyle de Liège, en Belgique. Rawstyle, hardstyle et hardcore en club, en festival et en soirée étudiante. Écoute et réservation.'},
@@ -111,74 +111,37 @@ const markdown = html => html.replace(/<h([1-3])[^>]*>([\s\S]*?)<\/h\1>/g, (_, n
 const TEXT = {}, save = async (slug, l, html, body) => { const name = at(slug, l) || 'index'; TEXT[name] = markdown(body); await writeFile(join(out, name + '.html'), html); await writeFile(join(out, name + '.md'), TEXT[name] + `\n---\n${l === 'fr' ? 'Page d’origine' : 'Original page'}: ${HOME}${at(slug, l)}\n`); };
 const md = (slug, l) => `<link rel="alternate" type="text/markdown" href="${HOME}${at(slug, l) || 'index'}.md">`, projects = LIGHT.filter(p => p.up), aboutPage = LIGHT.find(p => p.faq);
 
+/** One page of the site: the same 3D page everywhere, with the head and the text of its own address. view: the chapter whose still picture is shown first. */
+function frame({slug, l, title, desc, share, view, graph, body}) {
+  let page = h; const url = HOME + at(slug, l), put = (a, b) => { if (!page.includes(a)) throw new Error('not found in the page: ' + a); page = page.replaceAll(a, () => b); };
+  put('<title>Alexandre Verrechia</title>', `<title>${esc(title)}</title>`); put('og:title" content="Alexandre Verrechia"', `og:title" content="${esc(title)}"`); put('og:image:alt" content="Alexandre Verrechia"', `og:image:alt" content="${esc(title)}"`); put(DESC, esc(desc)); put(`"${HOME}"`, `"${url}"`); if (share !== 'share.jpg') put('share.jpg', share);
+  put('<!--languages-->', hreflang(slug)); put('<!--markdown-->', md(slug, l));
+  if (view) put(' data-paths', ` data-paths data-view="${view}"`);
+  if (l === 'fr') { put('<html lang="en"', '<html lang="fr"'); put('content="fr_BE"', 'content="LOCALE"'); put('content="en_GB"', 'content="fr_BE"'); put('content="LOCALE"', 'content="en_GB"'); }
+  put('<main id="path"></main>', `<main id="path"><div class="plain">\n${body}</div></main>`); put('</head>', data(graph) + '</head>');
+  return page;
+}
 for (const l of ['en', 'fr']) for (const c of [null, ...CHAPTERS]) {
   const slug = c ? c.slug : '', title = c ? `${c.title[l]} · ${UI.h1}` : UI.title[l], desc = c ? DESC_OF[slug][l] : DESCS[l], url = HOME + at(slug, l);
-  const menu = `<nav><ul>\n${[null, ...CHAPTERS].filter(x => x !== c).map(x => `<li><a href="/${at(x ? x.slug : '', l)}">${esc(x ? x.name[l] : UI.h1)}</a>${x && !c ? ': ' + esc(x.intro[l]) : ''}</li>`).join('\n')}\n<li><a href="/${at('about', l)}">${esc(aboutPage.h1[l])}</a></li>\n</ul></nav>\n`;
-  const body = c ? `<h1>${esc(c.name[l])}</h1>\n<p>${esc(c.intro[l])}</p>\n${words(c, l)}${c.book ? `<p><a href="${LINKS[0][1]}">${c.book[0][l]}: ${LINKS[0][0]}</a></p>\n` : ''}${menu}`
+  const menu = `<nav><ul>\n${[null, ...CHAPTERS].filter(x => x !== c).map(x => `<li><a href="/${at(x ? x.slug : '', l)}">${esc(x ? x.name[l] : UI.h1)}</a>${x && !c ? ': ' + esc(x.intro[l]) : ''}</li>`).join('\n')}\n<li><a href="/${at('about', l)}">${esc(aboutPage.h1[l])}</a></li>\n<li><a href="/${at('privacy', l)}">${esc(LIGHT.find(p => p.slug === 'privacy').name[l])}</a></li>\n</ul></nav>\n`;
+  const body = c ? `<h1>${esc(c.name[l])}</h1>\n<p>${esc(c.intro[l])}</p>\n${words(c, l)}${menu}`
     : `<h1>${UI.h1}</h1>\n<p>${esc(UI.lead[l])}</p>\n<p>${esc(UI.seekLine[l])}</p>\n${menu}<h2>${esc(WORDS.projects[l])}</h2>\n<ul>\n${projects.map(p => `<li><a href="/${at(p.slug, l)}">${esc(p.name[l])}</a>: ${esc(p.lead[l])}</li>`).join('\n')}\n</ul>\n<h2>${esc(WORDS.contact[l])}</h2>\n<p>${LINKS.map(x => `<a href="${x[1]}">${x[0]}</a>`).join(' · ')} · <a href="/${CV[1][l]}">${CV[0][l]}</a></p>\n`;
   const page_ = {'@type': c ? 'WebPage' : 'ProfilePage', '@id': url + '#page', url, name: title, description: desc, inLanguage: l, dateModified: day + 'T12:00:00+00:00', isPartOf: {'@id': HOME + '#site'}, primaryImageOfPage: HOME + (c ? `share-${slug}.jpg` : 'share.jpg')};
   const graph = !c ? [SITE, {...page_, mainEntity: me}, ME(l)] : [SITE, {...page_, about: slug === 'axiom' ? {'@id': ACT['@id']} : me, ...(slug === 'axiom' ? {mainEntity: {'@id': ACT['@id']}} : {})}, ME(l), ...(slug === 'axiom' ? [ACT] : slug === 'unifestival' ? [FEST] : slug === 'code' ? projects.map(p => work(p, l)) : []), crumbs([UI.h1, HOME + at('', l)], [c.name[l], url])];
-  let page = h; const put = (a, b) => { if (!page.includes(a)) throw new Error('not found in the page: ' + a); page = page.replaceAll(a, () => b); };
-  put('<title>Alexandre Verrechia</title>', `<title>${esc(title)}</title>`); put('og:title" content="Alexandre Verrechia"', `og:title" content="${esc(title)}"`); put('og:image:alt" content="Alexandre Verrechia"', `og:image:alt" content="${esc(title)}"`); put(DESC, esc(desc)); put(`"${HOME}"`, `"${url}"`); if (c) put('share.jpg', `share-${slug}.jpg`);
-  put('<!--languages-->', hreflang(slug)); put('<!--markdown-->', md(slug, l));
-  if (c) put(' data-paths', ` data-paths data-view="${STOPS[CHAPTERS.indexOf(c)]}"`);
-  if (l === 'fr') { put('<html lang="en"', '<html lang="fr"'); put('content="fr_BE"', 'content="LOCALE"'); put('content="en_GB"', 'content="fr_BE"'); put('content="LOCALE"', 'content="en_GB"'); }
-  put('<main id="path"></main>', `<main id="path"><div class="plain">\n${body}</div></main>`); put('</head>', data(graph) + '</head>');
-  await save(slug, l, page, body);
+  await save(slug, l, frame({slug, l, title, desc, share: c ? `share-${slug}.jpg` : 'share.jpg', view: c && STOPS[CHAPTERS.indexOf(c)], graph, body}), body);
 }
 
-// the light pages: no 3D, one request, the colours and the lights of the site
-const NIGHT = h.match(/<script>\{let t=null[\s\S]*?<\/script>/)[0], LOOK = (await readFile('tools/page.css', 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '');
+// the page of each project, the questions and answers, and the privacy page: they open inside the 3D site, below their chapter
 for (const l of ['en', 'fr']) for (const p of LIGHT) {
-  const url = HOME + at(p.slug, l), t = x => esc(both(x) ? x[l] : x), other = l === 'fr' ? 'en' : 'fr', up = CHAPTERS.find(c => c.slug === p.up), title = p.title[l] + (p.title[l].includes(UI.h1) ? '' : ` · ${UI.h1}`), share = HOME + (p.up ? `share-${p.share || p.up}.jpg` : 'share.jpg'), a = (slug, text) => `<a href="/${at(slug, l)}">${text}</a>`;
+  const url = HOME + at(p.slug, l), t = x => esc(both(x) ? x[l] : x), up = CHAPTERS.find(c => c.slug === p.up), title = p.title[l] + (p.title[l].includes(UI.h1) ? '' : ` · ${UI.h1}`), share = p.up ? `share-${p.share || p.up}.jpg` : 'share.jpg', a = (slug, text) => `<a href="/${at(slug, l)}">${text}</a>`;
   const talk = s => t(s).replace(LINKS[0][0], `<a href="${LINKS[0][1]}">${LINKS[0][0]}</a>`);
-  const inner = `<h1>${t(p.h1)}</h1>\n<p class="lead">${t(p.lead)}</p>\n${p.img ? `<figure><img src="/${p.img.src}" width="${p.img.width}" height="${p.img.height}" fetchpriority="high" alt="${t(p.img.alt)}"><figcaption>${t(WORDS.fake)}</figcaption></figure>\n` : ''}<div class="cols"><div>\n${(p.parts || []).map(([x, ps]) => `<h2>${t(x)}</h2>\n${ps.map(y => `<p>${t(y)}</p>\n`).join('')}`).join('')}${(p.faq || []).map(([q, r]) => `<h2>${t(q)}</h2>\n<p>${talk(r)}</p>\n`).join('')}</div>\n`
+  const inner = `<h1>${t(p.h1)}</h1>\n<p class="lead">${t(p.lead)}</p>\n${p.img ? `<figure><img src="/${p.img.src}" width="${p.img.width}" height="${p.img.height}" fetchpriority="high" alt="${t(p.img.alt)}"><figcaption>${t(WORDS.fake)}</figcaption></figure>\n` : ''}<div class="cols"><div>\n${(p.parts || []).map(([x, ps]) => `<h2>${t(x)}</h2>\n${ps.map(y => `<p>${talk(y)}</p>\n`).join('')}`).join('')}${(p.faq || []).map(([q, r]) => `<h2>${t(q)}</h2>\n<p>${talk(r)}</p>\n`).join('')}</div>\n`
     + `<aside>\n${p.facts ? `<dl>\n${p.facts.map(([x, y]) => `<dt>${t(x)}</dt><dd>${t(y)}</dd>`).join('\n')}\n</dl>\n` : ''}<ul>\n${p.repo ? `<li><a href="${p.repo}">${t(WORDS.repo)}</a></li>\n` : ''}${(p.links || []).map(([x, u]) => `<li><a href="${u}">${t(x)}</a></li>\n`).join('')}${p.faq ? LINKS.map(x => `<li><a href="${x[1]}">${x[0]}</a></li>\n`).join('') + `<li><a href="/${CV[1][l]}">${CV[0][l]}</a></li>\n` : ''}${p.see ? `<li>${a(p.see, 'Axiom')}</li>\n` : ''}</ul>\n</aside></div>\n`;
   const after = `<section><h2>${t(p.up ? WORDS.other : WORDS.projects)}</h2>\n<ul class="list">\n${projects.filter(x => x !== p).map(x => `<li>${a(x.slug, t(x.name))}<span>${t(x.lead)}</span></li>`).join('\n')}\n</ul></section>\n${p.up ? `<p class="seek">${t(WORDS.seek)} ${a('about', t(WORDS.more))}</p>\n` : ''}`;
   const steps = [[UI.h1, HOME + at('', l)], ...(up ? [[up.name[l], HOME + at(up.slug, l)]] : []), [p.name[l], url]];
-  const graph = [SITE, {'@type': p.faq ? ['AboutPage', 'FAQPage'] : 'WebPage', '@id': url + '#page', url, name: title, description: p.desc[l], inLanguage: l, dateModified: day + 'T12:00:00+00:00', isPartOf: {'@id': HOME + '#site'}, about: p.faq ? me : {'@id': HOME + p.slug + '#work'}, mainEntity: p.faq ? p.faq.map(([q, r]) => ({'@type': 'Question', name: q[l], acceptedAnswer: {'@type': 'Answer', text: r[l]}})) : {'@id': HOME + p.slug + '#work'}}, ME(l), ...(p.faq ? [] : [work(p, l)]), crumbs(...steps)];
-  await save(p.slug, l, `<!DOCTYPE html>
-<html lang="${l}">
-<head>
-<meta charset="utf-8">
-<title>${esc(title)}</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="${t(p.desc)}">
-<link rel="canonical" href="${url}">
-${hreflang(p.slug)}
-${md(p.slug, l)}
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<meta name="author" content="${UI.h1}">
-<meta name="color-scheme" content="light dark">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="${UI.h1}">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${t(p.desc)}">
-<meta property="og:url" content="${url}">
-<meta property="og:locale" content="${l === 'fr' ? 'fr_BE' : 'en_GB'}">
-<meta property="og:locale:alternate" content="${l === 'fr' ? 'en_GB' : 'fr_BE'}">
-<meta property="og:image" content="${share}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(title)}">
-<meta name="twitter:card" content="summary_large_image">
-${NIGHT}
-<link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<style>${faces.replace(/url\(fonts/g, 'url(/fonts').split('\n').filter(x => /latin-(400|600)|sans-latin-ext-400/.test(x) && !/mono-latin-600/.test(x)).join('')}${LOOK}</style>
-${data(graph)}</head>
-<body>
-<a class="skip" href="#text">${t(WORDS.skip)}</a>
-<header>${a('', UI.h1).replace('<a ', '<a class="name" ')}<nav aria-label="${t(WORDS.menu)}">${CHAPTERS.map(c => a(c.slug, t(c.name)).replace('<a ', c === up ? '<a class="on" ' : '<a ')).join('')}${p.faq ? '' : a('about', t(aboutPage.name))}<a href="/${at(p.slug, other)}" hreflang="${other}" lang="${other}">${other === 'fr' ? 'Français' : 'English'}</a></nav></header>
-<main id="text">
-<nav class="crumbs" aria-label="${l === 'fr' ? 'Fil d’Ariane' : 'Breadcrumb'}">${steps.slice(0, -1).map(([x, u], i) => `<a href="${u.slice(HOME.length - 1)}">${i ? esc(x) : l === 'fr' ? 'Accueil' : 'Home'}</a>`).join(' / ')} / <span aria-current="page">${t(p.name)}</span></nav>
-${inner}${after}</main>
-<footer>${a('', t(WORDS.see3d))}<a href="/${at('', l)}#contact">${t(WORDS.contact)}</a></footer>
-</body>
-</html>
-`, inner + after);
+  const graph = [SITE, {'@type': p.faq ? ['AboutPage', 'FAQPage'] : 'WebPage', '@id': url + '#page', url, name: title, description: p.desc[l], inLanguage: l, dateModified: day + 'T12:00:00+00:00', isPartOf: {'@id': HOME + '#site'}, about: p.up ? {'@id': HOME + p.slug + '#work'} : me, ...(p.faq ? {mainEntity: p.faq.map(([q, r]) => ({'@type': 'Question', name: q[l], acceptedAnswer: {'@type': 'Answer', text: r[l]}}))} : p.up ? {mainEntity: {'@id': HOME + p.slug + '#work'}} : {})}, ME(l), ...(p.up ? [work(p, l)] : []), crumbs(...steps)];
+  const body = `${inner}${after}<p>${steps.slice(0, -1).map(([x, u]) => `<a href="${u.slice(HOME.length - 1)}">${esc(x)}</a>`).join(' / ')}</p>\n`;
+  await save(p.slug, l, frame({slug: p.slug, l, title, desc: p.desc[l], share, view: STOPS[up ? CHAPTERS.indexOf(up) : 1], graph, body}), body);
 }
 
 // lists for search engines and assistants
@@ -193,12 +156,12 @@ await mkdir(join(out, '.well-known'), {recursive: true}); await writeFile(join(o
 // what the browser may load: only this site, and the two small scripts of the page itself, named by their fingerprint
 const sums = [...h.matchAll(/<script(?: type="importmap")?>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' ');
 const CSP = `default-src 'self'; script-src 'self' ${sums}; frame-src https://open.spotify.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data: https://113xa.net; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
-const HEAD = {'Content-Security-Policy': CSP, 'Strict-Transport-Security': 'max-age=63072000; includeSubDomains', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'};
+const HEAD = {'Content-Security-Policy': CSP, 'Strict-Transport-Security': 'max-age=63072000; includeSubDomains', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY', 'Cross-Origin-Opener-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'};
 
 // old address -> place on the new page (with the full address in .htaccess: the server of OVH would add :443 to a short one)
 const OLD = {axiom: '/axiom', ingenieur: '/studies', engineer: '/studies', projects: '/code', projets: '/code', contact: '/#contact'}, to = (path, l) => l === 'fr' ? (path.includes('#') ? path.replace('/#', '/fr#') : path + '-fr') : path.includes('#') ? path.replace('#', `?lang=${l}#`) : `${path}?lang=${l}`;
 const redirects = [], rules = []; for (const l of ['fr', 'en']) { for (const k in OLD) { redirects.push({source: `/${l}/${k}`, destination: to(OLD[k], l), permanent: true}); rules.push(`RewriteRule ^${l}/${k}/?$ ${to(OLD[k], l)} [L,NE,R=301]`); } if (l === 'fr') { redirects.push({source: '/fr/:rest+', destination: '/fr', permanent: true}); rules.push('RewriteRule ^fr/.*$ /fr [L,R=301]'); } else { redirects.push({source: `/${l}/:rest*`, destination: `/?lang=${l}`, permanent: true}); rules.push(`RewriteRule ^${l}(/.*)?$ /?lang=${l} [L,R=301]`); } }
-for (const [k, to] of [['parcours', 'studies'], ['frog-tech', 'code'], ['figures', '']]) { redirects.push({source: `/${k}`, destination: `/${to}`, permanent: true}); rules.push(`RewriteRule ^${k}(/.*)?$ /${to} [L,NE,R=301]`); }
+for (const [k, to] of [['parcours', 'studies'], ['frog-tech', 'code'], ['figures', ''], ['contact-fr', 'fr#contact'], ['contact', '#contact']]) { redirects.push({source: `/${k}`, destination: `/${to}`, permanent: true}); rules.push(`RewriteRule ^${k}(/.*)?$ /${to} [L,NE,R=301]`); }
 const EACH = [...PATHS, ...PATHS.map(x => x + '-fr'), 'fr'].join('|');
 rules.push('# assistants that ask for Markdown get the text of the page; the .md files name their page as the original', 'RewriteRule ^index\\.md$ - [E=PAGE:/]', `RewriteRule ^(${EACH})\\.md$ - [E=PAGE:/$1]`, 'RewriteCond %{HTTP_ACCEPT} text/markdown', 'RewriteRule ^$ /index.md [L]', 'RewriteCond %{HTTP_ACCEPT} text/markdown', `RewriteRule ^(${EACH})$ /$1.md [L]`);
 rules.push('# the chapters have a page each: /axiom is axiom.html, /axiom-fr is its French page. Only the short address is shown.', 'RewriteCond %{THE_REQUEST} \\s/index\\.html[\\s?]', 'RewriteRule ^index\\.html$ / [L,R=301]', `RewriteCond %{THE_REQUEST} \\s/(${EACH})\\.html[\\s?]`, `RewriteRule ^(${EACH})\\.html$ /$1 [L,R=301]`, `RewriteRule ^(${EACH})/.*$ /$1 [L,R=301]`, `RewriteRule ^(${EACH})$ /$1.html [L]`);

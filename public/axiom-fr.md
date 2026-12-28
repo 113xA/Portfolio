@@ -2,6 +2,22 @@
 
 Axiom est mon nom de scène. Je suis DJ et producteur de rawstyle autodidacte, basé à Liège, en Belgique. Je joue du rawstyle, du hardstyle, du hardcore et les autres genres hard, sur CDJ et XDJ, en club, en festival et en soirée étudiante. Les réservations sont ouvertes en Belgique et dans les pays voisins.
 
+Réserver Axiom
+
+## Réserver un set
+
+Indiquez la date, le lieu et le type de soirée. Je réponds par e-mail.
+
+Demander une date
+
+**Je joue**: Rawstyle, hardstyle, hardcore et les autres genres hard
+
+**Sur**: CDJ, XDJ
+
+**Déjà joué à**: CB Isis, CB Saint-Lo, CB Sciences et soirées privées
+
+**Où**: Belgique et pays voisins : clubs, festivals, soirées étudiantes
+
 ## Power
 
 Axiom, inédit
@@ -56,14 +72,13 @@ Vivianity, remix d’Axiom
 
 [TikTok](https://tiktok.com/@axiom.raw)
 
-[Réserver Axiom: alex.113xA@gmail.com](mailto:alex.113xA@gmail.com)
-
 - [Alexandre Verrechia](https://113xa.net/fr)
 - [Projets de code](https://113xa.net/code-fr)
 - [Études](https://113xa.net/studies-fr)
 - [Unifestival](https://113xa.net/unifestival-fr)
 - [Expériences précédentes](https://113xa.net/earlier-fr)
 - [À propos d’Alexandre Verrechia](https://113xa.net/about-fr)
+- [Vie privée en détail](https://113xa.net/privacy-fr)
 
 ---
 Page d’origine: https://113xa.net/axiom-fr

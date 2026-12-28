@@ -30,6 +30,7 @@ The Scène Électro on 1 October 2026, in the afternoon and in the evening. Phot
 - [Axiom](https://113xa.net/axiom)
 - [Earlier experience](https://113xa.net/earlier)
 - [About Alexandre Verrechia](https://113xa.net/about)
+- [Privacy in full](https://113xa.net/privacy)
 
 ---
 Original page: https://113xa.net/unifestival

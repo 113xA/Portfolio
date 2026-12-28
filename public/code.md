@@ -14,13 +14,19 @@ I made this notebook of bird sightings for Nora, the photographer behind Birding
 
 ![Bird Journal: the journal with the latest sightings](https://113xa.net/assets/shot-bird.webp)
 
-[Bird Journal: project page](https://113xa.net/bird-journal)
+[Bird Journal: more about it](https://113xa.net/bird-journal)
 
 ## Assolement (Julia, JuMP, Gurobi)
 
 My project for the numerical optimisation course: what to sow on an 80-hectare family farm over three years.
 
-[Assolement: project page](https://113xa.net/assolement)
+[Assolement: more about it](https://113xa.net/assolement)
+
+## Pac-Man that plays itself (Python, PyTorch)
+
+My project for the artificial intelligence course: a neural network learns Pac-Man by watching an expert play.
+
+[Pac-Man that plays itself: more about it](https://113xa.net/pacman)
 
 ## EventChecker (JavaScript)
 
@@ -30,7 +36,7 @@ A browser extension that ticks off Google Calendar events. In progress.
 
 ![EventChecker: a week in a calendar, with the finished events ticked off](https://113xa.net/assets/shot-events.webp)
 
-[EventChecker: project page](https://113xa.net/eventchecker)
+[EventChecker: more about it](https://113xa.net/eventchecker)
 
 ## Axiom mask (OpenSCAD)
 
@@ -42,7 +48,7 @@ A 3D-printed mask to play in as Axiom. The slots run from the chin to the forehe
 
 **Printing**: 155 × 219 × 115 mm, in one piece, without supports
 
-[Axiom mask: project page](https://113xa.net/axiom-mask)
+[Axiom mask: more about it](https://113xa.net/axiom-mask)
 
 ## autotag (Rust)
 
@@ -52,7 +58,7 @@ Fills in track metadata before a mix.
 
 ![autotag: a track with its proposed title, artist, album and cover](https://113xa.net/assets/shot-autotag.webp)
 
-[autotag: project page](https://113xa.net/autotag)
+[autotag: more about it](https://113xa.net/autotag)
 
 - [Alexandre Verrechia](https://113xa.net/)
 - [Studies](https://113xa.net/studies)
@@ -60,6 +66,7 @@ Fills in track metadata before a mix.
 - [Unifestival](https://113xa.net/unifestival)
 - [Earlier experience](https://113xa.net/earlier)
 - [About Alexandre Verrechia](https://113xa.net/about)
+- [Privacy in full](https://113xa.net/privacy)
 
 ---
 Original page: https://113xa.net/code

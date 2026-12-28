@@ -1,6 +1,6 @@
 // A part of the device taken to pieces, for the page of its chapter. The pieces stand at places in the page (site.js says where) and move with the scroll.
 import * as THREE from './lib/three.module.min.js';
-import {make, glass} from './materials.js?v=fa0b1c7127';
+import {make, glass} from './materials.js?v=cd97eb0580';
 const {PI, sin, cos, min, max, abs, hypot} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), ease = u => { u = clamp(u); return u * u * (3 - 2 * u); }, lerp = (a, b, t) => a + (b - a) * t;
 
 // One kit for every part. of: which piece a triangle belongs to, from the mesh it is in and its middle. apart: how far each piece goes along the axis when the whole part is taken apart.
@@ -22,7 +22,7 @@ const KIT = {
     sets: {whole: 0, driver: {edge: 0, cone: 0, dome: 0}},
   },
   fest: {
-    from: ['fest'], of: (p, m, x, y, z) => { const one = hypot(x, y) < .125; return m === 'alu' ? 'fins' : m === 'dark' || hypot(x, y) > .72 ? 'panel' : {tin: 'cups', lamp: 'bulbs', lens: 'lenses'}[m] + (one ? '1' : ''); },
+    from: ['fest'], of: (p, m, x, y, z) => { const one = hypot(x, y) < .125; return m === 'alu' ? 'fins' : m === 'dark' || hypot(x, y) > .72 ? 'panel' : {tin: 'cups', bezel: 'cups', lamp: 'bulbs', lens: 'lenses'}[m] + (one ? '1' : ''); },
     apart: {lenses: 1.5, lenses1: 1.5, bulbs: .98, bulbs1: .98, cups: .58, cups1: .58, panel: 0, fins: -.55},
     sets: {whole: 0, lamps: {lenses: .3, lenses1: .3, bulbs: 0, bulbs1: 0, cups: 0, cups1: 0}, one: {lenses1: .36, bulbs1: .20, cups1: 0}, back: {cups: 1.02, cups1: 1.02, panel: .56, fins: 0}},
   },
@@ -47,7 +47,7 @@ export function createPieces(scene, meshes, {bake, extras = []}) {
     steps: key => work[key] ??= me.cut(key),      // one mesh at a time, so that the page can move in between
     *cut(key) {      // done once for a part, long before its chapter is opened
       const kit = KIT[key], own = bits[key] = {}, all = spare[key] = new THREE.Group(), add = (n, g, m) => (own[n] ??= []).push([g, m]);
-      for (const m of meshes) if (kit.from.includes(m.part) && m.mat !== 'glow') { const s = {shade: {value: 1}, night: 0, inner: {value: 1}, glow: 0, free}, mat = m.kind === 'clear' ? glass(m.mat === 'lens', s.shade, undefined, free) : make(m.mat, m.kind.toUpperCase(), {...s, bake: bake(m.part)}); mats.push(mat); for (const [n, g] of split(m.g, (x, y, z) => kit.of(m.part, m.mat, x, y, z, m.kind === 'big'))) add(n, g, mat); yield; }
+      for (const m of meshes) if (kit.from.includes(m.part) && m.mat !== 'glow') { const s = {shade: {value: 1}, night: 0, inner: {value: 1}, glow: 0, free}, mat = m.kind === 'clear' ? glass(m.mat === 'lens', s.shade, undefined, free) : make(m.mat, m.kind.toUpperCase(), {...s, bake: bake(m.part), mark: m.part === 'code'}); mats.push(mat); for (const [n, g] of split(m.g, (x, y, z) => kit.of(m.part, m.mat, x, y, z, m.kind === 'big'))) add(n, g, mat); yield; }
       for (const [part, o] of extras) if (kit.from.includes(part)) { o.geometry.computeBoundingBox(); (own[part] ??= []).push([o.geometry, o.material, o.position]); }
       for (const n in own) fill(all, own[n]);
     },

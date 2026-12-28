@@ -80,6 +80,7 @@ Deuxième et dernière année.
 - [Unifestival](https://113xa.net/unifestival-fr)
 - [Expériences précédentes](https://113xa.net/earlier-fr)
 - [À propos d’Alexandre Verrechia](https://113xa.net/about-fr)
+- [Vie privée en détail](https://113xa.net/privacy-fr)
 
 ---
 Page d’origine: https://113xa.net/studies-fr

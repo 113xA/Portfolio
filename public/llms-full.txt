@@ -10,11 +10,13 @@ Looking for an internship abroad in AI, summer 2028.
 - [Unifestival](https://113xa.net/unifestival): Technical manager of Unifestival 2027, a free student festival in Liège. I am responsible for the stage, sound and lighting.
 - [Earlier experience](https://113xa.net/earlier): Before that: a start-up, a year in a junior enterprise and a mini-enterprise at school. From 2025 to September 2026 I also volunteered at Centrale des Cours de la FSA, a student non-profit at the University of Liège.
 - [About Alexandre Verrechia](https://113xa.net/about)
+- [Privacy in full](https://113xa.net/privacy)
 
 ## Projects
 
 - [Bird Journal](https://113xa.net/bird-journal): I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [Assolement](https://113xa.net/assolement): What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [Pac-Man that plays itself](https://113xa.net/pacman): A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.
 - [EventChecker](https://113xa.net/eventchecker): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask): I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag): A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
@@ -76,9 +78,12 @@ I am the technical manager of the 2027 edition, responsible for the stage, sound
 
 - [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [Pac-Man that plays itself](https://113xa.net/pacman)A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.
 - [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
+
+[Alexandre Verrechia](https://113xa.net/)
 
 ---
 
@@ -98,13 +103,19 @@ I made this notebook of bird sightings for Nora, the photographer behind Birding
 
 ![Bird Journal: the journal with the latest sightings](https://113xa.net/assets/shot-bird.webp)
 
-[Bird Journal: project page](https://113xa.net/bird-journal)
+[Bird Journal: more about it](https://113xa.net/bird-journal)
 
 ## Assolement (Julia, JuMP, Gurobi)
 
 My project for the numerical optimisation course: what to sow on an 80-hectare family farm over three years.
 
-[Assolement: project page](https://113xa.net/assolement)
+[Assolement: more about it](https://113xa.net/assolement)
+
+## Pac-Man that plays itself (Python, PyTorch)
+
+My project for the artificial intelligence course: a neural network learns Pac-Man by watching an expert play.
+
+[Pac-Man that plays itself: more about it](https://113xa.net/pacman)
 
 ## EventChecker (JavaScript)
 
@@ -114,7 +125,7 @@ A browser extension that ticks off Google Calendar events. In progress.
 
 ![EventChecker: a week in a calendar, with the finished events ticked off](https://113xa.net/assets/shot-events.webp)
 
-[EventChecker: project page](https://113xa.net/eventchecker)
+[EventChecker: more about it](https://113xa.net/eventchecker)
 
 ## Axiom mask (OpenSCAD)
 
@@ -126,7 +137,7 @@ A 3D-printed mask to play in as Axiom. The slots run from the chin to the forehe
 
 **Printing**: 155 × 219 × 115 mm, in one piece, without supports
 
-[Axiom mask: project page](https://113xa.net/axiom-mask)
+[Axiom mask: more about it](https://113xa.net/axiom-mask)
 
 ## autotag (Rust)
 
@@ -136,7 +147,7 @@ Fills in track metadata before a mix.
 
 ![autotag: a track with its proposed title, artist, album and cover](https://113xa.net/assets/shot-autotag.webp)
 
-[autotag: project page](https://113xa.net/autotag)
+[autotag: more about it](https://113xa.net/autotag)
 
 - [Alexandre Verrechia](https://113xa.net/)
 - [Studies](https://113xa.net/studies)
@@ -144,6 +155,7 @@ Fills in track metadata before a mix.
 - [Unifestival](https://113xa.net/unifestival)
 - [Earlier experience](https://113xa.net/earlier)
 - [About Alexandre Verrechia](https://113xa.net/about)
+- [Privacy in full](https://113xa.net/privacy)
 
 ---
 
@@ -229,12 +241,29 @@ Second and last year.
 - [Unifestival](https://113xa.net/unifestival)
 - [Earlier experience](https://113xa.net/earlier)
 - [About Alexandre Verrechia](https://113xa.net/about)
+- [Privacy in full](https://113xa.net/privacy)
 
 ---
 
 # Axiom
 
 Axiom is my stage name. I am a self-taught DJ and rawstyle producer based in Liège, Belgium. I play rawstyle, hardstyle, hardcore and the other hard styles, on CDJ and XDJ, in clubs, festivals and student parties. Bookings are open in Belgium and nearby.
+
+Book Axiom
+
+## Book a set
+
+Tell me the date, the place and the kind of evening. I answer by email.
+
+Ask for a date
+
+**I play**: Rawstyle, hardstyle, hardcore and the other hard styles
+
+**On**: CDJ, XDJ
+
+**Already played at**: CB Isis, CB Saint-Lo, CB Sciences and private parties
+
+**Where**: Belgium and nearby: clubs, festivals, student parties
 
 ## Power
 
@@ -290,14 +319,13 @@ Vivianity, Axiom remix
 
 [TikTok](https://tiktok.com/@axiom.raw)
 
-[Book Axiom: alex.113xA@gmail.com](mailto:alex.113xA@gmail.com)
-
 - [Alexandre Verrechia](https://113xa.net/)
 - [Code projects](https://113xa.net/code)
 - [Studies](https://113xa.net/studies)
 - [Unifestival](https://113xa.net/unifestival)
 - [Earlier experience](https://113xa.net/earlier)
 - [About Alexandre Verrechia](https://113xa.net/about)
+- [Privacy in full](https://113xa.net/privacy)
 
 ---
 
@@ -333,6 +361,7 @@ The Scène Électro on 1 October 2026, in the afternoon and in the evening. Phot
 - [Axiom](https://113xa.net/axiom)
 - [Earlier experience](https://113xa.net/earlier)
 - [About Alexandre Verrechia](https://113xa.net/about)
+- [Privacy in full](https://113xa.net/privacy)
 
 ---
 
@@ -360,6 +389,7 @@ I kept the finances of a mini-enterprise at my secondary school.
 - [Axiom](https://113xa.net/axiom)
 - [Unifestival](https://113xa.net/unifestival)
 - [About Alexandre Verrechia](https://113xa.net/about)
+- [Privacy in full](https://113xa.net/privacy)
 
 ---
 
@@ -390,11 +420,14 @@ A script builds the species database from open sources: AviList, GBIF, Wikidata,
 ## Other projects
 
 - [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [Pac-Man that plays itself](https://113xa.net/pacman)A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.
 - [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
+
+[Alexandre Verrechia](https://113xa.net/) / [Code projects](https://113xa.net/code)
 
 ---
 
@@ -425,11 +458,56 @@ The legumes are the most expensive rule. Of three investments tested, only renti
 ## Other projects
 
 - [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
+- [Pac-Man that plays itself](https://113xa.net/pacman)A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.
 - [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
+
+[Alexandre Verrechia](https://113xa.net/) / [Code projects](https://113xa.net/code)
+
+---
+
+# Pac-Man that plays itself
+
+A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.
+
+## What it sees
+
+The maze becomes an image with Pac-Man always in the middle, in seven layers: walls, dots, ghosts and the direction of each ghost. Two dangers that look alike then look alike to the network too, wherever they happen.
+
+## How it learns
+
+For each position it guesses the move of the expert, and each mistake corrects it a little. Half of the positions are mirrored, which doubles the examples for free. One round goes through all of them once.
+
+## How I test it
+
+67 of the 450 mazes are kept apart. The network never trains on them, so it cannot know them by heart. The games shown here take place in one of these mazes.
+
+## Where it stops
+
+It copies nine moves out of ten, and still loses two games out of three. With one ghost it wins 17 games out of 30, with two only 5 out of 37: one wrong move is enough. It copies the expert without knowing why a move is good. The next step would be to let it learn from its own games.
+
+- **Made for**: Artificial intelligence course, University of Liège
+
+- **Made with**: Python, PyTorch
+
+- **Method**: Imitation learning with a convolutional network
+
+- **The game**: Pac-Man projects of UC Berkeley, ai.berkeley.edu
+
+## Other projects
+
+- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
+- [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
+- [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
+- [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
+
+I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
+
+[Alexandre Verrechia](https://113xa.net/) / [Code projects](https://113xa.net/code)
 
 ---
 
@@ -453,10 +531,13 @@ Each event gets a button to mark it as done, and another to undo it. The date of
 
 - [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [Pac-Man that plays itself](https://113xa.net/pacman)A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.
 - [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
+
+[Alexandre Verrechia](https://113xa.net/) / [Code projects](https://113xa.net/code)
 
 ---
 
@@ -480,10 +561,13 @@ I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to
 
 - [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [Pac-Man that plays itself](https://113xa.net/pacman)A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.
 - [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
+
+[Alexandre Verrechia](https://113xa.net/) / [Code projects](https://113xa.net/code)
 
 ---
 
@@ -509,7 +593,53 @@ You accept or skip each proposal, and you can stop and go on later. It also read
 
 - [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
 - [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [Pac-Man that plays itself](https://113xa.net/pacman)A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.
 - [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
+
+[Alexandre Verrechia](https://113xa.net/) / [Code projects](https://113xa.net/code)
+
+---
+
+# Privacy
+
+This site counts no visitors and shows no advertising. It stores something about you in only three cases: you write to me, you play a Spotify track, or you change a setting.
+
+## When you write to me
+
+What you fill in is sent by email to me, Alexandre Verrechia ([alex.113xA@gmail.com](mailto:alex.113xA@gmail.com)). I use it only to answer you, or to prepare an internship or a booking that you ask about. That is also the legal basis: my legitimate interest in answering, or steps before a contract.
+
+I delete messages that lead to nothing after two years at the latest.
+
+## Against abuse
+
+The server stores coded forms of your IP address, your email address and your message, with the time. The first counts for one hour, the others for one day; they are deleted with the next message after that. The server also looks for signs of advertising. A doubtful message reaches me with a mark.
+
+## Spotify
+
+Nothing comes from Spotify until you press play on a released track of Axiom. Its player then loads, stores cookies and follows Spotify’s own rules. The extract of Power comes from this site and stores nothing.
+
+## In your browser
+
+Your choice of light, sound and language, and a note about how much 3D your device can show. These stay in your browser and are not sent to me.
+
+## Who keeps the site running
+
+The site is hosted by OVH in France and by Vercel, and my mailbox is at Google. Like every host they keep technical logs, with IP addresses. Vercel and Google may process data outside the European Union.
+
+## Your rights
+
+Write to [alex.113xA@gmail.com](mailto:alex.113xA@gmail.com) to see, correct or delete your data, or to object to its use. You can also complain to the Belgian Data Protection Authority.
+
+## Projects
+
+- [Bird Journal](https://113xa.net/bird-journal)I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
+- [Assolement](https://113xa.net/assolement)What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [Pac-Man that plays itself](https://113xa.net/pacman)A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.
+- [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
+- [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
+- [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
+
+[Alexandre Verrechia](https://113xa.net/)

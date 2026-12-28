@@ -2,6 +2,22 @@
 
 Axiom is my stage name. I am a self-taught DJ and rawstyle producer based in Liège, Belgium. I play rawstyle, hardstyle, hardcore and the other hard styles, on CDJ and XDJ, in clubs, festivals and student parties. Bookings are open in Belgium and nearby.
 
+Book Axiom
+
+## Book a set
+
+Tell me the date, the place and the kind of evening. I answer by email.
+
+Ask for a date
+
+**I play**: Rawstyle, hardstyle, hardcore and the other hard styles
+
+**On**: CDJ, XDJ
+
+**Already played at**: CB Isis, CB Saint-Lo, CB Sciences and private parties
+
+**Where**: Belgium and nearby: clubs, festivals, student parties
+
 ## Power
 
 Axiom, unreleased
@@ -56,14 +72,13 @@ Vivianity, Axiom remix
 
 [TikTok](https://tiktok.com/@axiom.raw)
 
-[Book Axiom: alex.113xA@gmail.com](mailto:alex.113xA@gmail.com)
-
 - [Alexandre Verrechia](https://113xa.net/)
 - [Code projects](https://113xa.net/code)
 - [Studies](https://113xa.net/studies)
 - [Unifestival](https://113xa.net/unifestival)
 - [Earlier experience](https://113xa.net/earlier)
 - [About Alexandre Verrechia](https://113xa.net/about)
+- [Privacy in full](https://113xa.net/privacy)
 
 ---
 Original page: https://113xa.net/axiom

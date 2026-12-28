@@ -22,6 +22,7 @@ I kept the finances of a mini-enterprise at my secondary school.
 - [Axiom](https://113xa.net/axiom)
 - [Unifestival](https://113xa.net/unifestival)
 - [About Alexandre Verrechia](https://113xa.net/about)
+- [Privacy in full](https://113xa.net/privacy)
 
 ---
 Original page: https://113xa.net/earlier

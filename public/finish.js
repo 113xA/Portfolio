@@ -1,7 +1,7 @@
 // The last step of every picture: close places get darker, smoke is laid in (both from air.js), bright places glow (bloom), the studio behind the objects gets haze, the X-ray is laid over the closed device, then Blender's colour look.
 // The scene writes 1 into the alpha channel where an object is and 0 where only the studio is, so both can be treated apart.
 import * as THREE from './lib/three.module.min.js';
-export const FINISH = {bloom: [.080, .145], from: [2.2, .75], haze: [.05, .028], vignette: [.14, .72]};      // [by day, by night]
+export const FINISH = {bloom: [.075, .115], from: [2.2, 1.25], haze: [.05, .028], vignette: [.14, .72]};      // [by day, by night]
 
 export function createFinish(pass, full, look, noise) {
   const mix = (a, k) => a[0] + (a[1] - a[0]) * k, L = 6, down = [], up = [], u = {t: {value: null}, d: {value: new THREE.Vector2()}, from: {value: 1}}, a = {t: {value: null}, low: {value: null}, d: {value: new THREE.Vector2()}};
@@ -9,7 +9,7 @@ export function createFinish(pass, full, look, noise) {
   const first = full(u, `uniform sampler2D t; uniform vec2 d; uniform float from; ${UNPACK}
     void main(){ vec3 s = vec3(0.); for(int i=0;i<4;i++){ vec2 o = vec2(i==0||i==2 ? -1. : 1., i<2 ? -1. : 1.); s += texture2D(t,v+o*d).rgb; } s = un(s*.25); float m = max(s.r,max(s.g,s.b)); gl_FragColor = vec4(min(s*max(m-from,0.)/max(m,1e-4),vec3(12.)),1.); }`);
   const less = full(u, 'uniform sampler2D t; uniform vec2 d; void main(){ vec3 s = texture2D(t,v).rgb*4.; s += texture2D(t,v+d).rgb+texture2D(t,v-d).rgb+texture2D(t,v+vec2(d.x,-d.y)).rgb+texture2D(t,v+vec2(-d.x,d.y)).rgb; gl_FragColor = vec4(s/8.,1.); }');
-  const more = full(a, 'uniform sampler2D t, low; uniform vec2 d; void main(){ vec3 s = vec3(0.); for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) s += texture2D(low,v+vec2(x,y)*d).rgb*(x==0 ? 2. : 1.)*(y==0 ? 2. : 1.); gl_FragColor = vec4(texture2D(t,v).rgb+s/16.,1.); }');
+  const more = full(a, 'uniform sampler2D t, low; uniform vec2 d; void main(){ vec3 s = vec3(0.); for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) s += texture2D(low,v+vec2(x,y)*d).rgb*(x==0 ? 2. : 1.)*(y==0 ? 2. : 1.); gl_FragColor = vec4(texture2D(t,v).rgb+s*(.72/16.),1.); }');
   look.wrapS = look.wrapT = THREE.ClampToEdgeWrapping;
   const f = {t: {value: null}, B: {value: null}, L: {value: look}, N: {value: noise}, night: {value: 0}, bloom: {value: 0}, haze: {value: 0}, dark: {value: 0}, X: {value: null}, I: {value: null}, xd: {value: new THREE.Vector2()}, ray: {value: new THREE.Vector4(.5, .5, .3, 0)}, drift: {value: 0}, asp: {value: 1}, at: {value: new THREE.Vector2(.5, .5)}, tint: {value: new THREE.Color(1, 1, 1)}, D: {value: null}, AO: {value: null}, M: {value: null}, md: {value: new THREE.Vector4()}, nf: {value: new THREE.Vector2(.3, 160)}, ao: {value: 0}, mk: {value: 0}, mild: {value: 0}, K: {value: null}, F: {value: null}, Z: {value: null}, rest: {value: 0}};      // F: the full-size picture of a device at rest, with its distances in Z. K: the small one of the same moment. rest: how much of F shows. What has changed since then, a lamp that blinks, is the difference between t and K
   const last = full(f, `uniform sampler2D t, B, L, X, I, AO, M; uniform highp sampler2D D; uniform vec4 md; uniform vec2 xd, nf; uniform sampler2D K, F, Z; uniform float ao, mk, mild, rest; uniform vec4 ray; uniform highp sampler3D N; uniform float night, bloom, haze, dark, drift, asp; uniform vec2 at; uniform vec3 tint; ${UNPACK}
