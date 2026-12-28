@@ -1,6 +1,6 @@
 # Comment j’ai fabriqué cet appareil
 
-Je voulais un portfolio que l’on ouvre au lieu de le lire. Chaque pièce de l’appareil contient une partie de ma vie, et tout ce que vous voyez est dessiné en direct.
+Je voulais un portfolio que l’on ouvre au lieu de le lire. Chaque pièce de l’appareil contient une partie de ma vie, et la 3D est dessinée en direct pendant que vous regardez.
 
 ## La forme
 
@@ -39,7 +39,7 @@ Les téléphones. Une image facile pour un ordinateur peut bloquer la puce d’u
 - [Bird Journal](https://113xa.net/bird-journal-fr) : J’ai créé ce carnet pour Birding with Nora, un compte de photographie d’oiseaux. Il marche sur Android et iOS. Une observation se note en trois touches, et le journal ne quitte jamais le téléphone, sauf si on l’exporte.
 - [Assolement](https://113xa.net/assolement-fr) : Que semer pendant trois ans dans une ferme familiale de 80 hectares ? Un programme linéaire répond : une rotation saine coûte 4,8 % de la marge.
 - [Un Pac-Man qui joue seul](https://113xa.net/pacman-fr) : Un réseau de neurones apprend le jeu en regardant jouer un expert. Il ne peut pas foncer dans les murs ; tout le reste, il le déduit de 30 611 coups de l’expert.
-- [EventChecker](https://113xa.net/eventchecker-fr) : Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en cours.
+- [EventChecker](https://113xa.net/eventchecker-fr) : Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en développement.
 - [Masque Axiom](https://113xa.net/axiom-mask-fr) : J’ai dessiné ce masque dans OpenSCAD pour jouer sous le nom d’Axiom. Les fentes vont du menton au front : les platines restent visibles quand je baisse les yeux.
 - [autotag](https://113xa.net/autotag-fr) : Une application de bureau qui nettoie les noms de fichiers, les tags et les pochettes d’une bibliothèque de DJ. Chaque changement est vérifié avant d’être écrit.
 

@@ -3,20 +3,20 @@ import * as THREE from 'three';
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import {fastLamps} from './lamps.js?v=1';
 import {canRace, createClock} from './clock.js?v=2';
-import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=117';
+import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=127';
 import {createFinish, FINISH} from './finish.js?v=104';
-import {createPieces} from './pieces.js?v=114';
+import {createPieces} from './pieces.js?v=124';
 import {createMeasure} from './measure.js?v=10';
 import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=15';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=70';
-import {createDetails} from './details.js?v=115';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=80';
+import {createDetails} from './details.js?v=125';
 import {createWires} from './wires.js?v=6';
-import {createTouch, stringed} from './touch.js?v=47';
-import {createScreen, COLS, ROWS} from './screen.js?v=47';
+import {createTouch, stringed} from './touch.js?v=57';
+import {createScreen, COLS, ROWS} from './screen.js?v=57';
 import {buildSpeaker} from './speaker.js?v=14';
-import {buildLamps} from './lampset.js?v=1';
+import {buildLamps} from './lampset.js?v=2';
 import {chipMarks, newAddress} from './marks.js?v=2';
-import {createAir, AIR} from './air.js?v=54';
+import {createAir, AIR} from './air.js?v=64';
 import {createHands} from './hands.js?v=12';
 import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=8';
 const V = '?v=5', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
@@ -78,7 +78,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   // what stands before and behind each part, for the reflections: colour in the middle, colour of the rim, and the way there along the rails (0: nothing)
   const OWNER = {dial: 'front', button: 'front', wheel: 'study', cone: 'axiom', module0: 'past', module1: 'past', module2: 'past'}, KIN = Object.fromEntries(PARTS.map(p => [p, Array.from({length: 5}, () => new THREE.Vector4())]));
   const SEEN = {front: [[.10, .10, .11], [.42, .43, .44]], code: [[.34, .33, .31], [.60, .58, .54]], study: [[.30, .29, .28], [.42, .41, .39]], axiom: [[.62, .014, .008], [.05, .052, .056]], fest: [[.30, .30, .31], [.05, .052, .056]], past: [[.10, .10, .11], [.38, .37, .36]], shell: [[.03, .03, .03], [.45, .46, .47]]}, BEHIND = {code: [[.30, .30, .29], [.50, .48, .44]], axiom: [[.06, .06, .065], [.045, .048, .052]], fest: [[.05, .05, .055], [.045, .048, .052]]};      // the face of each part, and its back where that is different
-  const old = {}, hang = (part, name, kind, g) => { const mat = kind === 'clear' ? glass(name === 'lens', shade[part], gone[part]) : make(name, kind.toUpperCase(), {bake: bakes[BAKED.indexOf(part)], shade: shade[part], night: 1 - day, inner: within, mark: part === 'code', kin: KIN[OWNER[part] || part], shell: part === 'shell', gone: gone[part], glow: {fest: .4, axiom: 1.7, cone: 1.7, study: 1.8, wheel: 1.8, shell: .42}[part]}), o = new THREE.Mesh(g, mat); if (kind === 'clear') { o.renderOrder = name === 'lens' ? 2 : 3; o.userData.clear = 1; } if (slim && name === 'cloth') mat.clearcoat = 0; mats.push(mat); node[part].add(o); if (!['front', 'dial', 'button', 'shell'].includes(part)) loose.push({part, mat: name, kind, g}); return o; };
+  const old = {}, hang = (part, name, kind, g) => { const mat = kind === 'clear' ? glass(name === 'lens', shade[part], gone[part]) : make(name, kind.toUpperCase(), {bake: bakes[BAKED.indexOf(part)], shade: shade[part], night: 1 - day, inner: within, mark: part === 'code', spill: part === 'fest', kin: KIN[OWNER[part] || part], shell: part === 'shell', gone: gone[part], glow: {fest: .4, axiom: 1.7, cone: 1.7, study: 1.8, wheel: 1.8, shell: .42}[part]}), o = new THREE.Mesh(g, mat); if (kind === 'clear') { o.renderOrder = name === 'lens' ? 2 : 3; o.userData.clear = 1; } if (slim && name === 'cloth') mat.clearcoat = 0; mats.push(mat); node[part].add(o); if (!['front', 'dial', 'button', 'shell'].includes(part)) loose.push({part, mat: name, kind, g}); return o; };
   let slice = performance.now(); const breath = async () => { if (performance.now() - slice > 24) { await new Promise(r => setTimeout(r)); slice = performance.now(); } };      // while it is being built, the page gets a turn many times a second
   for (const m of H.meshes) {
     await breath();
@@ -276,7 +276,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
 
   // ---------------------------------------------------------------- camera: the version 2 framing, cut out of its 16:9 (or 9:16) picture
   const cam = new THREE.PerspectiveCamera(30, 1, .3, 160); cam.up.set(0, 0, 1); const gauge = createMeasure(canvas, pieces, cam); let W = 1, Hh = 1, isTall = false, scale = lite ? .6 : weak ? .8 : 1, spread = 0;      // spread: a narrow phone steps back while the device opens, so that both ends stay visible
-  const frameOf = () => { const s = W / Hh, i = isTall ? 9 / 16 : 16 / 9, z = isTall ? lerp(1, clamp(s / i / .98, .7, 1), spread) : clamp(s / i / .94, .48, 1), kx = (s > i ? 1 : s / i) / z, ky = (s > i ? i / s : 1) / z, lim = (f, k) => k > 1 ? f : clamp(f, k / 2, 1 - k / 2); return [kx, ky, lim(isTall ? lerp(.48, .5, spread) : .48, kx), lim(isTall ? lerp(.59, .5, clamp(t * 1.5)) : .5, ky)]; };      // on a phone the closed device stands higher: the name and two buttons are below it
+  const frameOf = () => { const s = W / Hh, i = isTall ? 9 / 16 : 16 / 9, z = isTall ? lerp(1, clamp(s / i / .98, .7, 1), spread) : clamp(s / i / .94, .48, 1), kx = (s > i ? 1 : s / i) / z, ky = (s > i ? i / s : 1) / z, lim = (f, k) => k > 1 ? f : clamp(f, k / 2, 1 - k / 2); return [kx, ky, lim(isTall ? lerp(.48, .5, spread) : .48, kx), isTall ? lerp(lerp(.70, .64, clamp((Hh / W - 1.75) / .2)), lim(.5, ky), clamp(t * 1.5)) : lim(.5, ky)]; };      // on a phone the closed device stands higher: the name and two buttons are below it
 
   function aim(t) { const [a, b] = CAM[isTall ? 'tall' : 'wide'], u = ease(t * 1.22), L = lerp(a.lens, b.lens, u), pw = isTall ? 900 : 1600, ph = isTall ? 1600 : 900; spread = u; cam.position.set(...mixv(a.loc, b.loc, u)); cam.lookAt(goalAt.set(...mixv(a.tgt, b.tgt, u))); cam.aspect = pw / ph; cam.fov = 2 * Math.atan(18 / L * (isTall ? 1 : 9 / 16)) * 180 / PI; cam.updateMatrixWorld(); return u; }
   // When the device is turned or half open, the view steps back just enough to keep all of it in sight (and above the buttons on a low screen).

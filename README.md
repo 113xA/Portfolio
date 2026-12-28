@@ -27,6 +27,7 @@ Node 20 or newer.
 npm ci
 npm run build    # makes public/ from site/
 npm run check    # scripts, titles, links, structured data
+npm run smoke    # opens the site in a browser and uses it (once: npx playwright install chromium)
 npm start        # http://127.0.0.1:8080
 ```
 

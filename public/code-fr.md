@@ -62,7 +62,7 @@ Nettoie les noms de fichiers, les tags et les pochettes d’une bibliothèque de
 
 ## Cet appareil (three.js, Blender)
 
-Le site lui-même : un appareil en 3D qui dessine ses surfaces et joue ses sons dans votre navigateur.
+Le site lui-même : un appareil en 3D dessiné en direct dans votre navigateur.
 
 [Cet appareil : en savoir plus](https://113xa.net/this-device-fr)
 

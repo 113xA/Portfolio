@@ -9,7 +9,8 @@ html.menu{overflow:hidden}
 body{font:400 max(1.0625rem,min(1.02vw,1.75rem))/1.55 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);overflow-x:clip}
 a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:3px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:3px}
+#skip{position:fixed;z-index:60;left:12px;top:-80px;width:auto;padding:0 16px;white-space:nowrap}#skip:focus{top:12px}
 
 /* the device. device.js sets touch-action too; this covers the time before it loads */
 #gl,#still{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0}
@@ -49,7 +50,7 @@ header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--
 .night #menu{--tick:var(--lamp)}      /* at night the scale is lit from behind */
 #tools{grid-column:3;display:flex;align-items:center;gap:16px;font-size:.83em}
 #name,#back{grid-column:1;grid-row:1}#tools,#keys{grid-row:1}
-#cv{display:inline-flex;align-items:center;min-height:44px;font-weight:600;white-space:nowrap}#lang{display:flex}#lang button{min-height:44px;min-width:44px;color:var(--soft)}
+#me{display:none}.menu #me{display:inline-flex;align-items:center;min-height:44px}#cv{display:inline-flex;align-items:center;min-height:44px;font-weight:600;white-space:nowrap}#lang{display:flex}#lang button{min-height:44px;min-width:44px;color:var(--soft)}
 #lang button[aria-pressed=true]{font-weight:700;color:var(--ink)}
 #spd[hidden]{display:none}#spd{min-height:44px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 
@@ -202,7 +203,7 @@ main{position:relative;z-index:2;pointer-events:none}
 .field-key button{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;min-height:48px;margin-left:-6px;padding:4px 6px;text-align:left;border-radius:4px}
 .field-key button:hover span,.field-key button[aria-pressed=true] span{text-decoration:underline;text-underline-offset:.2em}
 .lead .say{margin-top:0}.lead .demo{margin-top:18px}.lead .how{margin:0 0 16px;max-width:64ch;text-wrap:pretty}
-.field-heads{display:grid;grid-template-columns:18fr 16fr 13fr 9fr;margin-bottom:8px;font:400 .85em/1.4 var(--mono)}.field-heads b{display:block;font-weight:600}
+.field-heads{display:grid;grid-template-columns:18fr 16fr 13fr 9fr;margin-bottom:8px;font:400 .85em/1.4 var(--mono);white-space:nowrap}@media (max-width:480px){.field-heads{font-size:.76em;letter-spacing:-.02em}}.field-heads b{display:block;font-weight:600}
 .field-key button[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px;margin-top:32px}.facts dt{grid-row:1;padding-top:14px;border-top:1px solid var(--line);font-weight:600}.facts dd{grid-row:2;margin:6px 0 0;text-wrap:pretty}
 .field-key canvas{grid-row:1/3;width:40px;aspect-ratio:5/3;border-radius:3px;cursor:default}

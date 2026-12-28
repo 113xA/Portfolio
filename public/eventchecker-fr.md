@@ -1,6 +1,6 @@
 # EventChecker : cocher son agenda
 
-Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en cours.
+Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en développement.
 
 ![EventChecker : une semaine d’agenda, avec les événements terminés cochés](https://113xa.net/assets/shot-events.webp)La capture montre le vrai outil avec des données inventées.
 
@@ -21,7 +21,7 @@ Chaque événement reçoit un bouton pour le marquer comme fait, et un autre pou
 - [Un Pac-Man qui joue seul](https://113xa.net/pacman-fr) : Un réseau de neurones apprend le jeu en regardant jouer un expert. Il ne peut pas foncer dans les murs ; tout le reste, il le déduit de 30 611 coups de l’expert.
 - [Masque Axiom](https://113xa.net/axiom-mask-fr) : J’ai dessiné ce masque dans OpenSCAD pour jouer sous le nom d’Axiom. Les fentes vont du menton au front : les platines restent visibles quand je baisse les yeux.
 - [autotag](https://113xa.net/autotag-fr) : Une application de bureau qui nettoie les noms de fichiers, les tags et les pochettes d’une bibliothèque de DJ. Chaque changement est vérifié avant d’être écrit.
-- [Cet appareil](https://113xa.net/this-device-fr) : Je voulais un portfolio que l’on ouvre au lieu de le lire. Chaque pièce de l’appareil contient une partie de ma vie, et tout ce que vous voyez est dessiné en direct.
+- [Cet appareil](https://113xa.net/this-device-fr) : Je voulais un portfolio que l’on ouvre au lieu de le lire. Chaque pièce de l’appareil contient une partie de ma vie, et la 3D est dessinée en direct pendant que vous regardez.
 
 Je cherche un stage en IA à l’étranger pour l’été 2028. [À propos de moi](https://113xa.net/about-fr)
 

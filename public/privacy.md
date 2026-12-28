@@ -10,7 +10,7 @@ I delete messages that lead to nothing after two years at the latest.
 
 ## Against abuse
 
-The server stores coded forms of your IP address, your email address and your message, with the time. The first counts for one hour, the others for one day; they are deleted with the next message after that. The server also looks for signs of advertising. A doubtful message reaches me with a mark; obvious advertising is deleted.
+The server stores coded forms of your IP address, your email address and your message, with the time. The first counts for one hour, the others for one day; they are deleted with the next message after that. The server also looks for signs of advertising. A doubtful message reaches me with a mark; obvious advertising is deleted. If an email cannot be sent, the message waits on the server, for 30 days or until the first message after that.
 
 ## Spotify
 
@@ -36,7 +36,7 @@ Write to [alex.113xA@gmail.com](mailto:alex.113xA@gmail.com) to see, correct or 
 - [EventChecker](https://113xa.net/eventchecker): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask): I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag): A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.
+- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and the 3D is drawn live while you look.
 
 [Alexandre Verrechia](https://113xa.net/)
 

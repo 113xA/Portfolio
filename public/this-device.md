@@ -1,6 +1,6 @@
 # How I built this device
 
-I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.
+I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and the 3D is drawn live while you look.
 
 ## The shape
 

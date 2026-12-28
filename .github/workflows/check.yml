@@ -1,4 +1,4 @@
-# Every change: the scripts are valid, public/ is what the build makes of site/, and every page answers with its own title, text and links.
+# Every change: the scripts are valid, public/ is what the build makes of site/, every page has its own title, text and links, and a browser can use the site.
 name: Check
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262      # v4.4.0
         with: {fetch-depth: 0, persist-credentials: false}
@@ -18,3 +18,5 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run check
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run smoke

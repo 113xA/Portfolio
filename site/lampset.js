@@ -26,7 +26,7 @@ function mirrors() {
   const from = .042, to = .106, pos = [], nor = [], open = [], index = [];
   for (let j = 0; j < RINGS; j++) for (let i = 0; i < SIDES; i++) {
     const r = k => from + (to - from) * k / RINGS, at = (a, k) => [r(k) * cos(a * TAU / SIDES), r(k) * sin(a * TAU / SIDES), bowl(r(k))], q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], base = pos.length / 3, m = (i + .5) * TAU / SIDES, w = r(j + .5);
-    const n = new THREE.Vector3(-2 * w * cos(m), -2 * w * sin(m), BOWL.k).normalize(); for (const p of q) { pos.push(...p); nor.push(n.x, n.y, n.z); open.push(.45 + .45 * (p[2] + .03) / .076); } index.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    const n = new THREE.Vector3(-2 * w * cos(m), -2 * w * sin(m), BOWL.k).normalize(); for (const p of q) { pos.push(...p); nor.push(n.x, n.y, n.z); open.push(.45 + .45 * (p[2] + .03) / .076); } index.push(base, base + 2, base + 1, base, base + 3, base + 2);
   }
   return {pos, nor, open, index};
 }

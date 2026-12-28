@@ -58,7 +58,7 @@ What to sow on a family farm over three years. See the code projects.
 
 **Olympiads**: Semi-finalist at the Belgian olympiads in mathematics (OMB) and informatics (be-OI)
 
-## 2024 – 2027 · Bachelor’s in engineering
+## 2026 – 2027 · Bachelor’s in engineering
 
 Third and last year, University of Liège. In Belgium, “ingénieur civil” is a university engineering degree, not civil engineering.
 

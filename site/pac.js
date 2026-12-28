@@ -20,7 +20,7 @@ export function pac(api) {
   const say = (en, fr) => api.fr ? fr : en, num = v => String(v).replace('-', '\u2212'), button = (text, act) => { const b = el('button', '', text); b.type = 'button'; b.onclick = () => { act(); api.wake(); }; return b; };
   const start = i => { k = i; t = 0; going = true; api.act('tick'); };
   const picks = games.map((g, i) => button(String(g.n), () => start(i))), play = button('', () => { if (t >= games[k].last) t = 0, going = true; else going = !going; api.act('tick'); });
-  picks.forEach((b, i) => b.setAttribute('aria-label', say(`${games[i].n} rounds of training`, `${games[i].n} tours d’entraînement`)));
+  picks.forEach((b, i) => b.setAttribute('aria-label', say(`${games[i].n} ${games[i].n === 1 ? 'round' : 'rounds'} of training`, `${games[i].n} ${games[i].n < 2 ? 'tour' : 'tours'} d’entraînement`)));
   const row = el('div', 'pac-rounds', el('span', '', say('Rounds of training', 'Tours d’entraînement')), ...picks, play), score = el('b'), heads = el('div', 'pac-heads', el('span', '', 'Score ', score), el('span', '', ''));
   const bars = [say('up', 'haut'), say('down', 'bas'), say('right', 'droite'), say('left', 'gauche')].map(n => { const i = el('i'), e = el('div', '', el('span', '', n), i); return { e, i }; });
   const same = el('b'), won = el('b'), side = el('div', 'pac-side', el('p', '', say('How sure it is of each move', 'Sa confiance dans chaque direction')), el('div', 'pac-bars', ...bars.map(b => b.e)), el('dl', '', el('dt', '', say('Same move as the expert', 'Même coup que l’expert')), el('dd', '', same), el('dt', '', say('Games won in new mazes', 'Parties gagnées dans de nouveaux labyrinthes')), el('dd', '', won)));

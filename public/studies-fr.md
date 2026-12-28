@@ -58,7 +58,7 @@ Que semer pendant trois ans dans une ferme familiale. Voir les projets de code.
 
 **Olympiades** : Demi-finaliste aux olympiades belges de mathématiques (OMB) et d’informatique (be-OI)
 
-## 2024 – 2027 · Bachelier ingénieur civil
+## 2026 – 2027 · Bachelier ingénieur civil
 
 Troisième et dernière année, Université de Liège.
 

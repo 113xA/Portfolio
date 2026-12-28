@@ -20,7 +20,7 @@ Looking for an internship abroad in AI, summer 2028.
 - [EventChecker](https://113xa.net/eventchecker): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask): I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag): A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.
+- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and the 3D is drawn live while you look.
 
 ## Contact
 
@@ -83,7 +83,7 @@ I am the technical manager of the 2027 edition, responsible for the stage, sound
 - [EventChecker](https://113xa.net/eventchecker): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask): I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag): A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.
+- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and the 3D is drawn live while you look.
 
 [Alexandre Verrechia](https://113xa.net/)
 
@@ -153,7 +153,7 @@ Cleans file names, tags and covers in a DJ’s music library.
 
 ## This device (three.js, Blender)
 
-The site itself: a 3D device that draws its own surfaces and sounds in your browser.
+The site itself: a 3D device that is drawn live in your browser.
 
 [This device: more about it](https://113xa.net/this-device)
 
@@ -227,7 +227,7 @@ What to sow on a family farm over three years. See the code projects.
 
 **Olympiads**: Semi-finalist at the Belgian olympiads in mathematics (OMB) and informatics (be-OI)
 
-## 2024 – 2027 · Bachelor’s in engineering
+## 2026 – 2027 · Bachelor’s in engineering
 
 Third and last year, University of Liège. In Belgium, “ingénieur civil” is a university engineering degree, not civil engineering.
 
@@ -432,7 +432,7 @@ A script builds the species database from open sources: AviList, GBIF, Wikidata,
 - [EventChecker](https://113xa.net/eventchecker): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask): I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag): A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.
+- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and the 3D is drawn live while you look.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
 
@@ -471,7 +471,7 @@ The legumes are the most expensive rule. Of three investments tested, only renti
 - [EventChecker](https://113xa.net/eventchecker): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask): I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag): A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.
+- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and the 3D is drawn live while you look.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
 
@@ -514,7 +514,7 @@ It copies nine moves out of ten, and still loses two games out of three. With on
 - [EventChecker](https://113xa.net/eventchecker): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask): I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag): A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.
+- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and the 3D is drawn live while you look.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
 
@@ -545,7 +545,7 @@ Each event gets a button to mark it as done, and another to undo it. The date of
 - [Pac-Man that plays itself](https://113xa.net/pacman): A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.
 - [Axiom mask](https://113xa.net/axiom-mask): I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag): A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.
+- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and the 3D is drawn live while you look.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
 
@@ -576,7 +576,7 @@ I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to
 - [Pac-Man that plays itself](https://113xa.net/pacman): A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.
 - [EventChecker](https://113xa.net/eventchecker): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [autotag](https://113xa.net/autotag): A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.
+- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and the 3D is drawn live while you look.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
 
@@ -609,7 +609,7 @@ You accept or skip each proposal, and you can stop and go on later. It also read
 - [Pac-Man that plays itself](https://113xa.net/pacman): A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.
 - [EventChecker](https://113xa.net/eventchecker): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask): I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
-- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.
+- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and the 3D is drawn live while you look.
 
 I am looking for an internship abroad in AI, summer 2028. [About me](https://113xa.net/about)
 
@@ -619,7 +619,7 @@ I am looking for an internship abroad in AI, summer 2028. [About me](https://113
 
 # How I built this device
 
-I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.
+I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and the 3D is drawn live while you look.
 
 ## The shape
 
@@ -680,7 +680,7 @@ I delete messages that lead to nothing after two years at the latest.
 
 ## Against abuse
 
-The server stores coded forms of your IP address, your email address and your message, with the time. The first counts for one hour, the others for one day; they are deleted with the next message after that. The server also looks for signs of advertising. A doubtful message reaches me with a mark; obvious advertising is deleted.
+The server stores coded forms of your IP address, your email address and your message, with the time. The first counts for one hour, the others for one day; they are deleted with the next message after that. The server also looks for signs of advertising. A doubtful message reaches me with a mark; obvious advertising is deleted. If an email cannot be sent, the message waits on the server, for 30 days or until the first message after that.
 
 ## Spotify
 
@@ -706,6 +706,6 @@ Write to [alex.113xA@gmail.com](mailto:alex.113xA@gmail.com) to see, correct or 
 - [EventChecker](https://113xa.net/eventchecker): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask): I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag): A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
-- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.
+- [This device](https://113xa.net/this-device): I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and the 3D is drawn live while you look.
 
 [Alexandre Verrechia](https://113xa.net/)

@@ -62,7 +62,7 @@ Cleans file names, tags and covers in a DJ’s music library.
 
 ## This device (three.js, Blender)
 
-The site itself: a 3D device that draws its own surfaces and sounds in your browser.
+The site itself: a 3D device that is drawn live in your browser.
 
 [This device: more about it](https://113xa.net/this-device)
 

@@ -1,11 +1,11 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
-import './old.js?v=71988fef2d';
-import { UI, CHAPTERS, LINKS, CV } from './content.js?v=71988fef2d';
-import { STOPS, FIRST, END, flipped } from './path.js?v=71988fef2d';
-import { arrange, covered, hull, middle, path } from './leaders.js?v=71988fef2d';
+import './old.js?v=ce2ed18ddb';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=ce2ed18ddb';
+import { STOPS, FIRST, END, flipped } from './path.js?v=ce2ed18ddb';
+import { arrange, covered, hull, middle, path } from './leaders.js?v=ce2ed18ddb';
 
-import { build, speaker, pageOf, under, after } from './chapters.js?v=71988fef2d';
-import * as sound from './sound.js?v=71988fef2d';
+import { build, speaker, pageOf, under, after } from './chapters.js?v=ce2ed18ddb';
+import * as sound from './sound.js?v=ce2ed18ddb';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
 const spd = $('spd'); spd.hidden = !/[?&]fps\b/.test(location.search);      // the speed readout stands at the end of the page, away from the main controls, and only for who asks for it with ?fps in the address
@@ -70,13 +70,13 @@ function drawPlaces() {
   const labels = el('div'); labels.id = 'labels';
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); labels.append(svg);
   for (const c of CHAPTERS) { const a = el('a', t(c.name)), g = document.createElementNS(NS, 'g'), dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 3); g.append(dot, document.createElementNS(NS, 'path')); svg.append(g); a.href = '#/' + c.slug; labels.append(a); }
-  const seeks = el('p', t(UI.seekLine), 'seeks'), now = el('p', '', 'now'), write_ = el('a', t(UI.write), 'solid'); write_.href = '#contact'; now.append(write_, cv('hollow'));
+  const seeks = el('p', t(UI.seekLine), 'seeks'), now = el('p', '', 'now'), proof = el('a', t(UI.proof)), write_ = el('a', t(UI.write), 'solid'); proof.href = '#/pacman'; seeks.append(' ', proof); write_.href = '#contact'; now.append(write_, cv('hollow'));
   const links = el('p', '', 'links'); links.append(...LINKS.map(([n, h]) => outside(n, h))); links.children[0].after(outside(t(CV[0]), t(CV[1]))); { const me = el('a', t(UI.about)); me.href = '#/about'; links.children[1].after(me); }
   begin.onclick = () => go(1, false); beginText();
   places.splice(0, places.length,
     make('home', text('hero', headline(shown < 0), el('p', t(UI.lead)), seeks, now), el('p', t(byHand ? UI.hintTall : UI.hint), 'hint'), begin),
     make('inside', labels, el('p', t(UI.inside), 'hint')),
-    ...CHAPTERS.map((c, i) => { const go = el('a', t(UI.openIt), 'go'); go.href = '#/' + c.slug; const m = make(c.slug, text('stop c-' + c.key + (flipped(i) ? ' flip' : ''), el('h2', t(c.name)), el('p', t(c.intro)), go, c.key === 'axiom' ? '' : el('p', t(UI.toys[c.key]), 'toy'))); return m; }),
+    ...CHAPTERS.map((c, i) => { const go = el('a', t(UI.openIt), 'go'); go.href = '#/' + c.slug; go.setAttribute('aria-label', `${t(UI.openIt)}: ${t(c.name)}`); const m = make(c.slug, text('stop c-' + c.key + (flipped(i) ? ' flip' : ''), el('h2', t(c.name)), el('p', t(c.intro)), go, c.key === 'axiom' ? '' : el('p', t(UI.toys[c.key]), 'toy'))); return m; }),
     make('contact', text('hero', el('h2', t(UI.last)), links, contactForm(), foot)));
   main.replaceChildren(...places.map(p => p.box)); if (sheet) attach();
   places.forEach(({ inner }, i) => inner.addEventListener('focusin', () => { if (Math.abs(where(scrollY) - i) > .3) go(i, false); }));
@@ -405,7 +405,7 @@ function drawTexts() {
   root.lang = lang; for (const b of $('lang').children) b.setAttribute('aria-pressed', b.dataset.l === lang);
   $('lang').setAttribute('aria-label', t(UI.language)); $('menu').setAttribute('aria-label', t(UI.chapters)); $('lights').setAttribute('aria-label', t(UI.lights)); $('sound').setAttribute('aria-label', t(UI.sound)); $('lights').title = t(UI.lights); $('sound').title = t(UI.sound); $('gl').setAttribute('aria-label', t(UI.canvas)); spd.textContent = t(UI.speed);
   $('menu').replaceChildren(...CHAPTERS.map(c => { const a = el('a', t(c.name)); a.href = '#/' + c.slug; a.dataset.key = c.key; return a; }), Object.assign(el('a', t(UI.contact)), { href: '#contact' })); $('menu').lastChild.dataset.key = 'contact'; $('menu').append(el('i')); dial = null; document.fonts?.ready.then(() => { dial = null; });
-  seen = []; { const a = cv(); a.id = 'cv'; $('cv').replaceWith(a); } $('back').textContent = t(UI.home); $('load').setAttribute('aria-label', t(UI.loading)); drawPlaces(); $('name').setAttribute('href', '#'); menu(root.classList.contains('menu')); real(document); if (shown >= 0) redraw(); else document.title = t(UI.title); if (failed || waiting) still();
+  seen = []; { const a = cv(); a.id = 'cv'; $('cv').replaceWith(a); } $('skip').textContent = t(UI.skip); $('me').textContent = t(UI.about); $('back').textContent = t(UI.home); $('load').setAttribute('aria-label', t(UI.loading)); drawPlaces(); $('name').setAttribute('href', '#'); menu(root.classList.contains('menu')); real(document); if (shown >= 0) redraw(); else document.title = t(UI.title); if (failed || waiting) still();
 }
 $('lang').onclick = e => { const l = e.target.dataset.l; if (!l || l === lang) return; const h = here(); lang = l; store('lang', l); if (PATHS) write('replaceState', history.state, h); drawTexts(); };
 function setDay(on, byHand) {
@@ -414,6 +414,7 @@ function setDay(on, byHand) {
 }
 $('back').onclick = leave;
 $('lights').onclick = () => setDay(!day, true);
+$('skip').addEventListener('click', () => { const h = document.querySelector('h1'); h.tabIndex = -1; h.focus(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { if (!store('lights')) setDay(!e.matches); });
 
 // ---------------------------------------------------------------- keys on the device
@@ -500,7 +501,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   // The memory is gone. In the background that is normal, and the page starts again when the visitor is back. In front it was too much: the picture is shown, and one more try is made with less. Never twice in five minutes, or it would go round and round
   let away = false; const again = () => { const last = +sessionStorage.getItem('again') || 0; if (Date.now() - last < 3e5) return; sessionStorage.setItem('again', Date.now()); location.reload(); };
   const onLost = () => { away = document.hidden; if (away) { fail(new Error('the graphics memory was taken away in the background')); mark_(false); } else picture(new Error('the graphics memory was taken away')); }, onBack = () => { if (!document.hidden) again(); else document.addEventListener('visibilitychange', again, { once: true }); };
-  const { createDevice } = await import('./device.js?v=71988fef2d'), d = await createDevice($('gl'), { day, start: () => where(scrollY), chapter: () => CHAPTERS[shown]?.key, less, noFull: !!note.noFull, force: !!note.force, onKind: v => { strong = v; mark_(!document.hidden, note.less, true); }, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
+  const { createDevice } = await import('./device.js?v=ce2ed18ddb'), d = await createDevice($('gl'), { day, start: () => where(scrollY), chapter: () => CHAPTERS[shown]?.key, less, noFull: !!note.noFull, force: !!note.force, onKind: v => { strong = v; mark_(!document.hidden, note.less, true); }, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
   d.onPower = () => { pressed(); setDay(!day, true); };
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part
@@ -508,7 +509,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   d.onToy = toy => { pressed(); if (toy.p === 'axiom') speaker(); else TOY[toy.p]?.(toy); tool?.toy?.(toy); };
   d.onTouch = (kind, v) => { if (kind !== 'floor' && (navigator.userActivation?.isActive ?? true)) pressed(); if (kind === 'service') return service(); if (kind === 'plugin' || kind === 'plugout') sound.unplug(d.touch.waiting); if (kind === 'lamp') sound.lamp(v !== false); else if (kind === 'relay') sound.relay(v !== false); else sound.touch(kind, v); };
   let bench = null; async function service() {      // the four screws are out: the service panel
-    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=71988fef2d'); bench = openDev({ device: d, lang, onFull() { note.noFull = 0; note.force = 1; mark_(false, 0); location.reload(); }, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
+    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=ce2ed18ddb'); bench = openDev({ device: d, lang, onFull() { note.noFull = 0; note.force = 1; mark_(false, 0); location.reload(); }, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
   let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
   d.onTick = step;
   d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); glassNames(); teeth(); };

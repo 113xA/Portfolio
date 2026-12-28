@@ -2,7 +2,7 @@
 // Every point knows which way it is open to the room (baked), so the studio lights can be hidden from it at any angle of the device.
 import * as THREE from 'three';
 import {lean} from './lean.js?v=4';
-import {PRISM, INSIDE} from './lens.js?v=1';
+import {PRISM, INSIDE} from './lens.js?v=3';
 
 let phone = false;
 /** Phones get one small shader for all surfaces (lean.js). To be called before the first material is made. */
@@ -16,7 +16,7 @@ const M = {
   cabr: [[.62, .035, .012], 0, .40, 'BRAID', 1, 0, 0], cabk: [[.022, .023, .026], 0, .42, 'GRAIN', 0, 0, .14], caby: [[.85, .40, .02], 0, .42, 'GRAIN', 0, 0, .14], cabb: [[.05, .16, .42], 0, .42, 'GRAIN', 0, 0, .14], braid: [[.040, .042, .046], 0, .62, 'BRAID', 1, 0, 0],      // cables
   copper: [[.93, .47, .26], 1, .22], rib: [[.03, .032, .036], .9, .36], red: [[.80, .012, .006], 0, .38, 'WEAVE', 1.6, .5, .08], redm: [[.85, .02, .012], 1, .26],
   tape: [[.42, .13, .014], 0, .25, 'TAPE'], ivory: [[.66, .63, .55], 0, .45], cabs: [[.60, .026, .010], 0, .40, 'GRAIN', 0, 0, .10],      // the flat cables and the lock of their plugs, red wire
-  edge: [[.018, .018, .020], 0, .58, 'ROLL', 1, 0, .16], cloth: [[.70, .010, .004], 0, .46, 'CLOTH', 1, 66], cap: [[.56, .010, .006], .15, .44, 'CLOTH', .7, 118], trim: [[.80, .52, .30], 1, .24], tube: [[.46, .20, .05], 0, .42], spider: [[.50, .27, .07], 0, .80, 'CLOTH', .5, 48],      // the loudspeaker
+  edge: [[.018, .018, .020], 0, .58, 'ROLL', 1, 0, .16], cloth: [[.70, .010, .004], 0, .46, 'CLOTH', 1, 66], cap: [[.40, .008, .004], .02, .60, 'CLOTH', 1, 84], trim: [[.80, .52, .30], 1, .24], tube: [[.46, .20, .05], 0, .42], spider: [[.50, .27, .07], 0, .80, 'CLOTH', .5, 48],      // the loudspeaker
   btn: [[.85, .02, .012], .3, .3], lamp: [[.80, .79, .75], 0, .5, 'COB'], dot: [[1, 1, 1], 0, .4], led: [[.9, .5, .2], 0, .4], ink: [[.02, .022, .025], 0, .5], print: [[.10, .105, .112], 0, .62],
   glow: [[.9, .9, .9], 0, .5], label: [[.03, .032, .036], 0, .30], cable: [[.015, .015, .017], 0, .42, 'GRAIN', 0, 0, .14], pcb: [[.8, .8, .8], 0, .34, 'BOARD'], flex: [[.55, .17, .02], 0, .26, 'FLEX'], pla: [[.022, .022, .024], 0, .46, 'LAYERS', .8, 0, .05],
 };
@@ -60,6 +60,9 @@ uniform sampler2D uBake;
 #endif
 #ifdef BOARD
 uniform sampler2D uPcb, uPcbN, uWire; uniform vec4 uPulse[3];
+#endif
+#if defined(SPILL) || defined(DISH)
+uniform float uBulb[19]; uniform vec2 uBulbAt[19];
 #endif
 #if defined(LENS) || defined(COB)
 varying vec3 vLamp;      // from the middle of the lamp this point belongs to; how bright that lamp is
@@ -415,7 +418,16 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
       #ifdef COB
       *vLamp.z*mix(.10, (.45+1.1*exp(-dot(vLamp.xy,vLamp.xy)*2600.))*mx, tr)
       #endif
-      ; outgoingLight = min(outgoingLight, vec3(24.));
+      ;
+      #ifdef DISH
+      { vec3 at = vec3(9.); for(int i = 0; i < 19; i++){ vec2 d = vPart.xy-uBulbAt[i]; if(dot(d,d) < dot(at.xy,at.xy)) at = vec3(d,uBulb[i]); } vec3 nd = normalize(normal*normalMatrix), eye = normalize(vViewPosition*normalMatrix), go = reflect(-eye,nd), to = normalize(vec3(-at.xy,-.012-vPart.z+.022));
+        outgoingLight += vec3(1.,.93,.80)*at.z*step(length(at.xy),.12)*(.075*max(dot(nd,to),0.)+1.5*pow(max(dot(go,to),0.),14.))*mix(.6,1.,uNight)+vec3(.80,.82,.84)*(.025+.12*pow(max(nd.y*.5+.5,0.),3.))*uNight*step(length(at.xy),.12); }      // the mirror of an opened lamp shows its own chip, and a little of the room
+      #endif
+      #ifdef SPILL
+      { vec3 nd = normalize(normal*normalMatrix); if(nd.z > .2){ float s = 0.; for(int i = 0; i < 19; i++){ vec2 d = uBulbAt[i]-vPart.xy; float l = length(d); s += uBulb[i]*exp(-max(l-.100,0.)*20.)*max(.45+dot(nd.xy,d/max(l,1e-4))*2.4,.05); } outgoingLight += (diffuseColor.rgb*1.6+.012)*vec3(1.,.88,.70)*s*mix(.45,1.,uNight); } }      // the lamps light the plate around them
+      #endif
+      if(metalnessFactor > .5 && uFree < .5) { vec3 m = diffuseColor.rgb; float tint = max(m.r,max(m.g,m.b))-min(m.r,min(m.g,m.b)); outgoingLight += m*uNight*(.4+.6*skyAmt)*(.030+.30*tint+.045*pow(1.-abs(dot(normalize(vViewPosition),normal)),2.)); }      // the dark studio is not black: metal keeps its colour
+      outgoingLight = min(outgoingLight, vec3(24.));
       #include <opaque_fragment>`);
     f = f.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= clamp(skyAmt*1.25,0.,1.);\n#endif\n#if defined(FINS) || defined(SHELL)\n{ vec3 px = dFdx(vViewPosition), py = dFdy(vViewPosition); float aa = dot(px,px), bb = dot(py,py), ab = dot(px,py), dot_ = sqrt(max((aa+bb)*.5-sqrt((aa-bb)*(aa-bb)*.25+ab*ab),1e-12)); vec3 along = normalize(normalMatrix*vec3(0.,0.,1.)); float apart = .034*length(cross(along,normalize(vViewPosition)))/dot_, calm = (1.-smoothstep(3.5,7.,apart))*smoothstep(-.95,-.75,dot(normalize(vNormal),along)); \n#ifndef FINS\ncalm *= step(vPart.z,-1.921); material.specularColor *= 1.-.92*calm; material.diffuseColor *= 1.-.92*calm;\n#endif\nvec2 q = max(abs(vPart.xy)-.6,0.)*sign(vPart.xy); normal = normalize(mix(normal,normalize(normalMatrix*vec3(q+1e-5,0.)),calm)); material.roughness = mix(material.roughness,.55,calm); skyAmt = mix(skyAmt,.30,calm); skyCos = sqrt(1.-skyAmt); skyDir = normalize(mix(skyDir,normal,calm)); }\n#endif\n{ vec3 nx = dFdx(normal), ny = dFdy(normal); float a2 = material.roughness*material.roughness; material.roughness = pow(a2*a2+min(.15*(dot(nx,nx)+dot(ny,ny)),.04),.25); }');      /* fine bumps smaller than a point of the screen make the metal a little duller instead of glittering (Tokuyoshi and Kaplanyan) */      /* fins at the back that stand less than about four points apart on the screen are drawn as one even surface: single faces broke up into dashes */      // the lacquer has nothing to mirror in a closed device
     s.fragmentShader = f.replace('#include <dithering_fragment>', SOFT); m.userData.u = s.uniforms;
@@ -423,12 +435,12 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
   return m;
 }
 
-export function make(name, kind, {mark, bake, shade, night, inner, glow = 1, shell, gone, free, kin, rail}) {
+export function make(name, kind, {mark, bake, shade, night, inner, glow = 1, shell, gone, free, kin, rail, spill}) {
   const [c, metal, rough, pat, ...s] = M[name], e = EMIT[name], m = new ((name === 'cloth' || name === 'pla') && !phone ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({metalness: metal, roughness: rough, envMapIntensity: 1}); if (name === 'cloth' && !phone) { m.clearcoat = .22; m.clearcoatRoughness = .36; m.specularIntensity = .5; } if (name === 'pla' && !phone) m.specularIntensity = .35;      // black plastic stays black in the bright studio
   m.color.setRGB(...c, THREE.LinearSRGBColorSpace);
-  if (pat === 'FLEX' || name === 'blade') m.side = THREE.DoubleSide;
+  if (pat === 'FLEX' || name === 'blade' || free && name === 'tin') m.side = THREE.DoubleSide;
   if (free && name === 'alu') s[1] = .2;
-  const defs = {[kind]: 1}; if (pat) defs[pat] = 1; if (name === 'ink') defs.INKED = 1; if (name === 'rib') defs.FINS = 1; if (WORN[name]) defs.WEAR = WORN[name].toFixed(2); if (mark && name === 'chip') defs.MARKED = 1; if (kin) defs.KIN = 1; if (rail) defs.RAIL = 1; if (shell) defs.SHELL = 1; if (['edge', 'cloth', 'cap', 'trim', 'tube', 'spider'].includes(name)) defs.MOVE = 1; if (kind === 'PLAIN') delete defs.PLAIN;
+  const defs = {[kind]: 1}; if (pat) defs[pat] = 1; if (name === 'ink') defs.INKED = 1; if (name === 'rib') defs.FINS = 1; if (WORN[name]) defs.WEAR = WORN[name].toFixed(2); if (mark && name === 'chip') defs.MARKED = 1; if (kin) defs.KIN = 1; if (rail) defs.RAIL = 1; if (spill && !phone) defs.SPILL = 1; if (free && name === 'tin' && !phone) defs.DISH = 1; if (shell) defs.SHELL = 1; if (['edge', 'cloth', 'cap', 'trim', 'tube', 'spider'].includes(name)) defs.MOVE = 1; if (kind === 'PLAIN') delete defs.PLAIN;
   patch(m, {defs, shade, inner, glow, bake, gone, free, kin, rail, surf: [...s, 0, 0, 0, 0].slice(0, 4), emit: e ? e[0].map(v => v * e[night ? 2 : 1]) : undefined});
   m.userData.emit = e; m.name = name; return m;
 }

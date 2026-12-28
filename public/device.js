@@ -1,24 +1,24 @@
 // The live device: one model, lit like the Blender studio. Axes are Blender's: z is up, the device lies along x with its front at 0.
 import * as THREE from './lib/three.module.min.js';
 import {RectAreaLightUniformsLib} from './lib/lights/RectAreaLightUniformsLib.js';
-import {fastLamps} from './lamps.js?v=71988fef2d';
-import {canRace, createClock} from './clock.js?v=71988fef2d';
-import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=71988fef2d';
-import {createFinish, FINISH} from './finish.js?v=71988fef2d';
-import {createPieces} from './pieces.js?v=71988fef2d';
-import {createMeasure} from './measure.js?v=71988fef2d';
-import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=71988fef2d';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=71988fef2d';
-import {createDetails} from './details.js?v=71988fef2d';
-import {createWires} from './wires.js?v=71988fef2d';
-import {createTouch, stringed} from './touch.js?v=71988fef2d';
-import {createScreen, COLS, ROWS} from './screen.js?v=71988fef2d';
-import {buildSpeaker} from './speaker.js?v=71988fef2d';
-import {buildLamps} from './lampset.js?v=71988fef2d';
-import {chipMarks, newAddress} from './marks.js?v=71988fef2d';
-import {createAir, AIR} from './air.js?v=71988fef2d';
-import {createHands} from './hands.js?v=71988fef2d';
-import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=71988fef2d';
+import {fastLamps} from './lamps.js?v=ce2ed18ddb';
+import {canRace, createClock} from './clock.js?v=ce2ed18ddb';
+import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=ce2ed18ddb';
+import {createFinish, FINISH} from './finish.js?v=ce2ed18ddb';
+import {createPieces} from './pieces.js?v=ce2ed18ddb';
+import {createMeasure} from './measure.js?v=ce2ed18ddb';
+import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=ce2ed18ddb';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=ce2ed18ddb';
+import {createDetails} from './details.js?v=ce2ed18ddb';
+import {createWires} from './wires.js?v=ce2ed18ddb';
+import {createTouch, stringed} from './touch.js?v=ce2ed18ddb';
+import {createScreen, COLS, ROWS} from './screen.js?v=ce2ed18ddb';
+import {buildSpeaker} from './speaker.js?v=ce2ed18ddb';
+import {buildLamps} from './lampset.js?v=ce2ed18ddb';
+import {chipMarks, newAddress} from './marks.js?v=ce2ed18ddb';
+import {createAir, AIR} from './air.js?v=ce2ed18ddb';
+import {createHands} from './hands.js?v=ce2ed18ddb';
+import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=ce2ed18ddb';
 const V = '?v=5', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const ease = u => { u = clamp(u); return u * u * u * (u * (6 * u - 15) + 10); }, soft = (r, dt) => 1 - exp(-r * dt), v3 = a => new THREE.Vector3(...a), lin = (c, k = 1) => new THREE.Color().setRGB(c[0] * k, c[1] * k, c[2] * k, THREE.LinearSRGBColorSpace);
 
@@ -58,7 +58,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
 
   // ---------------------------------------------------------------- files
   const load = u => fetch(A + u + V).then(r => { if (!r.ok) throw new Error(u); return r.blob(); }), bytes = u => load(u).catch(() => new Promise(r => setTimeout(r, 400)).then(() => load(u)));      // a connection that drops once is no reason to go without the device
-  const unzip = async b => typeof DecompressionStream === 'function' ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : (await import('./gunzip.js?v=71988fef2d')).gunzip(await b.arrayBuffer());
+  const unzip = async b => typeof DecompressionStream === 'function' ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : (await import('./gunzip.js?v=ce2ed18ddb')).gunzip(await b.arrayBuffer());
   const small = n => slim ? n + '-s' : n;      // half as wide and half as high: a quarter of the memory
   const picture = async (n, o = {}) => { const b = await createImageBitmap(await bytes((o.flat ? n : small(n)) + '.webp'), {premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: o.up ? 'flipY' : 'from-image'}), t = new THREE.Texture(b); t.flipY = false; if (o.red) t.format = THREE.RedFormat; t.colorSpace = o.color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.generateMipmaps = !o.flat; t.minFilter = o.flat ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.anisotropy = o.flat ? 1 : slim ? 8 : 16; t.needsUpdate = true; return t; };
   const BAKED = ['front', 'code', 'study', 'wheel', 'axiom', 'fest', 'past', 'module0', 'module1', 'module2', 'shell'];
@@ -78,7 +78,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   // what stands before and behind each part, for the reflections: colour in the middle, colour of the rim, and the way there along the rails (0: nothing)
   const OWNER = {dial: 'front', button: 'front', wheel: 'study', cone: 'axiom', module0: 'past', module1: 'past', module2: 'past'}, KIN = Object.fromEntries(PARTS.map(p => [p, Array.from({length: 5}, () => new THREE.Vector4())]));
   const SEEN = {front: [[.10, .10, .11], [.42, .43, .44]], code: [[.34, .33, .31], [.60, .58, .54]], study: [[.30, .29, .28], [.42, .41, .39]], axiom: [[.62, .014, .008], [.05, .052, .056]], fest: [[.30, .30, .31], [.05, .052, .056]], past: [[.10, .10, .11], [.38, .37, .36]], shell: [[.03, .03, .03], [.45, .46, .47]]}, BEHIND = {code: [[.30, .30, .29], [.50, .48, .44]], axiom: [[.06, .06, .065], [.045, .048, .052]], fest: [[.05, .05, .055], [.045, .048, .052]]};      // the face of each part, and its back where that is different
-  const old = {}, hang = (part, name, kind, g) => { const mat = kind === 'clear' ? glass(name === 'lens', shade[part], gone[part]) : make(name, kind.toUpperCase(), {bake: bakes[BAKED.indexOf(part)], shade: shade[part], night: 1 - day, inner: within, mark: part === 'code', kin: KIN[OWNER[part] || part], shell: part === 'shell', gone: gone[part], glow: {fest: .4, axiom: 1.7, cone: 1.7, study: 1.8, wheel: 1.8, shell: .42}[part]}), o = new THREE.Mesh(g, mat); if (kind === 'clear') { o.renderOrder = name === 'lens' ? 2 : 3; o.userData.clear = 1; } if (slim && name === 'cloth') mat.clearcoat = 0; mats.push(mat); node[part].add(o); if (!['front', 'dial', 'button', 'shell'].includes(part)) loose.push({part, mat: name, kind, g}); return o; };
+  const old = {}, hang = (part, name, kind, g) => { const mat = kind === 'clear' ? glass(name === 'lens', shade[part], gone[part]) : make(name, kind.toUpperCase(), {bake: bakes[BAKED.indexOf(part)], shade: shade[part], night: 1 - day, inner: within, mark: part === 'code', spill: part === 'fest', kin: KIN[OWNER[part] || part], shell: part === 'shell', gone: gone[part], glow: {fest: .4, axiom: 1.7, cone: 1.7, study: 1.8, wheel: 1.8, shell: .42}[part]}), o = new THREE.Mesh(g, mat); if (kind === 'clear') { o.renderOrder = name === 'lens' ? 2 : 3; o.userData.clear = 1; } if (slim && name === 'cloth') mat.clearcoat = 0; mats.push(mat); node[part].add(o); if (!['front', 'dial', 'button', 'shell'].includes(part)) loose.push({part, mat: name, kind, g}); return o; };
   let slice = performance.now(); const breath = async () => { if (performance.now() - slice > 24) { await new Promise(r => setTimeout(r)); slice = performance.now(); } };      // while it is being built, the page gets a turn many times a second
   for (const m of H.meshes) {
     await breath();
@@ -276,7 +276,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
 
   // ---------------------------------------------------------------- camera: the version 2 framing, cut out of its 16:9 (or 9:16) picture
   const cam = new THREE.PerspectiveCamera(30, 1, .3, 160); cam.up.set(0, 0, 1); const gauge = createMeasure(canvas, pieces, cam); let W = 1, Hh = 1, isTall = false, scale = lite ? .6 : weak ? .8 : 1, spread = 0;      // spread: a narrow phone steps back while the device opens, so that both ends stay visible
-  const frameOf = () => { const s = W / Hh, i = isTall ? 9 / 16 : 16 / 9, z = isTall ? lerp(1, clamp(s / i / .98, .7, 1), spread) : clamp(s / i / .94, .48, 1), kx = (s > i ? 1 : s / i) / z, ky = (s > i ? i / s : 1) / z, lim = (f, k) => k > 1 ? f : clamp(f, k / 2, 1 - k / 2); return [kx, ky, lim(isTall ? lerp(.48, .5, spread) : .48, kx), lim(isTall ? lerp(.59, .5, clamp(t * 1.5)) : .5, ky)]; };      // on a phone the closed device stands higher: the name and two buttons are below it
+  const frameOf = () => { const s = W / Hh, i = isTall ? 9 / 16 : 16 / 9, z = isTall ? lerp(1, clamp(s / i / .98, .7, 1), spread) : clamp(s / i / .94, .48, 1), kx = (s > i ? 1 : s / i) / z, ky = (s > i ? i / s : 1) / z, lim = (f, k) => k > 1 ? f : clamp(f, k / 2, 1 - k / 2); return [kx, ky, lim(isTall ? lerp(.48, .5, spread) : .48, kx), isTall ? lerp(lerp(.70, .64, clamp((Hh / W - 1.75) / .2)), lim(.5, ky), clamp(t * 1.5)) : lim(.5, ky)]; };      // on a phone the closed device stands higher: the name and two buttons are below it
 
   function aim(t) { const [a, b] = CAM[isTall ? 'tall' : 'wide'], u = ease(t * 1.22), L = lerp(a.lens, b.lens, u), pw = isTall ? 900 : 1600, ph = isTall ? 1600 : 900; spread = u; cam.position.set(...mixv(a.loc, b.loc, u)); cam.lookAt(goalAt.set(...mixv(a.tgt, b.tgt, u))); cam.aspect = pw / ph; cam.fov = 2 * Math.atan(18 / L * (isTall ? 1 : 9 / 16)) * 180 / PI; cam.updateMatrixWorld(); return u; }
   // When the device is turned or half open, the view steps back just enough to keep all of it in sight (and above the buttons on a low screen).
