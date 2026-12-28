@@ -1,26 +1,27 @@
 // What the studio is made of, drawn once at the start: a tile of concrete, everything that lies or is marked on the floor, and the wall behind. What is built on that wall is made of real shapes, in fixtures.js.
 // Each sheet keeps numbers, not colours. Red: darker. Green: lighter. Blue: tape (floor and wall) or grains of sand (concrete). One unit of the model is 20 cm.
 import * as THREE from 'three';
-import {PLAN, WALL_AT, COVE} from './fixtures.js?v=67';
+import {PLAN, WALL_AT, COVE} from './fixtures.js?v=69';
 const {PI, sin, cos, round} = Math, TAU = PI * 2;
 // The sheet of floor and wall is one strip: its length counts from below the device to the wall, round the corner and up. UP is what has to be added to a height above the floor.
 export const UP = WALL_AT - COVE + COVE * PI / 2 - COVE, FLOOR_AREA = [-8, -7, 28, 14], WALL_AREA = [-17, UP, 35, 12], TILE = 5;      // x, y, width, height in units
 
-export function createBackdrop(small) {
+export async function createBackdrop(small, breath) {
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, any = (a, b) => a + (b - a) * rnd(), Z = small ? 1024 : 2048;
-  function sheet(w, h, draw, repeat) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; draw(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 12; t.flipY = false; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  async function sheet(w, h, draw, repeat) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; await draw(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 12; t.flipY = false; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
   const dark = a => `rgb(${255 * a | 0},0,0)`, light = a => `rgb(0,${255 * a | 0},0)`, tape = a => `rgb(0,0,${255 * a | 0})`;
 
   // ---- concrete: pores left by air, a few cracks, sand
-  const tile = sheet(1024, 1024, (x, S) => {
+  const tile = await sheet(1024, 1024, async (x, S) => {
     const around = f => { for (const i of [-S, 0, S]) for (const j of [-S, 0, S]) { x.save(); x.translate(i, j); f(); x.restore(); } };      // what goes over an edge comes back at the other side
-    const im = x.getImageData(0, 0, S, S); for (let i = 0; i < im.data.length; i += 4) im.data[i + 2] = 60 + 90 * rnd() + (rnd() < .012 ? 100 : 0); x.putImageData(im, 0, 0);
+    const im = x.getImageData(0, 0, S, S); for (let i = 0; i < im.data.length; i += 4) { if (!(i & 0x7ffff)) await breath(); im.data[i + 2] = 60 + 90 * rnd() + (rnd() < .012 ? 100 : 0); } x.putImageData(im, 0, 0); await breath();
     for (let n = 0; n < 1500; n++) { const px = any(0, S), py = any(0, S), r = .7 + 3.4 * rnd() ** 5, a = any(.35, 1), e = any(.7, 1), q = any(0, PI), dot = (dx, dy, s, c) => { x.fillStyle = c; x.beginPath(); x.ellipse(px + dx, py + dy, r * s, r * e * s, q, 0, TAU); x.fill(); }; const all = () => { dot(0, 0, 1, dark(a)); if (r > 1.6) dot(.5, r * .75, .8, light(a * .5)); }; px < 8 || py < 8 || px > S - 8 || py > S - 8 ? around(all) : all(); }
     for (let n = 0; n < 5; n++) { const lines = []; const grow = (px, py, d, len, w) => { const l = [[px, py]]; for (let i = 0; i < len; i++) { d += any(-.42, .42); px += cos(d) * 7; py += sin(d) * 7; l.push([px, py]); if (w > .7 && rnd() < .035) grow(px, py, d + (rnd() < .5 ? -1 : 1) * any(.5, 1.1), len * .3 * rnd() + 6 | 0, w * .6); } lines.push([l, w]); }; grow(any(0, S), any(0, S), any(0, TAU), any(50, 95) | 0, any(.9, 1.5)); around(() => { for (const [l, w] of lines) for (const [dy, c] of [[0, dark(.85)], [1.3, light(.35)]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); l.forEach(([a, b], i) => i ? x.lineTo(a, b + dy) : x.moveTo(a, b + dy)); x.stroke(); } }); }
   }, true);
 
   // ---- the floor, seen from above
-  const ground = sheet(Z, Z / 2, (x, w) => {
+  await breath();
+  const ground = await sheet(Z, Z / 2, (x, w) => {
     const u = w / FLOOR_AREA[2], X = v => (v - FLOOR_AREA[0]) * u, Y = v => (v - FLOOR_AREA[1]) * u, line = (pts, c, t) => { x.strokeStyle = c; x.lineWidth = t * u; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(X(a), Y(b)) : x.moveTo(X(a), Y(b))); x.stroke(); }, bow = (x0, y0, x1, y1, bend, n = 50) => Array.from({length: n + 1}, (_, i) => { const t = i / n, s = sin(t * PI) * bend, l = Math.hypot(x1 - x0, y1 - y0); return [x0 + (x1 - x0) * t - (y1 - y0) / l * s, y0 + (y1 - y0) * t + (x1 - x0) / l * s]; });
     for (const [a, b, c, d] of [[-8, 4.6, 20, 4.6], [-8, -4.9, 20, -4.9], [-3.6, -7, -3.6, 7], [5.4, -7, 5.4, 7], [14.4, -7, 14.4, 7]]) { line([[a, b], [c, d]], dark(.16), .16); line([[a, b], [c, d]], dark(.75), .028); line([[a + .02, b - .03], [c + .02, d - .03]], light(.35), .016); for (let i = 0; i < 26; i++) { const t = rnd(), s = any(.02, .05); x.fillStyle = dark(any(.2, .6)); x.beginPath(); x.arc(X(a + (c - a) * t), Y(b + (d - b) * t), s * u, 0, TAU); x.fill(); } }      // saw cuts between the slabs, a little chipped
     for (const [a, b, c, d, bend, k] of [[-8, 1.9, 13, 7, -1.7, 1], [-7, -7, 20, -1.4, 1.3, .8], [-2.6, 7, 4.6, -7, .9, .55]]) for (const off of [0, .62]) { const l = bow(a, b + off, c, d + off, bend); for (let j = 0; j < 3; j++) { x.setLineDash([any(.5, 3) * u, any(.05, .8) * u]); line(l.map(([p, q]) => [p, q + (j - 1) * .035]), dark(.10 * k * any(.6, 1.3)), .045); } x.setLineDash([]); }      // wheels of flight cases
@@ -36,7 +37,8 @@ export function createBackdrop(small) {
   });
 
   // ---- the wall: cast in panels, and the soft shadows of what is built on it (fixtures.js). y counts from the floor here
-  const W = small ? 2048 : 4096, wall = sheet(W, round(W * WALL_AREA[3] / WALL_AREA[2]), (x, w, h) => {
+  await breath();
+  const W = small ? 2048 : 4096, wall = await sheet(W, round(W * WALL_AREA[3] / WALL_AREA[2]), (x, w, h) => {
     const u = w / WALL_AREA[2], X = v => (v - WALL_AREA[0]) * u, Y = v => (v + UP - WALL_AREA[1]) * u, line = (a, b, c, d, col, t) => { x.strokeStyle = col; x.lineWidth = t * u; x.beginPath(); x.moveTo(X(a), Y(b)); x.lineTo(X(c), Y(d)); x.stroke(); };
     // joints between the panels of the mould: a dark gap, its lower lip catches the light
     const across = [1.62, 6.12, 10.6]; for (const v of across) { line(-17, v, 18, v, dark(.60), .030); line(-17, v - .034, 18, v - .034, light(.30), .018); line(-17, v + .06, 18, v + .06, dark(.10), .10); }

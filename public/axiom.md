@@ -2,13 +2,9 @@
 
 Axiom is my stage name. I am a self-taught DJ and rawstyle producer based in Liège, Belgium. I play rawstyle, hardstyle, hardcore and other hard dance, on CDJ and XDJ, in clubs, at festivals and at student parties. Bookings are open in Belgium and nearby.
 
-Book Axiom
-
 ## Book a set
 
 Tell me the date, the place and the kind of evening. I answer by email.
-
-Ask for a date
 
 **I play**: Rawstyle, hardstyle, hardcore and other hard dance
 
@@ -17,6 +13,8 @@ Ask for a date
 **Already played at**: CB Isis, CB Saint-Lo, CB Sciences and private parties
 
 **Where**: Belgium and nearby: clubs, festivals, student parties
+
+[Ask for a date](https://113xa.net/#contact)
 
 ## Power
 

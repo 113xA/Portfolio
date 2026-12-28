@@ -34,7 +34,7 @@ function print(size) {      // everything engraved on the plate, black in the me
 }
 
 /** Puts the plate on the shell. add, lathe, slab, settle: the tools of details.js. Answers the parts that move. */
-export function createBack({add, lathe, slab, settle, paper, shell, coarse}) {
+export async function createBack({breath, add, lathe, slab, settle, paper, shell, coarse}) {
   const on = (g, m, u, v, z = FACE, turn = 0) => add('shell', g, m, 'back', v, u, z, turn), size = coarse ? 1024 : 2048, F = FACE;
   on(plate(), 'alu', 0, 0, Z0); on(disc(FAN[2] + .02), 'rubber', FAN[0], FAN[1], Z0 - .0005); on(new THREE.PlaneGeometry(.58, .24), 'rubber', -.42, -.30, Z0 - .0005);
   const tex = print(size), face = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), paper(tex)); face.userData.clear = 1; face.renderOrder = 1; face.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1))); face.position.z = F - .0012; shell.add(face);
@@ -43,9 +43,11 @@ export function createBack({add, lathe, slab, settle, paper, shell, coarse}) {
   const bolt = lathe([[.024, 0], [.024, .005], [.019, .010], [.011, .010], [.010, .003], [0, .003]], 24), small = lathe([[.014, 0], [.014, .003], [.011, .006], [.006, .006], [.005, .002], [0, .002]], 18);
   for (const u of [-.70, .70]) for (const v of [-.70 - .035, .70]) on(bolt, 'steel', u * (v < 0 ? .89 : 1), v < 0 ? -.768 : v);
 
+  await breath();
   // the fan: a wire guard in front, the wheel turns behind it
   { const [u, v, r] = FAN; on(lathe([[r - .004, -.03], [r - .004, .002], [r + .004, .006], [r + .018, .006], [r + .022, 0]], 72), 'chip', u, v); for (const k of [.30, .48, .66, .84, 1.02]) on(moved(ring(r * k, .0052), 0, 0, .016), 'steel', u, v); for (let i = 0; i < 4; i++) { const a = PI / 4 + i * PI / 2; on(moved(new THREE.CylinderGeometry(.0052, .0052, r * .80, 8), cos(a) * r * .70, sin(a) * r * .70, .010, a - PI / 2), 'steel', u, v); on(small, 'steel', u + cos(a) * (r + .040), v + sin(a) * (r + .040)); on(moved(ring(.017, .0052, 20), 0, 0, .010), 'steel', u + cos(a) * (r + .040), v + sin(a) * (r + .040)); } on(moved(disc(r * .30), 0, 0, .0155), 'chip', u, v); }
 
+  await breath();
   // balanced sockets: a black flange with a round opening, a latch on the ones that hold a plug
   const flange = slab(.205, .245, .030, .010, .004), wall = lathe([[.076, -.030], [.076, .014], [.080, .018], [.088, .018], [.092, .012]], 48), inner = lathe([[.0750, .017], [.0722, .010], [.0722, -.034]], 56), floor_ = disc(.076), pin = lathe([[.009, -.028], [.009, .006], [.006, .012], [0, .012]], 14), sleeve = lathe([[.0135, -.001], [.0128, .0014], [.0108, .0014], [.0095, -.002], [.0088, -.024]], 28);
   const insert = (() => { const s = new THREE.Shape(); s.absarc(0, 0, .076, 0, 2 * PI); for (let i = 0; i < 3; i++) { const a = PI / 2 + (i + .5) * 2 * PI / 3, h = new THREE.Path(); h.absarc(cos(a) * .040, sin(a) * .040, .0115, 0, 2 * PI, true); s.holes.push(h); } const key = new THREE.Path(); key.absarc(0, .058, .007, 0, 2 * PI, true); s.holes.push(key); return new THREE.ShapeGeometry(s, 32); })();      // the ones that take a plug: three real holes, lined with gold
@@ -55,14 +57,17 @@ export function createBack({add, lathe, slab, settle, paper, shell, coarse}) {
     for (let i = 0; i < 3; i++) { const a = PI / 2 + (i + .5) * 2 * PI / 3 * (male ? 1 : 1) + PI / 3 * 0, U = u + cos(a) * .040, W = v + sin(a) * .040; if (male) on(pin, 'gold', U, W, F + .008); else { on(sleeve, 'gold', U, W, F + .003); on(moved(disc(.011, 20), 0, 0, 0), 'rubber', U, W, F + .026); } }
     on(male ? floor_ : insert, male ? 'rubber' : 'chip', u, v, male ? F + .024 : F + .003); if (!male) { on(slab(.046, .022, .006, .012, .003), 'steel', u, v + .098, F - .009); }
   }
+  await breath();
   // speaker posts: a knurled cap on a gold collar
   { const n = 20, per = 8, prof = [[.040, .016, 0], [.0445, .018, .4], [.0465, .023, 1], [.0465, .072, 1], [.0455, .078, .7], [.0425, .083, .25], [.037, .0855, 0], [.030, .086, 0]], P = [], I = [], m = n * per; for (const [r, h, deep] of prof) for (let i = 0; i < m; i++) { const a = i / m * 2 * PI, k = 1 - .075 * deep * (.5 - .5 * cos(i / per * 2 * PI)) ** 2.2; P.push(cos(a) * r * k, sin(a) * r * k, h); } for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < m; i++) { const a = j * m + i, b = j * m + (i + 1) % m; I.push(a, b, b + m, a, b + m, a + m); }      // round flutes, a soft edge in front
     let cap = new THREE.BufferGeometry(); cap.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); cap.setIndex(I); cap.computeVertexNormals(); const top = lathe([[.030, .086], [.022, .0862]], 40);
     const collar = lathe([[.052, 0], [.052, .006], [.046, .010], [.030, .010], [.030, .020]], 36), hole = lathe([[.021, .0862], [.021, .0885], [.016, .0885], [.015, .074], [0, .074]], 24); for (const [u, v, red] of POSTS) { on(collar, 'chip', u, v); on(cap, red ? 'redm' : 'chip', u, v); on(top, red ? 'redm' : 'chip', u, v); on(hole, 'gold', u, v); on(moved(ring(.036, .005, 36), 0, 0, .018), 'gold', u, v); } }
+  await breath();
   // network, usb, fuse
   for (const [u, v] of PORTS) { on(slab(.150, .130, .008, .012, .003), 'steel', u, v); on(slab(.116, .080, .004, .002, .001), 'rubber', u, v - .012, F - .0145); on(slab(.050, .022, .003, .002, .001), 'rubber', u, v - .058, F - .0145); for (let i = 0; i < 8; i++) on(new THREE.BoxGeometry(.0045, .030, .003), 'gold', u - .035 + i * .010, v + .012, F - .0185); }
   { const [u, v] = USB; on(slab(.098, .098, .012, .012, .003), 'steel', u, v); on(slab(.076, .076, .010, .002, .001), 'rubber', u, v, F - .0145); on(slab(.040, .034, .004, .004, .001), 'ceram', u, v, F - .0155); }
   { const [u, v] = FUSE; on(lathe([[.060, 0], [.060, .008], [.052, .014], [.046, .014], [.046, .046], [.040, .052], [0, .052]], 40), 'chip', u, v); on(new THREE.BoxGeometry(.052, .010, .004), 'rubber', u, v, F - .0525); }
+  await breath();
   // mains: a round locking socket for the thick cable, and the switch
   const mains = new THREE.Group(); shell.add(mains); settle();
   { const [u, v] = MAINS; on(slab(.225, .225, .030, .010, .004), 'chip', u, v); on(lathe([[.108, .008], [.108, .022], [.100, .028], [.092, .028], [.092, .006]], 56), 'steel', u, v); for (const a of [.785, 2.356, 3.927, 5.498]) on(small, 'steel', u + cos(a) * .131, v + sin(a) * .131, F - .013); }

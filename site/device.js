@@ -3,20 +3,20 @@ import * as THREE from 'three';
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import {fastLamps} from './lamps.js?v=1';
 import {canRace, createClock} from './clock.js?v=2';
-import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=114';
+import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=116';
 import {createFinish, FINISH} from './finish.js?v=104';
-import {createPieces} from './pieces.js?v=111';
+import {createPieces} from './pieces.js?v=113';
 import {createMeasure} from './measure.js?v=10';
-import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=14';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=67';
-import {createDetails} from './details.js?v=112';
+import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=15';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=69';
+import {createDetails} from './details.js?v=114';
 import {createWires} from './wires.js?v=6';
-import {createTouch, stringed} from './touch.js?v=44';
-import {createScreen, COLS, ROWS} from './screen.js?v=44';
-import {buildSpeaker} from './speaker.js?v=13';
+import {createTouch, stringed} from './touch.js?v=46';
+import {createScreen, COLS, ROWS} from './screen.js?v=46';
+import {buildSpeaker} from './speaker.js?v=14';
 import {buildLamps} from './lampset.js?v=1';
 import {chipMarks, newAddress} from './marks.js?v=2';
-import {createAir, AIR} from './air.js?v=51';
+import {createAir, AIR} from './air.js?v=53';
 import {createHands} from './hands.js?v=12';
 import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=8';
 const V = '?v=5', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
@@ -102,7 +102,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     if (m.part.startsWith('module') && m.mat === 'glow') o.visible = false;      // the small names made in Blender
     if (m.part.startsWith('module') && m.mat === 'label') { g.computeBoundingBox(); plates.push([m.part, g.boundingBox]); }
   }
-  await breath(); for (const {mat, g, part} of buildSpeaker(old)) { hang(part, mat, 'small', g); tris += g.index.count / 3; }
+  await breath(); for (const {mat, g, part} of await buildSpeaker(old, breath)) { hang(part, mat, 'small', g); tris += g.index.count / 3; }
   // the wires of the strain gauges end in a drop of solder on a small gold pad
   { const lay = n => make(n, 'PLAIN', {shade: shade.wheel, night: 1 - day, gone: gone.wheel}), pad = new THREE.InstancedMesh(new THREE.CylinderGeometry(.021, .021, .006, 24).rotateX(PI / 2), lay('gold'), 9), drop = new THREE.InstancedMesh(new THREE.SphereGeometry(.0135, 16, 10), lay('tin'), 9), M = new THREE.Matrix4(); for (let k = 0; k < 9; k++) { const a = k * 2 * PI / 9; pad.setMatrixAt(k, M.makeTranslation(.207 * cos(a), .207 * sin(a), .089)); drop.setMatrixAt(k, M.makeTranslation(.207 * cos(a), .207 * sin(a), .100)); } node.wheel.add(pad, drop); }
   // an index mark on the rim of the wheel, in the orange of the ribbon, so that a turn can be seen
@@ -140,7 +140,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     float an = fract(atan(-q.y,q.x)/6.28318), k = floor(an*72.+.5), ca = k/72.*6.28318, on = k<72.*uRing+.5 || k>71.5 ? 1. : .06, r2 = length(q-.56*vec2(cos(ca),-sin(ca))); e += on*dotAt(r2,.0105); g += on*smoothstep(.040,0.,r2);`, .625, .056));
   const markG = new THREE.CapsuleGeometry(.006, .05, 4, 8).rotateZ(PI / 2), mark = new THREE.Mesh(markG, new THREE.MeshBasicMaterial({color: lin([1, .70, .38], .667)})); mark.position.set(.676, 0, .196); node.dial.add(mark); extras.push([mark, 'front']); for (const p of ['front', 'shell']) for (const o of node[p].children) if (o.material?.isShaderMaterial) extras.push([o, p]);
 
-  await breath(); const details = createDetails({DEV, scene, node, shade, gone, mats, floorZ: FLOOR, calm, coarse: weak});
+  await breath(); const details = await createDetails({breath, DEV, scene, node, shade, gone, mats, floorZ: FLOOR, calm, coarse: weak});
 
   // ---------------------------------------------------------------- studio: floor that curves up into a wall, four big lights
   const fw = new THREE.Vector3(7.4, 13.8, 0).normalize(), rt = new THREE.Vector3(fw.y, -fw.x, 0), fs = slim ? new THREE.Scene() : scene, lights = LA.map(() => { const l = new THREE.RectAreaLight(0xffffff, 1, 1, 1); l.up.set(0, 0, 1); fs.add(l); return l; });      // fs: floor and wall with their lamps
@@ -156,7 +156,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   }
   await breath(); const ruler = (() => { const c = document.createElement('canvas'), w = c.width = 4096, h = c.height = 160, x = c.getContext('2d'), u = w / 18.5; x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; for (let i = -30; i <= 150; i++) { const L = i % 10 === 0 ? .34 : i % 5 === 0 ? .20 : .11; x.fillRect((i * .1 + 3) * u - 1.2, h - L * u, 2.4, L * u); } x.font = `${.17 * u}px "IBM Plex Mono", Bahnschrift, monospace`; for (let i = 0; i < 16; i++) x.fillText(String(i * 20), (i + .05 + 3) * u, h - .37 * u); const t = new THREE.CanvasTexture(c); t.anisotropy = 16; t.colorSpace = THREE.NoColorSpace; return {t, h: h / u}; })();
   const degrees = (() => { const c = document.createElement('canvas'), w = c.width = 4096, h = c.height = 128, x = c.getContext('2d'), u = w / 360; x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; for (let i = 0; i < 360; i += 2) { const L = i % 30 === 0 ? .52 : i % 10 === 0 ? .34 : .18; x.fillRect(i * u - 1.3, 0, 2.6, L * h); } x.fillRect(0, 0, w, 3); x.font = `500 ${.40 * h}px "IBM Plex Mono", monospace`; for (let i = 0; i < 360; i += 30) x.fillText(String(i), i * u + 8, h * .92); const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; t.colorSpace = THREE.NoColorSpace; return t; })();
-  await breath(); const shT = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(256, 128, {depthBuffer: false})), shNear = new THREE.WebGLRenderTarget(weak ? 4 : 2048, weak ? 4 : 1024, {depthBuffer: false}),  floorU = {uSh1: {value: shT[1].texture}, uSh2: {value: shT[2].texture}, uFG: {value: floorGlow}, uOpen: {value: 0}, uShK: {value: new THREE.Vector3(...TUNE.shadow)}, uRule: {value: ruler.t}, uRuleH: {value: ruler.h}, uLamp: {value: LA.map(() => new THREE.Vector3())}, uFK: {value: 1}, uNoise: shared.uNoise, uNight: shared.uNight, uAmbient: {value: new THREE.Color()}, uFE: {value: TUNE.floorEnv}, uFlip: {value: 1}, uDim: {value: 1}, uBare: {value: 0}, uDeg: {value: degrees}, uTurn: {value: new THREE.Vector4(.975, 0, 0, 1)}, uMir: {value: null}, uMirM: {value: new THREE.Matrix4()}, uMirK: {value: 0}, uHgt: {value: 1}, uLow: {value: 0}, uFine: {value: 0}, uSh0: {value: shNear.texture}}; { const b = createBackdrop(slim); floorU.uTile = {value: b.tile}; floorU.uGround = {value: b.ground}; floorU.uWallT = {value: b.wall}; } const fixed_ = createFixtures({night: shared.uNight, bare: floorU.uBare, dim: floorU.uDim, calm}); mats.push(...fixed_.mats); floorU.uStrip = {value: fixed_.strips.value}; floorU.uHeat = fixed_.heat; { const g = fixed_.group; g.matrixAutoUpdate = true; g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(rt, new THREE.Vector3(0, 0, 1), fw.clone().negate())); g.position.set(4, 0, FLOOR).addScaledVector(fw, WALL_AT); }
+  await breath(); const shT = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(256, 128, {depthBuffer: false})), shNear = new THREE.WebGLRenderTarget(weak ? 4 : 2048, weak ? 4 : 1024, {depthBuffer: false}),  floorU = {uSh1: {value: shT[1].texture}, uSh2: {value: shT[2].texture}, uFG: {value: floorGlow}, uOpen: {value: 0}, uShK: {value: new THREE.Vector3(...TUNE.shadow)}, uRule: {value: ruler.t}, uRuleH: {value: ruler.h}, uLamp: {value: LA.map(() => new THREE.Vector3())}, uFK: {value: 1}, uNoise: shared.uNoise, uNight: shared.uNight, uAmbient: {value: new THREE.Color()}, uFE: {value: TUNE.floorEnv}, uFlip: {value: 1}, uDim: {value: 1}, uBare: {value: 0}, uDeg: {value: degrees}, uTurn: {value: new THREE.Vector4(.975, 0, 0, 1)}, uMir: {value: null}, uMirM: {value: new THREE.Matrix4()}, uMirK: {value: 0}, uHgt: {value: 1}, uLow: {value: 0}, uFine: {value: 0}, uSh0: {value: shNear.texture}}; { const b = await createBackdrop(slim, breath); floorU.uTile = {value: b.tile}; floorU.uGround = {value: b.ground}; floorU.uWallT = {value: b.wall}; } const fixed_ = createFixtures({night: shared.uNight, bare: floorU.uBare, dim: floorU.uDim, calm}); mats.push(...fixed_.mats); floorU.uStrip = {value: fixed_.strips.value}; floorU.uHeat = fixed_.heat; { const g = fixed_.group; g.matrixAutoUpdate = true; g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(rt, new THREE.Vector3(0, 0, 1), fw.clone().negate())); g.position.set(4, 0, FLOOR).addScaledVector(fw, WALL_AT); }
   const floorMat = capture => { const m = new THREE.MeshStandardMaterial({roughness: .42, metalness: 0}); m.defines.LAMP_NET = ''; m.color.copy(lin([.60, .62, .635])); m.customProgramCacheKey = () => 'floor' + capture; m.onBeforeCompile = s => { Object.assign(s.uniforms, floorU); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec2 vWall; attribute vec2 aWall; uniform float uFlip;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = vec3(position.x, position.y*uFlip, position.z); vWall = aWall;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vW; varying vec2 vWall; uniform sampler2D uDeg, uMir, uTile, uGround, uWallT; uniform float uFlip; uniform mat4 uMirM; uniform vec4 uTurn; uniform float uMirK; float relief = 1., mark = 0., worn = 0.; uniform highp sampler3D uNoise; uniform sampler2D uSh0, uSh1, uSh2, uFG, uRule; uniform float uFine; uniform float uRuleH, uOpen, uNight, uFK; uniform vec3 uShK; uniform vec3 uLamp[4]; float lit_[4]; uniform vec3 uAmbient; uniform float uFE, uDim, uBare, uHgt, uLow, uStrip[2]; uniform vec4 uHeat;

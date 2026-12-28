@@ -1,7 +1,7 @@
 // The surfaces of the device on phones: one small shader for all of them, instead of one large one for each. What tells the materials apart are numbers, not text, so the phone has to build it only a few times.
 // The light is the same picture of the room and the same baked openings as in materials.js; left out are the finest scratches and grains, which a phone cannot show.
 import * as THREE from './lib/three.module.min.js';
-import {PRISM, INSIDE} from './lens.js?v=c8edbf45b9';
+import {PRISM, INSIDE} from './lens.js?v=e8051ffc13';
 
 const PATTERN = {BRUSHED: 1, TURNED: 2, BRAID: 3, TAPE: 4, FLEX: 5, CLOTH: 6, WEAVE: 7, LATHED: 2, POWDER: 8, MOULD: 8, ROLL: 8};
 const blank = (() => { const t = new THREE.DataTexture(new Uint8Array([200, 200, 255, 255]), 1, 1); t.needsUpdate = true; return t; })();

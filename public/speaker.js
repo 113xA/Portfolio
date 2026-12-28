@@ -34,7 +34,7 @@ export function basket() {
 }
 
 /** old: the geometries from Blender by material. Answers [{mat, g}], every g with aMove: how much of the stroke a point makes, and how steeply that changes outwards. */
-export function buildSpeaker(old) {
+export async function buildSpeaker(old, breath) {
   // the baked light by distance from the axis: along the axis, outwards, how much; and the light from inside
   const bins = 72, R = .78, sky = Array.from({length: bins}, () => [0, 0, 0, 0, 0, 0]);
   for (const g of Object.values(old)) { const P = g.attributes.position, S = g.attributes.aSky, G = g.attributes.aGlow; if (!S) continue; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), r = hypot(x, y), b = sky[min(bins - 1, r / R * bins | 0)], sx = S.getX(i) * 2 - 1, sy = S.getY(i) * 2 - 1; b[0] += S.getZ(i) * 2 - 1; b[1] += r > .01 ? (sx * x + sy * y) / r : 0; b[2]++; b[3] += G.getX(i); b[4] += G.getY(i); b[5] += G.getZ(i); } }
@@ -46,23 +46,30 @@ export function buildSpeaker(old) {
     g.setAttribute('aSky', new THREE.BufferAttribute(S, 4, true)); g.setAttribute('aGlow', new THREE.BufferAttribute(G, 4, true)); g.setAttribute('aMove', new THREE.BufferAttribute(W, 2)); g.computeBoundingSphere(); out.push({mat, g, part});
   };
   const all = () => 1, edge = r => 1 - step(.650, .752, r), web = r => 1 - step(.225, .455, r);
+  await breath();
   // rubber: a flange under the ring, half a roll, and a lip glued onto the cone
   turn('edge', [[.790, .034], [.788, .042], [.768, .0425], ...span(28, u => [.702 + .058 * cos(u * PI), .040 + .056 * sin(u * PI) ** .92]), [.640, .0375], [.626, cone(.626) + .0065], [.619, cone(.619) + .0045], [.617, cone(.617) - .002]], {move: edge, n: 192});
   turn('edge', [...span(20, u => [.648 + .108 * u, .034 + .050 * sin(u * PI)]), [.818, .033]], {move: edge, back: 1, n: 96});
+  await breath();
   // the woven cone, front and back
   turn('cloth', span(44, u => { const r = .628 - (.628 - .205) * u; return [r, cone(r)]; }), {move: all, n: 192});
   turn('cloth', span(24, u => { const r = .205 + (.646 - .205) * u; return [r, cone(r) - .010]; }), {move: all, back: 1, n: 96});
+  await breath();
   // dust cap: a rim glued to the cone, and a low dome
   const zc = cone(NECK + .012), dome = u => { const a = (1 - u) * 1.02, q = NECK / sin(1.02); return [q * sin(a), zc + .008 + q * (cos(a) - cos(1.02)) * .80]; };
   turn('trim', [[NECK + .019, cone(NECK + .019) - .002], [NECK + .017, cone(NECK + .017) + .006], [NECK + .010, zc + .0125], [NECK + .002, zc + .0125], [NECK - .002, zc + .006]], {move: all, n: 160});
   turn('cap', span(26, dome), {move: all, n: 160});
+  await breath();
   // behind: the tube with the coil, and the spider, a disc pressed into waves
   turn('tube', [[.206, -.246], [.206, -.262], [.2085, -.268], [.2085, -.345], ...span(56, u => [.2095 + .0035 * abs(sin(u * PI * 14)), -.346 - .069 * u])].reverse(), {move: all, back: 1, n: 128, open: .22});      // plain where it is glued to the cone, wound with wire below
   const wave = r => -.318 + .024 * sin((r - .214) / .236 * PI * 9) * step(.214, .236, r) * step(.458, .436, r); turn('spider', span(110, u => { const r = .468 - .262 * u; return [r, wave(r)]; }), {move: web, n: 120, dim: .5, open: .3, fold: r => .35 + 1.1 * clamp((wave(r) + .342) / .048)}); turn('spider', span(110, u => { const r = .206 + .262 * u; return [r, wave(r) - .003]; }), {move: web, back: 1, n: 120, open: .3, fold: r => .35 + 1.1 * clamp((-.294 - wave(r)) / .048)});      // the valleys lie in shadow
+  await breath();
   // what holds them: the ring the spider is glued to, and the basket. Both stand still
   for (const p of [[[.456, -.306], [.540, -.306], [.546, -.312], [.546, -.332], [.540, -.338], [.456, -.338], [.456, -.306]]]) turn('dark', p.reverse(), {move: () => 0, back: 1, n: 128, part: 'axiom'});
+  await breath();
   // the pole in the middle of the magnet, that the coil moves around; its top stays below the lowest place of the cap
   turn('alu2', [[.186, -.470], [.186, -.400], [.183, -.393], [.176, -.390], [.080, -.390], [0, -.390]], {move: () => 0, back: 1, n: 96, part: 'axiom', open: .7});
+  await breath();
   // a finer skin for the magnet: its baked picture was too coarse for such smooth metal
   for (const [m, p] of [['alu2', [[.400, -.4545], [.4185, -.4555], [.4185, -.4855], [.4165, -.4885], [.403, -.4985], [.370, -.4985]]], ['dark', [[.380, -.4945], [.440, -.4965], [.451, -.503], [.4535, -.512], [.4535, -.618], [.451, -.627], [.440, -.6325], [.380, -.6345]]], ['alu2', [[.380, -.6300], [.400, -.6315], [.410, -.638], [.4135, -.646], [.4135, -.680], [.411, -.687], [.402, -.6925], [.395, -.6935], [.385, -.6935], [.200, -.6935], [0, -.6935]]]]) turn(m, p.reverse(), {move: () => 0, back: 1, n: 160, part: 'axiom', open: .8});
   out.push({mat: 'dark', g: basket(), part: 'axiom'});
