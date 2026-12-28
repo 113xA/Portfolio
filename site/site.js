@@ -4,8 +4,8 @@ import { UI, CHAPTERS, LINKS, CV } from './content.js?v=62';
 import { STOPS, FIRST, END, flipped } from './path.js?v=8';
 import { arrange, covered, hull, middle, path } from './leaders.js?v=2';
 
-import { build, speaker, pageOf, under, after } from './chapters.js?v=64';
-import * as sound from './sound.js?v=18';
+import { build, speaker, pageOf, under, after } from './chapters.js?v=65';
+import * as sound from './sound.js?v=19';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
 const spd = $('spd'); spd.hidden = !/[?&]fps\b/.test(location.search);      // the speed readout stands at the end of the page, away from the main controls, and only for who asks for it with ?fps in the address
@@ -312,16 +312,18 @@ addEventListener('scroll', () => { if (ride.on) return; const e = atEnd(); if (e
 // go to a place: the camera flies straight there, past nothing in between; the page is already at its new position. Before the first picture, and with reduced motion, it is there at once.
 const instant = () => !device && !failed || reduce.matches;
 // The opening screen says to scroll. Without a scroll after 4 seconds it says so louder and the device opens a little by itself, three times at most.
-const byHand = matchMedia('(pointer: coarse)').matches, begin = el('button', '', 'begin'); begin.type = 'button'; let told = 0, askAt = 0;
+const byHand = matchMedia('(pointer: coarse)').matches, begin = el('button', '', 'begin'); begin.type = 'button'; let told = 0, askAt = 0, peek = 0, quietTill = 0;      // peek: the device is open a little; quietTill: until then the kick is still ringing
 function beginText() { begin.textContent = t(failed ? UI.down : !told || told > 8 ? UI.begin : byHand ? UI.beginTouch : UI.beginAgain); begin.classList.toggle('urge', told > 0 && told < 9); }
 function ask() {
   clearTimeout(askAt); if (told < 3) askAt = setTimeout(() => {
-    if (document.hidden || shown >= 0 || !$('load').classList.contains('done') || document.querySelector('.paged,.menu') || where(scrollY) > .04) return ask();
-    told++; beginText(); if (device && !reduce.matches) { device.at = .17; setTimeout(() => { if (device) device.at = where(scrollY); }, 1100); } ask();
+    if (document.hidden || shown >= 0 || !$('load').classList.contains('done') || document.querySelector('.paged,.menu') || where(scrollY) > .04 || device?.charge > 0 || performance.now() < quietTill) return ask();      // held or just let go: opening it now would take the kick away
+    told++; beginText(); if (device && !reduce.matches) { device.at = .17; peek = setTimeout(shut, 1100); } ask();
   }, told ? 8000 : 4000);
 }
+function shut() { if (!peek) return; clearTimeout(peek); peek = 0; if (device) device.at = where(scrollY); }
 function knows() { if (told > 8) return; told = 9; clearTimeout(askAt); beginText(); }      // they have scrolled
 for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, ask, { passive: true });
+addEventListener('pointerdown', shut, { passive: true });      // pressed while it is open a little: it closes at once and can charge
 function go(i, cut) {
   menu(false); clearTimeout(idle); halt(); if (device) device.leap(i); jump(yOf(i)); moved(); if (!device) show(i);
 }
@@ -514,7 +516,7 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
     if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=4'); bench = openDev({ device: d, lang, onFull() { note.noFull = 0; note.force = 1; mark_(false, 0); location.reload(); }, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
   let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
   let charging = false; d.onCharge = k => { root.classList.toggle('charging', k > 0); if (k && !charging) { sound.ready(); if (navigator.userActivation?.isActive ?? true) pressed(); } charging = k > 0; sound.charge(k); };      // held, the device charges; let go, it kicks
-  d.onBlast = k => { pressed(); sound.kick(.55 + .45 * k, k); };
+  d.onBlast = k => { quietTill = performance.now() + 6000; pressed(); sound.kick(.55 + .45 * k, k); };
   d.onTick = step;
   d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); teeth(); };
   for (const e of ['pointerdown', 'wheel', 'touchmove', 'keydown']) addEventListener(e, () => { if (!soundAsked) { soundAsked = true; sound.prepare(); } }, { passive: true, once: true }); d.jump(where(scrollY), day); device = d; window.__device = d; moved(); loaded(1); ask(); requestAnimationFrame(() => requestAnimationFrame(() => { $('load').classList.add('done'); waiting = false; root.classList.remove('waiting'); $('still').style.opacity = 0; setTimeout(() => { if (!failed) $('still').hidden = true; }, 500); }));      // only when the first picture is there

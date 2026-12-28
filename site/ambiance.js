@@ -34,7 +34,7 @@ export function createBlast(ctx, to, small, seed = 215) {      // small: the spe
   }
   const hall = ctx.createConvolver(), back = ctx.createGain(), g = back.gain; hall.buffer = b; g.value = 0; hall.connect(back); back.connect(to);
   /** from: the kick, t: when it hits, k: how far the device was charged, len: how long the kick itself is */
-  return (from, t, k, len) => { const full = (small ? 1.1 : .75) * k * k; from.connect(hall); g.cancelScheduledValues(t); g.setTargetAtTime(full * .45, t, .004); g.setTargetAtTime(full, t + len * .55, len * .18); };      // the hall steps back while the kick itself sounds, and comes forward as it ends
+  return (from, t, k, len) => { const full = (small ? 1.43 : .975) * k * k; from.connect(hall); g.cancelScheduledValues(t); g.setTargetAtTime(full * .45, t, .004); g.setTargetAtTime(full, t + len * .55, len * .18); };      // the hall steps back while the kick itself sounds, and comes forward as it ends
 }
 
 let raw = null, fetching = null, more = null;

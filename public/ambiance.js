@@ -1,7 +1,7 @@
 // The sound of the studio: a machine room, played live from short recordings of real machines (tape machine, geared motor, fan, contactors, sheet metal). No music.
 // It only listens to numbers (see tell): how fast the page scrolls, how far the device is open and how fast it moves, which part stands in front, day or night.
-import { CUTS, FAR } from './cuts.js?v=48fcd99a34';
-import { TAPS } from './taps.js?v=48fcd99a34';
+import { CUTS, FAR } from './cuts.js?v=44255868ec';
+import { TAPS } from './taps.js?v=44255868ec';
 const {abs, min, max, random, exp} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, k) => a + (b - a) * k, any = (a, b) => a + (b - a) * random(), one = a => a[random() * a.length | 0];
 const URL = 'assets/studio.mp3?v=2';
 
@@ -34,7 +34,7 @@ export function createBlast(ctx, to, small, seed = 215) {      // small: the spe
   }
   const hall = ctx.createConvolver(), back = ctx.createGain(), g = back.gain; hall.buffer = b; g.value = 0; hall.connect(back); back.connect(to);
   /** from: the kick, t: when it hits, k: how far the device was charged, len: how long the kick itself is */
-  return (from, t, k, len) => { const full = (small ? 1.1 : .75) * k * k; from.connect(hall); g.cancelScheduledValues(t); g.setTargetAtTime(full * .45, t, .004); g.setTargetAtTime(full, t + len * .55, len * .18); };      // the hall steps back while the kick itself sounds, and comes forward as it ends
+  return (from, t, k, len) => { const full = (small ? 1.43 : .975) * k * k; from.connect(hall); g.cancelScheduledValues(t); g.setTargetAtTime(full * .45, t, .004); g.setTargetAtTime(full, t + len * .55, len * .18); };      // the hall steps back while the kick itself sounds, and comes forward as it ends
 }
 
 let raw = null, fetching = null, more = null;

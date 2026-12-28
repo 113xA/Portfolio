@@ -1,5 +1,5 @@
 // Sound engine: the ambiance of the studio, the interface sounds, the kicks of the speaker and the music player. Nothing sounds before the first click.
-import { createAmbiance, createBlast, room, load as loadStudio, loaded } from './ambiance.js?v=48fcd99a34';
+import { createAmbiance, createBlast, room, load as loadStudio, loaded } from './ambiance.js?v=44255868ec';
 
 const URL_MUSIC = 'assets/power.mp3';
 export const KICKS = 31; const URL_KICKS = 'assets/kicks.mp3?v=1', STEP = .64, LONG = 60 / 155 * 1.5;      // 31 kicks behind each other, one every .64 s, each 1.5 beats long at 155 bpm
@@ -165,9 +165,8 @@ export function kick(v = 1, k = 0) {      // v: how loud; k: how far the device 
 }
 let blast = null, tailEnd = 0;
 /** The hall of the detonation. It is made while the device charges, so that the kick itself has nothing to wait for. */
-const PICK = {1: 0, 3: 1.3}[/[?&]kick=([123])\b/.exec(location.search)?.[1]] ?? 1;      // to compare: ?kick=1 without the hall, 2 as it is, 3 with more of it
 const hall = () => blast ||= createBlast(ctx, kickOut, matchMedia('(pointer: coarse)').matches);
-function boom(from, t, k, len) { if (!PICK) return; hall()(from, t, k * Math.sqrt(PICK), len); tailEnd = t + len + 2.7; }
+function boom(from, t, k, len) { hall()(from, t, k, len); tailEnd = t + len + 2.7; }
 /** The device is held and charges, 0 to 1; 0: let go. */
 export const charge = k => { if (live && ctx && loaded()) try { if (k) hall(); studio.charge(mute ? 0 : clamp(k, 0, 1)); } catch { } };
 /** The output cable of the device is pulled: everything it plays is far away. */

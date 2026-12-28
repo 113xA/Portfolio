@@ -4,8 +4,8 @@
 import { UI, CHAPTERS } from './content.js?v=62';
 import { PAGES } from './pages.js?v=8';
 import { demo } from './screens.js?v=7';
-import { lab } from './lab.js?v=21';
-import * as sound from './sound.js?v=18';
+import { lab } from './lab.js?v=22';
+import * as sound from './sound.js?v=19';
 
 const NS = 'http://www.w3.org/2000/svg', clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), { exp } = Math;
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k !== undefined && k !== null && k !== '')); return e; };
