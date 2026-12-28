@@ -1,8 +1,8 @@
 // Surfaces of the live device. Same numbers as the Blender file, on top of three.js' standard material.
 // Every point knows which way it is open to the room (baked), so the studio lights can be hidden from it at any angle of the device.
 import * as THREE from './lib/three.module.min.js';
-import {lean} from './lean.js?v=8b2dbaf902';
-import {PRISM, INSIDE} from './lens.js?v=8b2dbaf902';
+import {lean} from './lean.js?v=88cc7b0e04';
+import {PRISM, INSIDE} from './lens.js?v=88cc7b0e04';
 
 let phone = false;
 /** Phones get one small shader for all surfaces (lean.js). To be called before the first material is made. */

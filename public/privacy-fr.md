@@ -10,7 +10,7 @@ Je supprime les messages restés sans suite après deux ans au plus tard.
 
 ## Contre les abus
 
-Le serveur enregistre des formes codées de votre adresse IP, de votre adresse e-mail et de votre message, avec l’heure. La première compte pendant une heure, les autres pendant un jour ; ensuite, elles sont supprimées à l’arrivée du message suivant. Le serveur cherche aussi des signes de publicité. Un message suspect m’arrive avec une marque dans son objet. Si un e-mail ne peut pas partir, le message attend sur le serveur, 30 jours ou jusqu’au premier message suivant ce délai.
+Le serveur enregistre des formes codées de votre adresse IP, de votre adresse e-mail et de votre message, avec l’heure. La première compte pendant une heure, les autres pendant un jour ; ensuite, elles sont supprimées à l’arrivée du message suivant. Le serveur cherche aussi des signes de publicité et des insultes. Un message suspect m’arrive avec une marque dans son objet. Si un e-mail ne peut pas partir, le message attend sur le serveur, 30 jours ou jusqu’au premier message suivant ce délai.
 
 ## Spotify
 

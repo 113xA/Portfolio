@@ -1,10 +1,10 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
 import './old.js?v=1';
-import { UI, CHAPTERS, LINKS, CV } from './content.js?v=63';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=64';
 import { STOPS, FIRST, END, flipped } from './path.js?v=8';
 import { arrange, covered, hull, middle, path } from './leaders.js?v=2';
 
-import { build, speaker, pageOf, under, after } from './chapters.js?v=66';
+import { build, speaker, pageOf, under, after } from './chapters.js?v=67';
 import * as sound from './sound.js?v=19';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
