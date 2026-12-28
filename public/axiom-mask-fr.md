@@ -2,15 +2,15 @@
 
 J’ai dessiné ce masque dans OpenSCAD pour jouer sous le nom d’Axiom. Les fentes vont du menton au front : les platines restent visibles quand je baisse les yeux.
 
-- **Fentes**: 21 fentes de 3,2 mm, séparées par 2,6 mm de plastique
+- **Fentes** : 21 fentes de 3,2 mm, séparées par 2,6 mm de plastique
 
-- **Dimensions**: 155 × 219 × 115 mm
+- **Dimensions** : 155 × 219 × 115 mm
 
-- **Impression**: En une pièce, sans supports
+- **Impression** : En une pièce, sans supports
 
-- **Port**: Deux passages d’élastique de chaque côté et une encoche pour le câble des écouteurs
+- **Port** : Deux passages d’élastique de chaque côté et une encoche pour le câble des écouteurs
 
-- **Outil**: OpenSCAD
+- **Outil** : OpenSCAD
 
 - [Axiom](https://113xa.net/axiom-fr)
 

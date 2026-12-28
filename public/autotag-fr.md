@@ -10,9 +10,9 @@ Il lit le nom du fichier, enlève le bruit et cherche le morceau dans plusieurs 
 
 On accepte ou on passe chaque proposition, et on peut s’arrêter et reprendre plus tard. Il gère aussi une bibliothèque Rekordbox par son fichier XML.
 
-- **Pour**: Les DJ qui ont beaucoup de fichiers
+- **Pour** : Les DJ qui ont beaucoup de fichiers
 
-- **Outils**: Rust, Tauri, React, TypeScript
+- **Outils** : Rust, Tauri, React, TypeScript
 
 - [Code sur GitHub](https://github.com/113xA/autotag)
 

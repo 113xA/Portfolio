@@ -8,9 +8,9 @@ Une extension Chrome qui coche les événements de Google Agenda et enregistre l
 
 Chaque événement reçoit un bouton pour le marquer comme fait, et un autre pour annuler. La date est écrite dans la description de l’événement. Les confettis sont facultatifs.
 
-- **Outils**: JavaScript
+- **Outils** : JavaScript
 
-- **État**: En cours
+- **État** : En cours
 
 - [Code sur GitHub](https://github.com/113xA/EventChecker)
 

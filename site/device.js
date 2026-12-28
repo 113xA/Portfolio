@@ -3,20 +3,20 @@ import * as THREE from 'three';
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import {fastLamps} from './lamps.js?v=1';
 import {canRace, createClock} from './clock.js?v=2';
-import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=127';
+import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=133';
 import {createFinish, FINISH} from './finish.js?v=104';
-import {createPieces} from './pieces.js?v=124';
+import {createPieces} from './pieces.js?v=131';
 import {createMeasure} from './measure.js?v=10';
-import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=15';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=80';
-import {createDetails} from './details.js?v=125';
-import {createWires} from './wires.js?v=6';
-import {createTouch, stringed} from './touch.js?v=57';
-import {createScreen, COLS, ROWS} from './screen.js?v=57';
+import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=16';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=86';
+import {createDetails} from './details.js?v=131';
+import {createWires} from './wires.js?v=7';
+import {createTouch, stringed} from './touch.js?v=63';
+import {createScreen, COLS, ROWS} from './screen.js?v=63';
 import {buildSpeaker} from './speaker.js?v=14';
 import {buildLamps} from './lampset.js?v=2';
 import {chipMarks, newAddress} from './marks.js?v=2';
-import {createAir, AIR} from './air.js?v=64';
+import {createAir, AIR} from './air.js?v=70';
 import {createHands} from './hands.js?v=12';
 import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=8';
 const V = '?v=5', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
@@ -179,7 +179,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
       float fl = smoothstep(${FLOOR + 1.5}, ${FLOOR}, vW.z); float b = texture(uSh2,(vW.xy-vec2(-3.,-4.))/vec2(16.,8.)).r*fl;
       float ka = (1.-b*uShK.y)*uFE; float under = texture(uSh1,(vW.xy-vec2(-3.,-4.))/vec2(16.,8.)).r*fl; under = 1.-uShK.z*under*under; if(uFine > 0. && fl > .5){ float c = texture(uSh0,(vW.xy-vec2(-3.,-4.))/vec2(16.,8.)).r*uFine; under *= 1.-c*mix(.62,.80,uNight); } ka *= under; reflectedLight.directDiffuse *= under; reflectedLight.directSpecular *= .12*under; reflectedLight.indirectDiffuse *= ka*mix(1.,uDim,uNight); reflectedLight.indirectSpecular *= ka*mix(1.,uDim,uNight);
       vec2 g = vec2((vW.x+5.)/20.,(vW.y+6.)/12.); vec3 pool = pow(texture(uFG, vec2(g.x,1.-g.y)).rgb, vec3(3.)); pool = pool/(1.+pool*1.1); totalEmissiveRadiance += pool*.55*uNight*uOpen*uFK*fl+vec3(1.,.36,.06)*mark*mix(.12,.5,uNight);
-      if(vWall.y > 9.){ float up = vWall.y-${UP.toFixed(3)}; for(int i = 0; i < 2; i++){ vec3 b = i == 0 ? vec3(${PLAN.strips[0].map(v => v.toFixed(2)).join(',')}) : vec3(${PLAN.strips[1].map(v => v.toFixed(2)).join(',')}); vec2 d = vec2(vWall.x*uFlip-b.x, max(max(b.y-up,up-b.z),0.)); float r = dot(d,d); totalEmissiveRadiance += diffuseColor.rgb*vec3(1.,.70,.42)*uStrip[i]*(1.-uBare)*(.055/(.05+r)*smoothstep(.07,.17,length(d))+.30/(1.4+r))*mix(.55,.42,uNight)*smoothstep(-6.,.2,up); } }      // the light strips graze the concrete: every ridge shows
+      if(vWall.y > 9.){ float up = vWall.y-${UP.toFixed(3)}; for(int i = 0; i < 2; i++){ vec3 b = i == 0 ? vec3(${PLAN.strips[0].map(v => v.toFixed(2)).join(',')}) : vec3(${PLAN.strips[1].map(v => v.toFixed(2)).join(',')}); vec2 d = vec2(vWall.x*uFlip-b.x, max(max(b.y-up,up-b.z),0.)); float r = dot(d,d); totalEmissiveRadiance += diffuseColor.rgb*vec3(1.,.70,.42)*uStrip[i]*(1.-uBare)*(.055/(.05+r)*smoothstep(.07,.17,length(d))+.30/(1.4+r))*mix(.55,.42,uNight)*smoothstep(-6.,.2,up); diffuseColor.rgb *= 1.-.6*(1.-uBare)*smoothstep(.14,.09,length(d)); } }      // the light strips graze the concrete: every ridge shows
       if(uHeat.w > 0.){ vec3 q = vec3(vW.x,vW.y*uFlip,vW.z)-uHeat.xyz; totalEmissiveRadiance += diffuseColor.rgb*vec3(1.,.84,.64)*uHeat.w*exp(-dot(q,q)*1.1)*mix(.10,.05,uNight)*(1.-uBare); }
       { float x = vWall.x*.92+vWall.y*.40, pane = smoothstep(-14.,-7.,x)*smoothstep(3.,-1.,x)+.6*smoothstep(4.,8.,x)*smoothstep(17.,11.,x), up = smoothstep(9.,17.,vWall.y)*smoothstep(44.,24.,vWall.y); totalEmissiveRadiance += vec3(.80,.90,1.)*pane*up*relief*relief*mix(.022,.0110,uNight); }      // light of a tall window, far off, falls across the wall
       if(uMirK > 0. && fl > .5){ vec4 c = uMirM*vec4(vW,1.); vec2 p = c.xy/c.w*.5+.5; vec3 s = vec3(0.); float N = uFine > .5 ? 14. : 6., d = 0.; for(int i = 0; i < 14; i++){ if(float(i) >= N) break; float a = float(i)*(uFine > .5 ? 2.39996 : 1.047)+.4, r = uFine > .5 ? sqrt((float(i)+.5)/N)*.40 : 1.; vec4 t = textureLod(uMir, p+vec2(cos(a)*.007,sin(a)*.018)*r, uFine > .5 ? 1.2 : 1.6); s += t.rgb/max(1.-max(t.r,max(t.g,t.b)),.04); } s *= 6./N; float fr = pow(1.-abs(dot(normalize(vViewPosition),normal)),2.5); totalEmissiveRadiance += min(s/6.,vec3(3.))*uMirK*(.35+1.4*fr)*mix(1.25,.65,smoothstep(.3,.7,cl))*relief*(1.-uBare); }      // the floor is polished a little: the device stands in it, blurred`).replace('#include <dithering_fragment>', capture ? '' : `{ float sy = (gl_FragCoord.y+uLow)/uHgt; vec3 even = mix(mix(vec3(.47,.495,.515),vec3(.33,.352,.37),sy),mix(vec3(.0085,.0095,.011),vec3(.0020,.0023,.0028),sy),uNight); gl_FragColor.rgb = mix(gl_FragColor.rgb,even*mix(1.,relief,mix(.62,1.25,uNight))*(1.+clamp(worn,-.5,.5)*mix(.55,2.0,uNight)),.85*uBare); }      // an open chapter: the edge between floor and wall is gone, the ground is even behind the text
@@ -513,10 +513,10 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     lists.forEach((_, i) => show(i, true)); rtv.scissorTest = false; rtv.scissor.set(0, 0, rtv.width, rtv.height); R.setRenderTarget(null); await new Promise(r => setTimeout(r));
   }
   async function fillIn() {      // a few at a time, and each is drawn for the first time in a picture of its own
-    const slowly = /^((?!chrome|android).)*safari/i.test(navigator.userAgent), first = ([, l]) => l.some(([o]) => { for (let p = o; p; p = p.parent) if (p === links) return true; return false; }) ? 0 : 1;      // the rods and ribbons first: they are seen as soon as it opens. Only Safari needs a pause after each one
+    const slowly = /^((?!chrome|android).)*safari/i.test(navigator.userAgent), within_ = (l, g) => l.some(([o]) => { for (let p = o; p; p = p.parent) if (p === g) return true; return false; }), first = ([, l]) => within_(l, node.shell) ? 0 : within_(l, links) ? 1 : 2;      // the back first, all of it at once: it is seen as soon as the device is turned. Then the rods and ribbons: they are seen as soon as it opens. Only Safari needs a pause after each one
     for (const all = [...unseen].sort((a, b) => first(a) - first(b)); all.length && !lost;) {
-      const some = all.splice(0, slowly ? 6 : 16), old = R.getRenderTarget(); R.setRenderTarget(rtv); const jobs = some.map(([, l]) => prepare(l.map(x => x[0]))); R.setRenderTarget(old); await withLimit(Promise.all(jobs), 60000).catch(() => {});
-      for (const [m, list] of some) { if (lost) return; for (const [o, k] of list) o.layers.mask = k; unseen.delete(m); dirty = 1; wake(); await new Promise(r => slowly ? setTimeout(r, 40) : requestAnimationFrame(() => r())); }
+      const back = all.filter(x => !first(x)).length, some = all.splice(0, back || (slowly ? 6 : 16)), old = R.getRenderTarget(); R.setRenderTarget(rtv); const jobs = some.map(([, l]) => prepare(l.map(x => x[0]))); R.setRenderTarget(old); await withLimit(Promise.all(jobs), 60000).catch(() => {});
+      for (const [m, list] of some) { if (lost) return; for (const [o, k] of list) o.layers.mask = k; unseen.delete(m); if (back && m !== some[some.length - 1][0]) continue; dirty = 1; wake(); await new Promise(r => slowly ? setTimeout(r, 40) : requestAnimationFrame(() => r())); }
     }
     for (const [o, k] of waiting_.splice(0)) o.layers.mask = k; filled = true; lit = ''; dirty = 1; wake();
   }

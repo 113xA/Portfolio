@@ -1,8 +1,8 @@
 // What makes the device look used: cables with their plugs, a panel of sockets, small lamps that blink, labels, screws and tape.
 // Axes of a part: x is up, y to the side (-1 is the side the camera sees), z to the front.
 import * as THREE from 'three';
-import {make, patch, SOFT} from './materials.js?v=127';
-import {createBack, backLamps, FACE, MAINS} from './back.js?v=57';
+import {make, patch, SOFT} from './materials.js?v=133';
+import {createBack, backLamps, FACE, MAINS} from './back.js?v=63';
 const {PI, sin, cos, min, max, abs, hypot} = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => min(b, max(a, x));
 
 // lamps: part, x, y, z, colour, rhythm. A rhythm is [seconds, [on, off, on, off ...] as shares of it]
@@ -81,7 +81,7 @@ export async function createDetails({breath, DEV, scene, node, shade, gone, mats
   { const g = new THREE.Group(); node.shell.add(g); settle(g); solid.push(g, label('shell', 'ports', 'side', .185, S - .0175, -.53, 0, .98), label('shell', 'lamps', 'side', .275, S - .0175, -.52, 0, .90)); }      // solid: what stays when the case turns to glass, so that no plug hangs in the air
   const plate = label('shell', 'plate', 'side', .62, S - .002, -.44, .0, .82, .5), beam = new THREE.Mesh(new THREE.PlaneGeometry(.012, .25), new THREE.MeshBasicMaterial({color: new THREE.Color().setRGB(.80, .05, .02, THREE.LinearSRGBColorSpace), transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4})); beam.userData.clear = 1; beam.renderOrder = 2; beam.visible = false; plate.add(beam); beam.position.z = .001;
   label('shell', 'glue', 'side', -.42, S - .0015, -.36, .06, .95, .7); const curl = peeled('shell', 'loud', 'side', -.42, S - .0025, -.36, .06, .95, .4); const strip = label('shell', 'tape', 'side', -.40, S - .002, -.78, -.035, .92, .3); label('shell', 'scale', 'side', -.66, S - .002, -.72, 0, 1.4);
-  label('shell', 'check', 'far', .55, -S + .002, -.36, .2); label('shell', 'plate', 'far', -.45, -S + .002, -.55, 0, .9, .5); label('shell', 'arrow', 'far', .10, -S + .002, -.30, PI, 1.3);
+  label('shell', 'check', 'far', .55, -S + .002, -.36, .2); label('shell', 'plate', 'far', -.625, -S + .002, -.55, 0, .82, .5); label('shell', 'arrow', 'far', .10, -S + .002, -.255, PI, 1.2);
 
   await breath();
   // ---- small things on the parts
@@ -104,7 +104,7 @@ export async function createDetails({breath, DEV, scene, node, shade, gone, mats
 
   await breath();
   // ---- the cables that leave the device, lie on the floor and go out of the picture
-  const fade = {value: 0}, N = 200, SEG = 22, ropes = [], tube = (r, m) => { const g = new THREE.BufferGeometry(), n = (N + 1) * (SEG + 1), uv = new Float32Array(n * 2), ix = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= SEG; j++) { uv.set([j / SEG, i / N], (i * (SEG + 1) + j) * 2); if (i < N && j < SEG) { const a = i * (SEG + 1) + j, b = a + SEG + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); } } for (const k of ['position', 'normal']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('aBake', new THREE.BufferAttribute(uv, 2)); g.setIndex(ix); const o = new THREE.Mesh(g, m); o.frustumCulled = false; scene.add(o); return o; };
+  const fade = {value: 0}, N = 200, SEG = 22, ropes = [], tube = (r, m) => { const g = new THREE.BufferGeometry(), n = (N + 1) * (SEG + 1), uv = new Float32Array(n * 2), ix = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= SEG; j++) { uv.set([j / SEG, i / N], (i * (SEG + 1) + j) * 2); if (i < N && j < SEG) { const a = i * (SEG + 1) + j, b = a + SEG + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); } } for (const k of ['position', 'normal']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('aBake', new THREE.BufferAttribute(uv, 2)); g.setIndex(ix); const o = new THREE.Mesh(g, m); o.frustumCulled = false; scene.add(o); return o; };
   const plugs = [], plug = (how, x, y, z, r, m, ring, tip = .56) => { add('shell', lathe([[r * 1.25, 0], [r * 1.25, .05], [r * 1.12, .06], [r * 1.12, .13], [r * (.70 + tip * .45), .15], [r * (tip + .06), .22], [r * tip, .280], [r * (tip - .03), .293], [r * (tip - .09), .299], [r * (tip - .18), .30], [0, .301]], 48), m, how, x, y, z); add('shell', lathe([[r * 1.06, -.001], [r * 1.22, 0], [r * 1.29, .005], [r * 1.30, .010], [r * 1.30, .026], [r * 1.29, .031], [r * 1.22, .036], [r * 1.02, .037]], 48), ring, how, x, y + (how === 'side' ? -.066 : 0), z - (how === 'back' ? .066 : 0));
     add('shell', lathe([[0, .0], [r * .5, .0], [r * .5, -.10], [0, -.10]], 16), 'steel', how, x, y, z); const g = new THREE.Group(); node.shell.add(g); settle(g); plugs.push({g, out: 0, to: 0, fall: 0, v: 0, lean: 0, hot: 0}); };      // a group of its own: it can be pulled out
   const engraved = map => { const m = patch(new THREE.MeshStandardMaterial({map, roughness: .6, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2}), {defs: {PAPER: 1, WEAR: '0.25'}, shade: one, gone: gone.shell}); mats.push(m); return m; };
@@ -131,6 +131,7 @@ export async function createDetails({breath, DEV, scene, node, shade, gone, mats
       curve.arcLengthDivisions = 140; for (let i = 0; i <= N; i++) { curve.getPointAt((i / N) ** 1.35, p); if (p.z < z) p.z = z; mid.push(p.clone()); }
       for (let k = 0; k < 10; k++) for (let i = 1; i < N; i++) { const q = mid[i], e = mid[i - 1], f = mid[i + 1]; q.set((e.x + 2 * q.x + f.x) / 4, (e.y + 2 * q.y + f.y) / 4, max(z, (e.z + 2 * q.z + f.z) / 4)); }      // it lands in a soft bend, not in a corner
       for (const last of [0, 1]) { for (const [r, line] of lying) { const over = r + c.r, w = over * 5; for (const q of mid) { let best = 1e9, top = 0; for (let k = 1; k < line.length; k++) { const e = line[k - 1], f = line[k]; if (abs(f.x - q.x) > .6 || abs(f.y - q.y) > .6) continue; const ex = f.x - e.x, ey = f.y - e.y, h = clamp(((q.x - e.x) * ex + (q.y - e.y) * ey) / (ex * ex + ey * ey || 1)), D = hypot(q.x - e.x - ex * h, q.y - e.y - ey * h); if (D < best) { best = D; top = e.z + (f.z - e.z) * h; } } const lift = top + over - q.z; if (best < w && lift > 0) { const k = clamp((w - best) / (w - over)), far = clamp(2.4 - lift / over); q.z += lift * k * k * (3 - 2 * k) * far * far * (3 - 2 * far); } } }
+      if (lying.length && last) for (let k = 0; k < 14; k++) for (let i = 1; i < N; i++) mid[i].z = max(mid[i].z, (mid[i - 1].z + mid[i + 1].z) / 2);      /* only upwards: a slope on both sides of the other cable, no step */
       if (lying.length && !last) for (let k = 0; k < 5; k++) for (let i = 1; i < N; i++) mid[i].z = (mid[i - 1].z + 2 * mid[i].z + mid[i + 1].z) / 4; }      // softened, then put back where that let two of them sink into each other
       lying.push([c.r, mid]);
       c.mid = mid; skin(c, waves[ROPE.indexOf(c)]);

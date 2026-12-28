@@ -1,6 +1,6 @@
 // A part of the device taken to pieces, for the page of its chapter. The pieces stand at places in the page (site.js says where) and move with the scroll.
 import * as THREE from './lib/three.module.min.js';
-import {make, glass} from './materials.js?v=ce2ed18ddb';
+import {make, glass} from './materials.js?v=657918e657';
 const {PI, sin, cos, min, max, abs, hypot} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), ease = u => { u = clamp(u); return u * u * (3 - 2 * u); }, lerp = (a, b, t) => a + (b - a) * t;
 
 // One kit for every part. of: which piece a triangle belongs to, from the mesh it is in and its middle. apart: how far each piece goes along the axis when the whole part is taken apart.
@@ -18,11 +18,11 @@ const KIT = {
   },
   axiom: {
     from: ['axiom', 'cone'], of: (p, m, x, y, z) => p === 'cone' ? {edge: 'edge', cloth: 'cone', cap: 'dome', trim: 'dome', tube: 'coil', spider: 'spider'}[m] : {dark: z < -.46 ? 'magnet' : 'frame', alu2: z < 0 ? 'magnet' : 'ring', copper: 'coil', steel: 'screws', ink: 'screws', tin: 'frame'}[m],
-    apart: {screws: 2.05, ring: 1.6, edge: 1.12, dome: .92, cone: .52, frame: -.18, spider: -.40, coil: -.62, magnet: -1.12},
+    apart: {screws: 2.05, ring: 1.6, edge: 1.12, dome: .92, cone: .52, frame: -.18, spider: -.40, coil: -.62, magnet: -1.12}, glued: {cone: 'edge', dome: 'edge'},      // they stay on the rubber until the part is well open: a small distance looks like a crack
     sets: {whole: 0, driver: {edge: 0, cone: 0, dome: 0}},
   },
   fest: {
-    from: ['fest'], of: (p, m, x, y, z) => { const one = hypot(x, y) < .125; return m === 'alu' ? 'fins' : m === 'dark' || hypot(x, y) > .72 ? 'panel' : {tin: 'cups', bezel: 'cups', lamp: 'bulbs', lens: 'lenses'}[m] + (one ? '1' : ''); },
+    from: ['fest'], of: (p, m, x, y, z) => { const one = hypot(x, y) < .125; return m === 'alu' ? 'fins' : m === 'dark' || (m === 'tin' && hypot(x, y) > .80) ? 'panel' : {tin: 'cups', bezel: 'cups', lamp: 'bulbs', lens: 'lenses'}[m] + (one ? '1' : ''); },
     apart: {lenses: 1.5, lenses1: 1.5, bulbs: .98, bulbs1: .98, cups: .58, cups1: .58, panel: 0, fins: -.55},
     sets: {whole: 0, lamps: {lenses: .3, lenses1: .3, bulbs: 0, bulbs1: 0, cups: 0, cups1: 0}, one: {lenses1: .36, bulbs1: .20, cups1: 0}, back: {cups: 1.02, cups1: 1.02, panel: .56, fins: 0}},
   },
@@ -33,6 +33,8 @@ const KIT = {
 };
 const TURN = {axiom: 1.5}, ASIDE = {one: .62, back: .72};      // aside: a set that says more from the side than from the front
 
+/** How far a piece lies from its place when the part is open by k. */
+function off(kit, n, k) { const own = kit.apart[n] || 0, on = kit.glued?.[n]; if (!on) return own * k; const u = Math.min(1, Math.max(0, (Math.abs(k) - .08) / .24)); return (kit.apart[on] + (own - kit.apart[on]) * u * u * (3 - 2 * u)) * k; }
 export function createPieces(scene, meshes, {bake, extras = []}) {
   const free = {value: 1}, bits = {}, shown = {}, mats = [], spare = {}, work = {};
   // the triangles of one mesh, given out to the pieces
@@ -77,7 +79,7 @@ export function createPieces(scene, meshes, {bake, extras = []}) {
           r = max((long * abs(sin(yaw)) + size.y * abs(cos(yaw))) / s.w, (size.x + .06 + .5 * k) / s.h) / 2; core.position.z = -(lo + hi) / 2 * k;
         } else { const f = s.flip ? -1 : 1, turn = TURN[s.key] || 0; yaw = f * (.92 - p * 1.7 + (ASIDE[s.set] || 0)); tip = s.set === 'core' ? .46 - p * .16 : .30 - p * .5; roll = f * p * turn; r = max((size.y * .82 + size.z * .62) / s.w, (size.x + size.z * .3) / s.h) / 2 * 1.04; core.position.set(-mid.x, -mid.y, -mid.z); }
         const f = felt[s.id] || still, many = Object.keys(b).length > 1; yaw += f.turn;      // under the pointer it leans forward, pressed it springs apart
-        for (const n in b) { const g = b[n]; g.position.z = (whole ? kit.apart[n] * k : kit.sets[s.set][n]) + (many ? (kit.apart[n] || 0) * max(-.12, f.burst) * (whole ? .5 : .8) : 0); if (kit.spin?.includes(n)) g.rotation.z = hands.wheel.a; if (s.key === 'past' && n !== 'frame' && whole) g.position.z += hands.out[+n[6]] * .3; }
+        for (const n in b) { const g = b[n]; g.position.z = (whole ? off(kit, n, k) : kit.sets[s.set][n]) + (many ? off(kit, n, max(-.12, f.burst) * (whole ? .5 : .8)) : 0); if (kit.spin?.includes(n)) g.rotation.z = hands.wheel.a; if (s.key === 'past' && n !== 'frame' && whole) g.position.z += hands.out[+n[6]] * .3; }
         o.scale.setScalar(unit / (2 * r) * (1 + .035 * f.hot + (many ? .02 : .10) * f.burst)); tip += .06 * f.hot + (many ? 0 : f.burst * .25); at(s.x + s.w / 2, s.y + s.h / 2 + heft * H * .022, o.position); o.quaternion.copy(q0).premultiply(q1.setFromAxisAngle(X, yaw + dx * .3)).premultiply(q1.setFromAxisAngle(Y, tip + dy * .16 + heft * .085)).multiply(q1.setFromAxisAngle(Zax, roll));
         if (s.home && node[s.key]) { node[s.key].matrixWorld.decompose(v2, q1, v3); o.position.lerp(v2, s.home); o.quaternion.slerp(q1, s.home); o.scale.lerp(v3, s.home); }      // home: how far it has flown back to its place in the device
         o.updateMatrixWorld(true);

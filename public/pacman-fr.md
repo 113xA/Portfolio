@@ -18,13 +18,13 @@ Pour chaque position, il devine le coup de l’expert, et chaque erreur le corri
 
 Il copie neuf coups sur dix et perd pourtant deux parties sur trois. Avec un fantôme, il gagne 17 parties sur 30 ; avec deux, 5 sur 37 seulement : une seule erreur suffit. Il copie l’expert sans savoir pourquoi un coup est bon. L’étape suivante serait de le laisser apprendre de ses propres parties.
 
-- **Cadre**: Cours d’intelligence artificielle, Université de Liège
+- **Cadre** : Cours d’intelligence artificielle, Université de Liège
 
-- **Outils**: Python, PyTorch
+- **Outils** : Python, PyTorch
 
-- **Méthode**: Apprentissage par imitation avec un réseau convolutif
+- **Méthode** : Apprentissage par imitation avec un réseau convolutif
 
-- **Le jeu**: Projets Pac-Man de l’UC Berkeley, ai.berkeley.edu
+- **Le jeu** : Projets Pac-Man de l’UC Berkeley, ai.berkeley.edu
 
 ## Autres projets
 

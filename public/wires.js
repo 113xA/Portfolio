@@ -25,7 +25,7 @@ export function createWires(links, plain, coarse, calm) {
   const RING = 14, rix = []; for (let i = 0; i < NR; i++) { const a = i * RING, b = a + RING, quad = (p, q) => rix.push(a + p, b + p, a + q, a + q, b + p, b + q); for (let k = 0; k < 4; k++) { quad(k, k + 1); quad(5 + k, 6 + k); } quad(10, 11); quad(12, 13); }
   const tape = plain('tape'), ribs = RIB.map(() => mesh(dynamic((NR + 1) * RING, rix, true), tape));
   const plugs = many(new THREE.BoxGeometry(1, 1, 1), plain('chip'), RIB.length * 2), latch = many(new THREE.BoxGeometry(1, 1, 1), plain('ivory'), RIB.length * 2);
-  const cix = []; for (let i = 0; i < NC; i++) for (let j = 0; j < SC; j++) { const a = i * (SC + 1) + j, b = a + SC + 1; cix.push(a, b, a + 1, b, b + 1, a + 1); }
+  const cix = []; for (let i = 0; i < NC; i++) for (let j = 0; j < SC; j++) { const a = i * (SC + 1) + j, b = a + SC + 1; cix.push(a, a + 1, b, b, a + 1, b + 1); }
   const skin = {}, cabs = CAB.map(c => mesh(dynamic((NC + 1) * (SC + 1), cix), skin[c[3]] ??= plain(c[3])));
   // the boot that keeps a cable from breaking where it leaves the part, for a cable of .015; and its nut
   const rings = []; for (let i = 0; i < 4; i++) { const z = .022 + i * .011, r = .0235 - i * .0013; rings.push([r, z], [r, z + .006], [r - .0035, z + .0075], [r - .0035, z + .0105]); }
@@ -33,7 +33,7 @@ export function createWires(links, plain, coarse, calm) {
 
   const M = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3(), ahead = new THREE.Quaternion(), round = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), PI), none = () => M.makeScale(0, 0, 0);
   // how a wire runs from za to zb: how far it stands out at each point. In the shell there is no room beside the plates, so it stays straight there.
-  const course = (za, zb, out, shell, into) => { const end = into ? max(zb, min(za, shell + .06)) : zb, L = za - end, k = out * clamp((into ? L : (za - zb)) / 1.0) * (into ? 1 : clamp((zb - shell - .02) / .5)); const flat = min(.055, L * .14); return z => { const u = L > .01 ? clamp((za - z - flat) / (L - 2 * flat)) : 1; return k * sin(PI * u) ** 1.8; }; };
+  const course = (za, zb, out, shell, into) => { const end = into ? max(zb, min(za, shell + .06)) : zb, L = za - end, k = out * clamp((into ? L : (za - zb)) / 1.0) * (into ? 1 : clamp((zb - shell - .02) / .5)); const flat = min(.055, L * .14); return z => { const u = L > .01 ? clamp((za - z - flat) / (L - 2 * flat)) : 1; const w = 2 * min(u, 1 - u); return k * (.42 * max(0, sin(PI * u)) ** 1.8 + .58 * w * w * w * (10 - 15 * w + 6 * w * w)); }; };      /* a wide round bend at the lowest point: seen from the side a narrow one looks broken */
 
   // each wire can swing: x is how much further than usual it stands out
   const swing = [...RIB, ...CAB].map(() => ({x: 0, v: 0, to: 0})), hit = new THREE.Vector3(); let last = null;

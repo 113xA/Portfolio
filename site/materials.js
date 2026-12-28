@@ -149,7 +149,7 @@ if(uGone > 0.){ float g = smoothstep(.22,.78,n3(P*4.))*.62+fract(52.9829189*frac
     float u = (P.x+P.y)*95., v = (P.x-P.y)*95., su = abs(sin(u)), sv = abs(sin(v)); float far = clamp(fwidth(u)*.38,0.,1.); h = mix(sin(u)*sin(v) > 0. ? sv : su, .63, far);
     diffuseColor.rgb *= mix(vec3(.42,.5,.5), vec3(1.12,1.6,1.6), h);
   #else
-    { float px = fwidth(P.x)+fwidth(P.y)+fwidth(P.z); h = mix(.5, n3(P*65.)*.6+fine*.4, smoothstep(.006,.0015,px)); }
+    { float px = fwidth(P.x)+fwidth(P.y)+fwidth(P.z); h = mix(.5, n3(P*(65.+75.*uFree))*(.6-.2*uFree)+fine*(.4+.2*uFree), smoothstep(.006,.0015,px)); }
   #endif
   float scr, lg = n3(vec3(P.x*3.+P.z*.8,P.y*3.-P.z*.6,floor(P.z*2.)*.7)), sq = (P.z*1.7+P.y*.9+P.x*.7)*2.3+lg*.55, sw = abs(fract(sq)-.5), wd = min(fwidth(sq),.05), hair = smoothstep(.010+wd,.002,sw)*.010/(.010+wd)*smoothstep(.60,.72,n3(P*5.+3.))*smoothstep(.010,.002,fwidth(P.x)+fwidth(P.y)+fwidth(P.z)); scr = hair;      // long fine scratches from being carried around
   diffuseColor.rgb *= 1.+(n3(P*9.)-.5)*.10*uSurf.x-(1.-uFree)*.10*smoothstep(.60,.78,n3(P*2.1+6.))*uSurf.y;
@@ -309,7 +309,7 @@ vec2 bq = vec2(vBake.x*.5, 1.-vBake.y), be = 1.1/vec2(textureSize(uBake,0)); sky
 // at the edge of a triangle smaller than a pixel these are read outside of it and can be negative: pow() of that gave coloured specks on phones
 skyRead(clamp(vSky,0.,1.)); vec3 glowIn = clamp(vGlow,0.,1.), inner = glowIn*glowIn*glowIn*8.;
 #endif
-if(uFree > 0.) skyDir = normalize(mix(skyDir, normal, uFree*.8));
+if(uFree > 0.) skyDir = normalize(mix(skyDir, normal, uFree));
 #ifdef FLEX
 skyAmt = .9; skyCos = .2; skyDir = normalize(normalMatrix*vec3(sign(vPart.x),.0,0.));      // between two parts, open to the side
 #endif
@@ -458,10 +458,12 @@ export function glass(lens, shade, gone, free) {
   patch(m, {defs: {GLASS: 1, ...(lens ? {LENS: 1} : {})}, shade, gone, free}); const was = m.onBeforeCompile;
   m.onBeforeCompile = s => { was(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
     #ifdef LENS
-    if(uFree < .5) ${INSIDE}
-    else { vec3 q = refract(-normalize(vViewPosition), normal, .667); outgoingLight += getIBLRadiance(q,q,.25)*.22*skyAmt; }      // taken out of the device there is no reflector behind it
+    float clear_ = 1.; if(uFree < .5) ${INSIDE}
+    else {      // taken out of the device there is no reflector behind it: clear glass, dark where the rim turns away, with a bright line inside that edge
+      float r = length(vLamp.xy), px = max(fwidth(r),1e-5), rim = smoothstep(.080,.1045,r), line = smoothstep(.0035+px,.0,abs(r-.0985)), side = dot(vLamp.xy/max(r,1e-4), vec2(.76,.65)); vec3 q = refract(-normalize(vViewPosition), normal, .667), back = getIBLRadiance(q,q,.12);
+      clear_ = clamp(.10+.62*rim*rim+.10*(1.-smoothstep(.046,.050,r)),0.,.8); outgoingLight = outgoingLight*1.25+back*(.05+.26*rim)*mix(1.,.8,uNight)+line*back*(1.1+1.5*max(side,0.))*mix(1.,1.5,uNight); }
     #include <opaque_fragment>
-    gl_FragColor.a = uFree < .5 ? 1. : .30;
+    gl_FragColor.a = uFree < .5 ? 1. : clear_;
     #else
     #include <opaque_fragment>
     gl_FragColor.a = .42;

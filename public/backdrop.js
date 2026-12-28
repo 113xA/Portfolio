@@ -1,7 +1,7 @@
 // What the studio is made of, drawn once at the start: a tile of concrete, everything that lies or is marked on the floor, and the wall behind. What is built on that wall is made of real shapes, in fixtures.js.
 // Each sheet keeps numbers, not colours. Red: darker. Green: lighter. Blue: tape (floor and wall) or grains of sand (concrete). One unit of the model is 20 cm.
 import * as THREE from './lib/three.module.min.js';
-import {PLAN, WALL_AT, COVE} from './fixtures.js?v=ce2ed18ddb';
+import {PLAN, WALL_AT, COVE} from './fixtures.js?v=657918e657';
 const {PI, sin, cos, round} = Math, TAU = PI * 2;
 // The sheet of floor and wall is one strip: its length counts from below the device to the wall, round the corner and up. UP is what has to be added to a height above the floor.
 export const UP = WALL_AT - COVE + COVE * PI / 2 - COVE, FLOOR_AREA = [-8, -7, 28, 14], WALL_AREA = [-17, UP, 35, 12], TILE = 5;      // x, y, width, height in units
@@ -48,7 +48,6 @@ export async function createBackdrop(small, breath) {
     for (let i = 0; i < 40; i++) { const px = any(-17, 18), l = any(1, 5), t = any(.10, .7), y0 = any(3, 12), g = x.createLinearGradient(0, Y(y0), 0, Y(y0 - l)); const c = rnd() < .6 ? dark : light, k = any(.03, .09); g.addColorStop(0, c(0)); g.addColorStop(.25, c(k)); g.addColorStop(1, c(0)); x.fillStyle = g; x.fillRect(X(px), Y(y0 - l), t * u, l * u); }      // old water
     // where something stands close to the wall, less light gets there
     const shade = (a, b, c, d, r, k) => { for (let i = 9; i >= 0; i--) { const e = r * i / 9; x.fillStyle = dark(k / 10); x.beginPath(); x.roundRect(X(a - e), Y(b - e), (c - a + 2 * e) * u, (d - b + 2 * e) * u, (e + .01) * u); x.fill(); } };
-    for (const [v, a, b] of PLAN.strips) shade(v - .09, a, v + .09, b, .05, .6);
   });
   return {tile, ground, wall};
 }

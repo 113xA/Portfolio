@@ -1,0 +1,9 @@
+// Finds shapes that are built inside out: their faces look away from their normals, so the light falls on them from the wrong side.
+// Usage: node tools/faces.mjs http://127.0.0.1:8772/#/unifestival     (any address of the running site; PLAYWRIGHT = folder with node_modules, if it is not installed here)
+import {createRequire} from 'node:module';
+const {chromium} = createRequire(process.env.PLAYWRIGHT ? process.env.PLAYWRIGHT + '/x.js' : import.meta.url)('playwright');
+const b = await chromium.launch({channel: process.env.CHANNEL || undefined, args: ['--use-angle=d3d11']}), p = await b.newPage();
+await p.goto(process.argv[2] || 'http://127.0.0.1:8772/'); await p.waitForFunction(() => window.__device, null, {timeout: 40000}); await p.waitForTimeout(1500);
+console.log(await p.evaluate(()=>{const o=[];let all=0;__device.scene.traverse(m=>{const g=m.geometry,A=g?.attributes;if(!m.isMesh||!A.position||!A.normal)return;all++;const P=A.position,N=A.normal,I=g.index,n=I?I.count:P.count;let bad=0,sum=0;for(let t=0;t<n;t+=3){const [i,j,k]=[0,1,2].map(q=>I?I.getX(t+q):t+q);const a=[P.getX(i),P.getY(i),P.getZ(i)],b=[P.getX(j)-a[0],P.getY(j)-a[1],P.getZ(j)-a[2]],c=[P.getX(k)-a[0],P.getY(k)-a[1],P.getZ(k)-a[2]];const x=[b[1]*c[2]-b[2]*c[1],b[2]*c[0]-b[0]*c[2],b[0]*c[1]-b[1]*c[0]],s=Math.hypot(...x);if(s<1e-9)continue;const d=[0,1,2].reduce((q,w)=>q+x[w]*([i,j,k].reduce((r,v)=>r+(w===0?N.getX(v):w===1?N.getY(v):N.getZ(v)),0)),0);sum+=s;if(d<0)bad+=s}
+if(bad/sum>.02){g.computeBoundingBox();const c=g.boundingBox;let par=[];for(let q=m;q&&par.length<3;q=q.parent)par.push(q.name||q.type);o.push([m.material.name||m.material.type,'side'+m.material.side,Math.round(100*bad/sum)+'%',n/3+'t',[c.min.x,c.min.y,c.min.z,c.max.x,c.max.y,c.max.z].map(v=>v.toFixed(2)).join(' '),par.join('<')].join(' | '))}});return all+' shapes\n'+o.join('\n')}));
+await b.close();

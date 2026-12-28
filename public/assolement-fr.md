@@ -16,11 +16,11 @@ Son dual donne la valeur d’une unité de plus d’eau, de terre ou de main-d�
 
 La règle des légumineuses est la plus chère. Des trois investissements étudiés, seule la location de terre est rentable.
 
-- **Cadre**: Cours d’optimisation numérique, Université de Liège
+- **Cadre** : Cours d’optimisation numérique, Université de Liège
 
-- **Outils**: Julia, JuMP, Gurobi
+- **Outils** : Julia, JuMP, Gurobi
 
-- **Méthode**: Programmation linéaire et dualité
+- **Méthode** : Programmation linéaire et dualité
 
 ## Autres projets
 

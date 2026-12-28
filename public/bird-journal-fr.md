@@ -12,11 +12,11 @@ Il garde les observations, montre une fiche pour chaque espèce et suit les prog
 
 Un script construit la base des espèces à partir de sources ouvertes, dont AviList, GBIF, Wikidata, Wikipédia et Wikimedia Commons. L’application l’emporte avec elle et n’a donc pas besoin de connexion.
 
-- **Créé pour**: Birding with Nora
+- **Créé pour** : Birding with Nora
 
-- **Outils**: TypeScript, Expo, SQLite
+- **Outils** : TypeScript, Expo, SQLite
 
-- **Licence**: MIT
+- **Licence** : MIT
 
 - [Code sur GitHub](https://github.com/113xA/Bird-Journal)
 - [Nora sur Instagram](https://www.instagram.com/birding_with_nora/)

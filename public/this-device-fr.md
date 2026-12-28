@@ -26,11 +26,11 @@ Le site mesure sa propre vitesse et renonce aux détails avant de renoncer à la
 
 Les téléphones. Une image facile pour un ordinateur peut bloquer la puce d’un téléphone, et chaque marque a ses propres pannes. La plus grande partie du travail a consisté à la rendre fiable, sans surprise.
 
-- **Outils**: three.js, WebGL, Blender, Python
+- **Outils** : three.js, WebGL, Blender, Python
 
-- **Framework**: Aucun : de simples modules JavaScript
+- **Framework** : Aucun : de simples modules JavaScript
 
-- **Chargé depuis d’autres serveurs**: Rien, tant que vous ne lancez pas un titre Spotify
+- **Chargé depuis d’autres serveurs** : Rien, tant que vous ne lancez pas un titre Spotify
 
 - [Code sur GitHub](https://github.com/113xA/Portfolio)
 
