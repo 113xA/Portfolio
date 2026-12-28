@@ -11,6 +11,9 @@ export function hull(points) {
 const inside = (p, shape) => shape.every((a, i) => { const b = shape[(i + 1) % shape.length]; return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= 0; });
 // do two outlines come closer than gap? A line is an outline with two corners.
 function meet(A, B, gap = 0) {
+  let l = 1e9, r = -1e9, t = 1e9, u = -1e9, L = 1e9, R = -1e9, T = 1e9, U = -1e9;      // most of them are far apart: seen from the frames around them, without any slanted side
+  for (let i = 0; i < A.length; i++) { const x = A[i][0], y = A[i][1]; if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > u) u = y; } for (let i = 0; i < B.length; i++) { const x = B[i][0], y = B[i][1]; if (x < L) L = x; if (x > R) R = x; if (y < T) T = y; if (y > U) U = y; }
+  if (l > R + gap || L > r + gap || t > U + gap || T > u + gap) return false;
   for (const S of [A, B]) for (let i = 0; i < S.length; i++) {
     const a = S[i], b = S[(i + 1) % S.length], n = hypot(b[0] - a[0], b[1] - a[1]) || 1, x = (b[1] - a[1]) / n, y = (a[0] - b[0]) / n; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
     for (const p of A) { const d = p[0] * x + p[1] * y; a0 = min(a0, d); a1 = max(a1, d); } for (const p of B) { const d = p[0] * x + p[1] * y; b0 = min(b0, d); b1 = max(b1, d); }
@@ -30,7 +33,7 @@ function place(part, [corner, level, depth, slope, way, under]) {
 }
 // what is wrong with a place by itself
 function alone(i, q, parts, solids, room) {
-  const [w, h] = parts[i].size; let bad = parts[i].rows && q.line[2][1] - q.line[0][1] < 18 ? 4000 : 0; if (q.x < room.l || q.x + w > room.r || q.y < room.t || q.y + h > room.b) bad += 9000;
+  const [w, h] = parts[i].size; let bad = parts[i].rows && q.line[2][1] - q.line[0][1] < 18 ? 4000 : 0; if (q.x < room.l || q.x + w > room.r || q.y < room.t || q.y + h > room.b) return bad + 9000;
   solids.forEach((s, n) => { if (meet(q.box, s, 5)) bad += 4000; if (n !== parts[i].solid && (meet([q.line[0], q.line[1]], s) || meet([q.line[1], q.line[2]], s))) bad += 700; });
   return bad;
 }
@@ -52,8 +55,10 @@ export function arrange({ parts, solids, room, below, last, keep }) {
     } }); return list.sort((a, b) => a.cost - b.cost).slice(0, 90);
   });
   let best = [{ cost: 0, picks: [] }]; for (const list of lists) {
-    const next = []; for (const s of best) for (const o of list) { let cost = s.cost + o.cost; for (const p of s.picks) cost += together(p.q, o.q); if (parts[0].rows && s.picks.at(-1)?.c[2] === o.c[2]) cost += 260;      // neighbours stand at different heights
-      next.push({ cost, s, o }); }
+    const next = [], known = new Map(), top = []; for (const s of best) for (const o of list) { let cost = s.cost + o.cost; if (top.length === 36 && cost >= top[35]) break;      /* the list gets dearer from here on, and 36 cheaper ones are found */
+      for (const p of s.picks) { let row = known.get(o); if (!row) known.set(o, row = new Map()); let v = row.get(p); if (v === undefined) row.set(p, v = together(p.q, o.q)); cost += v; }
+      if (parts[0].rows && s.picks.at(-1)?.c[2] === o.c[2]) cost += 260;      // neighbours stand at different heights
+      if (top.length === 36 && cost >= top[35]) continue; next.push({ cost, s, o }); let k = top.length; while (k && top[k - 1] > cost) k--; top.splice(k, 0, cost); if (top.length > 36) top.pop(); }
     best = next.sort((a, b) => a.cost - b.cost).slice(0, 36).map(({ cost, s, o }) => ({ cost, picks: [...s.picks, o] }));
   }
   return { at: best[0].picks.map(p => p.q), choice: best[0].picks.map(p => p.c), bad: best[0].cost > 1600 ? best[0].cost : 0 };

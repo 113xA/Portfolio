@@ -1,24 +1,24 @@
 // The live device: one model, lit like the Blender studio. Axes are Blender's: z is up, the device lies along x with its front at 0.
 import * as THREE from './lib/three.module.min.js';
 import {RectAreaLightUniformsLib} from './lib/lights/RectAreaLightUniformsLib.js';
-import {fastLamps} from './lamps.js?v=657918e657';
-import {canRace, createClock} from './clock.js?v=657918e657';
-import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=657918e657';
-import {createFinish, FINISH} from './finish.js?v=657918e657';
-import {createPieces} from './pieces.js?v=657918e657';
-import {createMeasure} from './measure.js?v=657918e657';
-import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=657918e657';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=657918e657';
-import {createDetails} from './details.js?v=657918e657';
-import {createWires} from './wires.js?v=657918e657';
-import {createTouch, stringed} from './touch.js?v=657918e657';
-import {createScreen, COLS, ROWS} from './screen.js?v=657918e657';
-import {buildSpeaker} from './speaker.js?v=657918e657';
-import {buildLamps} from './lampset.js?v=657918e657';
-import {chipMarks, newAddress} from './marks.js?v=657918e657';
-import {createAir, AIR} from './air.js?v=657918e657';
-import {createHands} from './hands.js?v=657918e657';
-import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=657918e657';
+import {fastLamps} from './lamps.js?v=2281c9b080';
+import {canRace, createClock} from './clock.js?v=2281c9b080';
+import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=2281c9b080';
+import {createFinish, FINISH} from './finish.js?v=2281c9b080';
+import {createPieces} from './pieces.js?v=2281c9b080';
+import {createMeasure} from './measure.js?v=2281c9b080';
+import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=2281c9b080';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=2281c9b080';
+import {createDetails} from './details.js?v=2281c9b080';
+import {createWires} from './wires.js?v=2281c9b080';
+import {createTouch, stringed} from './touch.js?v=2281c9b080';
+import {createScreen, COLS, ROWS} from './screen.js?v=2281c9b080';
+import {buildSpeaker} from './speaker.js?v=2281c9b080';
+import {buildLamps} from './lampset.js?v=2281c9b080';
+import {chipMarks, newAddress} from './marks.js?v=2281c9b080';
+import {createAir, AIR} from './air.js?v=2281c9b080';
+import {createHands} from './hands.js?v=2281c9b080';
+import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=2281c9b080';
 const V = '?v=5', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const ease = u => { u = clamp(u); return u * u * u * (u * (6 * u - 15) + 10); }, soft = (r, dt) => 1 - exp(-r * dt), v3 = a => new THREE.Vector3(...a), lin = (c, k = 1) => new THREE.Color().setRGB(c[0] * k, c[1] * k, c[2] * k, THREE.LinearSRGBColorSpace);
 
@@ -58,7 +58,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
 
   // ---------------------------------------------------------------- files
   const load = u => fetch(A + u + V).then(r => { if (!r.ok) throw new Error(u); return r.blob(); }), bytes = u => load(u).catch(() => new Promise(r => setTimeout(r, 400)).then(() => load(u)));      // a connection that drops once is no reason to go without the device
-  const unzip = async b => typeof DecompressionStream === 'function' ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : (await import('./gunzip.js?v=657918e657')).gunzip(await b.arrayBuffer());
+  const unzip = async b => typeof DecompressionStream === 'function' ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : (await import('./gunzip.js?v=2281c9b080')).gunzip(await b.arrayBuffer());
   const small = n => slim ? n + '-s' : n;      // half as wide and half as high: a quarter of the memory
   const picture = async (n, o = {}) => { const b = await createImageBitmap(await bytes((o.flat ? n : small(n)) + '.webp'), {premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: o.up ? 'flipY' : 'from-image'}), t = new THREE.Texture(b); t.flipY = false; if (o.red) t.format = THREE.RedFormat; t.colorSpace = o.color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.generateMipmaps = !o.flat; t.minFilter = o.flat ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.anisotropy = o.flat ? 1 : slim ? 8 : 16; t.needsUpdate = true; return t; };
   const BAKED = ['front', 'code', 'study', 'wheel', 'axiom', 'fest', 'past', 'module0', 'module1', 'module2', 'shell'];
@@ -334,7 +334,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   function resize() { W = canvas.clientWidth || innerWidth; Hh = canvas.clientHeight || innerHeight; isTall = W / Hh < .8; const d = cap() * scale, w = max(2, round(W * d)), h = max(2, round(Hh * d)); const [cw, ch] = still_ ? full_() : [w, h]; if (face.width !== cw || face.height !== ch) { R.setPixelRatio(1); R.setSize(cw, ch, false); sharpOff(true); } if (rtv?.width !== w || rtv.height !== h || rtv.samples !== edges) { if (rtv) sharpOff(); if (!lite) finish.grow(w, h, cw, ch); rtv?.depthTexture.dispose(); rtv?.dispose(); rtv = new THREE.WebGLRenderTarget(w, h, {type: THREE.HalfFloatType, samples: edges, generateMipmaps: false, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType)}); if (slim) { farT?.dispose(); farT = new THREE.WebGLRenderTarget(round(w * .6), round(h * .6), {type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false}); farU.t.value = farT.texture; farU.s.value.set(1 / w, 1 / h); farKey = ''; } finish.size(w, h, rtv); air.size(w, h, rtv.depthTexture); finish.f.AO.value = air.dark.texture; finish.f.M.value = air.mist.texture; finish.f.md.value.set(1 / air.dark.width, 1 / air.dark.height, 1 / air.mist.width, 1 / air.mist.height); } floorU.uHgt.value = h; floorU.uLow.value = 0; dirty = 1; }
 
   // ---------------------------------------------------------------- state and handling
-  let dirty = 1, t = 0, day_ = day, goal = 0, goalDay = day, laid = -1, lit = '', shKey = '', on = 0, onGoal = 0, energy = 0, notch = 0, press = 0, running = false, uGoal = 0, u_ = 0, S = place(0, H.ZO), from = null, way = 1, pace = 1, show = 0, showTo = 0, goneK = 0, page = null, lensK = 0, moveAt = 0, lensAt = 0, spinIn = 0, halfView = 1.5, time = 0, glowK = 0, turned = 0, uv = 0, pull = 0, heft = 0, hv = 0;      // uv: speed of the opening. pull: speed of the page, in screens per second; heft: how far the things lean because of it
+  let early = null, later = null, dirty = 1, t = 0, day_ = day, goal = 0, goalDay = day, laid = -1, lit = '', shKey = '', on = 0, onGoal = 0, energy = 0, notch = 0, press = 0, running = false, uGoal = 0, u_ = 0, S = place(0, H.ZO), from = null, way = 1, pace = 1, show = 0, showTo = 0, goneK = 0, page = null, lensK = 0, moveAt = 0, lensAt = 0, spinIn = 0, halfView = 1.5, time = 0, glowK = 0, turned = 0, uv = 0, pull = 0, heft = 0, hv = 0;      // uv: speed of the opening. pull: speed of the page, in screens per second; heft: how far the things lean because of it
   const q = new THREE.Quaternion(), qGoal = new THREE.Quaternion(), vel = new THREE.Vector2(), ptr = new THREE.Vector2(.5, .5), eased = new THREE.Vector2(.5, .5), ray = new THREE.Raycaster(), ups = new THREE.Vector3(0, 0, 1), side = new THREE.Vector3(), dq = new THREE.Quaternion(), inv = new THREE.Matrix4(), look3 = new THREE.Vector3();
   let homing = false, homeV = 0, hold = null, toy = null;      // homeV: its way back to the front starts slowly too
   const wake = () => { dirty = 1; }; document.fonts?.load('500 100px "IBM Plex Sans"').then(() => { for (const f of names) f(); wake(); }).catch(() => {});
@@ -382,15 +382,18 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
      if (!onIt(e) || t < .55 || homing || api.turned > 60) return 'body'; const p = partAt(); return p && p !== 'front' && p !== 'shell' ? p : 'body'; };
   canvas.addEventListener('contextmenu', e => { if (coarse || hold?.touch) e.preventDefault(); }); canvas.style.touchAction = 'pan-y'; const fingers = new Map(); let two = null;
   canvas.addEventListener('pointerdown', e => {
-    if (e.button) return; fingers.set(e.pointerId, e); if (fingers.size > 1) { hold = null; screen.point(null); return; } if (outside(e)) return; const w = what(e); if (!w) return; if (toy && w === 'toy') { hands.press(toy); if (e.pointerType !== 'touch') api.onToy(toy); } if (w === 'button') { press = 1; api.onPower(); wake(); return; }
+    if (!hands.focus && way > .3 && abs(uGoal - round(uGoal)) < .4 && abs(u_ - uGoal) < .9 && STOPS[round(uGoal) - FIRST]) { early = STOPS[round(uGoal) - FIRST]; hands.arrive(early); api.onPart(early); }      // a tap on a part that is still coming to rest counts at once
+    if (e.button) return; fingers.set(e.pointerId, e); if (fingers.size > 1) { hold = null; screen.point(null); return; } if (outside(e)) return; const w = what(e); if (early && w !== 'toy') { later = e; return; } later = null; if (!w) return; if (toy && w === 'toy') { hands.press(toy); if (e.pointerType !== 'touch') api.onToy(toy); } if (w === 'button') { press = 1; api.onPower(); wake(); return; }
     canvas.setPointerCapture(e.pointerId); if (!hands.focus) homing = false; vel.set(0, 0); const f = local(e, 'front', .14); if (item && w !== 'toy') { const g = item; hold = null; if (g.it.id === 'display' && screen.mode === 'game' && e.pointerType === 'touch') { screen.point(...touch.cell(g.at)); } } hold = {item, sx: e.clientX, sy: e.clientY, born: performance.now(), touch: e.pointerType === 'touch', w, id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: 0, a: f && Math.atan2(f.y, f.x), p: goal}; canvas.style.cursor = 'grabbing'; wake();
   });
   // The hand does not turn the device itself: it pulls on it, and the device has a mass. It gets going late, follows the hand, and rolls on when let go. Open, it is longer and turns more heavily.
   const owed = new THREE.Vector2(), push2 = new THREE.Vector2(); const turnBy = (dx, dy) => { if (calm) return rotate(dx, dy); owed.x += dx; owed.y += dy; owed.clampLength(0, 900); };
   const swing = dt => { const w = lerp(10.5, 6.4, ease(t)); for (let n = 5, h = dt / 5; n--;) { if (hold || two || owed.lengthSq() > 1) { push2.copy(owed).multiplyScalar(w * w * h); vel.addScaledVector(vel, -min(1, 1.8 * w * h)).add(push2); } else { owed.set(0, 0); vel.multiplyScalar(exp(-h * lerp(2.6, 1.7, ease(t)))); } const x = vel.x * h, y = vel.y * h; rotate(x, y); if (owed.x || owed.y) { owed.x -= x; owed.y -= y; } } };
   const rotate = (dx, dy) => { const lim = 1 - .82 * clamp(t * 1.6); side.setFromMatrixColumn(cam.matrixWorld, 0); q.premultiply(dq.setFromAxisAngle(ups, dx * .0062)).premultiply(dq.setFromAxisAngle(side, dy * .0062 * lim)).normalize(); };
+  addEventListener('pointercancel', e => { if (later?.pointerId === e.pointerId) later = null; });      // it was a swipe
   addEventListener('pointermove', e => {
     const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; energy = min(1, energy + hypot(x - ptr.x, y - ptr.y) * 5); ptr.set(x, y); moveAt = performance.now(); onGoal = 1; wake(); if (fingers.has(e.pointerId)) fingers.set(e.pointerId, e);
+    if (later && later.pointerId === e.pointerId && hypot(e.clientX - later.clientX, e.clientY - later.clientY) > 8) later = null;
     if (!hold || hold.id !== e.pointerId) { if (e.pointerType === 'mouse') { item = null; const w = e.target !== canvas || outside(e) ? '' : what(e); if (e.target !== canvas) { if (touch.hover(null) | hands.rest(null)) { fixed_.hover(false); wake(); } dispU.uFinger.value.z = 0; screen.point(null); return; } { const onDev = e.target === canvas ? item : null; if (touch.hover(onDev)) { hands.rest(w === 'toy' ? toy : null, !hands.focus && !onDev && PARTS.includes(w) ? w : null); fixed_.hover(onDev?.it.on === 'wall'); wake(); } else if (hands.rest(w === 'toy' ? toy : null, !hands.focus && !onDev && PARTS.includes(w) ? w : null)) wake(); if (onDev?.it.on === 'wall') { fixed_.point(pt.copy(onDev.at).applyMatrix4(fixed_.group.matrixWorld)); wake(); } const s = local(e, 'front', .056), near_ = s && hypot(s.x, s.y) < .56 && onDev?.it.id === 'display'; dispU.uFinger.value.set(near_ ? s.x : 9, near_ ? s.y : 9, near_ ? 1 : 0); if (near_) screen.point(...touch.cell(s)); else screen.point(null); }
       canvas.style.cursor = w === 'button' || w === 'toy' || go || item ? 'pointer' : w === 'air' ? '' : w ? 'grab' : ''; } return; }
     if (hold.item?.it.id === 'display' && screen.mode === 'game') { const s = local(e, 'front', .056); if (s) screen.point(...touch.cell(s)); if (hypot(e.clientX - hold.sx, e.clientY - hold.sy) > 8) hold.moved = 1; wake(); return; }
@@ -462,7 +465,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
       dirty = 1; const w = coarse ? 11 : 8.6, damp = coarse ? 1.6 : 1.24;      // on a phone it settles sooner: only what stands still is drawn in full sharpness
       for (let n = 5, h = dt / 5; n--;) { uv += (w * w * (uGoal - u_) - damp * w * uv) * h; if (way >= 1) uv = clamp(uv, -1 / PER_PART, 1 / PER_PART); u_ += uv * h; } u_ = clamp(u_, 0, END); if (abs(uGoal - u_) < 4e-4 && abs(uv) < 4e-3) { u_ = uGoal; uv = 0; } }
     if (!calm && (pull || heft || hv)) { dirty = 1; pull *= exp(-dt * 9); for (let n = 5, h = dt / 5; n--;) { hv += (64 * (pull - heft) - (coarse ? 12 : 7.4) * hv) * h; heft += hv * h; } if (abs(pull) + abs(heft) + abs(hv) * (coarse ? .1 : 1) < (coarse ? .012 : .004)) pull = heft = hv = 0; } S = place(u_, H.ZO); if (way < 1) { way = min(1, way + dt * pace); S = blend(from, S, smooth(way ** .8)); dirty = 1; } if (dev.open !== null) S = {...S, t: dev.open}; t = S.t; show = calm ? showTo : near(show, showTo, showTo ? 5 : 7, .001);
-    { const i = round(uGoal) - FIRST, p = way > .7 && abs(u_ - uGoal) < .25 && abs(uGoal - round(uGoal)) < .2 && STOPS[i] || null; if (p !== hands.focus) { hands.arrive(p); toy = null; api.onPart(p); } }
+    { const i = round(uGoal) - FIRST, p = way > .7 && abs(u_ - uGoal) < .25 && abs(uGoal - round(uGoal)) < .2 && STOPS[i] || (early && STOPS[i] === early ? early : null); if (p !== early || abs(u_ - uGoal) < .02) early = null; if (later && p && abs(u_ - uGoal) < .10) { const e = later; later = null; if (what(e) === 'toy') { const n = toy; hands.press(n); api.onToy(n); setTimeout(() => hands.release(n, true), 110); toy = null; } }      /* the finger was where the part has only now arrived */ if (p !== hands.focus) { hands.arrive(p); toy = null; api.onPart(p); } }
     ['mirror', 'smoke', 'glow', 'dark'].forEach((k, i) => { now_[k] = near(now_[k], LEVEL[max(0, level)][i] * dev.fx[k], 3, .01); }); finish.glow = now_.glow; fine = near(fine, level < 0 ? 1 : 0, 3, .01); floorU.uFine.value = fine;
     api.onFrame(S, u_); { const to = dev.day ?? goalDay; day_ = calm ? to : near(day_, to, 5, .002); } on = light(on, onGoal, 5, .004); eased.x = light(eased.x, ptr.x, 14); eased.y = light(eased.y, ptr.y, 14); press = near(press, 0, 7, .004); energy = light(energy, 0, 3, .01);
     if ((hold || two) && !hands.focus) { swing(dt); dirty = 1; } else if (homing || (goal > .002 && t < .35 && api.turned > .1)) { owed.set(0, 0); vel.set(0, 0); homeV = min(1, homeV + dt * 2.2); q.slerp(qI, soft((goal > .002 ? 7 : 5) * homeV * homeV, dt)); if (api.turned < .05) { q.identity(); homing = false; homeV = 0; } dirty = 1; } else if (vel.length() > 3 || owed.lengthSq() > 1) { homeV = 0; swing(dt); dirty = 1; } else homeV = 0;
@@ -513,10 +516,10 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     lists.forEach((_, i) => show(i, true)); rtv.scissorTest = false; rtv.scissor.set(0, 0, rtv.width, rtv.height); R.setRenderTarget(null); await new Promise(r => setTimeout(r));
   }
   async function fillIn() {      // a few at a time, and each is drawn for the first time in a picture of its own
-    const slowly = /^((?!chrome|android).)*safari/i.test(navigator.userAgent), within_ = (l, g) => l.some(([o]) => { for (let p = o; p; p = p.parent) if (p === g) return true; return false; }), first = ([, l]) => within_(l, node.shell) ? 0 : within_(l, links) ? 1 : 2;      // the back first, all of it at once: it is seen as soon as the device is turned. Then the rods and ribbons: they are seen as soon as it opens. Only Safari needs a pause after each one
-    for (const all = [...unseen].sort((a, b) => first(a) - first(b)); all.length && !lost;) {
+    const slowly = /^((?!chrome|android).)*safari/i.test(navigator.userAgent), size = ([, l]) => max(...l.map(([o]) => o.geometry.boundingSphere?.radius || 0)), within_ = (l, g) => l.some(([o]) => { for (let p = o; p; p = p.parent) if (p === g) return true; return false; }), first = ([, l]) => within_(l, node.shell) ? 0 : within_(l, links) ? 1 : 2;      // the back first, large surfaces before small ones: it is seen as soon as the device is turned. Then the rods and ribbons: they are seen as soon as it opens. Only Safari needs a pause after each one
+    for (const all = [...unseen].sort((a, b) => first(a) - first(b) || size(b) - size(a)); all.length && !lost;) {
       const back = all.filter(x => !first(x)).length, some = all.splice(0, back || (slowly ? 6 : 16)), old = R.getRenderTarget(); R.setRenderTarget(rtv); const jobs = some.map(([, l]) => prepare(l.map(x => x[0]))); R.setRenderTarget(old); await withLimit(Promise.all(jobs), 60000).catch(() => {});
-      for (const [m, list] of some) { if (lost) return; for (const [o, k] of list) o.layers.mask = k; unseen.delete(m); if (back && m !== some[some.length - 1][0]) continue; dirty = 1; wake(); await new Promise(r => slowly ? setTimeout(r, 40) : requestAnimationFrame(() => r())); }
+      for (const [m, list] of some) { if (lost) return; for (const [o, k] of list) o.layers.mask = k; unseen.delete(m); dirty = 1; wake(); await new Promise(r => slowly ? setTimeout(r, 40) : requestAnimationFrame(() => r())); }
     }
     for (const [o, k] of waiting_.splice(0)) o.layers.mask = k; filled = true; lit = ''; dirty = 1; wake();
   }
