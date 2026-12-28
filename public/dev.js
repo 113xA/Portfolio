@@ -15,6 +15,7 @@ const T = {
   sharp: ['Sharpness', 'Netteté'],
   level: ['Level', 'Niveau'],
   kind: ['Version', 'Version'],
+  screen: ['Screen', 'Écran'],
   chip: ['Graphics chip', 'Puce graphique'],
   camera: ['Camera', 'Caméra'],
   free: ['Free camera', 'Caméra libre'],
@@ -147,7 +148,7 @@ export function openDev({ device, lang, onClose, onFull }) {
   const stillTag = h('span', { className: 'dev-still', textContent: t('still'), hidden: true });
   const read = {};
   const list = h('dl', { className: 'dev-read' });
-  for (const k of ['ms', 'tris', 'calls', 'sharp', 'level', 'kind', 'chip']) {
+  for (const k of ['ms', 'tris', 'calls', 'sharp', 'level', 'kind', 'screen', 'chip']) {
     read[k] = h('dd');
     list.append(h('dt', { textContent: t(k) }), read[k]);
   }
@@ -165,6 +166,7 @@ export function openDev({ device, lang, onClose, onFull }) {
     read.sharp.textContent = pct(s.scale);
     read.level.textContent = t('levels')[s.level + 1];
     read.kind.textContent = t('kinds')[s.kind];
+    read.screen.textContent = s.screen ? s.screen + ' Hz' : '–';
     read.chip.textContent = s.chip;
     drawGraph();
   }
@@ -525,7 +527,7 @@ export function openDev({ device, lang, onClose, onFull }) {
   }
 
   // the panel stays hidden until its styles are there
-  const link = h('link', { rel: 'stylesheet', href: new URL('./dev.css?v=224a5de7d5', import.meta.url).href });
+  const link = h('link', { rel: 'stylesheet', href: new URL('./dev.css?v=9579801c37', import.meta.url).href });
   const show = () => {
     if (closed) return;
     panel.hidden = false;
