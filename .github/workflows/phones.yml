@@ -1,11 +1,9 @@
-# Opens the built site in real Safari on simulated iPhones and in the Chrome of old Android versions. Runs only on the test branch or by hand.
+# Opens the built site in real Safari on simulated iPhones and in the Chrome of old Android versions. Runs only by hand; the pictures are kept as artifacts for a week.
 name: Old phones
 on:
   workflow_dispatch:
-  push:
-    branches: [apple-and-old-phones]
 permissions:
-  contents: write
+  contents: read
 jobs:
   iphone:
     strategy:
@@ -22,26 +20,27 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262      # v4.4.0
+        with: {persist-credentials: false}
       - if: matrix.site      # the site as it is online now, to compare
         run: git fetch -q --depth 1 origin ${{ matrix.site }} && git rm -rqf public && git checkout FETCH_HEAD -- public
       - run: bash tools/phones/ios.sh "${{ matrix.device }}" "${{ matrix.version }}"
       - if: always()
-        env: {GITHUB_TOKEN: '${{ github.token }}'}
-        run: bash tools/phones/results.sh "${{ matrix.name }}"
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02      # v4.6.2
+        with: {name: '${{ matrix.name }}', path: phones-out, retention-days: 7}
   android:
     strategy:
       fail-fast: false
       matrix:
         api: [28, 30, 33]
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'all phones')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262      # v4.4.0
+        with: {persist-credentials: false}
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d      # v2.38.0
         with: {api-level: '${{ matrix.api }}', target: google_apis, arch: x86_64, profile: pixel, ram-size: 2048M, disable-animations: false, emulator-options: '-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim', script: bash tools/phones/android.sh}
       - if: always()
-        env: {GITHUB_TOKEN: '${{ github.token }}'}
-        run: bash tools/phones/results.sh "android-${{ matrix.api }}"
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02      # v4.6.2
+        with: {name: 'android-${{ matrix.api }}', path: phones-out, retention-days: 7}

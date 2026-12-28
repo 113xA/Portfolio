@@ -1,9 +1,9 @@
 // Makes the public site from site/: nothing is loaded from another server until a visitor asks for it (three.js and the fonts are copied in; Spotify's player loads on a click),
 // page head for search engines and shared links, 404 page, and the redirects from the old addresses for Vercel and for Apache.
-// usage: node tools/build_public.mjs <folder with the unpacked npm packages> <output folder>
+// usage: npm run build, or node tools/build_public.mjs <folder with the npm packages> <output folder>
 import {readFileSync} from 'node:fs'; import {readFile, writeFile, mkdir, cp, readdir} from 'node:fs/promises'; import {createHash} from 'node:crypto'; import {join} from 'node:path';
 import {CHAPTERS, UI, LINKS, CV} from '../site/content.js'; import {STOPS} from '../site/path.js'; import {PAGES as LIGHT, WORDS} from '../site/pages.js'; import {execFileSync} from 'node:child_process';
-const [, , vendor, out] = process.argv, HOME = 'https://113xa.net/', pick = async s => join(vendor, (await readdir(vendor)).find(f => f.startsWith('x-' + s)), 'package');
+const [, , vendor, out] = process.argv, HOME = 'https://113xa.net/', pick = async s => { const old = (await readdir(vendor)).find(f => f.startsWith('x-' + s)); return old ? join(vendor, old, 'package') : join(vendor, s.replace('fontsource-', '@fontsource/')); };
 const three = await pick('three'), sans = await pick('fontsource-ibm-plex-sans'), mono = await pick('fontsource-ibm-plex-mono');
 for (const d of ['lib', 'fonts', 'assets']) await mkdir(join(out, d), {recursive: true});
 

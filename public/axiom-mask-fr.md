@@ -21,6 +21,7 @@ J’ai dessiné ce masque dans OpenSCAD pour jouer sous le nom d’Axiom. Les fe
 - [Un Pac-Man qui joue seul](https://113xa.net/pacman-fr)Un réseau de neurones apprend le jeu en regardant jouer un expert. Il ne peut pas foncer dans les murs ; tout le reste, il le déduit de 30 611 coups de l’expert.
 - [EventChecker](https://113xa.net/eventchecker-fr)Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en cours.
 - [autotag](https://113xa.net/autotag-fr)Une application de bureau qui nettoie les noms de fichiers, les tags et les pochettes d’une bibliothèque de DJ. Chaque changement est vérifié avant d’être écrit.
+- [Cet appareil](https://113xa.net/this-device-fr)Je voulais un portfolio que l’on ouvre au lieu de le lire. Chaque pièce de l’appareil contient une partie de ma vie, et tout ce que vous voyez est dessiné en direct.
 
 Je cherche un stage en IA à l’étranger pour l’été 2028. [À propos de moi](https://113xa.net/about-fr)
 

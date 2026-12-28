@@ -1,0 +1,16 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "type": "module",
+  "description": "A portfolio inside a live 3D device. three.js, plain JavaScript, no framework.",
+  "scripts": {
+    "build": "node tools/build_public.mjs node_modules public",
+    "check": "node tools/check.mjs",
+    "start": "node tools/serve_public.mjs 8080 public"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/ibm-plex-sans": "5.3.1",
+    "three": "0.170.0"
+  }
+}

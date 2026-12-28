@@ -1,6 +1,6 @@
 // A part of the device taken to pieces, for the page of its chapter. The pieces stand at places in the page (site.js says where) and move with the scroll.
 import * as THREE from './lib/three.module.min.js';
-import {make, glass} from './materials.js?v=cd97eb0580';
+import {make, glass} from './materials.js?v=f4105f6f72';
 const {PI, sin, cos, min, max, abs, hypot} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), ease = u => { u = clamp(u); return u * u * (3 - 2 * u); }, lerp = (a, b, t) => a + (b - a) * t;
 
 // One kit for every part. of: which piece a triangle belongs to, from the mesh it is in and its middle. apart: how far each piece goes along the axis when the whole part is taken apart.
@@ -52,6 +52,8 @@ export function createPieces(scene, meshes, {bake, extras = []}) {
       for (const n in own) fill(all, own[n]);
     },
     add(key, name, geometry, material) { geometry.computeBoundingBox(); (bits[key][name] ??= []).push([geometry, material]); if (material.userData.emit !== undefined || material.userData.u) mats.push(material); fill(spare[key], bits[key][name]); },
+    /** The bare net of triangles in place of the finished surface. Answers how many triangles are in sight. */
+    mesh(on) { let n = 0; for (const g of [...Object.values(spare), ...Object.values(shown)]) g.traverse(o => { if (!o.isMesh) return; for (const m of [o.material].flat()) if ('wireframe' in m) m.wireframe = on; }); for (const g of me.seen()) g.traverse(o => { if (o.isMesh && o.visible) n += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3; }); return Math.round(n); },
     spare,      // one of everything of a part, never seen: what the graphics card has to get ready
     /** A pointer on a piece. hot: it rests there. turn: it was dragged round by so much. let: how fast it was let go. burst: it was pressed. */
     feel(id, {hot, turn, let: v, burst}) { const f = felt[id] ??= {hot: 0, hotTo: 0, turn: 0, v: 0, held: false, burst: 0, bv: 0}; if (hot !== undefined) f.hotTo = hot; if (turn !== undefined) { f.held = true; f.turn += turn; f.v = 0; } if (v !== undefined) { f.held = false; f.v = max(-9, min(9, v)); } if (burst) f.bv += burst; },

@@ -60,6 +60,12 @@ Complète les métadonnées des morceaux avant un mix.
 
 [autotag: en savoir plus](https://113xa.net/autotag-fr)
 
+## Cet appareil (three.js, Blender)
+
+Le site lui-même : un appareil en 3D qui dessine ses surfaces et joue ses sons dans votre navigateur.
+
+[Cet appareil: en savoir plus](https://113xa.net/this-device-fr)
+
 - [Alexandre Verrechia](https://113xa.net/fr)
 - [Études](https://113xa.net/studies-fr)
 - [Axiom](https://113xa.net/axiom-fr)

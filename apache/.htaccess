@@ -40,18 +40,18 @@ RewriteRule ^contact-fr(/.*)?$ https://113xa.net/fr#contact [L,NE,R=301]
 RewriteRule ^contact(/.*)?$ https://113xa.net/#contact [L,NE,R=301]
 # assistants that ask for Markdown get the text of the page; the .md files name their page as the original
 RewriteRule ^index\.md$ - [E=PAGE:/]
-RewriteRule ^(code|studies|axiom|unifestival|earlier|about|bird-journal|assolement|pacman|eventchecker|axiom-mask|autotag|privacy|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|bird-journal-fr|assolement-fr|pacman-fr|eventchecker-fr|axiom-mask-fr|autotag-fr|privacy-fr|fr)\.md$ - [E=PAGE:/$1]
+RewriteRule ^(code|studies|axiom|unifestival|earlier|about|bird-journal|assolement|pacman|eventchecker|axiom-mask|autotag|this-device|privacy|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|bird-journal-fr|assolement-fr|pacman-fr|eventchecker-fr|axiom-mask-fr|autotag-fr|this-device-fr|privacy-fr|fr)\.md$ - [E=PAGE:/$1]
 RewriteCond %{HTTP_ACCEPT} text/markdown
 RewriteRule ^$ /index.md [L]
 RewriteCond %{HTTP_ACCEPT} text/markdown
-RewriteRule ^(code|studies|axiom|unifestival|earlier|about|bird-journal|assolement|pacman|eventchecker|axiom-mask|autotag|privacy|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|bird-journal-fr|assolement-fr|pacman-fr|eventchecker-fr|axiom-mask-fr|autotag-fr|privacy-fr|fr)$ /$1.md [L]
+RewriteRule ^(code|studies|axiom|unifestival|earlier|about|bird-journal|assolement|pacman|eventchecker|axiom-mask|autotag|this-device|privacy|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|bird-journal-fr|assolement-fr|pacman-fr|eventchecker-fr|axiom-mask-fr|autotag-fr|this-device-fr|privacy-fr|fr)$ /$1.md [L]
 # the chapters have a page each: /axiom is axiom.html, /axiom-fr is its French page. Only the short address is shown.
 RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
 RewriteRule ^index\.html$ https://113xa.net/ [L,R=301]
-RewriteCond %{THE_REQUEST} \s/(code|studies|axiom|unifestival|earlier|about|bird-journal|assolement|pacman|eventchecker|axiom-mask|autotag|privacy|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|bird-journal-fr|assolement-fr|pacman-fr|eventchecker-fr|axiom-mask-fr|autotag-fr|privacy-fr|fr)\.html[\s?]
-RewriteRule ^(code|studies|axiom|unifestival|earlier|about|bird-journal|assolement|pacman|eventchecker|axiom-mask|autotag|privacy|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|bird-journal-fr|assolement-fr|pacman-fr|eventchecker-fr|axiom-mask-fr|autotag-fr|privacy-fr|fr)\.html$ https://113xa.net/$1 [L,R=301]
-RewriteRule ^(code|studies|axiom|unifestival|earlier|about|bird-journal|assolement|pacman|eventchecker|axiom-mask|autotag|privacy|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|bird-journal-fr|assolement-fr|pacman-fr|eventchecker-fr|axiom-mask-fr|autotag-fr|privacy-fr|fr)/.*$ https://113xa.net/$1 [L,R=301]
-RewriteRule ^(code|studies|axiom|unifestival|earlier|about|bird-journal|assolement|pacman|eventchecker|axiom-mask|autotag|privacy|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|bird-journal-fr|assolement-fr|pacman-fr|eventchecker-fr|axiom-mask-fr|autotag-fr|privacy-fr|fr)$ /$1.html [L]
+RewriteCond %{THE_REQUEST} \s/(code|studies|axiom|unifestival|earlier|about|bird-journal|assolement|pacman|eventchecker|axiom-mask|autotag|this-device|privacy|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|bird-journal-fr|assolement-fr|pacman-fr|eventchecker-fr|axiom-mask-fr|autotag-fr|this-device-fr|privacy-fr|fr)\.html[\s?]
+RewriteRule ^(code|studies|axiom|unifestival|earlier|about|bird-journal|assolement|pacman|eventchecker|axiom-mask|autotag|this-device|privacy|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|bird-journal-fr|assolement-fr|pacman-fr|eventchecker-fr|axiom-mask-fr|autotag-fr|this-device-fr|privacy-fr|fr)\.html$ https://113xa.net/$1 [L,R=301]
+RewriteRule ^(code|studies|axiom|unifestival|earlier|about|bird-journal|assolement|pacman|eventchecker|axiom-mask|autotag|this-device|privacy|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|bird-journal-fr|assolement-fr|pacman-fr|eventchecker-fr|axiom-mask-fr|autotag-fr|this-device-fr|privacy-fr|fr)/.*$ https://113xa.net/$1 [L,R=301]
+RewriteRule ^(code|studies|axiom|unifestival|earlier|about|bird-journal|assolement|pacman|eventchecker|axiom-mask|autotag|this-device|privacy|code-fr|studies-fr|axiom-fr|unifestival-fr|earlier-fr|about-fr|bird-journal-fr|assolement-fr|pacman-fr|eventchecker-fr|axiom-mask-fr|autotag-fr|this-device-fr|privacy-fr|fr)$ /$1.html [L]
 # scripts and styles with a fingerprint never change
 RewriteCond %{QUERY_STRING} ^v=
 RewriteRule \.(js|css)$ - [E=LONG:1]

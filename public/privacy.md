@@ -36,6 +36,7 @@ Write to [alex.113xA@gmail.com](mailto:alex.113xA@gmail.com) to see, correct or 
 - [EventChecker](https://113xa.net/eventchecker)A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask)I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.
 - [autotag](https://113xa.net/autotag)A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.
+- [This device](https://113xa.net/this-device)I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.
 
 [Alexandre Verrechia](https://113xa.net/)
 

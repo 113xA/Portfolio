@@ -1,11 +1,11 @@
 // The five opened chapters. Each is a long page in the studio of the device, with its own instrument, and each one also moves its part of the device.
 // build() returns lede (what follows the introduction), page(lede, end): the acts of the page, top to bottom, and, where something moves, step(dt); end() stops what is still running.
 // A slot is an empty place in the page: pieces.js puts a piece of the part there.
-import { UI, CHAPTERS } from './content.js?v=cd97eb0580';
-import { PAGES } from './pages.js?v=cd97eb0580';
-import { demo } from './screens.js?v=cd97eb0580';
-import { lab } from './lab.js?v=cd97eb0580';
-import * as sound from './sound.js?v=cd97eb0580';
+import { UI, CHAPTERS } from './content.js?v=f4105f6f72';
+import { PAGES } from './pages.js?v=f4105f6f72';
+import { demo } from './screens.js?v=f4105f6f72';
+import { lab } from './lab.js?v=f4105f6f72';
+import * as sound from './sound.js?v=f4105f6f72';
 
 const NS = 'http://www.w3.org/2000/svg', clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), { exp } = Math;
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k !== undefined && k !== null && k !== '')); return e; };
@@ -24,7 +24,7 @@ function code(c, { t, lang, device }) {
   const of = k => c.rows.find(r => r.scr === k), say = r => el('div', 'say', el('h2', '', t(r.h)), r.m ? el('small', '', r.m) : '', el('p', '', t(r.p)), r.a ? out(t(UI.code), r.a) : '', page(r));
   const signal = () => { const d = device(); d?.hands.pulse(0, 0); d?.wake(); }, plan = of('field'), ghost = of('pac'), mask = of('mask');
   const shot = (k, left) => { const r = of(k), m = el('img'); Object.assign(m, { src: r.img, alt: t(r.alt), width: 1600, height: 1000, loading: 'lazy' }); const f = el('div', 'shot', m); return left ? act('item', f, say(r)) : act('item', say(r), f); };
-  return { page: (lede, end) => [act('first', lede, slot('whole')), act('item', say(of('code')), slot('core')), act('lead', say(ghost), demo('pac', { lang, onAct: signal })), shot('bird', true), act('lead', say(plan), demo('field', { lang, onAct: signal })), shot('events'), act('item tall', slot('mask'), el('div', '', say(mask), table(mask.facts, t))), shot('tag'), el('p', 'note', t(UI.shots)), el('details', 'credits', el('summary', '', t(UI.credits)), el('p', '', t(UI.photos))), act('last', end, slot('whole', { close: 1 }))] };
+  return { page: (lede, end) => [act('first', lede, slot('whole')), act('item', say(of('code')), slot('core')), act('lead', say(ghost), demo('pac', { lang, onAct: signal })), shot('bird', true), act('lead', say(plan), demo('field', { lang, onAct: signal })), shot('events'), act('item tall', slot('mask'), el('div', '', say(mask), table(mask.facts, t))), shot('tag'), act('item', slot('chips', { flip: 1 }), say(of('site'))), el('p', 'note', t(UI.shots)), el('details', 'credits', el('summary', '', t(UI.credits)), el('p', '', t(UI.photos))), act('last', end, slot('whole', { close: 1 }))] };
 }
 
 // ---------------------------------------------------------------- studies: three years on a measuring scale, tied to the wheel
@@ -122,8 +122,10 @@ function leaf(p, { t, lang, device }) {
   const signal = () => { const d = device(); d?.hands.pulse(0, 0); d?.wake(); }, links = [...(p.repo ? [[UI.code, p.repo]] : []), ...(p.links || [])];
   const show = p.img ? (() => { const m = el('img'); Object.assign(m, { src: p.img.src, alt: t(p.img.alt), width: p.img.width, height: p.img.height }); return el('div', 'shot', m); })() : slot(p.set || 'whole');
   const parts = (p.parts || []).map(([h, ps]) => el('div', '', el('h2', '', t(h)), ...ps.map(x => el('p', '', t(x))))), faq = (p.faq || []).map(([q, r]) => el('div', '', el('h2', '', t(q)), el('p', '', t(r))));
+  let bare = false; const count = el('output', 'read'), net = p.mesh && press(t(UI.mesh), () => { bare = !bare; const n = device()?.mesh(bare); net.setAttribute('aria-pressed', bare); count.textContent = bare && n ? `${n.toLocaleString(lang === 'fr' ? 'fr-BE' : 'en-GB')} ${t(UI.triangles)}` : ''; }, 'hollow'); net?.setAttribute('aria-pressed', 'false');
   return {
-    lede: links.length ? [el('p', 'links listen', ...links.map(([n, h], i) => out(t(n), h, i ? '' : 'solid')))] : [],
+    end() { if (bare) device()?.mesh(false); },
+    lede: net ? [el('p', 'net', net, count)] : links.length ? [el('p', 'links listen', ...links.map(([n, h], i) => out(t(n), h, i ? '' : 'solid')))] : [],
     page: (lede, end) => [act('first', lede, show), p.img ? el('p', 'note', t(UI.screenshot)) : '', p.demo ? act('lead', demo(p.demo, { lang, onAct: signal })) : '', parts.length ? el('div', 'act parts', ...parts) : '', faq.length ? el('div', 'act parts', ...faq) : '',
       p.facts ? act('item', table(p.facts, t), slot(p.part || 'core', { flip: 1 })) : '', act('last', end, slot('whole', { close: 1 }))].filter(Boolean),
   };

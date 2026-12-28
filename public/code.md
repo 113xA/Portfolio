@@ -60,6 +60,12 @@ Fills in track metadata before a mix.
 
 [autotag: more about it](https://113xa.net/autotag)
 
+## This device (three.js, Blender)
+
+The site itself: a 3D device that draws its own surfaces and sounds in your browser.
+
+[This device: more about it](https://113xa.net/this-device)
+
 - [Alexandre Verrechia](https://113xa.net/)
 - [Studies](https://113xa.net/studies)
 - [Axiom](https://113xa.net/axiom)

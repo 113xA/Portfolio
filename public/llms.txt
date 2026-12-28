@@ -32,6 +32,7 @@ The site is a 3D device that opens as you scroll. Every page also exists as Mark
 - [EventChecker](https://113xa.net/eventchecker.md): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. Work in progress, code on GitHub.
 - [Axiom mask](https://113xa.net/axiom-mask.md): A DJ mask drawn in OpenSCAD and printed in one piece, without supports. 21 slots from chin to forehead keep the decks in sight.
 - [autotag](https://113xa.net/autotag.md): A desktop app in Rust and React that cleans the file names, tags and covers of a DJ’s music library. You review every change before it is written.
+- [This device](https://113xa.net/this-device.md): How this site works: a device modelled in Blender, surfaces calculated from noise in the graphics chip, real machine sounds, and a version for every phone.
 
 ## Links
 
@@ -54,4 +55,5 @@ The site is a 3D device that opens as you scroll. Every page also exists as Mark
 - [EventChecker](https://113xa.net/eventchecker-fr.md): en français
 - [Masque Axiom](https://113xa.net/axiom-mask-fr.md): en français
 - [autotag](https://113xa.net/autotag-fr.md): en français
+- [Cet appareil](https://113xa.net/this-device-fr.md): en français
 - [Vie privée en détail](https://113xa.net/privacy-fr.md): en français

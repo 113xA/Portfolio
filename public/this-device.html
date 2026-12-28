@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" data-paths data-view="code">
+<head>
+<meta charset="utf-8">
+<title>How I built this 3D device with three.js · Alexandre Verrechia</title>
+<meta name="description" content="How this site works: a device modelled in Blender, surfaces calculated from noise in the graphics chip, real machine sounds, and a version for every phone.">
+<link rel="canonical" href="https://113xa.net/this-device">
+<link rel="alternate" hreflang="en" href="https://113xa.net/this-device">
+<link rel="alternate" hreflang="fr" href="https://113xa.net/this-device-fr">
+<link rel="alternate" hreflang="x-default" href="https://113xa.net/this-device">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Alexandre Verrechia">
+<link rel="alternate" type="text/markdown" href="https://113xa.net/this-device.md">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alexandre Verrechia">
+<meta property="og:title" content="How I built this 3D device with three.js · Alexandre Verrechia">
+<meta property="og:description" content="How this site works: a device modelled in Blender, surfaces calculated from noise in the graphics chip, real machine sounds, and a version for every phone.">
+<meta property="og:url" content="https://113xa.net/this-device">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="fr_BE">
+<meta property="og:image" content="https://113xa.net/share-code.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How I built this 3D device with three.js · Alexandre Verrechia">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b9bec1">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<script>{let t=null;try{t=localStorage.getItem('lights')}catch{}if(t?t==='off':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('night')}</script>
+<script>/* a browser too old for site.js: no loading screen that never ends, but the texts and a picture of the device */function plain(){if(window.__on)return;var r=document.documentElement,l=document.getElementById('load'),s=document.getElementById('still');if(!l||!s)return setTimeout(plain,200);r.classList.add('failed','plain');l.className='done';s.onerror=function(){s.hidden=true};s.src='/assets/still/home-'+(innerWidth/innerHeight<.8?'tall-':'wide-')+(r.classList.contains('night')?'night':'day')+'.webp';s.hidden=false}addEventListener('error',function(e){if(e.message||e.target&&e.target.tagName==='SCRIPT')plain()},true);setTimeout(plain,12000)</script>
+<link rel="modulepreload" href="lib/three.module.min.js">
+<link rel="modulepreload" href="site.js?v=f4105f6f72">
+<link rel="modulepreload" href="content.js?v=f4105f6f72">
+<link rel="modulepreload" href="path.js?v=f4105f6f72">
+<link rel="modulepreload" href="leaders.js?v=f4105f6f72">
+<link rel="modulepreload" href="chapters.js?v=f4105f6f72">
+<link rel="modulepreload" href="pages.js?v=f4105f6f72">
+<link rel="modulepreload" href="screens.js?v=f4105f6f72">
+<link rel="modulepreload" href="pac.js?v=f4105f6f72">
+<link rel="modulepreload" href="lab.js?v=f4105f6f72">
+<link rel="modulepreload" href="sound.js?v=f4105f6f72">
+<link rel="modulepreload" href="ambiance.js?v=f4105f6f72">
+<link rel="modulepreload" href="cuts.js?v=f4105f6f72">
+<link rel="modulepreload" href="taps.js?v=f4105f6f72">
+<link rel="modulepreload" href="device.js?v=f4105f6f72">
+<link rel="modulepreload" href="lamps.js?v=f4105f6f72">
+<link rel="modulepreload" href="clock.js?v=f4105f6f72">
+<link rel="modulepreload" href="materials.js?v=f4105f6f72">
+<link rel="modulepreload" href="lean.js?v=f4105f6f72">
+<link rel="modulepreload" href="lens.js?v=f4105f6f72">
+<link rel="modulepreload" href="finish.js?v=f4105f6f72">
+<link rel="modulepreload" href="pieces.js?v=f4105f6f72">
+<link rel="modulepreload" href="measure.js?v=f4105f6f72">
+<link rel="modulepreload" href="backdrop.js?v=f4105f6f72">
+<link rel="modulepreload" href="fixtures.js?v=f4105f6f72">
+<link rel="modulepreload" href="details.js?v=f4105f6f72">
+<link rel="modulepreload" href="back.js?v=f4105f6f72">
+<link rel="modulepreload" href="wires.js?v=f4105f6f72">
+<link rel="modulepreload" href="touch.js?v=f4105f6f72">
+<link rel="modulepreload" href="screen.js?v=f4105f6f72">
+<link rel="modulepreload" href="speaker.js?v=f4105f6f72">
+<link rel="modulepreload" href="lampset.js?v=f4105f6f72">
+<link rel="modulepreload" href="marks.js?v=f4105f6f72">
+<link rel="modulepreload" href="air.js?v=f4105f6f72">
+<link rel="modulepreload" href="hands.js?v=f4105f6f72">
+<link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css?v=f4105f6f72">
+<link rel="stylesheet" href="site.css?v=f4105f6f72">
+<script type="module" src="site.js?v=f4105f6f72"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://113xa.net/#site","url":"https://113xa.net/","name":"Alexandre Verrechia","inLanguage":["en","fr"],"publisher":{"@id":"https://113xa.net/#me"},"about":{"@id":"https://113xa.net/#me"}},{"@type":"WebPage","@id":"https://113xa.net/this-device#page","url":"https://113xa.net/this-device","name":"How I built this 3D device with three.js · Alexandre Verrechia","description":"How this site works: a device modelled in Blender, surfaces calculated from noise in the graphics chip, real machine sounds, and a version for every phone.","inLanguage":"en","dateModified":"2026-12-28T12:00:00+00:00","isPartOf":{"@id":"https://113xa.net/#site"},"about":{"@id":"https://113xa.net/this-device#work"},"mainEntity":{"@id":"https://113xa.net/this-device#work"}},{"@type":"Person","@id":"https://113xa.net/#me","name":"Alexandre Verrechia","givenName":"Alexandre","familyName":"Verrechia","alternateName":"Axiom","url":"https://113xa.net/","image":"https://113xa.net/assets/axiom-hand.jpg","description":"Engineering student at the University of Liège, looking for an AI internship abroad in summer 2028. Also Axiom, rawstyle DJ and producer in Belgium.","jobTitle":"Engineering student","email":"mailto:alex.113xA@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Liège","addressCountry":"BE"},"affiliation":{"@type":"CollegeOrUniversity","name":"University of Liège","alternateName":"ULiège","url":"https://www.uliege.be/"},"memberOf":[{"@type":"Organization","name":"Frog Tech"},{"@type":"Organization","name":"Unifestival"}],"knowsLanguage":["fr","en"],"knowsAbout":["Artificial intelligence","Machine learning","Data science","Numerical optimisation","Quantum computing","Python","C","Java","Julia","Rust","TypeScript","PyTorch","Rawstyle","Hardstyle","DJing","Stage, sound and lighting"],"seeks":{"@type":"Demand","name":"internship abroad in AI, summer 2028"},"sameAs":["https://www.linkedin.com/in/alexverr/","https://github.com/113xA"]},{"@type":"SoftwareSourceCode","@id":"https://113xa.net/this-device#work","name":"This device","url":"https://113xa.net/this-device","description":"How this site works: a device modelled in Blender, surfaces calculated from noise in the graphics chip, real machine sounds, and a version for every phone.","author":{"@id":"https://113xa.net/#me"},"creator":{"@id":"https://113xa.net/#me"},"keywords":"three.js, WebGL, Procedural textures, Blender, Web Audio","codeRepository":"https://github.com/113xA/Portfolio","programmingLanguage":"JavaScript"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Alexandre Verrechia","item":"https://113xa.net/"},{"@type":"ListItem","position":2,"name":"Code projects","item":"https://113xa.net/code"},{"@type":"ListItem","position":3,"name":"This device","item":"https://113xa.net/this-device"}]}]}</script>
+</head>
+<body>
+<img id="still" alt="" fetchpriority="high" hidden>
+<script>/* the picture is asked for before the big scripts, so it is there first */{const r=document.documentElement,s=document.getElementById('still');s.src='/assets/still/'+(r.dataset.view||'home')+(innerWidth/innerHeight<.8?'-tall-':'-wide-')+(r.classList.contains('night')?'night':'day')+'.webp';s.hidden=false}</script>
+<div id="load" role="progressbar" aria-label="Loading the 3D device" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+<header>
+  <a id="name" href="#">Alexandre Verrechia</a><button type="button" id="back"></button>
+  <div id="bar">
+    <nav id="menu"></nav>
+    <div id="tools">
+      <a id="cv"></a>
+      <button type="button" id="spd" aria-pressed="false" aria-controls="speed"></button>
+      <div id="lang" role="group"><button type="button" data-l="en" lang="en" aria-label="EN, English">EN</button><button type="button" data-l="fr" lang="fr" aria-label="FR, Français">FR</button></div>
+    </div>
+  </div>
+  <div id="keys">
+    <button type="button" id="lights" class="key" role="switch"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></g><path class="moon" d="M19.6 14.4A8 8 0 0 1 9.6 4.4a8 8 0 1 0 10 10z"/></svg></button>
+    <button type="button" id="sound" class="key" role="switch"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="horn" d="M2 9.4v5.2h3.4L10 18.4V5.6L5.4 9.4z"/><g class="on"><path d="M14 6v12"/><path d="M18 6v12"/><path d="M22 6v12"/></g><path class="off" d="m14.6 9.4 5.2 5.2m0-5.2-5.2 5.2"/></svg></button>
+    <button type="button" id="more" class="key" aria-expanded="false" aria-controls="bar">Menu</button>
+  </div>
+</header>
+<main id="path"><div class="plain">
+<h1>How I built this device</h1>
+<p class="lead">I wanted a portfolio that you open instead of read. Each part of the device holds one part of my life, and everything you see is drawn live.</p>
+<div class="cols"><div>
+<h2>The shape</h2>
+<p>The device is modelled in Blender with Python scripts, screws and cables included. It travels as one compressed file of 1.4 MB, and the browser takes it to pieces for the chapters.</p>
+<h2>The surfaces</h2>
+<p>Brushed metal, plastic grain, woven fibre and dust are formulas, not photographs. The graphics chip calculates them from noise at every point of the screen, so they stay sharp when you come close.</p>
+<h2>The light</h2>
+<p>The shade in the corners and the reflections are measured in advance and stored in small pictures. The lamps themselves are calculated live, so you can switch them off.</p>
+<h2>The sound</h2>
+<p>The room is mixed live from short recordings of real machines, and it follows how fast you scroll. The speaker plays 31 different kicks. Nothing sounds until you press the device.</p>
+<h2>Slow phones</h2>
+<p>The site measures its own speed and gives up details before it gives up smooth movement. Weak phones get simpler materials. Where 3D is impossible, a still picture takes over, and the text never waits for either.</p>
+<h2>What was hard</h2>
+<p>Phones. The same picture that is easy for a computer can stop a phone chip completely, and each brand fails in its own way. Most of the work went into making it dull and reliable there.</p>
+</div>
+<aside>
+<dl>
+<dt>Made with</dt><dd>three.js, WebGL, Blender, Python</dd>
+<dt>Framework</dt><dd>None: plain JavaScript modules</dd>
+<dt>Loaded from other servers</dt><dd>Nothing, until you play a Spotify track</dd>
+</dl>
+<ul>
+<li><a href="https://github.com/113xA/Portfolio">Code on GitHub</a></li>
+</ul>
+</aside></div>
+<section><h2>Other projects</h2>
+<ul class="list">
+<li><a href="/bird-journal">Bird Journal</a><span>I made this life list for Birding with Nora, a well-known bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.</span></li>
+<li><a href="/assolement">Assolement</a><span>What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.</span></li>
+<li><a href="/pacman">Pac-Man that plays itself</a><span>A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.</span></li>
+<li><a href="/eventchecker">EventChecker</a><span>A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.</span></li>
+<li><a href="/axiom-mask">Axiom mask</a><span>I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.</span></li>
+<li><a href="/autotag">autotag</a><span>A desktop app that cleans the file names, tags and covers of a DJ’s music library. Every change is reviewed before it is written.</span></li>
+</ul></section>
+<p class="seek">I am looking for an internship abroad in AI, summer 2028. <a href="/about">About me</a></p>
+<p><a href="/">Alexandre Verrechia</a> / <a href="/code">Code projects</a></p>
+</div></main>
+<canvas id="gl" tabindex="0" role="application"></canvas>
+<dl id="speed" hidden><dt>Images per second</dt><dd id="s-fps">-</dd><dt>Graphics time</dt><dd id="s-ms">-</dd><dt>Sharpness</dt><dd id="s-scale">-</dd></dl>
+<noscript><style>#load,#gl,#bar,#keys,#back{display:none}main{pointer-events:auto}</style></noscript>
+</body>
+</html>

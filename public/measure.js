@@ -1,8 +1,8 @@
-// A net of fine lines over a part that is taken to pieces: small crosses on the vertices around the pointer, hairlines between neighbours, and beside each cross its distance to the pointer in millimetres.
+// A net of fine lines over a part that is taken to pieces: small crosses on the vertices around the pointer, and a line between two neighbours with its true length in the middle, in millimetres and without the unit.
 // Drawn on its own flat canvas above the 3D picture. Every number comes from the 3D model; the device counts as 400 mm wide.
 import * as THREE from './lib/three.module.min.js';
-const MM = 200, COUNT = 6, {min, max, abs, hypot, round, floor, PI} = Math, calm = matchMedia('(prefers-reduced-motion: reduce)');      // MM: millimetres in one unit of the model; COUNT: crosses at one time
-const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), spot = V(), way = V(), inv = new THREE.Matrix4(), ray = new THREE.Raycaster(), near = new THREE.Ray(), plane = new THREE.Plane(), one = new THREE.Box3(), flat = new THREE.Vector2();
+const MM = 200, COUNT = 5, {min, max, abs, hypot, round, floor, PI} = Math, calm = matchMedia('(prefers-reduced-motion: reduce)');      // MM: millimetres in one unit of the model; COUNT: crosses at one time
+const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), inv = new THREE.Matrix4(), ray = new THREE.Raycaster(), near = new THREE.Ray(), one = new THREE.Box3(), flat = new THREE.Vector2();
 
 export function createMeasure(gl, pieces, cam) {
   const cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.id = 'measure'; cv.setAttribute('aria-hidden', 'true'); gl.after(cv);
@@ -52,18 +52,24 @@ export function createMeasure(gl, pieces, cam) {
     for (const n of nodes) px(n.v, n.g, n); choose(); join(); const net = nodes.filter(n => !n.gone).length > 2 || calm.matches;
     const step = (o, up, down) => { o.k = calm.matches ? +!o.gone : min(1, max(0, o.k + (o.gone ? -dt / down : dt / up))); return o.k > 0 || !o.gone; }; for (let i = nodes.length; i--;) if (!step(nodes[i], .30, .22)) nodes.splice(i, 1); for (const [k, l] of links) if (!step(l, .42, .18)) links.delete(k);
     if (!nodes.length) return;
-    const h = meet(at.x, at.y); if (h) spot.copy(h.point); else { cam.getWorldDirection(way); plane.setFromNormalAndCoplanarPoint(way, nodes[0].o.position); ray.ray.intersectPlane(plane, spot); }      // where the pointer is in space: on a surface, or beside the part at its depth
     const night = document.documentElement.classList.contains('night'), smooth = k => k * k * (3 - 2 * k); x.strokeStyle = x.fillStyle = '#fff'; x.shadowColor = night ? 'rgba(0,0,0,.55)' : 'rgba(12,18,24,.95)'; x.shadowBlur = night ? 3 : 4;
     x.lineWidth = 1; for (const l of links.values()) { const k = smooth(l.gone ? 1 : l.k), {from: p, to: q} = l; x.globalAlpha = .8 * min(p.a || 0, q.a || 0) * (l.gone ? l.k : 1) * min(1, p.k * 3); x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x + (q.x - p.x) * k, p.y + (q.y - p.y) * k); x.stroke(); if (!night) x.stroke(); }
-    x.font = '600 13px "IBM Plex Mono", Consolas, monospace'; x.lineWidth = 1.75; x.lineJoin = 'round';
+    x.lineWidth = 1.75;
     for (const n of nodes) {
-      const s = 6 * smooth(n.k), X = round(n.x) + .5, Y = round(n.y) + .5, scale = n.g.getWorldScale(c).x, d = a.copy(n.v).applyMatrix4(n.g.matrixWorld).distanceTo(spot) / scale * MM, text = String(round(d)), w = x.measureText(text).width, left = X > at.x === false && X - w - 12 > 4;
-      n.a = min(1, max(0, (n.a || 0) + (net ? dt * 5 : -dt * 5))); if (net && n.a < 1) fill = true; x.globalAlpha = n.k * n.a; x.beginPath(); x.moveTo(X - s, Y); x.lineTo(X + s, Y); x.moveTo(X, Y - s); x.lineTo(X, Y + s); x.stroke(); if (!night) x.stroke(); const tx = left ? X - w - 10 : X + 10; if (night) { x.strokeStyle = 'rgba(8,10,12,.62)'; x.lineWidth = 4; x.strokeText(text, tx, Y - 7); x.strokeStyle = '#fff'; x.lineWidth = 1.75; } for (let i = night ? 1 : 2; i--;) x.fillText(text, tx, Y - 7);      // by night a dark edge, unseen on the dark studio, keeps the number readable over the lit lamps
+      const s = 5 * smooth(n.k), X = round(n.x) + .5, Y = round(n.y) + .5; n.a = min(1, max(0, (n.a || 0) + (net ? dt * 5 : -dt * 5))); if (net && n.a < 1) fill = true;
+      x.globalAlpha = n.k * n.a; x.beginPath(); x.moveTo(X - s, Y); x.lineTo(X + s, Y); x.moveTo(X, Y - s); x.lineTo(X, Y + s); x.stroke(); if (!night) x.stroke();
+    }
+    x.shadowBlur = 0; x.font = '600 12px "IBM Plex Mono", Consolas, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; const put_ = [];
+    for (const l of links.values()) {      // the length stands on the line, on a small dark plate, so that it can be read over light metal too
+      const {from: p, to: q} = l; if (hypot(p.x - q.x, p.y - q.y) < 58) continue; const X = round((p.x + q.x) / 2), Y = round((p.y + q.y) / 2); if (put_.some(o => abs(o[0] - X) < 40 && abs(o[1] - Y) < 20)) continue; put_.push([X, Y]);
+      const text = String(round(a.copy(p.v).applyMatrix4(p.g.matrixWorld).distanceTo(b.copy(q.v).applyMatrix4(q.g.matrixWorld)) / p.g.getWorldScale(c).x * MM)), w = x.measureText(text).width + 10;
+      x.globalAlpha = min(p.a || 0, q.a || 0, l.gone ? l.k : max(0, l.k * 2 - 1)); x.fillStyle = 'rgba(12,16,20,.82)'; x.beginPath(); x.roundRect(X - w / 2, Y - 9, w, 18, 3); x.fill(); x.fillStyle = '#fff'; x.fillText(text, X, Y + .5);
     }
     x.globalAlpha = 1; x.shadowBlur = 0; if (fill || nodes.some(n => n.gone || n.k < 1) || [...links.values()].some(l => l.gone || l.k < 1)) again();
   }
   const again = () => { if (!asked) { last = max(last, performance.now() - 17); asked = requestAnimationFrame(draw); } };
-  const put = e => { at.on = document.documentElement.classList.contains('paged') && !e.target.closest?.('a,button,input,textarea,summary,iframe,.demo,.s-driver,header'); at.x = e.clientX; at.y = e.clientY; again(); };
+  let rest = 0;      // after a tap the net stays for six seconds, then the part is free again
+  const put = e => { clearTimeout(rest); if (e.pointerType === 'touch') rest = setTimeout(() => { at.on = false; again(); }, 6000); at.on = document.documentElement.classList.contains('paged') && !e.target.closest?.('a,button,input,textarea,summary,iframe,.demo,.s-driver,header'); at.x = e.clientX; at.y = e.clientY; again(); };
   addEventListener('pointermove', e => { if (e.pointerType !== 'touch') put(e); }, {passive: true}); addEventListener('click', e => { if (e.pointerType === 'touch') put(e); }); document.documentElement.addEventListener('pointerleave', () => { at.on = false; again(); });
   return {
     /** After every picture of the device: the pieces may have moved under a pointer that stands still. */
