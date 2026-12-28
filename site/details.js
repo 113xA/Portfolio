@@ -1,8 +1,8 @@
 // What makes the device look used: cables with their plugs, a panel of sockets, small lamps that blink, labels, screws and tape.
 // Axes of a part: x is up, y to the side (-1 is the side the camera sees), z to the front.
 import * as THREE from 'three';
-import {make, patch, SOFT} from './materials.js?v=101';
-import {createBack, backLamps, FACE, MAINS} from './back.js?v=31';
+import {make, patch, SOFT} from './materials.js?v=107';
+import {createBack, backLamps, FACE, MAINS} from './back.js?v=37';
 const {PI, sin, cos, min, max, abs, hypot} = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => min(b, max(a, x));
 
 // lamps: part, x, y, z, colour, rhythm. A rhythm is [seconds, [on, off, on, off ...] as shares of it]
@@ -27,7 +27,7 @@ const lay = (o, how, x, y, z, turn = 0) => { o.quaternion.setFromRotationMatrix(
 function labels() {      // everything printed, on one sheet of 2048 by 1024. Each entry: place on the sheet and size in units of the device
   const c = document.createElement('canvas'), x = c.getContext('2d'), at = {}; c.width = 2048; c.height = 1024; const mono = (s, w = 500) => { x.font = `${w} ${s}px "IBM Plex Mono", Consolas, monospace`; }, sans = (s, w = 600) => { x.font = `${w} ${s}px "IBM Plex Sans", sans-serif`; };
   const put = (n, X, Y, w, h, unit, f) => { at[n] = [X, Y, w, h, unit]; x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip(); x.translate(X, Y); f(w, h); x.restore(); }, card = (w, h, r, col) => { x.fillStyle = col; x.beginPath(); x.roundRect(2, 2, w - 4, h - 4, r); x.fill(); };
-  put('plate', 0, 0, 560, 360, .46, (w, h) => { card(w, h, 16, '#dfe1e0'); x.fillStyle = '#15181a'; sans(74, 700); x.fillText('113xA', 30, 84); mono(25); ['MODEL   VERRAL.NET', 'UNITS   05', 'MADE IN LIÈGE, BELGIUM', 'DO NOT OPEN. SCROLL.'].forEach((s, i) => x.fillText(s, 32, 138 + i * 36)); let X = 32, k = 7; while (X < w - 36) { k = (k * 73 + 41) % 101; const b = 2 + k % 6; x.fillRect(X, 278, b, 54); X += b + 3 + k % 5; } x.strokeStyle = '#15181a'; x.lineWidth = 4; x.strokeRect(404, 24, 128, 66); mono(34, 600); x.fillText('REV 3', 416, 69); });
+  put('plate', 0, 0, 560, 360, .46, (w, h) => { card(w, h, 16, '#dfe1e0'); x.fillStyle = '#15181a'; sans(74, 700); x.fillText('113xA', 30, 84); mono(25); ['MODEL   113XA.NET', 'UNITS   05', 'MADE IN LIÈGE, BELGIUM', 'DO NOT OPEN. SCROLL.'].forEach((s, i) => x.fillText(s, 32, 138 + i * 36)); let X = 32, k = 7; while (X < w - 36) { k = (k * 73 + 41) % 101; const b = 2 + k % 6; x.fillRect(X, 278, b, 54); X += b + 3 + k % 5; } x.strokeStyle = '#15181a'; x.lineWidth = 4; x.strokeRect(404, 24, 128, 66); mono(34, 600); x.fillText('REV 3', 416, 69); });
   put('loud', 580, 0, 330, 300, .27, (w, h) => { card(w, h, 14, '#f0a41c'); x.fillStyle = '#14110a'; x.beginPath(); x.moveTo(w / 2, 26); x.lineTo(w / 2 + 92, 184); x.lineTo(w / 2 - 92, 184); x.closePath(); x.fill(); x.fillStyle = '#f0a41c'; x.fillRect(w / 2 - 9, 78, 18, 58); x.fillRect(w / 2 - 9, 148, 18, 18); x.fillStyle = '#14110a'; sans(66, 700); x.textAlign = 'center'; x.fillText('LOUD', w / 2, 256); });
   put('tape', 930, 0, 470, 110, .40, (w, h) => { card(w, h, 4, '#1b3f7a'); x.fillStyle = '#e9eef5'; mono(66, 600); x.letterSpacing = '10px'; x.fillText('PROTO 03', 34, 77); });
   put('scale', 930, 130, 640, 70, .64, (w, h) => { x.fillStyle = '#d5d9db'; for (let i = 0; i <= 25; i++) x.fillRect(4 + i * 25, 0, 3, i % 10 ? i % 2 ? 14 : 22 : 34); mono(26); for (let i = 0; i < 3; i++) x.fillText(String(i * 5), 10 + i * 250, 62); /* half centimetres */ });

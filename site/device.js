@@ -3,18 +3,20 @@ import * as THREE from 'three';
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import {fastLamps} from './lamps.js?v=1';
 import {canRace, createClock} from './clock.js?v=2';
-import {setPhone, simple, make, glass, patch, noiseCube, shared, setNight, SOFT} from './materials.js?v=101';
-import {createFinish, FINISH} from './finish.js?v=103';
-import {createPieces} from './pieces.js?v=98';
+import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=107';
+import {createFinish, FINISH} from './finish.js?v=104';
+import {createPieces} from './pieces.js?v=104';
 import {createMeasure} from './measure.js?v=9';
 import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=14';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=54';
-import {createDetails} from './details.js?v=99';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=60';
+import {createDetails} from './details.js?v=105';
 import {createWires} from './wires.js?v=6';
-import {createTouch, stringed} from './touch.js?v=31';
-import {createScreen, COLS, ROWS} from './screen.js?v=31';
+import {createTouch, stringed} from './touch.js?v=37';
+import {createScreen, COLS, ROWS} from './screen.js?v=37';
 import {buildSpeaker} from './speaker.js?v=13';
-import {createAir, AIR} from './air.js?v=38';
+import {buildLamps} from './lampset.js?v=1';
+import {chipMarks, newAddress} from './marks.js?v=2';
+import {createAir, AIR} from './air.js?v=44';
 import {createHands} from './hands.js?v=12';
 import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=8';
 const V = '?v=5', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
@@ -65,7 +67,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   const [raw, look, floorGlow, pcb, pcbN, ...bakes] = await Promise.all([bytes('device.txt').then(unzip).then(step(.4)), picture('look', {flat: 1}), picture('floor', {flat: 1}), picture('pcb', {color: 1, up: 1}).then(step(.1)), picture('pcb-n', {up: 1}), ...BAKED.map(p => picture('bake-' + p).then(step(.03)))]);
   const hl = new DataView(raw).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, hl))), B = new Uint8Array(raw, 4 + hl);
   const column = (at, n, c) => { const o = new Int32Array(n), p = at + c * n * 3; let s = 0; for (let i = 0; i < n; i++) { const z = B[p + i] | B[p + n + i] << 8 | B[p + 2 * n + i] << 16; s += (z >>> 1) ^ -(z & 1); o[i] = s; } return o; };
-  shared.uNoise.value = noiseCube(); shared.uPcb.value = pcb; shared.uPcbN.value = pcbN; shared.uWear.value = await wear;
+  shared.uNoise.value = noiseCube(); shared.uGrain.value = grainMap(); shared.uPcb.value = pcb; shared.uPcbN.value = pcbN; shared.uWear.value = await wear;
 
   // ---------------------------------------------------------------- scene
   const scene = new THREE.Scene(); scene.matrixWorldAutoUpdate = false;      /* one picture draws the scene up to four times (shadow, mirror, X-ray, picture): the places are worked out once, see frame() */ const DEV = new THREE.Group(), turnG = new THREE.Group(), node = {}, shade = {}, gone = {}, links = new THREE.Group(), mats = [], extras = []; scene.add(turnG); turnG.add(DEV); DEV.rotation.set(0, -PI / 2, 0); DEV.matrixAutoUpdate = true;
@@ -76,7 +78,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   // what stands before and behind each part, for the reflections: colour in the middle, colour of the rim, and the way there along the rails (0: nothing)
   const OWNER = {dial: 'front', button: 'front', wheel: 'study', cone: 'axiom', module0: 'past', module1: 'past', module2: 'past'}, KIN = Object.fromEntries(PARTS.map(p => [p, Array.from({length: 5}, () => new THREE.Vector4())]));
   const SEEN = {front: [[.10, .10, .11], [.42, .43, .44]], code: [[.34, .33, .31], [.60, .58, .54]], study: [[.30, .29, .28], [.42, .41, .39]], axiom: [[.62, .014, .008], [.05, .052, .056]], fest: [[.30, .30, .31], [.05, .052, .056]], past: [[.10, .10, .11], [.38, .37, .36]], shell: [[.03, .03, .03], [.45, .46, .47]]}, BEHIND = {code: [[.30, .30, .29], [.50, .48, .44]], axiom: [[.06, .06, .065], [.045, .048, .052]], fest: [[.05, .05, .055], [.045, .048, .052]]};      // the face of each part, and its back where that is different
-  const old = {}, hang = (part, name, kind, g) => { const mat = kind === 'clear' ? glass(name === 'lens', shade[part], gone[part]) : make(name, kind.toUpperCase(), {bake: bakes[BAKED.indexOf(part)], shade: shade[part], night: 1 - day, inner: within, kin: KIN[OWNER[part] || part], shell: part === 'shell', gone: gone[part], glow: {fest: .4, axiom: 1.7, cone: 1.7, study: 1.8, wheel: 1.8, shell: .42}[part]}), o = new THREE.Mesh(g, mat); if (kind === 'clear') { o.renderOrder = name === 'lens' ? 2 : 3; o.userData.clear = 1; } if (slim && name === 'cloth') mat.clearcoat = 0; mats.push(mat); node[part].add(o); if (!['front', 'dial', 'button', 'shell'].includes(part)) loose.push({part, mat: name, kind, g}); return o; };
+  const old = {}, hang = (part, name, kind, g) => { const mat = kind === 'clear' ? glass(name === 'lens', shade[part], gone[part]) : make(name, kind.toUpperCase(), {bake: bakes[BAKED.indexOf(part)], shade: shade[part], night: 1 - day, inner: within, mark: part === 'code', kin: KIN[OWNER[part] || part], shell: part === 'shell', gone: gone[part], glow: {fest: .4, axiom: 1.7, cone: 1.7, study: 1.8, wheel: 1.8, shell: .42}[part]}), o = new THREE.Mesh(g, mat); if (kind === 'clear') { o.renderOrder = name === 'lens' ? 2 : 3; o.userData.clear = 1; } if (slim && name === 'cloth') mat.clearcoat = 0; mats.push(mat); node[part].add(o); if (!['front', 'dial', 'button', 'shell'].includes(part)) loose.push({part, mat: name, kind, g}); return o; };
   let slice = performance.now(); const breath = async () => { if (performance.now() - slice > 24) { await new Promise(r => setTimeout(r)); slice = performance.now(); } };      // while it is being built, the page gets a turn many times a second
   for (const m of H.meshes) {
     await breath();
@@ -93,6 +95,9 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     if (m.part === 'axiom' && m.mat === 'copper') { const P = g.attributes.position; for (let i = 0; i < n; i++) P.setZ(i, -.452 + (P.getZ(i) + .452) * .05); }      // the winding sits on the moving tube now; what is left of the fixed one lies in the gap of the magnet
     if (m.part === 'axiom') { const P = g.attributes.position; for (let i = 0; i < n; i++) if (P.getZ(i) > -.44 && P.getZ(i) < .02 && hypot(P.getX(i), P.getY(i)) < .235) P.setZ(i, -.44); }      // so does the middle of the magnet
     if (m.part === 'cone') { old[m.mat] = g; continue; }      // made anew in speaker.js
+    if (m.part === 'fest' && ['tin', 'lamp', 'lens'].includes(m.mat)) { if (m.mat === 'tin') for (const l of buildLamps(g, H.bulbs)) hang('fest', l.mat, l.kind, l.g); continue; }      // made anew in lampset.js
+    if (m.part === 'front' && m.mat === 'ink' && !newAddress(g)) console.warn('the lettering of the front was not found');
+    if (m.part === 'code' && m.mat === 'chip') shared.uMark.value = chipMarks(g, 1.84, (x, y) => hypot(x, y) < .12);      // the large one in the middle has a lid of its own
     const o = hang(m.part, m.mat, m.kind, g); if (m.part === 'code') layers.push([o, LIFT[layers.length] ?? .2]);
     if (m.part.startsWith('module') && m.mat === 'glow') o.visible = false;      // the small names made in Blender
     if (m.part.startsWith('module') && m.mat === 'label') { g.computeBoundingBox(); plates.push([m.part, g.boundingBox]); }
@@ -173,7 +178,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
       .replace('#include <aomap_fragment>', capture ? 'reflectedLight.indirectDiffuse += uAmbient*BRDF_Lambert(material.diffuseColor);' : `
       float fl = smoothstep(${FLOOR + 1.5}, ${FLOOR}, vW.z); float b = texture(uSh2,(vW.xy-vec2(-3.,-4.))/vec2(16.,8.)).r*fl;
       float ka = (1.-b*uShK.y)*uFE; float under = texture(uSh1,(vW.xy-vec2(-3.,-4.))/vec2(16.,8.)).r*fl; under = 1.-uShK.z*under*under; if(uFine > 0. && fl > .5){ float c = texture(uSh0,(vW.xy-vec2(-3.,-4.))/vec2(16.,8.)).r*uFine; under *= 1.-c*mix(.62,.80,uNight); } ka *= under; reflectedLight.directDiffuse *= under; reflectedLight.directSpecular *= .12*under; reflectedLight.indirectDiffuse *= ka*mix(1.,uDim,uNight); reflectedLight.indirectSpecular *= ka*mix(1.,uDim,uNight);
-      vec2 g = vec2((vW.x+5.)/20.,(vW.y+6.)/12.); vec3 pool = pow(texture(uFG, vec2(g.x,1.-g.y)).rgb, vec3(3.)); totalEmissiveRadiance += pool*uNight*uOpen*uFK*fl+vec3(1.,.36,.06)*mark*mix(.12,.5,uNight);
+      vec2 g = vec2((vW.x+5.)/20.,(vW.y+6.)/12.); vec3 pool = pow(texture(uFG, vec2(g.x,1.-g.y)).rgb, vec3(3.)); pool = pool/(1.+pool*1.1); totalEmissiveRadiance += pool*.55*uNight*uOpen*uFK*fl+vec3(1.,.36,.06)*mark*mix(.12,.5,uNight);
       if(vWall.y > 9.){ float up = vWall.y-${UP.toFixed(3)}; for(int i = 0; i < 2; i++){ vec3 b = i == 0 ? vec3(${PLAN.strips[0].map(v => v.toFixed(2)).join(',')}) : vec3(${PLAN.strips[1].map(v => v.toFixed(2)).join(',')}); vec2 d = vec2(vWall.x*uFlip-b.x, max(max(b.y-up,up-b.z),0.)); float r = dot(d,d); totalEmissiveRadiance += diffuseColor.rgb*vec3(1.,.70,.42)*uStrip[i]*(1.-uBare)*(.055/(.05+r)*smoothstep(.07,.17,length(d))+.30/(1.4+r))*mix(.55,.42,uNight)*smoothstep(-6.,.2,up); } }      // the light strips graze the concrete: every ridge shows
       if(uHeat.w > 0.){ vec3 q = vec3(vW.x,vW.y*uFlip,vW.z)-uHeat.xyz; totalEmissiveRadiance += diffuseColor.rgb*vec3(1.,.84,.64)*uHeat.w*exp(-dot(q,q)*1.1)*mix(.10,.05,uNight)*(1.-uBare); }
       { float x = vWall.x*.92+vWall.y*.40, pane = smoothstep(-14.,-7.,x)*smoothstep(3.,-1.,x)+.6*smoothstep(4.,8.,x)*smoothstep(17.,11.,x), up = smoothstep(9.,17.,vWall.y)*smoothstep(44.,24.,vWall.y); totalEmissiveRadiance += vec3(.80,.90,1.)*pane*up*relief*relief*mix(.022,.0110,uNight); }      // light of a tall window, far off, falls across the wall
@@ -489,7 +494,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   }
   new ResizeObserver(() => { late = true; wake(); }).observe(canvas); addEventListener('visibilitychange', wake); resize(); layout(0); setNight(mats, 1 - day);
   // Four in five of the shaders belong to parts inside the closed device. Safari needs long for each one, so the page starts as soon as the outside is ready, and fillIn() brings the rest while the visitor reads
-  let filled = false; const unseen = new Map(), prepare = list => R.compileAsync({traverse: f => list.forEach(f), traverseVisible() {}}, cam, scene);
+  const INNER_ = ['code', 'study', 'wheel', 'axiom', 'cone', 'fest', 'past', 'module0', 'module1', 'module2'], waiting_ = []; let filled = false; const unseen = new Map(), prepare = list => R.compileAsync({traverse: f => list.forEach(f), traverseVisible() {}}, cam, scene);
   function inSight() {      // every piece is drawn once in a colour of its own, very small: what leaves no colour is not visible
     const draw = R.render, by = new Map(), was = new Map(), ids = []; R.render = () => {}; frame(performance.now(), true); R.render = draw; shKey = ''; scene.updateMatrixWorld(true);
     scene.traverse(o => { if (o.material) { by.has(o.material) || by.set(o.material, []); by.get(o.material).push(o); } });
@@ -497,7 +502,9 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     const w = 320, h = max(2, round(w * Hh / W)), rt = new THREE.WebGLRenderTarget(w, h), px = new Uint8Array(w * h * 4), env = scene.environment, prev = R.getRenderTarget(); scene.environment = null; R.setRenderTarget(rt); R.setClearColor(0, 1); R.clear(); R.render(scene, cam); R.readRenderTargetPixels(rt, 0, 0, w, h, px); R.setRenderTarget(prev); rt.dispose(); scene.environment = env;
     for (const [o, [m, v]] of was) { if (o.material !== m) { o.material.dispose(); o.material = m; } o.visible = v; }
     const shown = new Map(); for (let i = 0; i < px.length; i += 4) if (px[i + 2] > 250) { const m = ids[px[i] + px[i + 1] * 256 - 1]; shown.set(m, (shown.get(m) || 0) + 1); }
-    for (const [m, list] of by) if (m.isMeshStandardMaterial && !m.transparent && !(shown.get(m) > 11)) { unseen.set(m, list.map(o => [o, o.layers.mask])); for (const o of list) o.layers.set(7); by.delete(m); } return [...by.values()];
+    for (const [m, list] of by) if (m.isMeshStandardMaterial && !m.transparent && !(shown.get(m) > 11)) { unseen.set(m, list.map(o => [o, o.layers.mask])); for (const o of list) o.layers.set(7); by.delete(m); }
+    if (!u_) for (const [m, list] of by) if (!m.isMeshStandardMaterial || m.transparent) { const inside = list.filter(o => INNER_.some(k => { for (let p = o.parent; p; p = p.parent) if (p === node[k]) return true; return false; })); if (inside.length) waiting_.push(...inside.map(o => [o, o.layers.mask])); for (const o of inside) o.layers.set(7); }      // names and lenses of parts that are not there yet would float in the air
+    return [...by.values()];
   }
   async function firstDraws(lists) {      // Safari finishes a shader only when it is first drawn. One material at a time and a few pixels of it, so the page is never held for long and the graphics card gets its breaks
     const masks = lists.map(l => l.map(o => o.layers.mask)), show = (i, on) => lists[i].forEach((o, k) => { if (on) o.layers.mask = masks[i][k]; else o.layers.set(7); }); lists.forEach((_, i) => show(i, false)); rtv.scissor.set(0, 0, 8, 8); rtv.scissorTest = true;
@@ -510,7 +517,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
       const some = all.splice(0, slowly ? 6 : 16), old = R.getRenderTarget(); R.setRenderTarget(rtv); const jobs = some.map(([, l]) => prepare(l.map(x => x[0]))); R.setRenderTarget(old); await withLimit(Promise.all(jobs), 60000).catch(() => {});
       for (const [m, list] of some) { if (lost) return; for (const [o, k] of list) o.layers.mask = k; unseen.delete(m); dirty = 1; wake(); await new Promise(r => slowly ? setTimeout(r, 40) : requestAnimationFrame(() => r())); }
     }
-    filled = true; lit = ''; dirty = 1; wake();
+    for (const [o, k] of waiting_.splice(0)) o.layers.mask = k; filled = true; lit = ''; dirty = 1; wake();
   }
   // On a phone all surfaces share a few small shaders (lean.js). So everything is got ready before the page opens, and nothing is left to do behind the visitor's back: first one surface for each shader, then all shapes and pictures, part by part
   async function allAtOnce() {

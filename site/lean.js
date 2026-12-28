@@ -1,12 +1,17 @@
 // The surfaces of the device on phones: one small shader for all of them, instead of one large one for each. What tells the materials apart are numbers, not text, so the phone has to build it only a few times.
 // The light is the same picture of the room and the same baked openings as in materials.js; left out are the finest scratches and grains, which a phone cannot show.
 import * as THREE from 'three';
+import {PRISM, INSIDE} from './lens.js?v=1';
 
-const PATTERN = {BRUSHED: 1, TURNED: 2, BRAID: 3, TAPE: 4, FLEX: 5, CLOTH: 6, WEAVE: 7};
+const PATTERN = {BRUSHED: 1, TURNED: 2, BRAID: 3, TAPE: 4, FLEX: 5, CLOTH: 6, WEAVE: 7, LATHED: 2, POWDER: 8, MOULD: 8, ROLL: 8};
 const blank = (() => { const t = new THREE.DataTexture(new Uint8Array([200, 200, 255, 255]), 1, 1); t.needsUpdate = true; return t; })();
 
 const VERTEX_HEAD = /* glsl */`#include <common>
-varying vec3 vPart, vSky, vGlow; varying vec2 vBake; attribute vec3 aSky, aGlow; attribute vec2 aBake, aMove; uniform vec2 uPush; uniform vec4 uKind; float stroke;`;
+varying vec3 vPart, vSky, vGlow; varying vec2 vBake; attribute vec3 aSky, aGlow; attribute vec2 aBake, aMove; uniform vec2 uPush; uniform vec4 uKind; float stroke;
+#if defined(LENS) || defined(COB)
+varying vec3 vLamp; uniform float uBulb[19]; uniform vec2 uBulbAt[19];
+#endif
+`;
 
 const FRAGMENT = /* glsl */`
 #define STANDARD
@@ -25,9 +30,10 @@ uniform vec4 uKind;      // 0: ways of baking (0 none, 1 in the points, 2 in a p
 #ifdef BOARD
 uniform sampler2D uPcb, uPcbN, uWire; uniform vec4 uPulse[3];
 #endif
-#ifdef LENS
-uniform float uBulb[19]; uniform vec2 uBulbAt[19];
+#if defined(LENS) || defined(COB)
+varying vec3 vLamp; vec3 lampN = vec3(0.);
 #endif
+uniform sampler2D uGrain;
 #if NUM_SPOT_LIGHTS > 0
 struct SpotLight { vec3 position; vec3 direction; vec3 color; float distance; float decay; float coneCos; float penumbraCos; }; uniform SpotLight spotLights[NUM_SPOT_LIGHTS];
 #endif
@@ -40,7 +46,13 @@ void main() {
   vec3 P = vPart; float rough = roughness, metal = metalness, pat = uKind.y; vec3 totalEmissiveRadiance = emissive;
   if(uGone > 0.){ float g = smoothstep(.22,.78,texture(uNoise,P*.25).r)*.62+fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.38; if(g < uGone*1.01) discard; }
   #include <normal_fragment_begin>
-  vec3 eye = normalize(vViewPosition), axis = normalize(normalMatrix*vec3(0.,0.,1.)), groove = vec3(0.); float grooved = 0.;
+  vec3 eye = normalize(vViewPosition), axis = normalize(normalMatrix*vec3(0.,0.,1.)), groove = vec3(0.), emitK = uEmitK; float grooved = 0.;
+  #ifdef LENS
+  ${PRISM}
+  #endif
+  #ifdef COB
+  { float r = length(vLamp.xy), px = fwidth(r), on = smoothstep(.0262+px,.0262-px,r); vec2 q = abs(fract(vLamp.xy/.0074+.5)-.5), w = fwidth(vLamp.xy/.0074); float dies = mix(1.,smoothstep(.50,.36,max(q.x,q.y)),.30*(1.-smoothstep(.25,.6,max(w.x,w.y)))); diffuseColor.rgb = mix(diffuseColor.rgb*mix(1.,.55,smoothstep(.0300,.0268,r)),vec3(.80,.47,.035)*dies,on); emitK *= vLamp.z*mix(.10,(.45+1.1*exp(-r*r*2600.))*dies,on); }
+  #endif
   #ifdef BOARD
   { vec2 bu = P.xy/1.84+.5; vec3 c = texture(uPcb,bu).rgb, t = texture(uPcbN,bu).xyz*2.-1.; float mx = max(c.r,max(c.g,c.b)), mn = min(c.r,min(c.g,c.b)); diffuseColor.rgb = c; metal = smoothstep(.30,.40,(mx-mn)/max(mx,.001)); if(abs(dot(normal,axis)) > .9) normal = normalize(normal+normalMatrix*vec3(t.xy*.45,0.)); }
   #else
@@ -55,10 +67,11 @@ void main() {
   } else if(pat == 3.){ float u = vBake.x*87.96, v = pow(max(vBake.y,0.),1.35)*3300., a = sin(u+v), b = sin(u-v), far = clamp(max(fwidth(v),fwidth(u))*.40,0.,1.), s = sin(u*.5)*sin(v*.5), h = mix(max(abs(a)*step(0.,s),abs(b)*step(s,0.)),.62,far); diffuseColor.rgb *= mix(.45,1.35,h); rough += .12*(1.-h); }
   else if(pat == 4.){ float e = vBake.y, fx = vBake.x*15., fw = fwidth(fx), st = smoothstep(.112,.106,e), rim = step(1.5,vBake.x), tr = mix(smoothstep(.50-fw,.50+fw,abs(fract(fx)-.5)*2.),.48,clamp(fw*.9,0.,1.))*(1.-rim)*step(.02,vBake.x)*step(vBake.x,.98); diffuseColor.rgb = mix(vec3(.30,.066,.005),vec3(.80,.27,.055),tr); if(rim > .5){ float y = vBake.x-2.; diffuseColor.rgb = mix(vec3(.62,.24,.045),vec3(.95,.52,.20),smoothstep(.30,.42,y)*smoothstep(.70,.58,y)); } diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.012,.055,.24),st); rough += st*.14; metal = tr*(1.-st)*.85; }
   else if(pat == 5.){ float fx = vBake.x*15., fw = fwidth(fx), tr = mix(smoothstep(.52-fw,.52+fw,fract(fx)),.48,clamp(fw,0.,1.)); diffuseColor.rgb = mix(vec3(.50,.15,.018),vec3(.93,.42,.12),tr); metal = tr*.85; if(dot(normal,vViewPosition) < 0.) normal = -normal; }
-  else if(pat == 6.){ vec2 q = mat2(.7071,.7071,-.7071,.7071)*P.xy*37.; float w = max(fwidth(q.x),fwidth(q.y)), e = max(.05,w*.5), seen = 1.-smoothstep(.30,.95,w), warp = .5;
+  else if(pat == 6.){ vec2 q = mat2(.7071,.7071,-.7071,.7071)*P.xy*uSurf.y; float w = max(fwidth(q.x),fwidth(q.y)), e = max(.05,w*.5), seen = 1.-smoothstep(.30,.95,w), warp = .5;
     if(seen > 0.){ vec2 slope = mat2(.7071,-.7071,.7071,.7071)*vec2(cloth(q+vec2(e,0.))-cloth(q-vec2(e,0.)),cloth(q+vec2(0.,e))-cloth(q-vec2(0.,e)))/(2.*e)*seen; vec2 t = threads(q); warp = mix(.5,smoothstep(-.10,.10,t.x-t.y),seen); diffuseColor.rgb *= mix(1.,mix(.74,1.08,smoothstep(.10,.80,max(t.x,t.y))),seen); vec3 g = normalMatrix*vec3(slope*mix(.24,.17,uFree)*uSurf.x,0.); normal = normalize(normal-(g-normal*dot(g,normal))); }
     vec3 a = normalize(normalMatrix*vec3(.7071,.7071,0.)), b = normalize(normalMatrix*vec3(-.7071,.7071,0.)); float sa = 1.-pow(dot(a,eye),2.), sb = 1.-pow(dot(b,eye),2.); diffuseColor.rgb *= mix(1.,mix(sa*.86,sb*1.16,warp)*1.12,uSurf.x*.85); rough += (1.-seen)*.10; }
   else if(pat == 7.){ float u = (P.x+P.y)*95., v = (P.x-P.y)*95., h = mix(sin(u)*sin(v) > 0. ? abs(sin(v)) : abs(sin(u)),.63,clamp(fwidth(u)*.38,0.,1.)); diffuseColor.rgb *= mix(vec3(.42,.5,.5),vec3(1.12,1.6,1.6),h); }
+  else if(pat == 8.){ int ax = on.z > max(on.x,on.y) ? 2 : on.x > on.y ? 0 : 1; vec4 g = texture(uGrain, (ax == 2 ? P.xy : ax == 0 ? P.zy : P.zx)*4.3+.13*float(ax)); vec2 l = (g.xy*2.-1.)*uSurf.x*.17; rough += (g.z-.5)*.14*uSurf.x; diffuseColor.rgb *= 1.+(g.z-.5)*.16; vec3 b = normalMatrix*(ax == 2 ? vec3(l,0.) : ax == 0 ? vec3(0.,l.y,l.x) : vec3(l.y,0.,l.x)); normal = normalize(normal-(b-normal*dot(b,normal))); }
   #endif
   // how far this point is open to the room, and to which side: baked
   vec3 sky = vSky, glowIn = vGlow; if(uKind.x == 2.){ vec2 q = vec2(vBake.x*.5,1.-vBake.y), e = 1.1/vec2(textureSize(uBake,0)); sky = (texture(uBake,q+e*vec2(1.,.4)).rgb+texture(uBake,q-e*vec2(1.,.4)).rgb)*.5; if(uNight > 0.) glowIn = texture(uBake,q+vec2(.5,0.)).rgb; }
@@ -87,21 +100,24 @@ void main() {
   #endif
   if(uFree > .5){ float l = max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); outgoingLight /= metal > .5 ? 1.+max(0.,l-.16)*mix(1.2,3.8,uNight) : 1.+max(0.,l-.8)*.8; float e = 1.-nv; outgoingLight *= 1.-(1.-uNight)*(.10+.42*e*e); outgoingLight += mix(vec3(0.),vec3(.50,.56,.62),uNight)*e*e*e*.10; }
   else if(metal > .5){ vec3 r = max(outgoingLight-totalEmissiveRadiance,0.); float l = max(r.r,max(r.g,r.b)), k = mix(1.25,.42,uNight), o = max(l-k,0.); outgoingLight = totalEmissiveRadiance+r*(min(l,k)+o/(1.+o/k))/max(l,1e-4); }
-  outgoingLight = min(outgoingLight+inner*uNight*uGlowK*uGlowP+uEmitK, vec3(24.));
+  outgoingLight = min(outgoingLight+inner*uNight*uGlowK*uGlowP+emitK, vec3(24.));
   #include <opaque_fragment>
   SOFT_
 }`;
 
 /** The same call as patch() in materials.js, for phones. */
 export function lean(m, shared, SOFT, {defs = {}, shade = {value: 1}, inner = {value: 1}, glow = 1, bake = null, gone = {value: 0}, free = {value: 0}, emit = [0, 0, 0], surf = [1, 0, 0, 0], kin = null}) {
-  const own = ['BOARD', 'GLASS', 'LENS'].filter(k => defs[k]), kind = new THREE.Vector4(defs.BIG ? 2 : defs.SMALL ? 1 : 0, PATTERN[Object.keys(PATTERN).find(k => defs[k])] ?? 0, +(defs.WEAR ?? 0), defs.SHELL ? 1 : kin ? 2 : 3), none = Array.from({length: 4}, () => new THREE.Vector4());
+  const own = ['BOARD', 'GLASS', 'LENS', 'COB'].filter(k => defs[k]), kind = new THREE.Vector4(defs.BIG ? 2 : defs.SMALL ? 1 : 0, PATTERN[Object.keys(PATTERN).find(k => defs[k])] ?? 0, +(defs.WEAR ?? 0), defs.SHELL ? 1 : kin ? 2 : 3), none = Array.from({length: 4}, () => new THREE.Vector4());
   m.customProgramCacheKey = () => 'lean' + own.join(); for (const k of own) m.defines[k] = 1;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, shared, {uShade: shade, uInner: inner, uGlowP: {value: glow}, uBake: {value: bake ?? blank}, uGone: gone, uFree: free, uEmitK: {value: new THREE.Vector3(...emit)}, uSurf: {value: new THREE.Vector4(...surf)}, uKin: {value: kin ?? none}, uKind: {value: kind}});
     s.vertexShader = s.vertexShader.replace('#include <common>', VERTEX_HEAD).replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
       stroke = mix(uPush.x, uPush.y, smoothstep(.20,.64,length(position.xy))); objectNormal.xy -= normalize(position.xy+1e-5)*aMove.y*stroke*objectNormal.z;`).replace('#include <begin_vertex>', `#include <begin_vertex>
       { float half_ = 4.*aMove.x*(1.-aMove.x); transformed.xy += normalize(position.xy+1e-5)*half_*stroke*.32; transformed.z += aMove.x*stroke-half_*abs(stroke)*.25; }
-      vPart = position; vBake = aBake; vSky = uKind.x == 1. ? aSky : normal*.46+.5; vGlow = aGlow;`);
+      vPart = position; vBake = aBake; vSky = uKind.x == 1. ? aSky : normal*.46+.5; vGlow = aGlow;
+      #if defined(LENS) || defined(COB)
+      vLamp = vec3(0.); for(int i = 0; i < 19; i++) if(distance(position.xy,uBulbAt[i]) < .14) vLamp = vec3(position.xy-uBulbAt[i],uBulb[i]);
+      #endif`);
     s.fragmentShader = FRAGMENT.replace('SOFT_', SOFT); m.userData.u = s.uniforms;
   };
   return m;
