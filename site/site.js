@@ -1,11 +1,11 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
 import './old.js?v=1';
-import { UI, CHAPTERS, LINKS, CV } from './content.js?v=60';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=62';
 import { STOPS, FIRST, END, flipped } from './path.js?v=8';
 import { arrange, covered, hull, middle, path } from './leaders.js?v=2';
 
-import { build, speaker, pageOf, under, after } from './chapters.js?v=63';
-import * as sound from './sound.js?v=15';
+import { build, speaker, pageOf, under, after } from './chapters.js?v=64';
+import * as sound from './sound.js?v=18';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
 const spd = $('spd'); spd.hidden = !/[?&]fps\b/.test(location.search);      // the speed readout stands at the end of the page, away from the main controls, and only for who asks for it with ?fps in the address
@@ -59,6 +59,19 @@ function contactForm() {
   return form;
 }
 
+// The keyboard of a phone lies over the lower half of the page, and the form is the last thing on it: there is nothing left to scroll. So the page grows by the height of the keyboard, and the field stands in the middle of what is still seen
+let typing = null;
+{ const v = window.visualViewport; let bye = 0;
+  const lift = () => {
+    if (!typing || !v || v.scale > 1.01) return; const keys = Math.round(root.clientHeight - v.height); if (keys < 120) return;
+    root.style.setProperty('--keys', keys + 'px'); measure(); const r = typing.closest('.field').getBoundingClientRect(), roof = Math.max(v.offsetTop, document.querySelector('header').getBoundingClientRect().bottom) + 12, base = v.offsetTop + v.height - 12;
+    if (r.top >= roof && r.bottom <= base) return; const by = r.height > base - roof ? r.top - roof : (r.top + r.bottom - roof - base) / 2; halt(); jump(scrollY + by); moved();
+  };
+  v?.addEventListener('resize', lift);
+  addEventListener('focusin', e => { clearTimeout(bye); typing = matchMedia('(pointer: coarse)').matches && e.target.closest?.('.contact .field') && e.target.matches('input,textarea') ? e.target : null; if (typing) { lift(); setTimeout(lift, 350); } });
+  addEventListener('focusout', () => { bye = setTimeout(() => { typing = null; if (root.style.getPropertyValue('--keys')) { root.style.removeProperty('--keys'); measure(); moved(); } }, 250); });
+}
+
 // ---------------------------------------------------------------- the places: closed, open, five parts, closed again
 const cv = cls => { const a = outside(t(CV[0]), t(CV[1])); a.href = '/' + t(CV[1]); if (cls) a.className = cls; return a; };
 const headline = first => { const h = el(first ? 'h1' : 'div', UI.h1, 'name'); return h; }, retitle = first => { const h = places[0].inner.querySelector('.name'); if (h.tagName !== (first ? 'H1' : 'DIV')) h.replaceWith(headline(first)); };      // a page has one main heading: the name, or the title of the open chapter
@@ -84,7 +97,7 @@ function drawPlaces() {
 }
 
 // scroll position to place and back. Every place is one screen of scroll, and its middle point is an anchor.
-let marks = [], width = innerWidth;
+let marks = [], width = innerWidth, laid = root.clientWidth;
 function measure() { const h = places[0].inner.offsetHeight; marks = places.map(({ box }) => [box.offsetTop, box.offsetTop + Math.max(0, box.offsetHeight - h)]); if (sheet) { top = sheet.box.offsetTop; for (const s of sheet.slots) s.at = placeOf(s.el); } }
 function where(y) {      // y can lie above the first place: Safari on iPhones gives a scroll position below zero, already while the page loads
   if (shown >= 0 && y >= marks[shown + FIRST][0]) return shown + FIRST;      // an open chapter: the device stays where it is
@@ -140,7 +153,7 @@ const closest = (y, dir, lean = LEAN) => {      // null: the page stays where th
   const k = (y - all[i]) / (all[i + 1] - all[i]); return all[k > (dir > 0 ? lean : dir < 0 ? 1 - lean : .5) ? i + 1 : i];
 };
 function settle() {      // the page was moved by something else than the wheel and is still now
-  if (ride.on || out.dir || tour || opens) return; if (device?.busy || touching) { idle = setTimeout(settle, 120); return; }
+  if (ride.on || out.dir || tour || opens || typing) return; if (device?.busy || touching) { idle = setTimeout(settle, 120); return; }
   const to = reduce.matches ? null : closest(scrollY, ride.dir); if (to === null || Math.abs(to - scrollY) < 1) return arrived(); start(); ride.last = 0;
 }
 const later = ms => { clearTimeout(idle); idle = setTimeout(settle, ms); };
@@ -210,7 +223,7 @@ let opens = false; function opening(on) { if (opens !== on) { opens = on; root.c
 let finger_ = 0, from_ = 0, extra = false;      // extra: the finger came down when the page was already at its end
 // On a phone the page between the parts is turned like a sheet: it follows the finger, and then goes to the next place and no further. Swipes that follow without a pause belong to the same turn, so the hastiest burst goes one step. An open chapter and the contact form scroll like any page
 const PAUSE = 450; let swipe = null, lastTouch = -1e4, stamp = -1e4, pid = null;      // PAUSE: milliseconds without a finger that end a burst, by the clock of the finger (stamp) and by ours: a phone that stutters hears of a touch late
-const sheets = e => finger && shown < 0 && !reduce.matches && !out.dir && !tour && !opens && e.touches.length === 1 && !root.classList.contains('menu') && !(window.visualViewport?.scale > 1.01) && !e.target.closest?.('input, textarea, dialog, .dev-panel'), placeAt = y => { let i = END; while (i && y < marks[i][0] - 2) i--; return i; };
+const sheets = e => finger && shown < 0 && !typing && !reduce.matches && !out.dir && !tour && !opens && e.touches.length === 1 && !root.classList.contains('menu') && !(window.visualViewport?.scale > 1.01) && !e.target.closest?.('input, textarea, dialog, .dev-panel'), placeAt = y => { let i = END; while (i && y < marks[i][0] - 2) i--; return i; };
 addEventListener('pointerdown', e => { pid = e.pointerId; }, { capture: true, passive: true });
 addEventListener('touchstart', e => {
   touching = true; finger_ = from_ = e.touches[0].clientY; extra = atEnd(); const now = performance.now(), going = !!ride.trip; swipe = null;
@@ -239,9 +252,10 @@ addEventListener('touchmove', e => {      // at the end of a chapter the finger 
 for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { if (!e.touches.length) { touching = false; if (e.type === 'touchend' && out.e >= 1 && !out.dir) return cross(); if (turnSheet(e)) return; if (!tour && !out.dir && !opens) { out.last = out.held = performance.now() - SLACK; later(160); } } }, { passive: true });
 
 // the page moved, by the glide or by hand
-let lastY = 0, lastT = 0, ended = false;      // ended: the page stood at its end, to keep it there when the window changes
+let lastY = 0, lastT = 0, lastEnd = 0, ended = false;      // ended: the page stood at its end, to keep it there when the window changes
 function moved() {
-  const y = here_(), now = performance.now(), dt = now - lastT; ended = shown >= 0 && y >= limit() - 2; if (dt > 4) { if (!ride.on && !touching && dt < 120 && shown >= 0 && y >= limit() - 2 && lastY < limit() - 2 && y - lastY < .6 * innerHeight) { out.since = now; roll((y - lastY) / dt * 1000); } if (!ride.on && Math.abs(y - lastY) > .5) ride.dir = Math.sign(y - lastY); if (dt < 120) device?.load((y - lastY) / innerHeight * 1000 / dt); lastY = y; lastT = now; } if (shown >= 0) { const m = marks[shown + FIRST][0], to = ride.trip ? ride.trip.to : ride.to; if (y < m - 1 && !(ride.trip && to > m - 1) || ride.on && to === m && y < m + .02 * innerHeight) unmount(true); }      // scrolled back past the part: the chapter is closed
+  if (finger && root.clientWidth !== laid) return;      // a phone was turned: the browser scrolls before it says so, and that is not the visitor's doing
+  const y = here_(), now = performance.now(), dt = now - lastT; ended = shown >= 0 && y >= limit() - 2; if (dt > 4) { if (!ride.on && !touching && dt < 120 && shown >= 0 && y >= limit() - 2 && lastY < limit() - 2 && y - lastY < .6 * innerHeight) { out.since = now; roll((y - lastY) / dt * 1000); } if (!ride.on && Math.abs(y - lastY) > .5) ride.dir = Math.sign(y - lastY); if (dt < 120) device?.load((y - lastY) / innerHeight * 1000 / dt); lastY = y; lastT = now; lastEnd = limit(); } if (shown >= 0) { const m = marks[shown + FIRST][0], to = ride.trip ? ride.trip.to : ride.to; if (y < m - 1 && !(ride.trip && to > m - 1) || ride.on && to === m && y < m + .02 * innerHeight) unmount(true); }      // scrolled back past the part: the chapter is closed
   const u = where(y); if (u > .08) knows(); if (device) device.at = u; else show(u); if (failed || waiting) still(); if (shown < 0) return;
   const k = clamp((y - marks[shown + FIRST][0]) / (top - marks[shown + FIRST][0])); places[shown + FIRST].inner.classList.toggle('away', k > .04); root.classList.toggle('paged', k > .97); root.classList.toggle('deeper', y > top + 40); studio(y, k);
 }
@@ -273,17 +287,6 @@ function show(u, arrived = 1) {
   const at = Math.round(u) - FIRST;
   for (const a of $('menu').querySelectorAll('a')) a.toggleAttribute('aria-current', a.dataset.key === (at === END - FIRST ? 'contact' : STOPS[at]) && Math.abs(u - at - FIRST) < .35);
   tune(u);
-}
-// While the case is glass, the names of the parts stand in a row above it, each with a line to its part. Where they do not fit side by side, every other one stands higher.
-const within = el('div'); within.id = 'within'; within.setAttribute('aria-hidden', 'true'); document.body.append(within); let withinAt = 0, withinFor = '', withinSize = [];
-function glassNames() {
-  let k = clamp((device.glass - .55) / .35); if (k) { const x = STOPS.slice(0, 5).map(p => device.spot(p, .95, 0)[0]), a = device.spot('front', -1, 0), b = device.spot('front', 1, 0); k *= clamp(((Math.max(...x) - Math.min(...x)) / Math.hypot(a[0] - b[0], a[1] - b[1]) - .16) / .1); }      /* seen from behind the parts hide each other: no names */ if (k !== withinAt) within.style.opacity = withinAt = k; if (!k) return;
-  if (withinFor !== lang + innerWidth) { withinFor = lang + innerWidth; const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); within.replaceChildren(lines, ...CHAPTERS.map(c => { lines.append(document.createElementNS('http://www.w3.org/2000/svg', 'path')); return el('span', t(c.name)); })); withinSize = [...within.querySelectorAll('span')].map(a => [a.offsetWidth, a.offsetHeight]); }
-  const names = [...within.querySelectorAll('span')], lines = [...within.querySelectorAll('path')], at = STOPS.slice(0, 5).map(p => device.spot(p, .95, 0)), top = Math.min(...[-1, 1].flatMap(y => [device.spot('front', 1.02, y)[1], device.spot('shell', 1.02, y, -1.9)[1]]));
-  const h = withinSize[0][1], order = [0, 1, 2, 3, 4].sort((a, b) => at[a][0] - at[b][0]), w = i => withinSize[i][0], pad = 10, all = order.reduce((s, i) => s + w(i), 0) + 4 * 14, wide = root.clientWidth, two = all > Math.min(wide - 2 * pad, 760), low = two ? order.filter((_, n) => n % 2 === 0) : order, gap = two ? clamp((wide - 2 * pad - low.reduce((s, i) => s + w(i), 0)) / 2, 4, 24) : 14, row = low.reduce((s, i) => s + w(i), 0) + gap * (low.length - 1), mid = (at[order[0]][0] + at[order[4]][0]) / 2, y = Math.max(top - 26 - h, 84 + (two ? h + 8 : 0)), X = {}, at_ = {};
-  let x = clamp(mid - row / 2, pad, Math.max(pad, wide - pad - row)); for (const i of low) { X[i] = [x + w(i) / 2, y]; x += w(i) + gap; }
-  if (two) for (const n of [1, 3]) { const i = order[n], a = order[n - 1]; X[i] = [X[a][0] + w(a) / 2 + gap / 2, y - h - 8]; at_[i] = n - 2; }      // the two upper names lean away from each other
-  order.forEach(i => { const [cx, cy] = X[i]; let bx = clamp(cx, w(i) / 2 + pad, wide - w(i) / 2 - pad); if (two && at_[i]) bx = clamp(cx + at_[i] * (w(i) / 2 - 12), w(i) / 2 + pad, wide - w(i) / 2 - pad); names[i].style.transform = `translate(${(bx - w(i) / 2).toFixed(1)}px,${cy.toFixed(1)}px)`; lines[i].setAttribute('d', `M${cx.toFixed(1)} ${(cy + h).toFixed(1)}V${(y + h + 6).toFixed(1)}L${at[i][0].toFixed(1)} ${at[i][1].toFixed(1)}`); });
 }
 // The names of the parts, each with a line that leaves its part level, bends and ends at the name. Seen from the side the names stand under the device; seen from an end, where the parts stand behind each other, beside it.
 const ROW = ['front', ...STOPS.slice(0, 5), 'shell'], CORNERS = [-1, 1].flatMap(x => [-1, 1].map(y => [x, y])); let sized = '', sizes = [], beside = null, chosen = null, solvedAt = 0;
@@ -378,13 +381,13 @@ function mount(i, page = null) {      // the chapter hangs below its place; the 
   body.append(...tool.page(lede, end)); box.id = 'chapter'; box.tabIndex = -1; box.setAttribute('aria-labelledby', 'ch'); box.className = 'c-' + c.key + (page ? ' leaf' : ''); { const rule = el('div', '', 'rule'); rule.setAttribute('aria-hidden', 'true'); rule.append(...Array.from({ length: 40 }, (_, n) => el('span', String((n + 1) * 25)))); box.append(rule); } box.append(body, button(t(UI.down), () => trip(Math.min(limit(), top + .86 * innerHeight), 0, null), 'cue')); sheet = { box, slots: [...body.querySelectorAll('.slot')].map((el, n) => ({ el, id: (page?.slug || c.key) + n, ...el.dataset })) }; real(box); attach(); measure(); root.classList.add('reading'); document.title = titleOf(page || c);
   sheet.slots.forEach(handle); if (tool.step && !ticking) { ticking = true; last = performance.now(); requestAnimationFrame(tick); }
 }
-// the pieces in the page answer too: under the pointer they lean forward, dragged sideways they turn, pressed they spring apart
+// the pieces in the page answer too: under the pointer they lean forward, dragged sideways they turn, a pressed layer lifts out and settles again
 function handle({ el: s, id, set }) {
   let g = null; const own = set === 'driver' || set === 'drive', tell = how => device?.piece(id, how);
   s.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') tell({ hot: 1 }); }); s.addEventListener('pointerleave', () => { if (!g) tell({ hot: 0 }); });
   s.addEventListener('pointerdown', e => { if (e.button) return; g = { x: e.clientX, at: e.timeStamp, v: 0, moved: 0 }; s.setPointerCapture(e.pointerId); tell({ hot: 1 }); });
   s.addEventListener('pointermove', e => { if (!g) return; const d = e.clientX - g.x; g.moved += Math.abs(d); g.v = d / Math.max(1, e.timeStamp - g.at) * 1000 / s.offsetWidth * 3.2; g.x = e.clientX; g.at = e.timeStamp; if (g.moved > 6) tell({ turn: d / s.offsetWidth * 3.2 }); });
-  for (const n of ['pointerup', 'pointercancel']) s.addEventListener(n, e => { if (!g) return; const tap = g.moved <= 6 && n === 'pointerup', v = e.timeStamp - g.at < 60 ? g.v : 0; g = null; tell({ let: tap ? 0 : v, hot: e.pointerType === 'mouse' && s.matches(':hover') ? 1 : 0 }); if (tap && !own) { tell({ burst: 7 }); pressed(); sound.touch('pop'); } });
+  for (const n of ['pointerup', 'pointercancel']) s.addEventListener(n, e => { if (!g) return; const tap = g.moved <= 6 && n === 'pointerup', v = e.timeStamp - g.at < 60 ? g.v : 0; g = null; tell({ let: tap ? 0 : v, hot: e.pointerType === 'mouse' && s.matches(':hover') ? 1 : 0 }); if (tap && !own && tell({ press: { clientX: e.clientX, clientY: e.clientY } })) { pressed(); sound.touch('pop'); } });
 }
 function attach() { places.forEach(({ box }, k) => { box.hidden = k > shown + FIRST; box.inert = true; }); places[shown + FIRST].box.after(sheet.box); }
 function unmount(home) {      // home: the page is back at the part
@@ -443,8 +446,6 @@ hear(); let ear = null;
 { const still_ = matchMedia('(prefers-reduced-motion: reduce)'), k = $('sound'); let was = ''; setInterval(() => { if (document.hidden || still_.matches || !sound.playing()) return; const l = sound.levels().map(x => (.22 + .95 * x).toFixed(2)), s = l + ''; if (s !== was) { was = s; l.forEach((x, i) => k.style.setProperty('--l' + (i + 1), x)); } }, 110); }
 sound.follow(dt => {      // what the studio does right now, in numbers for the ambiance
   const h = device?.hands, now = { y: scrollY, open: device?.open ?? 0, at: device?.at ?? 0, wheel: h?.wheel.a ?? 0, rail: h ? h.off[h.held || h.focus]?.x ?? 0 : 0, held: h?.held }, a = ear || now, per = (x, y) => Math.abs(x - y) / Math.max(dt, .02); ear = now;
-  if (a.open > .012 && now.open <= .012) sound.latch(); else if (a.open <= .012 && now.open > .012) sound.unlatch();
-  if (a.held && !now.held && Math.abs(a.rail) > .3) sound.latch();      // a part that was pulled out is let go
   const at = shown >= 0 ? CHAPTERS[shown].key : h?.focus || (now.at > FIRST + CHAPTERS.length - .5 ? 'shell' : 'front');
   return { scroll: per(now.y, a.y) / innerHeight, open: now.open, move: per(now.open, a.open) + .18 * Math.min(2, per(now.at, a.at)), rail: a.held === now.held ? per(now.rail, a.rail) : 0, wheel: h?.wheel.held || !h?.lose ? per(now.wheel, a.wheel) / 6.28 : 0, part: at, page: shown >= 0 && here_() > top - innerHeight * .4, day };
 });
@@ -454,9 +455,9 @@ const TOY = { code: () => sound.tick(), fest: toy => sound.lamp(!!toy.set), past
 
 // ---------------------------------------------------------------- resize: stay at the same place. Height-only changes (a phone toolbar) leave the scroll alone.
 addEventListener('resize', () => {
-  const y = here_(), u = where(y), keepEnd = ended, into = shown >= 0 && y > marks[shown + FIRST][0] ? y - top : null, wide = innerWidth !== width; width = innerWidth; measure();
+  const wide = innerWidth !== width, y = wide && !ride.on ? lastY : here_(), u = where(y), keepEnd = ended, into = shown >= 0 && y > marks[shown + FIRST][0] ? y - top : null, long = lastEnd - top; width = innerWidth; laid = root.clientWidth; measure();      // lastY: where the visitor was before the browser moved the page
   if (tour && !tour.back && (wide || !finger)) { const { j } = tour; halt(); if (CHAPTERS[j]) enter(j, 'jump'); else go(END, true); return; }      // a new size of the window ends the journey at its goal
-  if (wide || !finger) { if (wide) menu(false); halt(); jump(keepEnd && shown >= 0 ? limit() : into !== null ? top + into : yOf(u)); } moved(); if (failed || waiting) still();
+  if (wide || !finger) { if (wide) menu(false); halt(); jump(keepEnd && shown >= 0 ? limit() : into !== null ? top + (wide && into > 0 && long > 0 ? into / long * (limit() - top) : into) : yOf(u)); } moved(); if (failed || waiting) still();
 });
 
 // ---------------------------------------------------------------- speed readout (only while this is a test)
@@ -502,17 +503,19 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   // The memory is gone. In the background that is normal, and the page starts again when the visitor is back. In front it was too much: the picture is shown, and one more try is made with less. Never twice in five minutes, or it would go round and round
   let away = false; const again = () => { const last = +sessionStorage.getItem('again') || 0; if (Date.now() - last < 3e5) return; sessionStorage.setItem('again', Date.now()); location.reload(); };
   const onLost = () => { away = document.hidden; if (away) { fail(new Error('the graphics memory was taken away in the background')); mark_(false); } else picture(new Error('the graphics memory was taken away')); }, onBack = () => { if (!document.hidden) again(); else document.addEventListener('visibilitychange', again, { once: true }); };
-  const { createDevice } = await import('./device.js?v=186'), d = await createDevice($('gl'), { day, start: () => where(scrollY), chapter: () => CHAPTERS[shown]?.key, less, noFull: !!note.noFull, force: !!note.force, onKind: v => { strong = v; mark_(!document.hidden, note.less, true); }, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
+  const { createDevice } = await import('./device.js?v=189'), d = await createDevice($('gl'), { day, start: () => where(scrollY), chapter: () => CHAPTERS[shown]?.key, less, noFull: !!note.noFull, force: !!note.force, onKind: v => { strong = v; mark_(!document.hidden, note.less, true); }, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
   d.onPower = () => { pressed(); setDay(!day, true); };
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part
   d.onPart = p => { if (p === 'axiom') sound.ready(); if (shown < 0 && (p || d.way >= 1)) follow(); };
-  d.onToy = toy => { pressed(); if (toy.p === 'axiom') speaker(); else TOY[toy.p]?.(toy); tool?.toy?.(toy); };
+  d.lag = sound.lag; Object.assign(d.hands, { early: sound.lag, onLand: (i, v, all) => { if (shown < 0) all ? sound.latch() : sound.land(i, v); }, onOpen: () => { if (shown < 0) sound.unlatch(); }, onHome: () => sound.land(3, 3) }); d.onToy = toy => { pressed(); if (toy.p === 'axiom') speaker(); else TOY[toy.p]?.(toy); tool?.toy?.(toy); };
   d.onTouch = (kind, v) => { if (kind !== 'floor' && (navigator.userActivation?.isActive ?? true)) pressed(); if (kind === 'service') return service(); if (kind === 'plugin' || kind === 'plugout') sound.unplug(d.touch.waiting); if (kind === 'lamp') sound.lamp(v !== false); else if (kind === 'relay') sound.relay(v !== false); else sound.touch(kind, v); };
   let bench = null; async function service() {      // the four screws are out: the service panel
     if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=4'); bench = openDev({ device: d, lang, onFull() { note.noFull = 0; note.force = 1; mark_(false, 0); location.reload(); }, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
   let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
+  let charging = false; d.onCharge = k => { root.classList.toggle('charging', k > 0); if (k && !charging) { sound.ready(); if (navigator.userActivation?.isActive ?? true) pressed(); } charging = k > 0; sound.charge(k); };      // held, the device charges; let go, it kicks
+  d.onBlast = k => { pressed(); sound.kick(.55 + .45 * k, k); };
   d.onTick = step;
-  d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); glassNames(); teeth(); };
+  d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); teeth(); };
   for (const e of ['pointerdown', 'wheel', 'touchmove', 'keydown']) addEventListener(e, () => { if (!soundAsked) { soundAsked = true; sound.prepare(); } }, { passive: true, once: true }); d.jump(where(scrollY), day); device = d; window.__device = d; moved(); loaded(1); ask(); requestAnimationFrame(() => requestAnimationFrame(() => { $('load').classList.add('done'); waiting = false; root.classList.remove('waiting'); $('still').style.opacity = 0; setTimeout(() => { if (!failed) $('still').hidden = true; }, 500); }));      // only when the first picture is there
 } catch (err) { if (!failed) { if (less > 1) fail(err); else picture(err); } } })();

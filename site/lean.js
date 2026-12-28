@@ -25,7 +25,7 @@ uniform vec3 diffuse, emissive; uniform float roughness, metalness, opacity; var
 #include <envmap_physical_pars_fragment>
 #include <normal_pars_fragment>
 varying vec3 vPart, vSky, vGlow; varying vec2 vBake; uniform highp mat3 normalMatrix; uniform highp sampler3D uNoise; uniform sampler2D uWear, uBake;
-uniform float uNight, uBounce, uGlowK, uShade, uInner, uGlowP, uGone, uFree; uniform vec3 uEmitK; uniform vec4 uSurf, uTune, uKin[4];
+uniform float uCharge, uNight, uBounce, uGlowK, uShade, uInner, uGlowP, uGone, uFree; uniform vec3 uEmitK; uniform vec4 uSurf, uTune, uKin[4];
 uniform vec4 uKind;      // 0: ways of baking (0 none, 1 in the points, 2 in a picture), 1: pattern, 2: wear, 3: 1 the shell, 2 moves, 3 has no neighbours
 #ifdef BOARD
 uniform sampler2D uPcb, uPcbN, uWire; uniform vec4 uPulse[3];
@@ -101,6 +101,7 @@ void main() {
   if(uFree > .5){ float l = max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); outgoingLight /= metal > .5 ? 1.+max(0.,l-.16)*mix(1.2,3.8,uNight) : 1.+max(0.,l-.8)*.8; float e = 1.-nv; outgoingLight *= 1.-(1.-uNight)*(.10+.42*e*e); outgoingLight += mix(vec3(0.),vec3(.50,.56,.62),uNight)*e*e*e*.10; }
   else if(metal > .5){ vec3 r = max(outgoingLight-totalEmissiveRadiance,0.); float l = max(r.r,max(r.g,r.b)), k = mix(1.25,.42,uNight), o = max(l-k,0.); outgoingLight = totalEmissiveRadiance+r*(min(l,k)+o/(1.+o/k))/max(l,1e-4); }
   outgoingLight = min(outgoingLight+inner*uNight*uGlowK*uGlowP+emitK, vec3(24.));
+  if(uCharge > 0. && uKind.w == 1.){ vec2 q = abs(P.xy)-.60; float d = length(max(q,0.))+min(max(q.x,q.y),0.)-.40; outgoingLight += vec3(1.,.30,.045)*uCharge*((.8+9.*smoothstep(.008,-.02,d))*(.22+1.1*exp(-pow(min(abs(P.x),abs(P.y)),2.)*5.-pow((P.z+1.05)/.62,2.)*1.9))*smoothstep(.0096,.006,d)*step(-1.70,P.z)*mix(.8,1.,uNight)+(diffuseColor.rgb*.9+.01)/(1.+.45*uCharge)*pow(smoothstep(.75,-1.05,P.x),2.)*(.35+.65*exp(-pow((P.z+1.05)/.85,2.)))*smoothstep(.0,.6,1.-abs(normalize(normalMatrix*vec3(0.,0.,1.)).z)+.2)*step(.0,d)); } else if(uCharge > 0.) outgoingLight += vec3(1.,.12,.03)*max(diffuseColor.r-2.*diffuseColor.g,0.)*.42*uCharge*uNight;      /* the lit floor shines back on the lower half; red cables keep their colour in the dimmed room */
   #include <opaque_fragment>
   SOFT_
 }`;

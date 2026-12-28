@@ -1,78 +1,85 @@
-// A net of fine lines over a part that is taken to pieces: small crosses on the vertices around the pointer, and a line between two neighbours with its true length in the middle, in millimetres and without the unit.
+// Measuring with the pointer: a cross on the surface right under it, and three fine lines from there to the nearest corners of that part, each with its true length in millimetres (without the unit). The numbers change as the pointer moves.
 // Drawn on its own flat canvas above the 3D picture. Every number comes from the 3D model; the device counts as 400 mm wide.
 import * as THREE from 'three';
-const MM = 200, COUNT = 5, {min, max, abs, hypot, round, floor, PI} = Math, calm = matchMedia('(prefers-reduced-motion: reduce)');      // MM: millimetres in one unit of the model; COUNT: crosses at one time
-const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), inv = new THREE.Matrix4(), ray = new THREE.Raycaster(), near = new THREE.Ray(), one = new THREE.Box3(), flat = new THREE.Vector2();
+const MM = 200, COUNT = 3, KEEP = .72, {min, max, abs, hypot, round, floor, PI} = Math, calm = matchMedia('(prefers-reduced-motion: reduce)');      // MM: millimetres in one unit of the model; COUNT: lines at one time; KEEP: another corner has to be this much closer before a line leaves the one it has
+const V = () => new THREE.Vector3(), a = V(), b = V(), c = V(), ray = new THREE.Raycaster(), flat = new THREE.Vector2(), DEEP = 40, DIRS = [];      // DEEP: the farthest distance the small picture can tell
+for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) DIRS.push(new THREE.Vector3(x, y, z).normalize());
 
-export function createMeasure(gl, pieces, cam) {
+export function createMeasure(gl, pieces, cam, R) {
   const cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.id = 'measure'; cv.setAttribute('aria-hidden', 'true'); gl.after(cv);
-  const one_ = {}, at = {x: 0, y: 0, on: false}, nodes = [], links = new Map(); let W = 0, H = 0, asked = 0, last = 0, turn = 0, count = 0, fill = false;      // nodes: the crosses, each held to one vertex of one piece; links: the lines, by the two crosses they join
+  const at = {x: 0, y: 0, on: false}, spot = new THREE.Vector3(), lines = []; let W = 0, H = 0, asked = 0, last = 0, more = false, on = null, k_ = 0, lost = 0;      // spot: the place on the surface; on: the piece it lies on; lines: {v, g, k, gone}, one corner each
 
-  /** Vertices of one piece, spread over it as far apart as can be, and its box. */
+  /** The corners of one piece: its outermost vertices in many directions, then some more, spread over it as far apart as can be. */
   function facts(g) {
-    if (g.userData.facts) return g.userData.facts; const all = [], box = new THREE.Box3(), seen = new Set();
-    for (const m of g.children) { const P = m.geometry.attributes.position, I = m.geometry.index?.array, n = I ? I.length : P.count, step = max(1, floor(n / 4000)); for (let i = 0; i < n; i += step) { a.fromBufferAttribute(P, I ? I[i] : i).add(m.position); const key = `${round(a.x * 200)},${round(a.y * 200)},${round(a.z * 200)}`; if (!seen.has(key)) { seen.add(key); all.push(a.clone()); box.expandByPoint(a); } } }
-    const pts = [], left = new Float32Array(all.length).fill(99); let pick = 0; for (let n = 0; n < min(64, all.length); n++) { const p = all[pick]; pts.push(p); let best = 0; for (let i = 0; i < all.length; i++) { left[i] = min(left[i], all[i].distanceToSquared(p)); if (left[i] > left[best]) best = i; } pick = best; }
-    return g.userData.facts = {box, pts};
+    if (g.userData.facts) return g.userData.facts; const top = DIRS.map(() => -1e9), out = DIRS.map(() => new THREE.Vector3()), some = []; let sum = 0; for (const m of g.children) sum += m.geometry.index?.count ?? m.geometry.attributes.position.count; const step = max(1, floor(sum / 60000)), rare = max(1, floor(sum / step / 1800)); let k = 0;
+    for (const m of g.children) { const P = m.geometry.attributes.position, I = m.geometry.index?.array, n = I ? I.length : P.count; for (let i = 0; i < n; i += step) { a.fromBufferAttribute(P, I ? I[i] : i).add(m.position); for (let d = 0; d < DIRS.length; d++) { const s = a.dot(DIRS[d]); if (s > top[d]) { top[d] = s; out[d].copy(a); } } if (k++ % rare === 0) some.push(a.clone()); } }
+    const pts = []; for (const p of out) if (!pts.some(q => q.distanceToSquared(p) < 4e-4)) pts.push(p); const left = some.map(p => pts.reduce((d, q) => min(d, q.distanceToSquared(p)), 99));
+    for (let n = 0; n < 40 && some.length; n++) { let best = 0; for (let i = 1; i < some.length; i++) if (left[i] > left[best]) best = i; if (left[best] < 1e-3) break; const p = some[best]; pts.push(p); for (let i = 0; i < some.length; i++) left[i] = min(left[i], some[i].distanceToSquared(p)); }
+    return g.userData.facts = {pts};
   }
-  /** The first surface on a line of sight, over all pieces: first the boxes, then the triangles of the boxes that were met. */
-  function meet(sx, sy) {
-    ray.setFromCamera(flat.set(sx / W * 2 - 1, 1 - sy / H * 2), cam); let best = null;
-    for (const o of pieces.seen()) for (const n in o.userData.b) { const g = o.userData.b[n]; near.copy(ray.ray).applyMatrix4(inv.copy(g.matrixWorld).invert()); if (!near.intersectBox(one.copy(facts(g).box).expandByScalar(.01), a)) continue; const h = ray.intersectObject(g, true)[0]; if (h && (!best || h.distance < best.distance)) best = h; }
-    return best;
+
+  // What lies under the pointer is read from a small picture, a third as wide as the window, in which every piece is painted with its number and its distance. To search the triangles instead took up to half a second for one move.
+  const paint = new THREE.ShaderMaterial({uniforms: {id: {value: 0}}, side: THREE.DoubleSide, blending: THREE.NoBlending, vertexShader: 'varying float d; void main(){ vec4 p = modelViewMatrix*vec4(position,1.); d = -p.z; gl_Position = projectionMatrix*p; }',
+    fragmentShader: 'varying float d; uniform float id; void main(){ float v = clamp(d/' + DEEP + '.,0.,.999999); vec3 e = fract(v*vec3(1.,255.,65025.)); e -= e.yzz*vec3(1./255.,1./255.,0.); gl_FragColor = vec4(e,id/255.); }'});
+  const set = new THREE.Scene(), was = new THREE.Color(); set.overrideMaterial = paint; set.matrixWorldAutoUpdate = false; let small = null, map = null, names = [], stale = true, busy = false, at_ = 0, spare = null;
+  function picture() {      // paints it. The answer is fetched apart, because waiting for the graphics card would hold the page
+    const w = max(1, round(W / 3)), h = max(1, round(H / 3)); if (!small || small.width !== w || small.height !== h) { small?.dispose(); small = new THREE.WebGLRenderTarget(w, h, {magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter, generateMipmaps: false}); }
+    const to = R.getRenderTarget(), alpha = R.getClearAlpha(), auto = R.autoClear, list = [null]; R.getClearColor(was); R.autoClear = false; R.setRenderTarget(small); R.setClearColor(0, 0); R.clear();
+    for (const o of pieces.seen()) for (const n in o.userData.b) { const g = o.userData.b[n]; paint.uniforms.id.value = list.length; list.push(g); set.children = [g]; R.render(set, cam); } set.children = []; R.setRenderTarget(to); R.setClearColor(was, alpha); R.autoClear = auto; return {w, h, list};
   }
-  const px = (v, g, o) => { b.copy(v).applyMatrix4(g.matrixWorld); o.z = b.distanceTo(cam.position); b.project(cam); o.x = (b.x + 1) / 2 * W; o.y = (1 - b.y) / 2 * H; return o; };
-  const open = q => { const h = meet(q.x, q.y); return !h || h.distance > q.z - .02; };      // nothing stands between the eye and this vertex
+  function look() {
+    const now = performance.now(); if (busy || !stale || now - at_ < 60) return; at_ = now; stale = false; busy = true; const p = picture(), n = p.w * p.h * 4, buf = spare?.length === n ? spare : new Uint8Array(n);
+    R.readRenderTargetPixelsAsync(small, 0, 0, p.w, p.h, buf).then(() => { spare = map?.buf; map = {...p, buf}; }, () => { }).finally(() => { busy = false; again(); });
+  }
+  const read = (m, X, Y) => { if (X < 0 || Y < 0 || X >= m.w || Y >= m.h) return null; const i = ((m.h - 1 - Y) * m.w + X) * 4, B = m.buf, g = m.list[B[i + 3]]; return g ? {g, z: (B[i] / 255 + B[i + 1] / 65025 + B[i + 2] / 16581375) * DEEP} : null; };
+  const under = (m, sx, sy) => read(m, floor(sx / W * m.w), floor(sy / H * m.h));
+  const place = (sx, sy, z, to) => { ray.setFromCamera(flat.set(sx / W * 2 - 1, 1 - sy / H * 2), cam); cam.getWorldDirection(c); return ray.ray.at(z / ray.ray.direction.dot(c), to); };
+  const px = (v, g, o) => { b.copy(v).applyMatrix4(g.matrixWorld); o.z = -a.copy(b).applyMatrix4(cam.matrixWorldInverse).z; b.project(cam); o.x = (b.x + 1) / 2 * W; o.y = (1 - b.y) / 2 * H; return o; };
+  const open = (q, g) => { const X = floor(q.x / W * map.w), Y = floor(q.y / H * map.h); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const r = read(map, X + i, Y + j); if (r && r.g === g && abs(r.z - q.z) < .07) return true; } return false; };      // nothing stands between the eye and this corner
 
   /** The vertices of the pieces in sight are picked out while nothing else happens, one piece at a time, so that the first hover has them ready. */
   let idle = 0; const later = window.requestIdleCallback || (f => setTimeout(f, 60)); function prepare() { if (idle) return; for (const o of pieces.seen()) for (const n in o.userData.b) if (!o.userData.b[n].userData.facts) { idle = 1; later(() => { idle = 0; facts(o.userData.b[n]); prepare(); }); return; } }
 
-  /** The one part the net belongs to: the closest to the pointer. The lines never run from one part to another, and the net only moves over when the next part is clearly closer. */
-  function nearest(live) {
-    let best = null, d = 1e9; for (const o of pieces.seen()) { let l = 1e9; for (const k in o.userData.b) { const g = o.userData.b[k], p = facts(g).pts; for (let i = 0; i < p.length; i += 2) { const q = px(p[i], g, one_); l = min(l, hypot(q.x - at.x, q.y - at.y)); } } if (live[0]?.o === o) l = l * .7 - 20; if (l < d) { d = l; best = o; } } return best;
-  }
-  /** Keeps the crosses that are still near the pointer and in sight, and fills the free places: never two close together. */
+  /** The three corners the lines go to: near, in sight, and not all in one direction. */
   function choose() {
-    fill = false; const R = min(330, max(170, W * .19)); let live = nodes.filter(n => !n.gone); const home = at.on ? nearest(live) : null, check = live[turn++ % max(1, live.length)];
-    for (const n of live) if (!at.on || !n.o.visible || n.o !== home || n.y < 84 || hypot(n.x - at.x, n.y - at.y) > R * 2 || n === check && !open(n)) n.gone = true;
-    if (!at.on || live.length - live.filter(n => n.gone).length >= COUNT) return; live = live.filter(n => !n.gone);
-    const list = []; for (const o of home ? [home] : []) for (const k in o.userData.b) { const g = o.userData.b[k]; for (const v of facts(g).pts) { const q = px(v, g, {}), d = hypot(q.x - at.x, q.y - at.y); if (d < R * 1.8 && q.y > 84 && q.x > 8 && q.x < W - 34) list.push({...q, v, g, o, d}); } }
-    list.sort((m, n) => m.d - n.d); let tries = 3;
-    for (const [far, many] of [[R, 2], [R * 1.8, 4]]) { if (far > R && live.length >= 4) break; for (const q of list) { if (live.length >= COUNT || q.d > far) break; if (!tries) { fill = true; return; } if (live.some(n => hypot(n.x - q.x, n.y - q.y) < R * .34) || live.filter(n => n.g === q.g).length >= many) continue; tries--; if (!open(q)) continue; const n = {...q, id: ++count, k: 0, gone: false}; nodes.push(n); live.push(n); } }      // too few around: it looks further away, and more of them may sit on one piece
-  }
-  /** Which crosses are joined: a path from neighbour to neighbour, and one line more that closes a triangle. */
-  function join() {
-    const live = nodes.filter(n => !n.gone), want = new Set(), key = (m, n) => m.id < n.id ? `${m.id}-${n.id}` : `${n.id}-${m.id}`, tie = (m, n) => { const k = key(m, n); want.add(k); if (!links.has(k)) links.set(k, {from: m, to: n, k: 0}); links.get(k).gone = false; };
-    if (live.length > 1) { const left = [...live].sort((m, n) => m.id - n.id), path = [left.shift()]; while (left.length) { const e = path.at(-1); let i = 0; left.forEach((n, j) => { if (hypot(n.x - e.x, n.y - e.y) < hypot(left[i].x - e.x, left[i].y - e.y)) i = j; }); path.push(left.splice(i, 1)[0]); } path.forEach((n, i) => { if (i) tie(path[i - 1], n); }); if (path.length > 2) tie(path[0], path[2]); }
-    for (const [k, l] of links) if (!want.has(k)) l.gone = true;
+    const now = performance.now(), live = lines.filter(l => !l.gone), list = [];
+    for (const v of facts(on).pts) { const q = px(v, on, {}), d = hypot(q.x - at.x, q.y - at.y); if (d > 34 && q.y > 84 && q.y < H - 8 && q.x > 8 && q.x < W - 8) list.push({...q, v, d: d * (live.some(l => l.v === v) ? KEEP : 1) + (d < 95 ? 110 : 0), w: Math.atan2(q.y - at.y, q.x - at.x)}); }
+    list.sort((m, n) => m.d - n.d); const got = [];
+    for (const wide of [1.25, .7, .35]) for (const q of list) {
+      if (got.length >= COUNT) break; if (got.includes(q) || got.some(n => { const d = abs(n.w - q.w); return min(d, 2 * PI - d) < wide; })) continue;
+      if (open(q, on)) q.v.at = now; if (now - q.v.at < 160) got.push(q);      // seen a moment ago is good enough: a part that turns is a little ahead of its small picture
+    }
+    const free = lines.filter(l => l.g !== on || !got.some(q => q.v === l.v));      // a line whose corner is no longer the best one is not put out: its end slides over to the new corner, and its number counts there
+    for (const q of got) { const l = lines.find(l => l.v === q.v && l.g === on); if (l) { l.gone = false; continue; } let o = null; for (const f of free) if (!o || hypot(f.X - q.x, f.Y - q.y) < hypot(o.X - q.x, o.Y - q.y)) o = f; if (o) { free.splice(free.indexOf(o), 1); Object.assign(o, {v: q.v, g: on, gone: false, fx: o.X, fy: o.Y, fn: o.n, s: 0}); } else lines.push({v: q.v, g: on, k: 0, a: 0, x: 0, y: 0, z: 0, X: q.x, Y: q.y, n: 0, s: 1, gone: false}); }
+    for (const l of free) l.gone = true;
   }
 
   function draw(t = performance.now()) {
-    asked = 0; const dt = min(.05, max(0, t - last) / 1000); last = t; x.clearRect(0, 0, W, H); if (!W) return; if (!pieces.any) { nodes.length = 0; links.clear(); return; }
-    for (const n of nodes) px(n.v, n.g, n); choose(); join(); const net = nodes.filter(n => !n.gone).length > 2 || calm.matches;
-    const step = (o, up, down) => { o.k = calm.matches ? +!o.gone : min(1, max(0, o.k + (o.gone ? -dt / down : dt / up))); return o.k > 0 || !o.gone; }; for (let i = nodes.length; i--;) if (!step(nodes[i], .30, .22)) nodes.splice(i, 1); for (const [k, l] of links) if (!step(l, .42, .18)) links.delete(k);
-    if (!nodes.length) return;
-    const night = document.documentElement.classList.contains('night'), smooth = k => k * k * (3 - 2 * k); x.strokeStyle = x.fillStyle = '#fff'; x.shadowColor = night ? 'rgba(0,0,0,.55)' : 'rgba(12,18,24,.95)'; x.shadowBlur = night ? 3 : 4;
-    x.lineWidth = 1; for (const l of links.values()) { const k = smooth(l.gone ? 1 : l.k), {from: p, to: q} = l; x.globalAlpha = .8 * min(p.a || 0, q.a || 0) * (l.gone ? l.k : 1) * min(1, p.k * 3); x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x + (q.x - p.x) * k, p.y + (q.y - p.y) * k); x.stroke(); if (!night) x.stroke(); }
-    x.lineWidth = 1.75;
-    for (const n of nodes) {
-      const s = 5 * smooth(n.k), X = round(n.x) + .5, Y = round(n.y) + .5; n.a = min(1, max(0, (n.a || 0) + (net ? dt * 5 : -dt * 5))); if (net && n.a < 1) fill = true;
-      x.globalAlpha = n.k * n.a; x.beginPath(); x.moveTo(X - s, Y); x.lineTo(X + s, Y); x.moveTo(X, Y - s); x.lineTo(X, Y + s); x.stroke(); if (!night) x.stroke();
+    asked = 0; const dt = min(.05, max(0, t - last) / 1000); last = t; x.clearRect(0, 0, W, H); if (!W) return; if (!pieces.any) { lines.length = 0; on = null; k_ = 0; return; }
+    more = false; if (at.on) { look(); if (stale) more = true; } const h = at.on && at.y > 84 && map ? under(map, at.x, at.y) : null, g = h?.g;
+    if (g) { on = g; place(at.x, at.y, h.z, spot); lost = 0; choose(); } else if (on) { lost += dt; more = true; if (lost > .09 || !at.on) for (const l of lines) l.gone = true; }      // a small gap in a part does not put the lines out
+    const here = !!g || on && at.on && lost <= .09, step = (k, up, s) => calm.matches ? +up : min(1, max(0, k + (up ? dt : -dt) / s)); k_ = step(k_, here, .14); if (!k_ && !here) { on = null; lines.length = 0; return; }
+    for (let i = lines.length; i--;) { const l = lines[i], real = a.copy(l.v).applyMatrix4(l.g.matrixWorld).distanceTo(spot) / l.g.getWorldScale(c).x * MM; px(l.v, l.g, l); l.s = step(l.s, true, .2); const e = l.s < 1 ? 1 - (1 - l.s) ** 3 : 1; l.X = e < 1 ? l.fx + (l.x - l.fx) * e : l.x; l.Y = e < 1 ? l.fy + (l.y - l.fy) * e : l.y; l.n = e < 1 ? l.fn + (real - l.fn) * e : real; if (l.gone) l.a = step(l.a, false, .12); else { l.a = step(l.a, true, .12); l.k = step(l.k, true, .22); } if (l.gone && !l.a) lines.splice(i, 1); }
+    const night = document.documentElement.classList.contains('night'), smooth = k => 1 - (1 - k) ** 3, edge = () => { if (!night) { const w = x.lineWidth, k = x.globalAlpha; x.lineWidth = w + 2; x.globalAlpha = k * .5; x.strokeStyle = '#0c1218'; x.stroke(); x.lineWidth = w; x.globalAlpha = k; x.strokeStyle = '#fff'; } x.stroke(); }, cross = (X, Y, s) => { X = round(X) + .5; Y = round(Y) + .5; x.beginPath(); x.moveTo(X - s, Y); x.lineTo(X + s, Y); x.moveTo(X, Y - s); x.lineTo(X, Y + s); edge(); };
+    x.strokeStyle = x.fillStyle = '#fff'; x.shadowColor = night ? 'rgba(0,0,0,.55)' : 'rgba(12,18,24,.95)'; x.shadowBlur = night ? 3 : 4;
+    x.lineWidth = 1; for (const l of lines) { const k = smooth(l.k); x.globalAlpha = .85 * l.a * k_; x.beginPath(); x.moveTo(at.x, at.y); x.lineTo(at.x + (l.X - at.x) * k, at.y + (l.Y - at.y) * k); edge(); }
+    x.lineWidth = 1.5; for (const l of lines) { x.globalAlpha = l.a * k_ * max(0, l.k * 2 - 1); cross(l.X, l.Y, 4); } x.lineWidth = 1.75; x.globalAlpha = k_; cross(at.x, at.y, 8);
+    x.shadowBlur = 0; x.font = '600 12px "IBM Plex Mono", Consolas, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; const put_ = [[at.x, at.y]];
+    for (const l of lines) {      // the length stands on the line, on a small dark plate, so that it can be read over light metal too. It is always there: on the way to another corner it counts
+      if (l.gone) continue; const text = String(round(l.n)), w = x.measureText(text).width + 10, d = hypot(l.X - at.x, l.Y - at.y); let X, Y;
+      for (const f of [.55, .72, 1 + 18 / max(d, 1)]) { X = round(at.x + (l.X - at.x) * f); Y = round(at.y + (l.Y - at.y) * f); if (!put_.some(o => abs(o[0] - X) < 34 && abs(o[1] - Y) < 20)) break; } put_.push([X, Y]);
+      x.globalAlpha = k_ * max(0, l.k * 2 - 1); x.fillStyle = 'rgba(12,16,20,.82)'; x.beginPath(); x.roundRect(X - w / 2, Y - 9, w, 18, 3); x.fill(); x.fillStyle = '#fff'; x.fillText(text, X, Y + .5);
     }
-    x.shadowBlur = 0; x.font = '600 12px "IBM Plex Mono", Consolas, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; const put_ = [];
-    for (const l of links.values()) {      // the length stands on the line, on a small dark plate, so that it can be read over light metal too
-      const {from: p, to: q} = l; if (hypot(p.x - q.x, p.y - q.y) < 58) continue; const X = round((p.x + q.x) / 2), Y = round((p.y + q.y) / 2); if (put_.some(o => abs(o[0] - X) < 40 && abs(o[1] - Y) < 20)) continue; put_.push([X, Y]);
-      const text = String(round(a.copy(p.v).applyMatrix4(p.g.matrixWorld).distanceTo(b.copy(q.v).applyMatrix4(q.g.matrixWorld)) / p.g.getWorldScale(c).x * MM)), w = x.measureText(text).width + 10;
-      x.globalAlpha = min(p.a || 0, q.a || 0, l.gone ? l.k : max(0, l.k * 2 - 1)); x.fillStyle = 'rgba(12,16,20,.82)'; x.beginPath(); x.roundRect(X - w / 2, Y - 9, w, 18, 3); x.fill(); x.fillStyle = '#fff'; x.fillText(text, X, Y + .5);
-    }
-    x.globalAlpha = 1; x.shadowBlur = 0; if (fill || nodes.some(n => n.gone || n.k < 1) || [...links.values()].some(l => l.gone || l.k < 1)) again();
+    x.globalAlpha = 1; if (more || k_ < 1 || lines.some(l => l.gone || l.k < 1 || l.a < 1 || l.s < 1)) again();
   }
   const again = () => { if (!asked) { last = max(last, performance.now() - 17); asked = requestAnimationFrame(draw); } };
-  let rest = 0;      // after a tap the net stays for six seconds, then the part is free again
+  let rest = 0;      // after a tap the lines stay for six seconds, then the part is free again
   const put = e => { clearTimeout(rest); if (e.pointerType === 'touch') rest = setTimeout(() => { at.on = false; again(); }, 6000); at.on = document.documentElement.classList.contains('paged') && !e.target.closest?.('a,button,input,textarea,summary,iframe,.demo,.s-driver,header'); at.x = e.clientX; at.y = e.clientY; again(); };
   addEventListener('pointermove', e => { if (e.pointerType !== 'touch') put(e); }, {passive: true}); addEventListener('click', e => { if (e.pointerType === 'touch') put(e); }); document.documentElement.addEventListener('pointerleave', () => { at.on = false; again(); });
   return {
+    /** The piece under a place of the window, right now: for a press, which cannot wait. */
+    under(sx, sy) { if (!W || !pieces.any) return null; let m = map; if (stale || !m) { for (const o of pieces.seen()) o.updateMatrixWorld(true); const p = picture(), X = floor(sx / W * p.w), Y = floor(sy / H * p.h), buf = new Uint8Array(4); if (X < 0 || Y < 0 || X >= p.w || Y >= p.h) return null; R.readRenderTargetPixels(small, X, p.h - 1 - Y, 1, 1, buf); return p.list[buf[3]] || null; } return under(m, sx, sy)?.g || null; },
     /** After every picture of the device: the pieces may have moved under a pointer that stands still. */
-    follow(w, h) { if (w !== W || h !== H) { W = w; H = h; const r = min(2, devicePixelRatio || 1); cv.width = w * r; cv.height = h * r; x.setTransform(r, 0, 0, r, 0, 0); } if (pieces.any) prepare(); if (at.on || nodes.length) { if (asked) cancelAnimationFrame(asked); draw(); } },
+    follow(w, h) { stale = true; if (at.on || on) for (const o of pieces.seen()) o.updateMatrixWorld(true); if (w !== W || h !== H) { W = w; H = h; const r = min(2, devicePixelRatio || 1); cv.width = w * r; cv.height = h * r; x.setTransform(r, 0, 0, r, 0, 0); } if (pieces.any) prepare(); if (at.on || on) { if (asked) cancelAnimationFrame(asked); draw(); } },
   };
 }

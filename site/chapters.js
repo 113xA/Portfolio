@@ -1,11 +1,11 @@
 // The five opened chapters. Each is a long page in the studio of the device, with its own instrument, and each one also moves its part of the device.
 // build() returns lede (what follows the introduction), page(lede, end): the acts of the page, top to bottom, and, where something moves, step(dt); end() stops what is still running.
 // A slot is an empty place in the page: pieces.js puts a piece of the part there.
-import { UI, CHAPTERS } from './content.js?v=60';
+import { UI, CHAPTERS } from './content.js?v=62';
 import { PAGES } from './pages.js?v=8';
 import { demo } from './screens.js?v=7';
-import { lab } from './lab.js?v=20';
-import * as sound from './sound.js?v=15';
+import { lab } from './lab.js?v=21';
+import * as sound from './sound.js?v=18';
 
 const NS = 'http://www.w3.org/2000/svg', clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), { exp } = Math;
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k !== undefined && k !== null && k !== '')); return e; };
@@ -87,7 +87,10 @@ function axiom(c, { t, device }) {
   const deck = el('div', 'deck', el('ol', 'tracks', mine.li, ...rows.map(r => r.li)), box); note(); paint();
   const photos = pictures(c, t);
   const book = ask(t(c.book), 'booking'), b_ = c.booking, terms = act('item book-it', el('div', 'say', el('h2', '', t(b_.h)), el('p', '', t(b_.p)), ask(t(b_.go), 'booking')), table(b_.facts, t));
-  const driver = slot('driver'), label = kickLabel(t); driver.removeAttribute('aria-hidden'); driver.append(label.el); driver.onpointerenter = () => label.el.classList.add('hot'); driver.onpointerleave = () => label.el.classList.remove('hot'); const thump = () => { label.hit(speaker()); const d = device(); if (d) { d.hands.cone.v = -5.4; d.wake(); } }; driver.onpointerdown = thump; label.el.onclick = thump;      // the click of the word comes from a keyboard: the pointer goes through it to the speaker
+  const driver = slot('driver'), label = kickLabel(t); driver.removeAttribute('aria-hidden'); driver.append(label.el); driver.onpointerenter = () => label.el.classList.add('hot'); driver.onpointerleave = () => label.el.classList.remove('hot'); const thump = () => { label.hit(speaker()); const d = device(); if (d) { d.hands.thump(sound.lag()); d.wake(); } }; label.el.onclick = thump;
+  const onCone = e => { const r = driver.getBoundingClientRect(); return Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2) < .41 * Math.min(r.width, r.height); }; let down = null;      // only the speaker itself, not the empty corners around it
+  driver.onpointerdown = e => { if (e.button || !onCone(e)) return; if (e.pointerType !== 'touch') return thump(); down = { x: e.clientX, y: e.clientY, id: e.pointerId, push: setTimeout(() => { const d = device(); if (d) { d.hands.cone.to = -.085; d.wake(); } }, 130) }; };      // a finger may only be about to scroll: the kick comes when it lifts, and a finger that stays pushes the cone in
+  for (const n of ['pointermove', 'pointerup', 'pointercancel']) driver.addEventListener(n, e => { if (!down || e.pointerId !== down.id) return; const away = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12; if (n === 'pointermove' && !away) return; clearTimeout(down.push); down = null; if (n === 'pointerup' && !away) return thump(); const d = device(); if (d) { d.hands.cone.to = 0; d.wake(); } });      // the click of the word comes from a keyboard: the pointer goes through it to the speaker
   return {
     lede: [el('p', 'links listen', book, ...c.more.map(([n, h], i) => out(t(n), h, i ? '' : 'solid')))],
     page: (lede, end) => [act('first', lede, slot('whole')), act('play-it', deck, driver), photos, terms, act('last', end, slot('whole', { close: 1 }))],

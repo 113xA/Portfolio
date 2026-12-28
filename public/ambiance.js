@@ -1,7 +1,7 @@
 // The sound of the studio: a machine room, played live from short recordings of real machines (tape machine, geared motor, fan, contactors, sheet metal). No music.
 // It only listens to numbers (see tell): how fast the page scrolls, how far the device is open and how fast it moves, which part stands in front, day or night.
-import { CUTS, FAR } from './cuts.js?v=7a77c9362d';
-import { TAPS } from './taps.js?v=7a77c9362d';
+import { CUTS, FAR } from './cuts.js?v=48fcd99a34';
+import { TAPS } from './taps.js?v=48fcd99a34';
 const {abs, min, max, random, exp} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, k) => a + (b - a) * k, any = (a, b) => a + (b - a) * random(), one = a => a[random() * a.length | 0];
 const URL = 'assets/studio.mp3?v=2';
 
@@ -17,6 +17,24 @@ export function room(ctx) {
   const n = ctx.sampleRate * 1.25 | 0, b = ctx.createBuffer(2, n, ctx.sampleRate);
   for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let low = 0; for (let i = 0; i < n; i++) { const t = i / ctx.sampleRate; low += (random() * 2 - 1 - low) * lerp(.60, .12, clamp(t / .6)); d[i] = t < .014 ? 0 : low * exp(-t * 5.6) * .8; } for (const [t, k] of [[.009, .55], [.0167, .45], [.0251, .36], [.0373, .30], [.0522, .22], [.0711, .15]]) d[(t * (1 + c * .07)) * ctx.sampleRate | 0] += k * (c ^ (t > .03) ? -1 : 1); }
   const v = ctx.createConvolver(); v.buffer = b; return v;
+}
+
+/** The charged kick goes off like a detonation in a large concrete hall. Everything is in one impulse, 2.5 s long: walls that answer left and right, highs that die first, a low rumble that stays in the middle and lasts, and a sound that opens to both sides while the ring of light runs over the floor. */
+export function createBlast(ctx, to, small, seed = 215) {      // small: the speaker of a phone, which has no low rumble: there the tail stays a little higher. seed: always the same noise, chosen so that none of the 31 kicks clips; with another one the peak can be twice as high
+  const rate = ctx.sampleRate, n = rate * 2.6 | 0, b = ctx.createBuffer(2, n, rate), noise = () => (seed = seed * 16807 % 2147483647) / 1073741823.5 - 1, L = b.getChannelData(0), R = b.getChannelData(1), pole = f => 1 - exp(-2 * Math.PI * f / rate);
+  const WALLS = [[.071, .9, .35], [.113, .35, .8], [.187, .7, .2], [.268, .15, .6], [.405, .4, .12], [.560, .1, .32]];      // [after how long, how much on the left, on the right]
+  const low = small ? 260 : 95, aLow = pole(low), lift = Math.sqrt(1 / aLow); let l = 0, r = 0, m1 = 0, m2 = 0, a = 0, wide = 0, close = 1, high = 0, deep = 0, gl = 0, gr = 0;
+  for (let i = 0; i < n; i++) {
+    if (!(i & 31)) {      // the slow curves: once every 32 samples is enough
+      const t = i / rate, end = clamp((2.6 - t) / .3); a = pole(lerp(small ? 650 : 220, 6500, exp(-t * 3.4))); wide = 1 - exp(-t * 9); close = Math.sqrt(1 - wide * wide); high = t < .012 ? 0 : exp(-t * 3.7) * end / Math.sqrt(a); deep = clamp(t / .09) * exp(-t * 1.9) * end * lift; gl = gr = 1;
+      for (const [at, kl, kr] of WALLS) if (t >= at) { const k = exp(-(t - at) / .022) * 5; gl += k * kl; gr += k * kr; }
+    }
+    const both = noise() * close; l += (both + noise() * wide - l) * a; r += (both + noise() * wide - r) * a; m1 += (noise() - m1) * aLow; m2 += (m1 - m2) * aLow;
+    const mid = m2 * deep * .5; L[i] = l * high * gl * .9 + mid; R[i] = r * high * gr * .9 + mid;
+  }
+  const hall = ctx.createConvolver(), back = ctx.createGain(), g = back.gain; hall.buffer = b; g.value = 0; hall.connect(back); back.connect(to);
+  /** from: the kick, t: when it hits, k: how far the device was charged, len: how long the kick itself is */
+  return (from, t, k, len) => { const full = (small ? 1.1 : .75) * k * k; from.connect(hall); g.cancelScheduledValues(t); g.setTargetAtTime(full * .45, t, .004); g.setTargetAtTime(full, t + len * .55, len * .18); };      // the hall steps back while the kick itself sounds, and comes forward as it ends
 }
 
 let raw = null, fetching = null, more = null;
@@ -52,10 +70,19 @@ export function createAmbiance(ctx, to, wet) {
     return any(5, 20);      // seconds until the next one
   }
 
+  // Held, the device charges: its motor runs up, the fan follows, and the hum of the transformer comes through. All three stop just before the kick, so that it falls into silence
+  let run_ = null; function charge(k) {
+    if (!raw || !k && !run_) return; const t = ctx.currentTime;
+    if (!run_) { const all = gain(matchMedia('(pointer: coarse)').matches ? .5 : 1, main, gain(.35, loops));      /* a phone plays louder and has a limiter: without this the kick would hardly rise above the hum */ run_ = {all}; for (const [n, low] of [['motor', 500], ['fan', 1200], ['buzz', 1800]]) { const g = gain(0, all), f = biquad('lowpass', low, .7, g), s = ctx.createBufferSource(); s.buffer = raw[n]; s.loop = true; s.connect(f); s.start(t, random() * raw[n].duration); run_[n] = {s, g, f}; } }
+    const R = run_;
+    if (k > 0) { const s = (n, g, r, f) => { R[n].g.gain.setTargetAtTime(g, t, .05); R[n].s.playbackRate.setTargetAtTime(r, t, .05); R[n].f.frequency.setTargetAtTime(f, t, .05); }; s('motor', .10 + .30 * k, .5 + 1.35 * k * k, 500 + 3300 * k * k); s('fan', .04 + .12 * k, .8 + .7 * k, 1200 + 3400 * k); s('buzz', .12 * k * k, .7 + .8 * k, 1800 + 4200 * k); return; }
+    run_ = null; R.all.gain.setTargetAtTime(0, t, .012); for (const n of ['motor', 'fan', 'buzz']) R[n].s.stop(t + .12); setTimeout(() => R.all.disconnect(), 200);
+  }
+
   const v = {scroll: 0, move: 0, rail: 0, wheel: 0}; let nextStill = 6, clock = 0, heard = [], stir = 1;      // stir: how much is going on. Left alone, the room grows quiet
   const to_ = (p, x, tau, t) => p.setTargetAtTime(x, t, tau);
   return {
-    shot, loops: loops.gain,
+    shot, charge, loops: loops.gain,
     /** s: {scroll: screens per second, move: how fast it opens (1: all of it in a second), rail: how fast a part is pulled, wheel: turns per second, open: 0 to 1, part, page: a chapter covers the device, day: 0 to 1}; dt: seconds since the last time */
     tell(s, dt, t = ctx.currentTime) {
       if (!raw) return; if (!L.bed) { begin(); setTimeout(loadFar, 1500); }

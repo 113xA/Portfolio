@@ -1,8 +1,8 @@
 // Surfaces of the live device. Same numbers as the Blender file, on top of three.js' standard material.
 // Every point knows which way it is open to the room (baked), so the studio lights can be hidden from it at any angle of the device.
 import * as THREE from './lib/three.module.min.js';
-import {lean} from './lean.js?v=7a77c9362d';
-import {PRISM, INSIDE} from './lens.js?v=7a77c9362d';
+import {lean} from './lean.js?v=48fcd99a34';
+import {PRISM, INSIDE} from './lens.js?v=48fcd99a34';
 
 let phone = false;
 /** Phones get one small shader for all surfaces (lean.js). To be called before the first material is made. */
@@ -27,7 +27,7 @@ const EMIT = {btn: [[1, .03, .01], .12, 5], rocker: [[1, .03, .01], .04, .30], l
 // very bright points are pressed together before the edges are smoothed, and pulled apart again in the last pass
 // a point without a valid colour becomes black instead of a coloured speck (the comparison is false for "not a number")
 export const SOFT = 'if(!(min(gl_FragColor.r,min(gl_FragColor.g,gl_FragColor.b)) >= 0. && gl_FragColor.r+gl_FragColor.g+gl_FragColor.b < 1e5)) gl_FragColor.rgb = vec3(0.); gl_FragColor.rgb /= 1.+max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));';
-export const shared = {uNoise: {value: null}, uNight: {value: 0}, uBounce: {value: 0}, uGlowK: {value: .34}, uPcb: {value: null}, uPcbN: {value: null}, uWire: {value: null}, uWear: {value: null}, uGrain: {value: null}, uMark: {value: null}, uPush: {value: new THREE.Vector2()}, uTune: {value: new THREE.Vector4(1, 1, 1, 1)},
+export const shared = {uNoise: {value: null}, uNight: {value: 0}, uBounce: {value: 0}, uGlowK: {value: .34}, uPcb: {value: null}, uPcbN: {value: null}, uWire: {value: null}, uWear: {value: null}, uGrain: {value: null}, uMark: {value: null}, uPush: {value: new THREE.Vector2()}, uTune: {value: new THREE.Vector4(1, 1, 1, 1)}, uCharge: {value: 0},
   uPulse: {value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 9, 0))}, uBulb: {value: new Float32Array(19)}, uBulbAt: {value: Array.from({length: 19}, () => new THREE.Vector2())}};
 
 /** Soft noise in a small cube that repeats, 16 waves per side. */
@@ -53,7 +53,7 @@ export function grainMap() {
 }
 
 const HEAD = /* glsl */`
-uniform highp sampler3D uNoise; uniform float uNight, uBounce, uGlowK, uShade, uInner, uGlowP, uGone, uFree; uniform vec3 uEmitK; uniform vec4 uSurf, uTune; uniform highp mat3 normalMatrix;
+uniform highp sampler3D uNoise; uniform float uCharge, uNight, uBounce, uGlowK, uShade, uInner, uGlowP, uGone, uFree; uniform vec3 uEmitK; uniform vec4 uSurf, uTune; uniform highp mat3 normalMatrix;
 varying vec3 vPart; varying vec3 vSky; varying vec3 vGlow; varying vec2 vBake;
 #ifdef BIG
 uniform sampler2D uBake;
@@ -431,6 +431,9 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
       if(uFree > .5) outgoingLight *= mix(1.15,mix(.38,.13,uNight),smoothstep(.13,.20,max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))));      // printed letters: dark on bright metal, light on dark metal
       #endif
       if(metalnessFactor > .5 && uFree < .5) { vec3 m = diffuseColor.rgb; float tint = max(m.r,max(m.g,m.b))-min(m.r,min(m.g,m.b)); outgoingLight += m*uNight*(.4+.6*skyAmt)*(.030+.30*tint+.045*pow(1.-abs(dot(normalize(vViewPosition),normal)),2.)); }      // the dark studio is not black: metal keeps its colour
+      #ifdef SHELL
+      if(uCharge > 0.){ float d = skin(); outgoingLight += vec3(1.,.30,.045)*uCharge*(.8+10.*smoothstep(.008,-.02,d))*(.42+1.0*exp(-pow(min(abs(vPart.x),abs(vPart.y)),2.)*3.2-pow((vPart.z+1.05)/.62,2.)*1.3))*smoothstep(.0096,.006,d)*step(-1.70,vPart.z)*mix(.8,1.,uNight); }      // charging: the walls of the slots and what lies behind them glow
+      #endif
       outgoingLight = min(outgoingLight, vec3(24.));
       #include <opaque_fragment>`);
     f = f.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= clamp(skyAmt*1.25,0.,1.);\n#endif\n#if defined(FINS) || defined(SHELL)\n{ vec3 px = dFdx(vViewPosition), py = dFdy(vViewPosition); float aa = dot(px,px), bb = dot(py,py), ab = dot(px,py), dot_ = sqrt(max((aa+bb)*.5-sqrt((aa-bb)*(aa-bb)*.25+ab*ab),1e-12)); vec3 along = normalize(normalMatrix*vec3(0.,0.,1.)); float apart = .034*length(cross(along,normalize(vViewPosition)))/dot_, calm = (1.-smoothstep(3.5,7.,apart))*smoothstep(-.95,-.75,dot(normalize(vNormal),along)); \n#ifndef FINS\ncalm *= step(vPart.z,-1.921); material.specularColor *= 1.-.92*calm; material.diffuseColor *= 1.-.92*calm;\n#endif\nvec2 q = max(abs(vPart.xy)-.6,0.)*sign(vPart.xy); normal = normalize(mix(normal,normalize(normalMatrix*vec3(q+1e-5,0.)),calm)); material.roughness = mix(material.roughness,.55,calm); skyAmt = mix(skyAmt,.30,calm); skyCos = sqrt(1.-skyAmt); skyDir = normalize(mix(skyDir,normal,calm)); }\n#endif\n{ vec3 nx = dFdx(normal), ny = dFdy(normal); float a2 = material.roughness*material.roughness; material.roughness = pow(a2*a2+min(.15*(dot(nx,nx)+dot(ny,ny)),.04),.25); }');      /* fine bumps smaller than a point of the screen make the metal a little duller instead of glittering (Tokuyoshi and Kaplanyan) */      /* fins at the back that stand less than about four points apart on the screen are drawn as one even surface: single faces broke up into dashes */      // the lacquer has nothing to mirror in a closed device
