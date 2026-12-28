@@ -14,7 +14,7 @@ The site is a 3D device that opens as you scroll. Every page also exists as Mark
 ## About
 
 - [About Alexandre Verrechia](https://113xa.net/about.md): Engineering student at the University of Liège, looking for an AI internship abroad in summer 2028. Also Axiom, rawstyle DJ. Short answers and contact.
-- [CV (PDF)](https://113xa.net/assets/CV_Alexandre_Verrechia_EN.pdf?v=2)
+- [CV (PDF)](https://113xa.net/assets/CV_Alexandre_Verrechia_EN.pdf?v=3)
 
 ## Chapters
 

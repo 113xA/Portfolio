@@ -6,7 +6,7 @@ Looking for an internship abroad in AI, summer 2028.
 
 - [Code projects](https://113xa.net/code): I am a volunteer developer at Frog Tech, a non-profit in Liège. On my own I build small tools for specific needs: bird sightings for the photographer Birding with Nora, a calendar, a DJ’s library.
 - [Studies](https://113xa.net/studies): Third year of a bachelor’s in engineering at the University of Liège. From 2027, a master’s in data science. Between its two years I would like to do an internship abroad, in artificial intelligence.
-- [Axiom](https://113xa.net/axiom): Axiom is my stage name. I am a self-taught DJ and rawstyle producer based in Liège, Belgium. I play rawstyle, hardstyle, hardcore and other hard dance, on CDJ and XDJ, in clubs, at festivals and at student parties. Bookings are open in Belgium and nearby.
+- [Axiom](https://113xa.net/axiom): Axiom is my stage name. I am a self-taught DJ and rawstyle producer based in Liège, Belgium. I play rawstyle, hardstyle, hardcore and other hard dance, on CDJ and XDJ. I am available for clubs, festivals and student parties in Belgium and nearby.
 - [Unifestival](https://113xa.net/unifestival): Technical manager of Unifestival 2027, a free student festival in Liège. I am responsible for the stage, sound and lighting.
 - [Earlier experience](https://113xa.net/earlier): Earlier: a start-up, a year in a junior enterprise and a mini-enterprise at school. From 2025 to September 2026 I also volunteered at Centrale des Cours de la FSA, a student non-profit at the University of Liège.
 - [About Alexandre Verrechia](https://113xa.net/about)
@@ -24,7 +24,7 @@ Looking for an internship abroad in AI, summer 2028.
 
 ## Contact
 
-[alex.113xA@gmail.com](mailto:alex.113xA@gmail.com) · [LinkedIn](https://www.linkedin.com/in/alexverr/) · [GitHub](https://github.com/113xA) · [Spotify](https://open.spotify.com/artist/08y9D7IfS2J2n25PhNdEDm) · [SoundCloud](https://soundcloud.com/axiom-raw) · [CV (PDF)](https://113xa.net/assets/CV_Alexandre_Verrechia_EN.pdf?v=2)
+[alex.113xA@gmail.com](mailto:alex.113xA@gmail.com) · [LinkedIn](https://www.linkedin.com/in/alexverr/) · [GitHub](https://github.com/113xA) · [Spotify](https://open.spotify.com/artist/08y9D7IfS2J2n25PhNdEDm) · [SoundCloud](https://soundcloud.com/axiom-raw) · [CV (PDF)](https://113xa.net/assets/CV_Alexandre_Verrechia_EN.pdf?v=3)
 
 ---
 Original page: https://113xa.net/

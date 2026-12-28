@@ -8,7 +8,7 @@ En 2026 : trois scènes, 25 artistes et plus de 20 000 visiteurs sur le campus 
 
 ## En 2026
 
-Je suis arrivé tard, comme suppléant technique, quand la préparation était déjà bouclée. J’ai été sur place presque tous les jours de la semaine de montage : barrières, montage et aide là où il en fallait. La leçon : tout se joue avant.
+Je suis arrivé tard, comme responsable technique adjoint, quand la préparation était déjà bouclée. J’ai été sur place presque tous les jours de la semaine de montage : barrières, montage et aide là où il en fallait. La leçon : tout se joue avant.
 
 ## En 2027
 

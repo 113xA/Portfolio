@@ -2,7 +2,8 @@
 // Contact form endpoint on OVH web hosting: goes to www/api/contact.php on 113xa.net.
 // Takes POST JSON {name, email, message, website, subject, took, and the questions of that subject} and sends it by email. No copy of a message is kept,
 // except when mail() fails: then it goes to a private log, outside the public folder.
-// Every message gets points for signs of advertising: from DOUBT on it is sent with [Spam?] in front of its title, from SPAM on it is dropped.
+// Every message gets points for signs of advertising: from DOUBT on it is sent with [Spam?] in front of its title, from SPAM on with [Spam]. None is dropped,
+// except when the hidden field is filled in (only programs do that) or when the same person sends the same text twice within a day.
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -138,7 +139,7 @@ if ($bin !== false && strlen($bin) === 16 && substr($bin, 0, 12) !== "\0\0\0\0\0
 /** Counts one message in this file; false when its hour is already full. */
 function allowed(string $file, int $max, int $now): bool {
     $handle = @fopen($file, 'c+');
-    if (!$handle) return true;      // no private folder: better a message too many than a lost one
+    if (!$handle) { error_log('contact form: the private folder cannot be written'); return true; }      // better a message too many than a lost one
     flock($handle, LOCK_EX);
     $hits = json_decode((string)stream_get_contents($handle), true) ?: [];
     $hits = array_values(array_filter($hits, fn($t) => is_int($t) && $t > $now - 3600));
@@ -174,16 +175,17 @@ $twice = isset($seen[$text]) && $seen[$text][0] === $sender;
 if (isset($seen[$text]) && !$twice && mb_strlen($message) > 30) $signs['same text from another address'] = 5;
 
 $weight = array_sum($signs);
-if ($twice || $weight >= SPAM) reply(200, ['ok' => true]);
+if ($twice) reply(200, ['ok' => true]);
 $doubt = $weight >= DOUBT;
+$mark = $weight >= SPAM ? '[Spam] ' : ($doubt ? '[Spam?] ' : '');
 
 // A header word holds 75 characters at most, so a long name is cut into several.
 // Plain English letters stay as they are: spam filters distrust text that is encoded without need.
 $encode = fn(string $s) => preg_match('/^[A-Za-z0-9 .:\'-]{1,60}$/', $s) ? $s : implode("\r\n ", array_map(fn($p) => '=?UTF-8?B?' . base64_encode(implode('', $p)) . '?=', array_chunk(mb_str_split($s, 1, 'UTF-8'), 10)));
-$subject = ($doubt ? '[Spam?] ' : '') . $encode('113xA.net: ' . ($about === '' || $about === 'other' ? '' : $about . ' ') . 'message from ' . $name);
+$subject = $mark . $encode('113xA.net: ' . ($about === '' || $about === 'other' ? '' : $about . ' ') . 'message from ' . $name);
 $headers = implode("\r\n", [
     'From: 113xA.net <' . FROM . '>',
-    'Reply-To: ' . $encode($name) . ' <' . $email . '>',
+    'Reply-To: ' . (preg_match('/^[A-Za-z0-9 .:\'-]{1,60}$/', $name) ? '"' . $name . '"' : $encode($name)) . ' <' . $email . '>',      // a dot or a colon in a name needs the quotes
     'Date: ' . date('r', $now),
     'Message-ID: <' . bin2hex(random_bytes(12)) . '@113xa.net>',
     'MIME-Version: 1.0',

@@ -1,8 +1,8 @@
 // The five opened chapters. Each is a long page in the studio of the device, with its own instrument, and each one also moves its part of the device.
 // build() returns lede (what follows the introduction), page(lede, end): the acts of the page, top to bottom, and, where something moves, step(dt); end() stops what is still running.
 // A slot is an empty place in the page: pieces.js puts a piece of the part there.
-import { UI, CHAPTERS } from './content.js?v=59';
-import { PAGES } from './pages.js?v=7';
+import { UI, CHAPTERS } from './content.js?v=60';
+import { PAGES } from './pages.js?v=8';
 import { demo } from './screens.js?v=7';
 import { lab } from './lab.js?v=20';
 import * as sound from './sound.js?v=15';

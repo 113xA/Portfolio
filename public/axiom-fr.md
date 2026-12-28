@@ -1,6 +1,6 @@
 # Axiom
 
-Axiom est mon nom de scène. Je suis DJ et producteur de rawstyle autodidacte, basé à Liège, en Belgique. Je joue du rawstyle, du hardstyle, du hardcore et d’autres styles de hard dance, sur CDJ et XDJ, en club, en festival et en soirée étudiante. Les réservations sont ouvertes en Belgique et dans les pays voisins.
+Axiom est mon nom de scène. Je suis DJ et producteur de rawstyle autodidacte, basé à Liège, en Belgique. Je joue du rawstyle, du hardstyle, du hardcore et d’autres styles de hard dance, sur CDJ et XDJ. Je suis disponible pour clubs, festivals et soirées étudiantes, en Belgique et dans les pays voisins.
 
 ## Réserver un set
 

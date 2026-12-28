@@ -32,7 +32,7 @@ Axiom est mon nom de scène de DJ et producteur de rawstyle, basé à Liège. D�
 
 ## Comment réserver Axiom ?
 
-Écrivez à [alex.113xA@gmail.com](mailto:alex.113xA@gmail.com) avec la date, le lieu et le type d’événement. Je joue du rawstyle, du hardstyle, du hardcore et d’autres styles de hard dance en club, en festival et en soirée étudiante, en Belgique et dans les pays voisins.
+Écrivez à [alex.113xA@gmail.com](mailto:alex.113xA@gmail.com) avec la date, le lieu et le type d’événement. Je joue du rawstyle, du hardstyle, du hardcore et d’autres styles de hard dance. Je suis disponible pour clubs, festivals et soirées étudiantes, en Belgique et dans les pays voisins.
 
 ## Que faites-vous pour Unifestival ?
 
@@ -43,7 +43,7 @@ Je suis le responsable technique de l’édition 2027 : la scène, le son et la
 - [GitHub](https://github.com/113xA)
 - [Spotify](https://open.spotify.com/artist/08y9D7IfS2J2n25PhNdEDm)
 - [SoundCloud](https://soundcloud.com/axiom-raw)
-- [CV (PDF)](https://113xa.net/assets/CV_Alexandre_Verrechia_FR.pdf?v=2)
+- [CV (PDF)](https://113xa.net/assets/CV_Alexandre_Verrechia_FR.pdf?v=3)
 
 ## Projets
 
