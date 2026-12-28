@@ -14,7 +14,7 @@ Indiquez la date, le lieu et le type de soirée. Je réponds par e-mail.
 
 **Où** : Belgique et pays voisins : clubs, festivals, soirées étudiantes
 
-[Demander une date](https://113xa.net/fr#contact)
+[Réserver Axiom](https://113xa.net/fr#contact)
 
 ## Power
 

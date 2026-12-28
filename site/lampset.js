@@ -37,7 +37,7 @@ export function buildLamps(tin, bulbs) {
   tin.setIndex(rest); const out = rest.length ? [{mat: 'tin', kind: 'small', g: tin}] : [];
   out.push({mat: 'tin', kind: 'small', g: repeat(bulbs, mirrors())});
   out.push({mat: 'lamp', kind: 'small', g: repeat(bulbs, turned([[0, BOWL.chip], [.02, BOWL.chip], [.0435, BOWL.chip]], 32, () => .5))});
-  out.push({mat: 'bezel', kind: 'small', g: repeat(bulbs, turned([[.106, .044], [.1085, .056], [.1105, .0615], [.1135, .0635], [.1225, .0635], [.1265, .0612], [.1295, .056], [.1310, .046], [.1312, .036]], 56, r => r < .109 ? .7 : 1))});
+  out.push({mat: 'bezel', kind: 'small', g: repeat(bulbs, turned([[.1036, .0425], [.1052, .0446], [.1064, .0452], [.1085, .056], [.1105, .0615], [.1135, .0635], [.1225, .0635], [.1265, .0612], [.1295, .056], [.1310, .046], [.1312, .036]], 56, r => r < .109 ? .7 : 1))});
   out.push({mat: 'lens', kind: 'clear', g: repeat(bulbs, turned([[0, .0600], [.02, .0598], [.045, .0588], [.070, .0568], [.090, .0535], [.101, .0498], [.1068, .0455], [.1070, .040]], 56, () => 1))});
   return out;
 }

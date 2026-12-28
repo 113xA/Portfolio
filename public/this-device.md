@@ -16,7 +16,7 @@ The shade in the corners and the reflections are measured in advance and stored 
 
 ## The sound
 
-The room is mixed live from short recordings of real machines, and it follows how fast you scroll. The speaker plays 31 different kicks. Nothing sounds until you press the device.
+The room is mixed live from short recordings of real machines, and it follows how fast you scroll. The speaker plays 31 different kicks. Nothing plays until you press the device.
 
 ## Slow phones
 
@@ -24,7 +24,7 @@ The site measures its own speed and gives up details before it gives up smooth m
 
 ## What was hard
 
-Phones. The same picture that is easy for a computer can stop a phone chip completely, and each brand fails in its own way. Most of the work went into making it dull and reliable there.
+Phones. The same picture that is easy for a computer can stop a phone chip completely, and each brand fails in its own way. Most of the work went into making it reliable there.
 
 - **Made with**: three.js, WebGL, Blender, Python
 
@@ -37,7 +37,7 @@ Phones. The same picture that is easy for a computer can stop a phone chip compl
 ## Other projects
 
 - [Bird Journal](https://113xa.net/bird-journal): I made this life list for Birding with Nora, a bird photographer. It runs on Android and iOS. A sighting takes three taps, and the journal never leaves the phone unless it is exported.
-- [Assolement](https://113xa.net/assolement): What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+- [Assolement](https://113xa.net/assolement): What should an 80-hectare family farm sow over three years? A linear programme decides, and it shows what a healthy rotation costs: 4.8% of the margin.
 - [Pac-Man that plays itself](https://113xa.net/pacman): A neural network learns the game by watching an expert play. It may not walk into walls; everything else it works out from 30,611 moves of the expert.
 - [EventChecker](https://113xa.net/eventchecker): A Chrome extension that ticks off Google Calendar events and saves the tick in the event itself. It is still in progress.
 - [Axiom mask](https://113xa.net/axiom-mask): I drew this mask in OpenSCAD to play in as Axiom. The slots run from the chin to the forehead, so the decks stay in sight when I look down.

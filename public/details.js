@@ -1,8 +1,8 @@
 // What makes the device look used: cables with their plugs, a panel of sockets, small lamps that blink, labels, screws and tape.
 // Axes of a part: x is up, y to the side (-1 is the side the camera sees), z to the front.
 import * as THREE from './lib/three.module.min.js';
-import {make, patch, SOFT} from './materials.js?v=2281c9b080';
-import {createBack, backLamps, FACE, MAINS} from './back.js?v=2281c9b080';
+import {make, patch, SOFT} from './materials.js?v=68cab90bb7';
+import {createBack, backLamps, FACE, MAINS} from './back.js?v=68cab90bb7';
 const {PI, sin, cos, min, max, abs, hypot} = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => min(b, max(a, x));
 
 // lamps: part, x, y, z, colour, rhythm. A rhythm is [seconds, [on, off, on, off ...] as shares of it]
@@ -11,7 +11,7 @@ const BLINK = {slow: [2.6, [0, .5]], beat: [1.9, [0, .07, .14, .21]], data: [1.3
 const LAMPS = [
   ['front', -.86, .24, .121, G, 'on'], ['front', -.86, .16, .121, A, 'data'], ['front', -.86, .08, .121, A, 'beat'], ['front', -.86, .00, .121, C, 'slow'],
   ['code', .60, -.905, .034, G, 'on'], ['code', .53, -.905, .034, G, 'data'], ['code', .46, -.905, .034, A, 'busy'], ['code', .39, -.905, .034, C, 'data'], ['code', -.62, .885, .034, Rr, 'rare'], ['code', -.55, .885, .034, G, 'busy'],
-  ['study', .30, -.93, .092, A, 'beat'], ['study', .22, -.93, .092, W, 'slow'],
+  ['study', .50, -.84, .092, A, 'beat'], ['study', .42, -.84, .092, W, 'slow'],
   ['axiom', -.40, -.90, .02, Rr, 'beat'], ['axiom', -.32, -.90, .02, Rr, 'data'],
   ['fest', .86, .40, .012, G, 'on'], ['fest', .86, .32, .012, C, 'data'], ['fest', .86, .24, .012, A, 'busy'],
   ['past', .885, .34, .10, G, 'slow'], ['past', .885, .26, .10, A, 'data'],

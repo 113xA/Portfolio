@@ -1,6 +1,6 @@
 # Assolement: a crop rotation, optimised
 
-What should an 80-hectare family farm sow over three years? A linear programme answers: a healthy rotation costs 4.8% of the margin.
+What should an 80-hectare family farm sow over three years? A linear programme decides, and it shows what a healthy rotation costs: 4.8% of the margin.
 
 ## The problem
 

@@ -14,7 +14,7 @@ J’ai été développeur pendant un an dans cette junior-entreprise, gérée pa
 
 ## Directeur financier (Belenos, Institut Sainte-Marie, Huy)
 
-Je gérais les finances d’une mini-entreprise à mon école secondaire.
+Je gérais les finances d’une mini-entreprise dans mon école secondaire.
 
 - [Alexandre Verrechia](https://113xa.net/fr)
 - [Projets de code](https://113xa.net/code-fr)

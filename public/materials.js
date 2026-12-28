@@ -1,8 +1,8 @@
 // Surfaces of the live device. Same numbers as the Blender file, on top of three.js' standard material.
 // Every point knows which way it is open to the room (baked), so the studio lights can be hidden from it at any angle of the device.
 import * as THREE from './lib/three.module.min.js';
-import {lean} from './lean.js?v=2281c9b080';
-import {PRISM, INSIDE} from './lens.js?v=2281c9b080';
+import {lean} from './lean.js?v=68cab90bb7';
+import {PRISM, INSIDE} from './lens.js?v=68cab90bb7';
 
 let phone = false;
 /** Phones get one small shader for all surfaces (lean.js). To be called before the first material is made. */
@@ -149,7 +149,7 @@ if(uGone > 0.){ float g = smoothstep(.22,.78,n3(P*4.))*.62+fract(52.9829189*frac
     float u = (P.x+P.y)*95., v = (P.x-P.y)*95., su = abs(sin(u)), sv = abs(sin(v)); float far = clamp(fwidth(u)*.38,0.,1.); h = mix(sin(u)*sin(v) > 0. ? sv : su, .63, far);
     diffuseColor.rgb *= mix(vec3(.42,.5,.5), vec3(1.12,1.6,1.6), h);
   #else
-    { float px = fwidth(P.x)+fwidth(P.y)+fwidth(P.z); h = mix(.5, n3(P*(65.+75.*uFree))*(.6-.2*uFree)+fine*(.4+.2*uFree), smoothstep(.006,.0015,px)); }
+    { float px = fwidth(P.x)+fwidth(P.y)+fwidth(P.z); h = mix(.5, n3(P*65.)*.6+fine*.4, smoothstep(.006,.0015,px)); if(uFree > .5) h = .5+(n3(P*150.)-.5)*.30*smoothstep(.0055,.0014,px)+(n3(P*340.)-.5)*.60*smoothstep(.0026,.0007,px); }
   #endif
   float scr, lg = n3(vec3(P.x*3.+P.z*.8,P.y*3.-P.z*.6,floor(P.z*2.)*.7)), sq = (P.z*1.7+P.y*.9+P.x*.7)*2.3+lg*.55, sw = abs(fract(sq)-.5), wd = min(fwidth(sq),.05), hair = smoothstep(.010+wd,.002,sw)*.010/(.010+wd)*smoothstep(.60,.72,n3(P*5.+3.))*smoothstep(.010,.002,fwidth(P.x)+fwidth(P.y)+fwidth(P.z)); scr = hair;      // long fine scratches from being carried around
   diffuseColor.rgb *= 1.+(n3(P*9.)-.5)*.10*uSurf.x-(1.-uFree)*.10*smoothstep(.60,.78,n3(P*2.1+6.))*uSurf.y;
@@ -160,7 +160,7 @@ if(uGone > 0.){ float g = smoothstep(.22,.78,n3(P*4.))*.62+fract(52.9829189*frac
   #endif
   #if defined(POWDER) || defined(BRUSHED)
   {      // every sharp edge has lost some of its coat
-    vec3 vn = normalize(vNormal); float dn = length(fwidth(vn)), cv = dn/max(length(fwidth(vViewPosition)),1e-5), worn = smoothstep(14.,46.,cv)*smoothstep(.55,.20,dn)*smoothstep(.28,.80,n3(P*7.)*.7+n3(P*31.+3.)*.3)*step(.01,uSurf.y)*(1.-.6*uFree);
+    vec3 vn = normalize(vNormal); float dn = length(fwidth(vn)), cv = dn/max(length(fwidth(vViewPosition)),1e-5), worn = smoothstep(14.,46.,cv)*smoothstep(.55,.20,dn)*smoothstep(.28,.80,n3(P*7.)*.7+n3(P*31.+3.)*.3)*step(.01,uSurf.y)*(1.-.6*uFree)*mix(.55,1.,metalness);
     #ifdef POWDER
     diffuseColor.rgb = mix(diffuseColor.rgb, max(diffuseColor.rgb,vec3(.40,.405,.41)), worn*.12);
     #endif
@@ -383,6 +383,7 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
       .replace(/radiance \+= getIBLRadiance\( geometryViewDir, geometryNormal, material.roughness \);/, `
         vec3 rd = reflect(-geometryViewDir, geometryNormal); float vis = openSees(rd, .25+material.roughness*.9);
         radiance += getIBLRadiance( geometryViewDir, LEAN(geometryNormal, geometryViewDir), material.roughness )*mix(skyAmt*LEFT, 1., vis);
+        if(uFree > .5){ vec3 rr = reflect(-geometryViewDir, geometryNormal); vec2 at_ = -vViewPosition.xy/vViewPosition.z; float b = rr.y*.8+rr.x*.4+at_.y*3.4+at_.x*2.1; radiance *= mix(1., .56+.70*smoothstep(-.30,.38,b)*(1.-.45*smoothstep(.55,1.05,b)), metalnessFactor); }      // a part by itself on a page: a large soft lamp above and a dark floor below, so that metal looks like metal
         #ifdef KIN
         if(uFree < .5){      // the part before and the part behind: their mirror image where the room is hidden, and their colour on what faces them
           vec3 axis = normalize(normalMatrix*vec3(0.,0.,1.)); vec3 lp = vec3(dot(rd,normalize(normalMatrix*vec3(1.,0.,0.))),dot(rd,normalize(normalMatrix*vec3(0.,1.,0.))),dot(rd,axis)); float up = step(0.,lp.z), nz = dot(geometryNormal,axis);
@@ -412,7 +413,7 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
       #ifdef BOARD
       { float wire = texture(uWire, vPart.xy/1.84+.5).r; for(int i=0;i<3;i++){ float r = distance(vPart.xy,uPulse[i].xy)-uPulse[i].z; float k = uPulse[i].w*wire*(exp(-r*r*60.)*3.4+step(r,0.)*exp(r*2.2)*1.3); outgoingLight = mix(outgoingLight,vec3(1.,.20,.0),clamp(k,0.,1.)*(1.-uNight))+vec3(1.,.50,.14)*k*mix(.12,1.,uNight); } }      // a press sends light along the wires, and only there
       #endif
-      if(uFree > .5){ float l = max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); outgoingLight /= metalnessFactor > .5 ? 1.+max(0.,l-.16)*mix(1.2,3.8,uNight) : 1.+max(0.,l-.8)*.8; float e = 1.-abs(dot(normalize(vViewPosition),normal)); outgoingLight *= 1.-(1.-uNight)*(.10+.42*e*e); outgoingLight += mix(vec3(0.),vec3(.50,.56,.62),uNight)*e*e*e*.10; }      // loose pieces stand close to the lamps: no burnt-out metal, and a thin edge of light in the dark
+      if(uFree > .5){ float l = max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); outgoingLight /= metalnessFactor > .5 ? 1.+max(0.,l-mix(.34,.16,uNight))*mix(1.7,3.8,uNight) : 1.+max(0.,l-.8)*.8; float e = 1.-abs(dot(normalize(vViewPosition),normal)); outgoingLight *= 1.-(1.-uNight)*(.10+.42*e*e); outgoingLight += mix(vec3(0.),vec3(.50,.56,.62),uNight)*e*e*e*.10; }      // loose pieces stand close to the lamps: no burnt-out metal, and a thin edge of light in the dark
       else if(metalnessFactor > .5){ vec3 r = max(outgoingLight-totalEmissiveRadiance,0.); float l = max(r.r,max(r.g,r.b)), k = mix(1.25,.42,uNight), o = max(l-k,0.); outgoingLight = totalEmissiveRadiance+r*(min(l,k)+o/(1.+o/k))/max(l,1e-4); }      // a lamp's reflection in metal stays below what glows: only real lights have a halo, and the brushing stays visible in the bright places
       outgoingLight += inner*uNight*uGlowK*uGlowP+uEmitK
       #ifdef COB
@@ -425,6 +426,9 @@ export function patch(m, {defs = {}, shade = {value: 1}, inner = {value: 1}, glo
       #endif
       #ifdef SPILL
       { vec3 nd = normalize(normal*normalMatrix); if(nd.z > .2){ float s = 0.; for(int i = 0; i < 19; i++){ vec2 d = uBulbAt[i]-vPart.xy; float l = length(d); s += uBulb[i]*exp(-max(l-.100,0.)*20.)*max(.45+dot(nd.xy,d/max(l,1e-4))*2.4,.05); } outgoingLight += (diffuseColor.rgb*1.6+.012)*vec3(1.,.88,.70)*s*mix(.45,1.,uNight); } }      // the lamps light the plate around them
+      #endif
+      #ifdef LETTER
+      if(uFree > .5) outgoingLight *= mix(1.15,mix(.38,.13,uNight),smoothstep(.13,.20,max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))));      // printed letters: dark on bright metal, light on dark metal
       #endif
       if(metalnessFactor > .5 && uFree < .5) { vec3 m = diffuseColor.rgb; float tint = max(m.r,max(m.g,m.b))-min(m.r,min(m.g,m.b)); outgoingLight += m*uNight*(.4+.6*skyAmt)*(.030+.30*tint+.045*pow(1.-abs(dot(normalize(vViewPosition),normal)),2.)); }      // the dark studio is not black: metal keeps its colour
       outgoingLight = min(outgoingLight, vec3(24.));
@@ -440,7 +444,7 @@ export function make(name, kind, {mark, bake, shade, night, inner, glow = 1, she
   m.color.setRGB(...c, THREE.LinearSRGBColorSpace);
   if (pat === 'FLEX' || name === 'blade' || free && name === 'tin') m.side = THREE.DoubleSide;
   if (free && name === 'alu') s[1] = .2;
-  const defs = {[kind]: 1}; if (pat) defs[pat] = 1; if (name === 'ink') defs.INKED = 1; if (name === 'rib') defs.FINS = 1; if (WORN[name]) defs.WEAR = WORN[name].toFixed(2); if (mark && name === 'chip') defs.MARKED = 1; if (kin) defs.KIN = 1; if (rail) defs.RAIL = 1; if (spill && !phone) defs.SPILL = 1; if (free && name === 'tin' && !phone) defs.DISH = 1; if (shell) defs.SHELL = 1; if (['edge', 'cloth', 'cap', 'trim', 'tube', 'spider'].includes(name)) defs.MOVE = 1; if (kind === 'PLAIN') delete defs.PLAIN;
+  const defs = {[kind]: 1}; if (pat) defs[pat] = 1; if (name === 'ink') defs.INKED = 1; if (free && (name === 'ink' || name === 'print')) defs.LETTER = 1; if (name === 'rib') defs.FINS = 1; if (WORN[name]) defs.WEAR = WORN[name].toFixed(2); if (mark && name === 'chip') defs.MARKED = 1; if (kin) defs.KIN = 1; if (rail) defs.RAIL = 1; if (spill && !phone) defs.SPILL = 1; if (free && name === 'tin' && !phone) defs.DISH = 1; if (shell) defs.SHELL = 1; if (['edge', 'cloth', 'cap', 'trim', 'tube', 'spider'].includes(name)) defs.MOVE = 1; if (kind === 'PLAIN') delete defs.PLAIN;
   patch(m, {defs, shade, inner, glow, bake, gone, free, kin, rail, surf: [...s, 0, 0, 0, 0].slice(0, 4), emit: e ? e[0].map(v => v * e[night ? 2 : 1]) : undefined});
   m.userData.emit = e; m.name = name; return m;
 }
@@ -461,7 +465,7 @@ export function glass(lens, shade, gone, free) {
     float clear_ = 1.; if(uFree < .5) ${INSIDE}
     else {      // taken out of the device there is no reflector behind it: clear glass, dark where the rim turns away, with a bright line inside that edge
       float r = length(vLamp.xy), px = max(fwidth(r),1e-5), rim = smoothstep(.080,.1045,r), line = smoothstep(.0035+px,.0,abs(r-.0985)), side = dot(vLamp.xy/max(r,1e-4), vec2(.76,.65)); vec3 q = refract(-normalize(vViewPosition), normal, .667), back = getIBLRadiance(q,q,.12);
-      clear_ = clamp(.10+.62*rim*rim+.10*(1.-smoothstep(.046,.050,r)),0.,.8); outgoingLight = outgoingLight*1.25+back*(.05+.26*rim)*mix(1.,.8,uNight)+line*back*(1.1+1.5*max(side,0.))*mix(1.,1.5,uNight); }
+      clear_ = clamp(.10+.62*rim*rim+.10*(1.-smoothstep(.046,.050,r)),0.,.8); outgoingLight = outgoingLight*mix(.55,1.25,uNight)+back*(.05+.26*rim)*mix(.55,.8,uNight)+line*back*(.35+1.5*max(side,0.))*mix(1.,1.5,uNight); }
     #include <opaque_fragment>
     gl_FragColor.a = uFree < .5 ? 1. : clear_;
     #else

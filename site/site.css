@@ -339,6 +339,7 @@ main{position:relative;z-index:2;pointer-events:none}
   .stop .toy{margin-top:10px}
   #labels a{padding:9px 10px;font:600 .9375rem/1.2 "IBM Plex Sans",sans-serif;letter-spacing:0;max-width:42vw;white-space:normal}
   .inner:has(.stop)::before{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(#0000,var(--floor) 34%)}      /* rails and cables fade out behind the text */
+  #p-home .hero{isolation:isolate}#p-home .hero::before{content:"";position:absolute;z-index:-1;inset:-14px -24px -200px;pointer-events:none;background:linear-gradient(#0000,color-mix(in srgb,var(--floor) 74%,#0000) 64px)}      /* the marks on the floor stay quiet behind the first lines */
   .go{margin-top:16px}
   .body{padding-top:32px}
   .years{display:grid;grid-template-columns:1fr;margin-top:34px}.years ol{grid-template-columns:1fr;gap:0;margin-top:16px}.years li{padding:16px 0;border-bottom:1px solid var(--line)}.years li button{padding:0;gap:4px}.years li p{margin-top:6px}

@@ -1,5 +1,5 @@
 // Five working miniatures on the device's dot-matrix screen: 56 x 28 dots, warm orange on near-black.
-import { pac } from './pac.js?v=2281c9b080';
+import { pac } from './pac.js?v=68cab90bb7';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const C = 56, R = 28, P = 10, BG = '#070808', OFF = '#191b1c';

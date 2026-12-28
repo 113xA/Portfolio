@@ -14,7 +14,7 @@ Tell me the date, the place and the kind of evening. I answer by email.
 
 **Where**: Belgium and nearby: clubs, festivals, student parties
 
-[Ask for a date](https://113xa.net/#contact)
+[Book Axiom](https://113xa.net/#contact)
 
 ## Power
 

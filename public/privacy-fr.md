@@ -10,7 +10,7 @@ Je supprime les messages restés sans suite après deux ans au plus tard.
 
 ## Contre les abus
 
-Le serveur enregistre des formes codées de votre adresse IP, de votre adresse e-mail et de votre message, avec l’heure. La première compte pendant une heure, les autres pendant un jour ; elles sont supprimées au message suivant. Le serveur cherche aussi des signes de publicité. Un message douteux m’arrive avec une marque ; la publicité évidente est supprimée. Si un e-mail ne peut pas partir, le message attend sur le serveur, 30 jours ou jusqu’au premier message suivant ce délai.
+Le serveur enregistre des formes codées de votre adresse IP, de votre adresse e-mail et de votre message, avec l’heure. La première compte pendant une heure, les autres pendant un jour ; ensuite, elles sont supprimées à l’arrivée du message suivant. Le serveur cherche aussi des signes de publicité. Un message douteux m’arrive avec une marque ; la publicité évidente est supprimée. Si un e-mail ne peut pas partir, le message attend sur le serveur, 30 jours ou jusqu’au premier message suivant ce délai.
 
 ## Spotify
 
@@ -30,8 +30,8 @@ Le site est hébergé par OVH, en France, et par Vercel, et ma boîte est chez G
 
 ## Projets
 
-- [Bird Journal](https://113xa.net/bird-journal-fr) : J’ai créé ce carnet pour Birding with Nora, un compte de photographie d’oiseaux. Il marche sur Android et iOS. Une observation se note en trois touches, et le journal ne quitte jamais le téléphone, sauf si on l’exporte.
-- [Assolement](https://113xa.net/assolement-fr) : Que semer pendant trois ans dans une ferme familiale de 80 hectares ? Un programme linéaire répond : une rotation saine coûte 4,8 % de la marge.
+- [Bird Journal](https://113xa.net/bird-journal-fr) : J’ai créé ce carnet pour Birding with Nora, photographe d’oiseaux. Il marche sur Android et iOS. Une observation se note en trois touches, et le journal ne quitte jamais le téléphone, sauf si on l’exporte.
+- [Assolement](https://113xa.net/assolement-fr) : Que semer pendant trois ans dans une ferme familiale de 80 hectares ? Un programme linéaire en décide et montre ce que coûte une rotation saine : 4,8 % de la marge.
 - [Un Pac-Man qui joue seul](https://113xa.net/pacman-fr) : Un réseau de neurones apprend le jeu en regardant jouer un expert. Il ne peut pas foncer dans les murs ; tout le reste, il le déduit de 30 611 coups de l’expert.
 - [EventChecker](https://113xa.net/eventchecker-fr) : Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en développement.
 - [Masque Axiom](https://113xa.net/axiom-mask-fr) : J’ai dessiné ce masque dans OpenSCAD pour jouer sous le nom d’Axiom. Les fentes vont du menton au front : les platines restent visibles quand je baisse les yeux.
