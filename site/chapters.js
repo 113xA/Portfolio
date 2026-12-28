@@ -1,8 +1,8 @@
 // The five opened chapters. Each is a long page in the studio of the device, with its own instrument, and each one also moves its part of the device.
 // build() returns lede (what follows the introduction), page(lede, end): the acts of the page, top to bottom, and, where something moves, step(dt); end() stops what is still running.
 // A slot is an empty place in the page: pieces.js puts a piece of the part there.
-import { UI, CHAPTERS } from './content.js?v=55';
-import { PAGES } from './pages.js?v=4';
+import { UI, CHAPTERS } from './content.js?v=56';
+import { PAGES } from './pages.js?v=5';
 import { demo } from './screens.js?v=7';
 import { lab } from './lab.js?v=20';
 import * as sound from './sound.js?v=15';
@@ -125,7 +125,7 @@ function leaf(p, { t, lang, device }) {
   let bare = false; const count = el('output', 'read'), net = p.mesh && press(t(UI.mesh), () => { bare = !bare; const n = device()?.mesh(bare); net.setAttribute('aria-pressed', bare); count.textContent = bare && n ? `${n.toLocaleString(lang === 'fr' ? 'fr-BE' : 'en-GB')} ${t(UI.triangles)}` : ''; }, 'hollow'); net?.setAttribute('aria-pressed', 'false');
   return {
     end() { if (bare) device()?.mesh(false); },
-    lede: net ? [el('p', 'net', net, count)] : links.length ? [el('p', 'links listen', ...links.map(([n, h], i) => out(t(n), h, i ? '' : 'solid')))] : [],
+    lede: net ? [el('p', 'net', net, count, out(t(UI.code), p.repo))] : links.length ? [el('p', 'links listen', ...links.map(([n, h], i) => out(t(n), h, i ? '' : 'solid')))] : [],
     page: (lede, end) => [act('first', lede, show), p.img ? el('p', 'note', t(UI.screenshot)) : '', p.demo ? act('lead', demo(p.demo, { lang, onAct: signal })) : '', parts.length ? el('div', 'act parts', ...parts) : '', faq.length ? el('div', 'act parts', ...faq) : '',
       p.facts ? act('item', table(p.facts, t), slot(p.part || 'core', { flip: 1 })) : '', act('last', end, slot('whole', { close: 1 }))].filter(Boolean),
   };

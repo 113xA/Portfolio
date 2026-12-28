@@ -12,7 +12,7 @@ Indiquez la date, le lieu et le type de soirée. Je réponds par e-mail.
 
 **Déjà joué à** : CB Isis, CB Saint-Lo, CB Sciences et soirées privées
 
-**Où** : Belgique et pays voisins : clubs, festivals, soirées étudiantes
+**Où** : Belgique et pays voisins : clubs, festivals, soirées étudiantes
 
 [Demander une date](https://113xa.net/fr#contact)
 

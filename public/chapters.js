@@ -1,11 +1,11 @@
 // The five opened chapters. Each is a long page in the studio of the device, with its own instrument, and each one also moves its part of the device.
 // build() returns lede (what follows the introduction), page(lede, end): the acts of the page, top to bottom, and, where something moves, step(dt); end() stops what is still running.
 // A slot is an empty place in the page: pieces.js puts a piece of the part there.
-import { UI, CHAPTERS } from './content.js?v=e8051ffc13';
-import { PAGES } from './pages.js?v=e8051ffc13';
-import { demo } from './screens.js?v=e8051ffc13';
-import { lab } from './lab.js?v=e8051ffc13';
-import * as sound from './sound.js?v=e8051ffc13';
+import { UI, CHAPTERS } from './content.js?v=71988fef2d';
+import { PAGES } from './pages.js?v=71988fef2d';
+import { demo } from './screens.js?v=71988fef2d';
+import { lab } from './lab.js?v=71988fef2d';
+import * as sound from './sound.js?v=71988fef2d';
 
 const NS = 'http://www.w3.org/2000/svg', clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), { exp } = Math;
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k !== undefined && k !== null && k !== '')); return e; };
@@ -125,7 +125,7 @@ function leaf(p, { t, lang, device }) {
   let bare = false; const count = el('output', 'read'), net = p.mesh && press(t(UI.mesh), () => { bare = !bare; const n = device()?.mesh(bare); net.setAttribute('aria-pressed', bare); count.textContent = bare && n ? `${n.toLocaleString(lang === 'fr' ? 'fr-BE' : 'en-GB')} ${t(UI.triangles)}` : ''; }, 'hollow'); net?.setAttribute('aria-pressed', 'false');
   return {
     end() { if (bare) device()?.mesh(false); },
-    lede: net ? [el('p', 'net', net, count)] : links.length ? [el('p', 'links listen', ...links.map(([n, h], i) => out(t(n), h, i ? '' : 'solid')))] : [],
+    lede: net ? [el('p', 'net', net, count, out(t(UI.code), p.repo))] : links.length ? [el('p', 'links listen', ...links.map(([n, h], i) => out(t(n), h, i ? '' : 'solid')))] : [],
     page: (lede, end) => [act('first', lede, show), p.img ? el('p', 'note', t(UI.screenshot)) : '', p.demo ? act('lead', demo(p.demo, { lang, onAct: signal })) : '', parts.length ? el('div', 'act parts', ...parts) : '', faq.length ? el('div', 'act parts', ...faq) : '',
       p.facts ? act('item', table(p.facts, t), slot(p.part || 'core', { flip: 1 })) : '', act('last', end, slot('whole', { close: 1 }))].filter(Boolean),
   };

@@ -1,5 +1,5 @@
 // All text of the site, in English and French.
-const L = (en, fr) => ({en, fr});
+const L = (en, fr) => ({en, fr: typeof fr === 'string' ? fr.replace(/ (?=[:;?!»](?:\s|$))/g, '\u00a0').replace(/« /g, '«\u00a0') : fr});      // French puts a space before these signs, and no line may break there
 export const UI = {
   inside: L('Press a part to open its chapter, or pull it along the rails', 'Appuyez sur une pièce pour ouvrir son chapitre, ou tirez-la sur les rails'), openIt: L('Open the chapter', 'Ouvrir le chapitre'), last: L('Where to find me', 'Où me trouver'), again: L('Back to the start', 'Revenir au début'), speed: L('Show frame rate', 'Afficher la fluidité'),
   credits: L('Photo credits for Bird Journal', 'Crédits photo de Bird Journal'),

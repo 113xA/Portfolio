@@ -12,7 +12,7 @@ J’ai créé ce carnet d’observations d’oiseaux pour Nora, du compte de pho
 
 [Bird Journal](https://github.com/113xA/Bird-Journal)
 
-![Bird Journal : le journal avec les dernières observations](https://113xa.net/assets/shot-bird.webp)
+![Bird Journal : le journal avec les dernières observations](https://113xa.net/assets/shot-bird.webp)
 
 [Bird Journal : en savoir plus](https://113xa.net/bird-journal-fr)
 
@@ -24,7 +24,7 @@ Mon projet du cours d’optimisation numérique : que semer pendant trois ans d
 
 ## Un Pac-Man qui joue seul (Python, PyTorch)
 
-Mon projet du cours d’intelligence artificielle : un réseau de neurones apprend Pac-Man en regardant jouer un expert.
+Mon projet du cours d’intelligence artificielle : un réseau de neurones apprend Pac-Man en regardant jouer un expert.
 
 [Un Pac-Man qui joue seul : en savoir plus](https://113xa.net/pacman-fr)
 
@@ -34,13 +34,13 @@ Une extension Chrome pour cocher les événements de Google Agenda. En cours.
 
 [EventChecker](https://github.com/113xA/EventChecker)
 
-![EventChecker : une semaine d’agenda, avec les événements terminés cochés](https://113xa.net/assets/shot-events.webp)
+![EventChecker : une semaine d’agenda, avec les événements terminés cochés](https://113xa.net/assets/shot-events.webp)
 
 [EventChecker : en savoir plus](https://113xa.net/eventchecker-fr)
 
 ## Masque Axiom (OpenSCAD)
 
-Un masque imprimé en 3D pour jouer sous le nom d’Axiom. Les fentes vont du menton au front : les platines restent visibles quand je baisse les yeux.
+Un masque imprimé en 3D pour jouer sous le nom d’Axiom. Les fentes vont du menton au front : les platines restent visibles quand je baisse les yeux.
 
 **Fentes** : 21 fentes de 3,2 mm, séparées par 2,6 mm de plastique
 
@@ -56,13 +56,13 @@ Nettoie les noms de fichiers, les tags et les pochettes d’une bibliothèque de
 
 [autotag](https://github.com/113xA/autotag)
 
-![autotag : un morceau avec le titre, l’artiste, l’album et la pochette proposés](https://113xa.net/assets/shot-autotag.webp)
+![autotag : un morceau avec le titre, l’artiste, l’album et la pochette proposés](https://113xa.net/assets/shot-autotag.webp)
 
 [autotag : en savoir plus](https://113xa.net/autotag-fr)
 
 ## Cet appareil (three.js, Blender)
 
-Le site lui-même : un appareil en 3D qui dessine ses surfaces et joue ses sons dans votre navigateur.
+Le site lui-même : un appareil en 3D qui dessine ses surfaces et joue ses sons dans votre navigateur.
 
 [Cet appareil : en savoir plus](https://113xa.net/this-device-fr)
 

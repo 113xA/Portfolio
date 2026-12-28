@@ -1,6 +1,6 @@
 // The pages below the chapters: one for each project, one with questions and answers, one about privacy. They open inside the 3D site (leaf() in chapters.js), and build_public.mjs writes their text into a page with an address of its own.
 // Every fact here also stands in content.js, in the CV or in the README of the project: nothing is to be added that is not true.
-const L = (en, fr) => ({en, fr});
+const L = (en, fr) => ({en, fr: typeof fr === 'string' ? fr.replace(/ (?=[:;?!»](?:\s|$))/g, '\u00a0').replace(/« /g, '«\u00a0') : fr});      // French puts a space before these signs, and no line may break there
 const MAIL = 'alex.113xA@gmail.com', shot = (file, en, fr) => ({src: `assets/${file}`, width: 1600, height: 1000, alt: L(en, fr)});
 // up = the chapter the page belongs to; set, part = the pieces of the device it shows; demo = something to play with; parts = [heading, paragraphs]; facts = [name, value]
 export const PAGES = [

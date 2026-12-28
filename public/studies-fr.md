@@ -34,7 +34,7 @@ Des agents qui jouent sans moi. L’un planifie son chemin, un autre devine où 
 
 ## Autocomplétion (C)
 
-Les premières lettres d’un nom, et le programme propose la suite, parmi 2,5 millions de noms. J’ai comparé trois méthodes : la plus rapide répond en 0,02 milliseconde.
+Les premières lettres d’un nom, et le programme propose la suite, parmi 2,5 millions de noms. J’ai comparé trois méthodes : la plus rapide répond en 0,02 milliseconde.
 
 ## Des points sur une carte (C)
 
@@ -42,7 +42,7 @@ Trouver ce qui est proche d’un lieu, dans une liste ou dans deux sortes d’ar
 
 ## L’air autour d’une aile (Python, NumPy)
 
-Un programme qui calcule l’écoulement autour d’un profil d’aile : la vitesse et la pression en chaque point, puis la portance.
+Un programme qui calcule l’écoulement autour d’un profil d’aile : la vitesse et la pression en chaque point, puis la portance.
 
 ## Assolement (Julia, JuMP, Gurobi)
 

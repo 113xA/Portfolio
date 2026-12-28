@@ -33,44 +33,44 @@
 <script>{let t=null;try{t=localStorage.getItem('lights')}catch{}if(t?t==='off':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('night')}</script>
 <script>/* a browser too old for site.js: no loading screen that never ends, but the texts and a picture of the device */function plain(){if(window.__on)return;var r=document.documentElement,l=document.getElementById('load'),s=document.getElementById('still');if(!l||!s)return setTimeout(plain,200);r.classList.add('failed','plain');l.className='done';s.onerror=function(){s.hidden=true};s.src='/assets/still/home-'+(innerWidth/innerHeight<.8?'tall-':'wide-')+(r.classList.contains('night')?'night':'day')+'.webp';s.hidden=false}addEventListener('error',function(e){if(e.message||e.target&&e.target.tagName==='SCRIPT')plain()},true);setTimeout(plain,12000)</script>
 <link rel="modulepreload" href="lib/three.module.min.js">
-<link rel="modulepreload" href="site.js?v=e8051ffc13">
-<link rel="modulepreload" href="content.js?v=e8051ffc13">
-<link rel="modulepreload" href="path.js?v=e8051ffc13">
-<link rel="modulepreload" href="leaders.js?v=e8051ffc13">
-<link rel="modulepreload" href="chapters.js?v=e8051ffc13">
-<link rel="modulepreload" href="pages.js?v=e8051ffc13">
-<link rel="modulepreload" href="screens.js?v=e8051ffc13">
-<link rel="modulepreload" href="pac.js?v=e8051ffc13">
-<link rel="modulepreload" href="lab.js?v=e8051ffc13">
-<link rel="modulepreload" href="sound.js?v=e8051ffc13">
-<link rel="modulepreload" href="ambiance.js?v=e8051ffc13">
-<link rel="modulepreload" href="cuts.js?v=e8051ffc13">
-<link rel="modulepreload" href="taps.js?v=e8051ffc13">
-<link rel="modulepreload" href="device.js?v=e8051ffc13">
-<link rel="modulepreload" href="lamps.js?v=e8051ffc13">
-<link rel="modulepreload" href="clock.js?v=e8051ffc13">
-<link rel="modulepreload" href="materials.js?v=e8051ffc13">
-<link rel="modulepreload" href="lean.js?v=e8051ffc13">
-<link rel="modulepreload" href="lens.js?v=e8051ffc13">
-<link rel="modulepreload" href="finish.js?v=e8051ffc13">
-<link rel="modulepreload" href="pieces.js?v=e8051ffc13">
-<link rel="modulepreload" href="measure.js?v=e8051ffc13">
-<link rel="modulepreload" href="backdrop.js?v=e8051ffc13">
-<link rel="modulepreload" href="fixtures.js?v=e8051ffc13">
-<link rel="modulepreload" href="details.js?v=e8051ffc13">
-<link rel="modulepreload" href="back.js?v=e8051ffc13">
-<link rel="modulepreload" href="wires.js?v=e8051ffc13">
-<link rel="modulepreload" href="touch.js?v=e8051ffc13">
-<link rel="modulepreload" href="screen.js?v=e8051ffc13">
-<link rel="modulepreload" href="speaker.js?v=e8051ffc13">
-<link rel="modulepreload" href="lampset.js?v=e8051ffc13">
-<link rel="modulepreload" href="marks.js?v=e8051ffc13">
-<link rel="modulepreload" href="air.js?v=e8051ffc13">
-<link rel="modulepreload" href="hands.js?v=e8051ffc13">
+<link rel="modulepreload" href="site.js?v=71988fef2d">
+<link rel="modulepreload" href="content.js?v=71988fef2d">
+<link rel="modulepreload" href="path.js?v=71988fef2d">
+<link rel="modulepreload" href="leaders.js?v=71988fef2d">
+<link rel="modulepreload" href="chapters.js?v=71988fef2d">
+<link rel="modulepreload" href="pages.js?v=71988fef2d">
+<link rel="modulepreload" href="screens.js?v=71988fef2d">
+<link rel="modulepreload" href="pac.js?v=71988fef2d">
+<link rel="modulepreload" href="lab.js?v=71988fef2d">
+<link rel="modulepreload" href="sound.js?v=71988fef2d">
+<link rel="modulepreload" href="ambiance.js?v=71988fef2d">
+<link rel="modulepreload" href="cuts.js?v=71988fef2d">
+<link rel="modulepreload" href="taps.js?v=71988fef2d">
+<link rel="modulepreload" href="device.js?v=71988fef2d">
+<link rel="modulepreload" href="lamps.js?v=71988fef2d">
+<link rel="modulepreload" href="clock.js?v=71988fef2d">
+<link rel="modulepreload" href="materials.js?v=71988fef2d">
+<link rel="modulepreload" href="lean.js?v=71988fef2d">
+<link rel="modulepreload" href="lens.js?v=71988fef2d">
+<link rel="modulepreload" href="finish.js?v=71988fef2d">
+<link rel="modulepreload" href="pieces.js?v=71988fef2d">
+<link rel="modulepreload" href="measure.js?v=71988fef2d">
+<link rel="modulepreload" href="backdrop.js?v=71988fef2d">
+<link rel="modulepreload" href="fixtures.js?v=71988fef2d">
+<link rel="modulepreload" href="details.js?v=71988fef2d">
+<link rel="modulepreload" href="back.js?v=71988fef2d">
+<link rel="modulepreload" href="wires.js?v=71988fef2d">
+<link rel="modulepreload" href="touch.js?v=71988fef2d">
+<link rel="modulepreload" href="screen.js?v=71988fef2d">
+<link rel="modulepreload" href="speaker.js?v=71988fef2d">
+<link rel="modulepreload" href="lampset.js?v=71988fef2d">
+<link rel="modulepreload" href="marks.js?v=71988fef2d">
+<link rel="modulepreload" href="air.js?v=71988fef2d">
+<link rel="modulepreload" href="hands.js?v=71988fef2d">
 <link rel="preload" href="fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css?v=e8051ffc13">
-<link rel="stylesheet" href="site.css?v=e8051ffc13">
-<script type="module" src="site.js?v=e8051ffc13"></script>
+<link rel="stylesheet" href="fonts.css?v=71988fef2d">
+<link rel="stylesheet" href="site.css?v=71988fef2d">
+<script type="module" src="site.js?v=71988fef2d"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://113xa.net/#site","url":"https://113xa.net/","name":"Alexandre Verrechia","inLanguage":["en","fr"],"publisher":{"@id":"https://113xa.net/#me"},"about":{"@id":"https://113xa.net/#me"}},{"@type":"WebPage","@id":"https://113xa.net/pacman-fr#page","url":"https://113xa.net/pacman-fr","name":"Un réseau de neurones qui joue à Pac-Man · Alexandre Verrechia","description":"Un réseau de neurones en PyTorch apprend Pac-Man en copiant un expert. Regardez-le après 0, 1, 3 et 15 tours d’entraînement, dans un labyrinthe inconnu.","inLanguage":"fr","dateModified":"2026-12-28T12:00:00+00:00","isPartOf":{"@id":"https://113xa.net/#site"},"about":{"@id":"https://113xa.net/pacman#work"},"mainEntity":{"@id":"https://113xa.net/pacman#work"}},{"@type":"Person","@id":"https://113xa.net/#me","name":"Alexandre Verrechia","givenName":"Alexandre","familyName":"Verrechia","alternateName":"Axiom","url":"https://113xa.net/","image":"https://113xa.net/assets/axiom-hand.jpg","description":"Étudiant ingénieur à l’Université de Liège, à la recherche d’un stage en IA à l’étranger pour l’été 2028. Aussi Axiom, DJ et producteur rawstyle en Belgique.","jobTitle":"Étudiant ingénieur civil","email":"mailto:alex.113xA@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Liège","addressCountry":"BE"},"affiliation":{"@type":"CollegeOrUniversity","name":"University of Liège","alternateName":"ULiège","url":"https://www.uliege.be/"},"memberOf":[{"@type":"Organization","name":"Frog Tech"},{"@type":"Organization","name":"Unifestival"}],"knowsLanguage":["fr","en"],"knowsAbout":["Artificial intelligence","Machine learning","Data science","Numerical optimisation","Quantum computing","Python","C","Java","Julia","Rust","TypeScript","PyTorch","Rawstyle","Hardstyle","DJing","Stage, sound and lighting"],"seeks":{"@type":"Demand","name":"stage en IA à l’étranger pour l’été 2028"},"sameAs":["https://www.linkedin.com/in/alexverr/","https://github.com/113xA"]},{"@type":"CreativeWork","@id":"https://113xa.net/pacman#work","name":"Pac-Man that plays itself","url":"https://113xa.net/pacman-fr","description":"Un réseau de neurones en PyTorch apprend Pac-Man en copiant un expert. Regardez-le après 0, 1, 3 et 15 tours d’entraînement, dans un labyrinthe inconnu.","author":{"@id":"https://113xa.net/#me"},"creator":{"@id":"https://113xa.net/#me"},"keywords":"Imitation learning, Convolutional neural network, PyTorch"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Alexandre Verrechia","item":"https://113xa.net/fr"},{"@type":"ListItem","position":2,"name":"Projets de code","item":"https://113xa.net/code-fr"},{"@type":"ListItem","position":3,"name":"Un Pac-Man qui joue seul","item":"https://113xa.net/pacman-fr"}]}]}</script>
 </head>
 <body>
@@ -95,16 +95,16 @@
 </header>
 <main id="path"><div class="plain">
 <h1>Un Pac-Man qui joue seul</h1>
-<p class="lead">Un réseau de neurones apprend le jeu en regardant jouer un expert. Il ne peut pas foncer dans les murs ; tout le reste, il le déduit de 30 611 coups de l’expert.</p>
+<p class="lead">Un réseau de neurones apprend le jeu en regardant jouer un expert. Il ne peut pas foncer dans les murs ; tout le reste, il le déduit de 30 611 coups de l’expert.</p>
 <div class="cols"><div>
 <h2>Ce qu’il voit</h2>
-<p>Le labyrinthe devient une image dont Pac-Man est toujours le centre, en sept couches : murs, pastilles, fantômes et direction de chaque fantôme. Deux dangers semblables le sont alors aussi pour le réseau, où qu’ils se présentent.</p>
+<p>Le labyrinthe devient une image dont Pac-Man est toujours le centre, en sept couches : murs, pastilles, fantômes et direction de chaque fantôme. Deux dangers semblables le sont alors aussi pour le réseau, où qu’ils se présentent.</p>
 <h2>Comment il apprend</h2>
 <p>Pour chaque position, il devine le coup de l’expert, et chaque erreur le corrige un peu. La moitié des positions sont vues dans un miroir, ce qui double les exemples sans effort. Un tour les parcourt toutes une fois.</p>
 <h2>Comment je le teste</h2>
-<p>67 des 450 labyrinthes sont mis de côté. Le réseau ne s’entraîne jamais dessus : il ne peut donc pas les connaître par cœur. Les parties montrées ici se jouent dans l’un d’eux.</p>
+<p>67 des 450 labyrinthes sont mis de côté. Le réseau ne s’entraîne jamais dessus : il ne peut donc pas les connaître par cœur. Les parties montrées ici se jouent dans l’un d’eux.</p>
 <h2>Ses limites</h2>
-<p>Il copie neuf coups sur dix et perd pourtant deux parties sur trois. Avec un fantôme, il gagne 17 parties sur 30 ; avec deux, 5 sur 37 seulement : une seule erreur suffit. Il copie l’expert sans savoir pourquoi un coup est bon. L’étape suivante serait de le laisser apprendre de ses propres parties.</p>
+<p>Il copie neuf coups sur dix et perd pourtant deux parties sur trois. Avec un fantôme, il gagne 17 parties sur 30 ; avec deux, 5 sur 37 seulement : une seule erreur suffit. Il copie l’expert sans savoir pourquoi un coup est bon. L’étape suivante serait de le laisser apprendre de ses propres parties.</p>
 </div>
 <aside>
 <dl>
@@ -119,9 +119,9 @@
 <section><h2>Autres projets</h2>
 <ul class="list">
 <li><a href="/bird-journal-fr">Bird Journal</a> : <span>J’ai créé ce carnet pour Birding with Nora, un compte de photographie d’oiseaux. Il marche sur Android et iOS. Une observation se note en trois touches, et le journal ne quitte jamais le téléphone, sauf si on l’exporte.</span></li>
-<li><a href="/assolement-fr">Assolement</a> : <span>Que semer pendant trois ans dans une ferme familiale de 80 hectares ? Un programme linéaire répond : une rotation saine coûte 4,8 % de la marge.</span></li>
+<li><a href="/assolement-fr">Assolement</a> : <span>Que semer pendant trois ans dans une ferme familiale de 80 hectares ? Un programme linéaire répond : une rotation saine coûte 4,8 % de la marge.</span></li>
 <li><a href="/eventchecker-fr">EventChecker</a> : <span>Une extension Chrome qui coche les événements de Google Agenda et enregistre la coche dans l’événement lui-même. Elle est encore en cours.</span></li>
-<li><a href="/axiom-mask-fr">Masque Axiom</a> : <span>J’ai dessiné ce masque dans OpenSCAD pour jouer sous le nom d’Axiom. Les fentes vont du menton au front : les platines restent visibles quand je baisse les yeux.</span></li>
+<li><a href="/axiom-mask-fr">Masque Axiom</a> : <span>J’ai dessiné ce masque dans OpenSCAD pour jouer sous le nom d’Axiom. Les fentes vont du menton au front : les platines restent visibles quand je baisse les yeux.</span></li>
 <li><a href="/autotag-fr">autotag</a> : <span>Une application de bureau qui nettoie les noms de fichiers, les tags et les pochettes d’une bibliothèque de DJ. Chaque changement est vérifié avant d’être écrit.</span></li>
 <li><a href="/this-device-fr">Cet appareil</a> : <span>Je voulais un portfolio que l’on ouvre au lieu de le lire. Chaque pièce de l’appareil contient une partie de ma vie, et tout ce que vous voyez est dessiné en direct.</span></li>
 </ul></section>

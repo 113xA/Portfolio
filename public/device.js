@@ -1,24 +1,24 @@
 // The live device: one model, lit like the Blender studio. Axes are Blender's: z is up, the device lies along x with its front at 0.
 import * as THREE from './lib/three.module.min.js';
 import {RectAreaLightUniformsLib} from './lib/lights/RectAreaLightUniformsLib.js';
-import {fastLamps} from './lamps.js?v=e8051ffc13';
-import {canRace, createClock} from './clock.js?v=e8051ffc13';
-import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=e8051ffc13';
-import {createFinish, FINISH} from './finish.js?v=e8051ffc13';
-import {createPieces} from './pieces.js?v=e8051ffc13';
-import {createMeasure} from './measure.js?v=e8051ffc13';
-import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=e8051ffc13';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=e8051ffc13';
-import {createDetails} from './details.js?v=e8051ffc13';
-import {createWires} from './wires.js?v=e8051ffc13';
-import {createTouch, stringed} from './touch.js?v=e8051ffc13';
-import {createScreen, COLS, ROWS} from './screen.js?v=e8051ffc13';
-import {buildSpeaker} from './speaker.js?v=e8051ffc13';
-import {buildLamps} from './lampset.js?v=e8051ffc13';
-import {chipMarks, newAddress} from './marks.js?v=e8051ffc13';
-import {createAir, AIR} from './air.js?v=e8051ffc13';
-import {createHands} from './hands.js?v=e8051ffc13';
-import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=e8051ffc13';
+import {fastLamps} from './lamps.js?v=71988fef2d';
+import {canRace, createClock} from './clock.js?v=71988fef2d';
+import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT} from './materials.js?v=71988fef2d';
+import {createFinish, FINISH} from './finish.js?v=71988fef2d';
+import {createPieces} from './pieces.js?v=71988fef2d';
+import {createMeasure} from './measure.js?v=71988fef2d';
+import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=71988fef2d';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=71988fef2d';
+import {createDetails} from './details.js?v=71988fef2d';
+import {createWires} from './wires.js?v=71988fef2d';
+import {createTouch, stringed} from './touch.js?v=71988fef2d';
+import {createScreen, COLS, ROWS} from './screen.js?v=71988fef2d';
+import {buildSpeaker} from './speaker.js?v=71988fef2d';
+import {buildLamps} from './lampset.js?v=71988fef2d';
+import {chipMarks, newAddress} from './marks.js?v=71988fef2d';
+import {createAir, AIR} from './air.js?v=71988fef2d';
+import {createHands} from './hands.js?v=71988fef2d';
+import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=71988fef2d';
 const V = '?v=5', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const ease = u => { u = clamp(u); return u * u * u * (u * (6 * u - 15) + 10); }, soft = (r, dt) => 1 - exp(-r * dt), v3 = a => new THREE.Vector3(...a), lin = (c, k = 1) => new THREE.Color().setRGB(c[0] * k, c[1] * k, c[2] * k, THREE.LinearSRGBColorSpace);
 
@@ -58,7 +58,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
 
   // ---------------------------------------------------------------- files
   const load = u => fetch(A + u + V).then(r => { if (!r.ok) throw new Error(u); return r.blob(); }), bytes = u => load(u).catch(() => new Promise(r => setTimeout(r, 400)).then(() => load(u)));      // a connection that drops once is no reason to go without the device
-  const unzip = async b => typeof DecompressionStream === 'function' ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : (await import('./gunzip.js?v=e8051ffc13')).gunzip(await b.arrayBuffer());
+  const unzip = async b => typeof DecompressionStream === 'function' ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : (await import('./gunzip.js?v=71988fef2d')).gunzip(await b.arrayBuffer());
   const small = n => slim ? n + '-s' : n;      // half as wide and half as high: a quarter of the memory
   const picture = async (n, o = {}) => { const b = await createImageBitmap(await bytes((o.flat ? n : small(n)) + '.webp'), {premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: o.up ? 'flipY' : 'from-image'}), t = new THREE.Texture(b); t.flipY = false; if (o.red) t.format = THREE.RedFormat; t.colorSpace = o.color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.generateMipmaps = !o.flat; t.minFilter = o.flat ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.anisotropy = o.flat ? 1 : slim ? 8 : 16; t.needsUpdate = true; return t; };
   const BAKED = ['front', 'code', 'study', 'wheel', 'axiom', 'fest', 'past', 'module0', 'module1', 'module2', 'shell'];
