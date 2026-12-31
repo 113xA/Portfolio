@@ -1,17 +1,16 @@
 // What is built into the wall of the studio, flush with the concrete: two light lines. Nothing stands or hangs in front of the wall.
 // Places: x along the wall, y up from the floor, z out of the wall into the room. One unit is 20 cm. The concrete itself is drawn in backdrop.js, which knows the same places (PLAN) for the shadows.
 import * as THREE from './lib/three.module.min.js';
-import {make, SOFT} from './materials.js?v=7719f6cc8e';
+import {make, SOFT} from './materials.js?v=2443c33fd2';
 const {abs, exp} = Math;
 
 export const WALL_AT = 15.4, COVE = .9;      // how far the wall stands behind the device, and the round corner between floor and wall
 export const PLAN = {strips: [[10.1, 1.02, 3.72], [-9.3, 1.02, 3.72]]};
 
 export function createFixtures({night, bare, dim, calm}) {
-  const group = new THREE.Group(), one = {value: .9}, gone = {value: 0}, heat = {value: new THREE.Vector4()}, mats = [], M = {}, heap = {};
+  const group = new THREE.Group(), one = {value: .9}, heat = {value: new THREE.Vector4()}, mats = [], M = {}, heap = {};
   // the metal of the device, a little darker at night like the wall it hangs on; it leaves with the studio when a chapter opens
-  const mat = n => M[n] ??= (() => { const m = make(n, 'PLAIN', {shade: one, night: 0, gone}), was = m.onBeforeCompile; m.transparent = true; m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor;
-    m.onBeforeCompile = s => { was(s); Object.assign(s.uniforms, {uWallDim: dim, uWallBare: bare, uWallNight: night, uHeat: heat}); s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vWorld;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvWorld = (modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float uWallDim, uWallBare, uWallNight; uniform vec4 uHeat; varying vec3 vWorld;\nvoid main() {').replace(SOFT, `gl_FragColor.rgb *= mix(.92,uWallDim*1.25,uWallNight); { vec3 q = vWorld-uHeat.xyz; gl_FragColor.rgb *= 1.+uHeat.w*exp(-dot(q,q)*1.5)*mix(.5,3.,uWallNight); } ${SOFT} gl_FragColor.a = 1.-smoothstep(0.,.8,uWallBare);`); }; const key = m.customProgramCacheKey; m.customProgramCacheKey = () => 'wall' + key(); mats.push(m); return m; })();
+  const mat = n => M[n] ??= (() => { const m = make(n, 'PLAIN', {shade: one, night: 0, wall: {uWallDim: dim, uWallBare: bare, uWallNight: night, uHeat: heat}}); m.transparent = true; m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; mats.push(m); return m; })();
   const add = (m, g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z); (heap[m] ??= []).push((g.index ? g.toNonIndexed() : g.clone()).applyMatrix4(o)); };
   const merge = list => { const g = new THREE.BufferGeometry(); for (const n of ['position', 'normal']) { const all = new Float32Array(list.reduce((s, o) => s + o.attributes[n].array.length, 0)); let i = 0; for (const o of list) { all.set(o.attributes[n].array, i); i += o.attributes[n].array.length; } g.setAttribute(n, new THREE.BufferAttribute(all, 3)); } return g; };
   const settle = to => { for (const m in heap) { const o = new THREE.Mesh(merge(heap[m]), mat(m)); o.renderOrder = -5; to.add(o); delete heap[m]; } };

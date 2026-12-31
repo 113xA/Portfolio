@@ -25,7 +25,7 @@ uniform vec3 diffuse, emissive; uniform float roughness, metalness, opacity; var
 #include <envmap_physical_pars_fragment>
 #include <normal_pars_fragment>
 varying vec3 vPart, vSky, vGlow; varying vec2 vBake; uniform highp mat3 normalMatrix; uniform highp sampler3D uNoise; uniform sampler2D uWear, uBake;
-uniform float uCharge, uNight, uBounce, uGlowK, uShade, uInner, uGlowP, uGone, uFree; uniform vec3 uEmitK; uniform vec4 uSurf, uTune, uKin[4];
+uniform float uCharge, uNight, uBounce, uGlowK, uShade, uInner, uGlowP, uFree; uniform vec3 uEmitK; uniform vec4 uSurf, uTune, uKin[4];
 uniform vec4 uKind;      // 0: ways of baking (0 none, 1 in the points, 2 in a picture), 1: pattern, 2: wear, 3: 1 the shell, 2 moves, 3 has no neighbours
 #ifdef BOARD
 uniform sampler2D uPcb, uPcbN, uWire; uniform vec4 uPulse[3];
@@ -34,6 +34,9 @@ uniform sampler2D uPcb, uPcbN, uWire; uniform vec4 uPulse[3];
 varying vec3 vLamp; vec3 lampN = vec3(0.);
 #endif
 uniform sampler2D uGrain;
+#ifdef GONE
+uniform float uGone;
+#endif
 #if NUM_SPOT_LIGHTS > 0
 struct SpotLight { vec3 position; vec3 direction; vec3 color; float distance; float decay; float coneCos; float penumbraCos; }; uniform SpotLight spotLights[NUM_SPOT_LIGHTS];
 #endif
@@ -44,7 +47,9 @@ void main() {
   #include <map_fragment>
   #include <color_fragment>
   vec3 P = vPart; float rough = roughness, metal = metalness, pat = uKind.y; vec3 totalEmissiveRadiance = emissive;
+  #ifdef GONE      /* only what really dissolves: with a discard in it the chip of a phone cannot leave out hidden points */
   if(uGone > 0.){ float g = smoothstep(.22,.78,texture(uNoise,P*.25).r)*.62+fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.38; if(g < uGone*1.01) discard; }
+  #endif
   #include <normal_fragment_begin>
   vec3 eye = normalize(vViewPosition), axis = normalize(normalMatrix*vec3(0.,0.,1.)), groove = vec3(0.), emitK = uEmitK; float grooved = 0.;
   #ifdef LENS
@@ -107,11 +112,11 @@ void main() {
 }`;
 
 /** The same call as patch() in materials.js, for phones. */
-export function lean(m, shared, SOFT, {defs = {}, shade = {value: 1}, inner = {value: 1}, glow = 1, bake = null, gone = {value: 0}, free = {value: 0}, emit = [0, 0, 0], surf = [1, 0, 0, 0], kin = null}) {
-  const own = ['BOARD', 'GLASS', 'LENS', 'COB'].filter(k => defs[k]), kind = new THREE.Vector4(defs.BIG ? 2 : defs.SMALL ? 1 : 0, PATTERN[Object.keys(PATTERN).find(k => defs[k])] ?? 0, +(defs.WEAR ?? 0), defs.SHELL ? 1 : kin ? 2 : 3), none = Array.from({length: 4}, () => new THREE.Vector4());
+export function lean(m, shared, SOFT, {defs = {}, shade = {value: 1}, inner = {value: 1}, glow = 1, bake = null, gone = null, free = {value: 0}, emit = [0, 0, 0], surf = [1, 0, 0, 0], kin = null}) {
+  const own = ['BOARD', 'GLASS', 'LENS', 'COB', 'GONE'].filter(k => defs[k]), kind = new THREE.Vector4(defs.BIG ? 2 : defs.SMALL ? 1 : 0, PATTERN[Object.keys(PATTERN).find(k => defs[k])] ?? 0, +(defs.WEAR ?? 0), defs.SHELL ? 1 : kin ? 2 : 3), none = Array.from({length: 4}, () => new THREE.Vector4());
   m.customProgramCacheKey = () => 'lean' + own.join(); for (const k of own) m.defines[k] = 1;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, shared, {uShade: shade, uInner: inner, uGlowP: {value: glow}, uBake: {value: bake ?? blank}, uGone: gone, uFree: free, uEmitK: {value: new THREE.Vector3(...emit)}, uSurf: {value: new THREE.Vector4(...surf)}, uKin: {value: kin ?? none}, uKind: {value: kind}});
+    Object.assign(s.uniforms, shared, {uShade: shade, uInner: inner, uGlowP: {value: glow}, uBake: {value: bake ?? blank}, ...(gone ? {uGone: gone} : {}), uFree: free, uEmitK: {value: new THREE.Vector3(...emit)}, uSurf: {value: new THREE.Vector4(...surf)}, uKin: {value: kin ?? none}, uKind: {value: kind}});
     s.vertexShader = s.vertexShader.replace('#include <common>', VERTEX_HEAD).replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
       stroke = mix(uPush.x, uPush.y, smoothstep(.20,.64,length(position.xy))); objectNormal.xy -= normalize(position.xy+1e-5)*aMove.y*stroke*objectNormal.z;`).replace('#include <begin_vertex>', `#include <begin_vertex>
       { float half_ = 4.*aMove.x*(1.-aMove.x); transformed.xy += normalize(position.xy+1e-5)*half_*stroke*.32; transformed.z += aMove.x*stroke-half_*abs(stroke)*.25; }

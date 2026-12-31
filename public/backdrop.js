@@ -1,7 +1,7 @@
 // What the studio is made of, drawn once at the start: a tile of concrete, everything that lies or is marked on the floor, and the wall behind. What is built on that wall is made of real shapes, in fixtures.js.
 // Each sheet keeps numbers, not colours. Red: darker. Green: lighter. Blue: tape (floor and wall) or grains of sand (concrete). One unit of the model is 20 cm.
 import * as THREE from './lib/three.module.min.js';
-import {PLAN, WALL_AT, COVE} from './fixtures.js?v=7719f6cc8e';
+import {PLAN, WALL_AT, COVE} from './fixtures.js?v=2443c33fd2';
 const {PI, sin, cos, round} = Math, TAU = PI * 2;
 // The sheet of floor and wall is one strip: its length counts from below the device to the wall, round the corner and up. UP is what has to be added to a height above the floor.
 export const UP = WALL_AT - COVE + COVE * PI / 2 - COVE, FLOOR_AREA = [-8, -7, 28, 14], WALL_AREA = [-17, UP, 35, 12], TILE = 5;      // x, y, width, height in units
@@ -14,7 +14,7 @@ export async function createBackdrop(small, breath) {
   // ---- concrete: pores left by air, a few cracks, sand
   const tile = await sheet(1024, 1024, async (x, S) => {
     const around = f => { for (const i of [-S, 0, S]) for (const j of [-S, 0, S]) { x.save(); x.translate(i, j); f(); x.restore(); } };      // what goes over an edge comes back at the other side
-    const im = x.getImageData(0, 0, S, S); for (let i = 0; i < im.data.length; i += 4) { if (!(i & 0x7ffff)) await breath(); im.data[i + 2] = 60 + 90 * rnd() + (rnd() < .012 ? 100 : 0); } x.putImageData(im, 0, 0); await breath();
+    const im = x.createImageData(S, S); for (let i = 0; i < im.data.length; i += 4) { if (!(i & 0x7ffff)) await breath(); im.data[i + 2] = 60 + 90 * rnd() + (rnd() < .012 ? 100 : 0); im.data[i + 3] = 255; }      /* not read back from the black sheet: that would wait for the graphics card, which is busy with the shaders now */ x.putImageData(im, 0, 0); await breath();
     for (let n = 0; n < 1500; n++) { const px = any(0, S), py = any(0, S), r = .7 + 3.4 * rnd() ** 5, a = any(.35, 1), e = any(.7, 1), q = any(0, PI), dot = (dx, dy, s, c) => { x.fillStyle = c; x.beginPath(); x.ellipse(px + dx, py + dy, r * s, r * e * s, q, 0, TAU); x.fill(); }; const all = () => { dot(0, 0, 1, dark(a)); if (r > 1.6) dot(.5, r * .75, .8, light(a * .5)); }; px < 8 || py < 8 || px > S - 8 || py > S - 8 ? around(all) : all(); }
     for (let n = 0; n < 5; n++) { const lines = []; const grow = (px, py, d, len, w) => { const l = [[px, py]]; for (let i = 0; i < len; i++) { d += any(-.42, .42); px += cos(d) * 7; py += sin(d) * 7; l.push([px, py]); if (w > .7 && rnd() < .035) grow(px, py, d + (rnd() < .5 ? -1 : 1) * any(.5, 1.1), len * .3 * rnd() + 6 | 0, w * .6); } lines.push([l, w]); }; grow(any(0, S), any(0, S), any(0, TAU), any(50, 95) | 0, any(.9, 1.5)); around(() => { for (const [l, w] of lines) for (const [dy, c] of [[0, dark(.85)], [1.3, light(.35)]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); l.forEach(([a, b], i) => i ? x.lineTo(a, b + dy) : x.moveTo(a, b + dy)); x.stroke(); } }); }
   }, true);

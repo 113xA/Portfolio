@@ -1,11 +1,11 @@
 // The page: texts, places along the scroll, menu, chapters. The device itself is in device.js.
-import './old.js?v=7719f6cc8e';
-import { UI, CHAPTERS, LINKS, CV } from './content.js?v=7719f6cc8e';
-import { STOPS, FIRST, END, flipped } from './path.js?v=7719f6cc8e';
-import { arrange, covered, hull, middle, path } from './leaders.js?v=7719f6cc8e';
+import './old.js?v=2443c33fd2';
+import { UI, CHAPTERS, LINKS, CV } from './content.js?v=2443c33fd2';
+import { STOPS, FIRST, END, flipped } from './path.js?v=2443c33fd2';
+import { arrange, covered, hull, middle, path } from './leaders.js?v=2443c33fd2';
 
-import { build, speaker, pageOf, under, after } from './chapters.js?v=7719f6cc8e';
-import * as sound from './sound.js?v=7719f6cc8e';
+import { build, speaker, pageOf, under, after } from './chapters.js?v=2443c33fd2';
+import * as sound from './sound.js?v=2443c33fd2';
 
 const $ = id => document.getElementById(id), root = document.documentElement;
 const spd = $('spd'); spd.hidden = !/[?&]fps\b/.test(location.search);      // the speed readout stands at the end of the page, away from the main controls, and only for who asks for it with ?fps in the address
@@ -487,12 +487,6 @@ document.fonts?.ready.then(() => { const into = shown >= 0 ? scrollY - top : 0, 
 // So a note is kept while the 3D is in use and taken away when the visitor leaves. A note that is still there at the next start means that it ended badly: then one step less, for two weeks.
 const NOTE = 'three2', FORTNIGHT = 12096e5, ua = navigator.userAgent, version = (ua.match(/(?:iPhone|iPad|iPod).* OS (\d+)_/) || [])[1], robot = /Android 10; K\)/.test(ua) ? 0 : (ua.match(/Android (\d+)/) || [])[1];      // Chrome says "Android 10; K" on every phone, however new: that is no age
 const aged = version && version < 17 || robot && robot < 11 || finger && (navigator.deviceMemory || 8) <= 3;      // these iPhones are from 2017 or older, or run a system from that time
-/** Is there no graphics chip, so that the processor would have to draw all of it? Then every picture takes seconds and the page stands still. */
-function byProcessor() {
-  const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return true;
-  const x = gl.getExtension('WEBGL_debug_renderer_info'), name = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); gl.getExtension('WEBGL_lose_context')?.loseContext();
-  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
-}
 let note = {}, noted = 0; try { note = JSON.parse(store(NOTE)) || {}; } catch {} if (note.less && !(Date.now() - note.since < FORTNIGHT)) note.less = 0; if (note.noFull && !(Date.now() - note.noFull < FORTNIGHT)) note.noFull = 0;
 const died = note.open && Date.now() - note.at < 6e5 && (finger || note.loading), less = Math.min(2, Math.max(aged && !note.force ? 1 : 0, (note.less || 0) + (died && !note.strong ? 1 : 0))); if (died && note.strong) { note.noFull = Date.now(); note.force = 0; } let strong = false;      // strong: a phone that gets the whole picture. If that ends badly, it gets the light one, like other phones
 function mark_(open, step = note.less || 0, loading = false) { note = { less: step, since: step > (note.less || 0) ? Date.now() : note.since, open, loading, at: Date.now(), strong, noFull: note.noFull, force: note.force }; store(NOTE, JSON.stringify(note)); }
@@ -501,12 +495,11 @@ if (died) mark_(false, less);
 window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('failed', 'plain'); $('still').hidden = true; }      // everything up to here has worked: see plain() in index.html
 (async () => { try {      // (a function, because browsers before 2021 know no await outside of one)
   if (less > 1) throw new Error('This device shows a picture instead of the 3D: it did not hold it earlier.');
-  if (!note.force && byProcessor()) { mark_(false); return fail(new Error('This computer has no graphics chip for 3D, so a picture is shown.')); }
   mark_(!document.hidden, note.less, true); addEventListener('pagehide', () => mark_(false)); document.addEventListener('visibilitychange', () => { if (!failed) mark_(!document.hidden); }); noted = setInterval(() => { if (!document.hidden && !failed) mark_(true); }, 2e4);
   // The memory is gone. In the background that is normal, and the page starts again when the visitor is back. In front it was too much: the picture is shown, and one more try is made with less. Never twice in five minutes, or it would go round and round
   let away = false; const again = () => { const last = +sessionStorage.getItem('again') || 0; if (Date.now() - last < 3e5) return; sessionStorage.setItem('again', Date.now()); location.reload(); };
   const onLost = () => { away = document.hidden; if (away) { fail(new Error('the graphics memory was taken away in the background')); mark_(false); } else picture(new Error('the graphics memory was taken away')); }, onBack = () => { if (!document.hidden) again(); else document.addEventListener('visibilitychange', again, { once: true }); };
-  const { createDevice } = await import('./device.js?v=7719f6cc8e'), d = await createDevice($('gl'), { day, start: () => where(scrollY), chapter: () => CHAPTERS[shown]?.key, less, noFull: !!note.noFull, force: !!note.force, onKind: v => { strong = v; mark_(!document.hidden, note.less, true); }, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
+  const { createDevice } = await import('./device.js?v=2443c33fd2'), d = await createDevice($('gl'), { day, start: () => where(scrollY), chapter: () => CHAPTERS[shown]?.key, less, noFull: !!note.noFull, force: !!note.force, onKind: v => { strong = v; mark_(!document.hidden, note.less, true); }, onLoad: loaded, onLost, onBack, onSlow: () => picture(new Error('too slow for 3D')) }); if (failed) throw new Error('lost while loading'); mark_(!document.hidden); if (less) root.dataset.less = less;
   d.onPower = () => { pressed(); setDay(!day, true); };
   d.onGo = p => visit('#/' + CHAPTERS[STOPS.indexOf(p)].slug);
   // the address follows the scroll (see follow), so a copied link or a reload comes back to the same part
@@ -514,11 +507,11 @@ window.__on = 1; if (root.classList.contains('plain')) { root.classList.remove('
   d.lag = sound.lag; Object.assign(d.hands, { early: sound.lag, onLand: (i, v, all) => { if (shown < 0) all ? sound.latch() : sound.land(i, v); }, onOpen: () => { if (shown < 0) sound.unlatch(); }, onHome: () => sound.land(3, 3) }); d.onToy = toy => { pressed(); if (toy.p === 'axiom') speaker(); else TOY[toy.p]?.(toy); tool?.toy?.(toy); };
   d.onTouch = (kind, v) => { if (kind !== 'floor' && (navigator.userActivation?.isActive ?? true)) pressed(); if (kind === 'service') return service(); if (kind === 'plugin' || kind === 'plugout') sound.unplug(d.touch.waiting); if (kind === 'lamp') sound.lamp(v !== false); else if (kind === 'relay') sound.relay(v !== false); else sound.touch(kind, v); };
   let bench = null; async function service() {      // the four screws are out: the service panel
-    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=7719f6cc8e'); bench = openDev({ device: d, lang, onFull() { note.noFull = 0; note.force = 1; mark_(false, 0); location.reload(); }, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
+    if (bench) return; bench = true; try { const { openDev } = await import('./dev.js?v=2443c33fd2'); bench = openDev({ device: d, lang, onFull() { note.noFull = 0; note.force = 1; mark_(false, 0); location.reload(); }, onClose() { bench = null; d.dev.on = false; d.touch.screwsBack(); d.wake(); } }); } catch (err) { bench = null; console.error(err); } }
   let mark = 0; d.onDial = v => { const n = Math.round(v * 40); if (n !== mark) sound.detent(Math.min(1, Math.abs(n - mark) / 4)); mark = n; halt(); root.classList.add('riding'); jump(yOf(where(scrollY) > 6 ? 6.28 + .72 * (1 - v) : v)); later(170); };
   let charging = false; d.onCharge = k => { root.classList.toggle('charging', k > 0); if (k && !charging) { sound.ready(); if (navigator.userActivation?.isActive ?? true) pressed(); } charging = k > 0; sound.charge(k); };      // held, the device charges; let go, it kicks
   d.onBlast = k => { quietTill = performance.now() + 6000; pressed(); sound.kick(.55 + .45 * k, k); };
   d.onTick = step;
   d.onFrame = (s, u) => { show(u, clamp((d.way - .62) / .38)); placeLabels(u); teeth(); };
   for (const e of ['pointerdown', 'wheel', 'touchmove', 'keydown']) addEventListener(e, () => { if (!soundAsked) { soundAsked = true; sound.prepare(); } }, { passive: true, once: true }); d.jump(where(scrollY), day); device = d; window.__device = d; moved(); loaded(1); ask(); requestAnimationFrame(() => requestAnimationFrame(() => { $('load').classList.add('done'); waiting = false; root.classList.remove('waiting'); $('still').style.opacity = 0; setTimeout(() => { if (!failed) $('still').hidden = true; }, 500); }));      // only when the first picture is there
-} catch (err) { if (!failed) { if (less > 1) fail(err); else picture(err); } } })();
+} catch (err) { if (!failed) { if (err.never) { mark_(false); clearInterval(noted); fail(err); } else if (less > 1) fail(err); else picture(err); } } })();

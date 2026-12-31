@@ -31,6 +31,8 @@ function mirrors() {
   return {pos, nor, open, index};
 }
 
+/** What buildLamps gives back, in its order: material and kind. */
+export const LAMP = [['tin', 'small'], ['tin', 'small'], ['lamp', 'small'], ['bezel', 'small'], ['lens', 'clear']];
 /** tin: the old shape with all lamps in it. What does not belong to a lamp is kept. Answers [{mat, kind, g}]. */
 export function buildLamps(tin, bulbs) {
   const P = tin.attributes.position, near = i => bulbs.some(([x, y]) => hypot(P.getX(i) - x, P.getY(i) - y) < .134) && P.getZ(i) > -.04, rest = [], I = tin.index.array; for (let i = 0; i < I.length; i += 3) if (!(near(I[i]) && near(I[i + 1]) && near(I[i + 2]))) rest.push(I[i], I[i + 1], I[i + 2]);

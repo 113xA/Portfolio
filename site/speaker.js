@@ -33,6 +33,8 @@ export function basket() {
   g.setAttribute('aSky', new THREE.BufferAttribute(S, 4, true)); g.setAttribute('aGlow', new THREE.BufferAttribute(G, 4, true)); g.setAttribute('aMove', new THREE.BufferAttribute(W, 2)); g.computeBoundingSphere(); return g;
 }
 
+/** What buildSpeaker gives back, in its order: part and material. */
+export const SPEAKER = [['cone', 'edge'], ['cone', 'edge'], ['cone', 'cloth'], ['cone', 'cloth'], ['cone', 'trim'], ['cone', 'cap'], ['cone', 'tube'], ['cone', 'spider'], ['cone', 'spider'], ['axiom', 'dark'], ['axiom', 'alu2'], ['axiom', 'alu2'], ['axiom', 'dark'], ['axiom', 'alu2'], ['axiom', 'dark']];
 /** old: the geometries from Blender by material. Answers [{mat, g}], every g with aMove: how much of the stroke a point makes, and how steeply that changes outwards. */
 export async function buildSpeaker(old, breath) {
   // the baked light by distance from the axis: along the axis, outwards, how much; and the light from inside

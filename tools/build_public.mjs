@@ -9,7 +9,7 @@ for (const d of ['lib', 'fonts', 'assets']) await mkdir(join(out, d), {recursive
 
 // the page itself
 for (const f of await readdir('site')) if (/^[^_].*\.(js|css)$/.test(f)) await cp(join('site', f), join(out, f));
-const DATA = ['device', 'mask'];      // 3D data: ends in .bin here, because an FTP program sends .txt as text and damages it
+const DATA = ['device', 'inside', 'mask'];      // 3D data: ends in .bin here, because an FTP program sends .txt as text and damages it
 for (const f of (await readdir('site/assets')).filter(f => !f.startsWith('v2-'))) await cp(join('site/assets', f), join(out, 'assets', DATA.includes(f.replace('.txt', '')) ? f.replace('.txt', '.bin') : f), {recursive: true});
 { const f = join(out, 'device.js'); let s = await readFile(f, 'utf8'); for (const d of DATA) { if (!s.includes(d + '.txt')) throw new Error(d + '.txt is not named in device.js'); s = s.replaceAll(d + '.txt', d + '.bin'); } await writeFile(f, s); }
 await cp('tools/public', out, {recursive: true});
