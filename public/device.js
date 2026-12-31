@@ -1,25 +1,25 @@
 // The live device: one model, lit like the Blender studio. Axes are Blender's: z is up, the device lies along x with its front at 0.
 import * as THREE from './lib/three.module.min.js';
 import {RectAreaLightUniformsLib} from './lib/lights/RectAreaLightUniformsLib.js';
-import {fastLamps, lampFaces, roomInNet, roomPlace} from './lamps.js?v=2443c33fd2';
-import {canRace, createClock} from './clock.js?v=2443c33fd2';
-import {cost, listen, plan, roomFor} from './pace.js?v=2443c33fd2';
-import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT, hurry} from './materials.js?v=2443c33fd2';
-import {createFinish, FINISH} from './finish.js?v=2443c33fd2';
-import {createPieces} from './pieces.js?v=2443c33fd2';
-import {createMeasure} from './measure.js?v=2443c33fd2';
-import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=2443c33fd2';
-import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=2443c33fd2';
-import {createDetails} from './details.js?v=2443c33fd2';
-import {createWires} from './wires.js?v=2443c33fd2';
-import {createTouch, stringed} from './touch.js?v=2443c33fd2';
-import {createScreen, COLS, ROWS} from './screen.js?v=2443c33fd2';
-import {buildSpeaker, SPEAKER} from './speaker.js?v=2443c33fd2';
-import {buildLamps, LAMP} from './lampset.js?v=2443c33fd2';
-import {chipMarks, newAddress} from './marks.js?v=2443c33fd2';
-import {createAir, AIR} from './air.js?v=2443c33fd2';
-import {createHands} from './hands.js?v=2443c33fd2';
-import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=2443c33fd2';
+import {fastLamps, lampFaces, roomInNet, roomPlace} from './lamps.js?v=04cbe981c5';
+import {canRace, createClock} from './clock.js?v=04cbe981c5';
+import {cost, listen, plan, roomFor} from './pace.js?v=04cbe981c5';
+import {setPhone, simple, make, glass, patch, noiseCube, grainMap, shared, setNight, SOFT, hurry} from './materials.js?v=04cbe981c5';
+import {createFinish, FINISH} from './finish.js?v=04cbe981c5';
+import {createPieces} from './pieces.js?v=04cbe981c5';
+import {createMeasure} from './measure.js?v=04cbe981c5';
+import {createBackdrop, FLOOR_AREA, WALL_AREA, TILE, UP} from './backdrop.js?v=04cbe981c5';
+import {createFixtures, PLAN, WALL_AT, COVE} from './fixtures.js?v=04cbe981c5';
+import {createDetails} from './details.js?v=04cbe981c5';
+import {createWires} from './wires.js?v=04cbe981c5';
+import {createTouch, stringed} from './touch.js?v=04cbe981c5';
+import {createScreen, COLS, ROWS} from './screen.js?v=04cbe981c5';
+import {buildSpeaker, SPEAKER} from './speaker.js?v=04cbe981c5';
+import {buildLamps, LAMP} from './lampset.js?v=04cbe981c5';
+import {chipMarks, newAddress} from './marks.js?v=04cbe981c5';
+import {createAir, AIR} from './air.js?v=04cbe981c5';
+import {createHands} from './hands.js?v=04cbe981c5';
+import {place, blend, ease as smooth, STOPS, FIRST, END} from './path.js?v=04cbe981c5';
 const V = '?v=6', A = 'assets/', {PI, sin, cos, sqrt, abs, min, max, round, hypot, exp, random} = Math, clamp = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const ease = u => { u = clamp(u); return u * u * u * (u * (6 * u - 15) + 10); }, soft = (r, dt) => 1 - exp(-r * dt), v3 = a => new THREE.Vector3(...a), lin = (c, k = 1) => new THREE.Color().setRGB(c[0] * k, c[1] * k, c[2] * k, THREE.LinearSRGBColorSpace);
 
@@ -65,19 +65,19 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   const pause = ms => new Promise(r => setTimeout(r, ms)), urgent = [], due = new Set(); let goOn; const second = new Promise(r => { goOn = r; });
   const load = async (u, tries) => { for (let i = 1; ; i++) try { const r = await fetch(A + u + V); if (!r.ok) throw new Error(u); return await r.blob(); } catch (e) { if (i >= tries) throw e; await pause(400 * i * i); } };      // a connection that drops once is no reason to go without the device
   const bytes = (u, now) => { const b = now ? load(u, 2) : second.then(() => load(u, 6)); (now ? urgent : []).push(b); b.catch(() => {}); return b; };
-  const unzip = async b => typeof DecompressionStream === 'function' ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : (await import('./gunzip.js?v=2443c33fd2')).gunzip(await b.arrayBuffer());
+  const unzip = async b => typeof DecompressionStream === 'function' ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : (await import('./gunzip.js?v=04cbe981c5')).gunzip(await b.arrayBuffer());
   // the shapes are unpacked beside the page, or in it where that does not work
-  const wanted = []; let helper = null; if (typeof DecompressionStream === 'function') try { helper = new Worker(new URL('./unpack.js?v=2443c33fd2', import.meta.url)); helper.onmessage = ({data}) => { const {ok, no} = wanted.shift(); data.failed ? no(data.failed) : ok(data); }; helper.onerror = () => { helper = null; for (const {no} of wanted.splice(0)) no(); }; } catch {}
-  const unpacked = (file, list) => new Promise((ok, no) => { if (!helper) return no(); helper.postMessage([file, list]); wanted.push({ok, no}); }).catch(async e => { if (e) console.warn('unpack', e); await import('./unpack.js?v=2443c33fd2'); return self.unpack(await unzip(file), list); });
+  const wanted = []; let helper = null; if (typeof DecompressionStream === 'function') try { helper = new Worker(new URL('./unpack.js?v=04cbe981c5', import.meta.url)); helper.onmessage = ({data}) => { const {ok, no} = wanted.shift(); data.failed ? no(data.failed) : ok(data); }; helper.onerror = () => { helper = null; for (const {no} of wanted.splice(0)) no(); }; } catch {}
+  const unpacked = (file, list) => new Promise((ok, no) => { if (!helper) return no(); helper.postMessage([file, list]); wanted.push({ok, no}); }).catch(async e => { if (e) console.warn('unpack', e); await import('./unpack.js?v=04cbe981c5'); return self.unpack(await unzip(file), list); });
   const small = n => slim ? n + '-s' : n;      // half as wide and half as high: a quarter of the memory
   // A picture is handed out at once and filled in when it is there. now: the first view needs it
-  const picture = (n, o = {}) => { const t = new THREE.Texture(), p = bytes((o.flat ? n : small(n)) + '.webp', o.now).then(b => createImageBitmap(b, {premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: o.up ? 'flipY' : 'from-image'})).then(b => { t.image = b; t.needsUpdate = true; due.delete(p); }); (o.now ? urgent : []).push(p); due.add(p); p.catch(() => {}); t.flipY = false; if (o.red) t.format = THREE.RedFormat; t.colorSpace = o.color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.generateMipmaps = !o.flat; t.minFilter = o.flat ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.anisotropy = o.flat ? 1 : slim ? 8 : 16; return t; };
+  const picture = (n, o = {}) => { const t = new THREE.Texture(), p = bytes((o.flat ? n : small(n)) + '.webp', o.now).then(b => createImageBitmap(b, {premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: o.up ? 'flipY' : 'from-image'})).then(b => { t.image = b; t.needsUpdate = true; due.delete(p); }); (o.now ? urgent : []).push(p); if (!o.extra) due.add(p); p.catch(() => {}); t.flipY = false; if (o.red) t.format = THREE.RedFormat; t.colorSpace = o.color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.generateMipmaps = !o.flat; t.minFilter = o.flat ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.anisotropy = o.flat ? 1 : slim ? 8 : 16; return t; };
   const BAKED = ['front', 'code', 'study', 'wheel', 'axiom', 'fest', 'past', 'module0', 'module1', 'module2', 'shell'];
-  const casing = bytes('device.bin', 1).then(b => unpacked(b)).then(step(.3)), look = picture('look', {flat: 1, now: 1}), floorGlow = picture('floor', {flat: 1, now: 1}), bakes = BAKED.map(p => picture('bake-' + p, {now: p === 'front' || p === 'shell'})); shared.uPcb.value = picture('pcb', {color: 1, up: 1}); shared.uPcbN.value = picture('pcb-n', {up: 1}); shared.uWire.value = picture('pcb-w', {up: 1, red: 1});      // pcb-w: the wires of the board, for the light that runs along them
+  const casing = bytes('device.bin', 1).then(b => unpacked(b)).then(step(.3)), look = picture('look', {flat: 1, now: 1}), floorGlow = picture('floor', {flat: 1, now: 1}), bakes = BAKED.map(p => picture('bake-' + p, {now: p === 'front' || p === 'shell'})); shared.uPcb.value = picture('pcb', {color: 1, up: 1}); shared.uPcbN.value = picture('pcb-n', {up: 1}); shared.uWire.value = picture('pcb-w', {up: 1, red: 1, extra: 1}); casing.catch(() => {});      // pcb-w: the wires of the board, for the light that runs along them. The device does without it if it does not arrive
   // four grey tiles on one picture become the four channels of one texture
   const wear = bytes(small('wear') + '.webp', 1).then(b => createImageBitmap(b, {colorSpaceConversion: 'none'})).then(b => { const n = b.width / 2, k = Object.assign(document.createElement('canvas'), {width: 2 * n, height: 2 * n}), c = k.getContext('2d', {willReadFrequently: true}); c.drawImage(b, 0, 0); b.close(); const o = new Uint8Array(4 * n * n); [[0, 0], [n, 0], [0, n], [n, n]].forEach(([x, y], k) => { const d = c.getImageData(x, y, n, n).data; for (let j = k, i = 0; j < o.length; j += 4, i += 4) o[j] = d[i]; }); k.width = k.height = 0; const t = new THREE.DataTexture(o, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = slim ? 4 : 16; t.needsUpdate = true; shared.uWear.value = t; }).then(step(.3)); urgent.push(wear);
   if (start()) goOn(); else Promise.allSettled(urgent).then(goOn);
-  shared.uNoise.value = noiseCube(); shared.uGrain.value = grainMap(); let slice = performance.now(), most = 24; const breath = async () => { if (performance.now() - slice > most) { await pause(0); slice = performance.now(); } };      // while it is being built, the page gets a turn many times a second, and once it is seen and may move, with every picture
+  shared.uNoise.value = noiseCube(); shared.uGrain.value = grainMap(); let slice = performance.now(), most = 24; const breath = async () => { if (performance.now() - slice > most) { await (self.scheduler?.yield ? scheduler.yield() : pause(0)); slice = performance.now(); } };      // while it is being built, the page gets a turn many times a second, and once it is seen and may move, with every picture
 
   // ---------------------------------------------------------------- studio: floor that curves up into a wall, four big lights
   hurry(!slim); const scene = new THREE.Scene(); scene.matrixWorldAutoUpdate = false;      /* one picture draws the scene up to three times (shadow, mirror, picture): the places are worked out once, see frame() */
@@ -246,8 +246,8 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   // soft shadow on the floor: the device seen from above, blurred twice
   const shCam = new THREE.OrthographicCamera(-8, 8, 4, -4, .1, 20); shCam.up.set(0, 1, 0); shCam.position.set(5, 0, 10); shCam.lookAt(5, 0, 0); shCam.updateMatrixWorld();
   const nearM = new THREE.ShaderMaterial({side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true, depthTest: false, depthWrite: false, vertexShader: 'varying float h; void main(){ vec4 p = vec4(position,1.);\n#ifdef USE_INSTANCING\np = instanceMatrix*p;\n#endif\np = modelMatrix*p; h = p.z; gl_Position = projectionMatrix*viewMatrix*p; }', fragmentShader: `varying float h; void main(){ gl_FragColor = vec4(vec3(exp(-max(0.,h-(${FLOOR.toFixed(3)}))*5.)),1.); }`}), far_ = {depthBuffer: false}, shTmp0 = new THREE.WebGLRenderTarget(shNear.width, shNear.height, far_), shNear2 = new THREE.WebGLRenderTarget(shNear.width, shNear.height, far_);
-  const ss = new THREE.Scene(), forms = [], cube = new THREE.BoxGeometry(1, 1, 1); ss.matrixWorldAutoUpdate = false; function boxes() { ss.clear(); forms.length = 0; const g3 = new THREE.Box3(), form = (at, lo, hi) => { const o = new THREE.Mesh(cube, white); o.matrixAutoUpdate = false; o.frustumCulled = false; ss.add(o); forms.push({o, at, m: new THREE.Matrix4().compose(lo.clone().add(hi).multiplyScalar(.5), new THREE.Quaternion(), hi.clone().sub(lo))}); return o; };
-    for (const p of PARTS) { g3.makeEmpty(); for (const o of [node[p], ...node[p].children.filter(c => c.isGroup)]) for (const c of o.children) if (c.isMesh && c.geometry.boundingSphere && !c.userData.clear) { c.geometry.computeBoundingBox(); const b = c.geometry.boundingBox; if (b.max.x - b.min.x < 2.4 && b.max.y - b.min.y < 2.4) g3.union(b); } if (!g3.isEmpty()) form(p, g3.min, g3.max); }
+  const ss = new THREE.Scene(), forms = [], cube = new THREE.BoxGeometry(1, 1, 1); ss.matrixWorldAutoUpdate = false; const own_ = new Set(H.meshes.map(m => m.g)), casts = new Set(); DEV.traverse(o => { if (o.geometry && (o.geometry.boundingSphere || own_.has(o.geometry))) casts.add(o); }); /* what the boxes are measured by: the parts themselves, not the labels and plugs on them */ function boxes() { ss.clear(); forms.length = 0; const g3 = new THREE.Box3(), form = (at, lo, hi) => { const o = new THREE.Mesh(cube, white); o.matrixAutoUpdate = false; o.frustumCulled = false; ss.add(o); forms.push({o, at, m: new THREE.Matrix4().compose(lo.clone().add(hi).multiplyScalar(.5), new THREE.Quaternion(), hi.clone().sub(lo))}); return o; };
+    for (const p of PARTS) { g3.makeEmpty(); for (const o of [node[p], ...node[p].children.filter(c => c.isGroup)]) for (const c of o.children) if (casts.has(c) && c.isMesh && c.geometry.boundingSphere && !c.userData.clear) { c.geometry.computeBoundingBox(); const b = c.geometry.boundingBox; if (b.max.x - b.min.x < 2.4 && b.max.y - b.min.y < 2.4) g3.union(b); } if (!g3.isEmpty()) form(p, g3.min, g3.max); }
     for (const [x, y] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) form('', new THREE.Vector3(x * CO - .034, y * CO - .034, 0), new THREE.Vector3(x * CO + .034, y * CO + .034, 1)); } if (slim) boxes();
   function blurs() { for (const [i, r] of [[1, .55], [2, 1.7]]) { blurU.t.value = shT[0].texture; blurU.d.value.set(r / 16, 0); pass(blurM, shTmp); blurU.t.value = shTmp.texture; blurU.d.value.set(0, r / 8); pass(blurM, shT[i]); } }
   function shadow() {
@@ -265,7 +265,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   let asked_ = null;      // the open chapter as the page wants it. Its pieces are left out until their shaders are ready: drawn at once they would hold the page for seconds
   let rush = 0; const calmly = async () => { do await pause(rush ? 0 : 12); while (!rush && (way < 1 || hold || abs(u_ - uGoal) > .01 || performance.now() - turned < 400)); };      // rush: a chapter was asked for
   let mask_ = null; const mask = () => mask_ ??= loadMask();
-  async function warm() { most = 8; await pause(120); await fillIn(); await new Promise(r => setTimeout(r, 500)); if (lite) { api.warm = true; return; } for (const k of STOPS) { do await new Promise(r => setTimeout(r, 240)); while (way < 1 || hold || abs(u_ - uGoal) > .01 || performance.now() - turned < 400); if (lost) return; await ready(k); } api.warm = true; }
+  async function warm() { most = 8; await pause(120); try { await fillIn(); } catch (e) { console.warn('inside', e); if (!lost) tooSlow(e); return; }      /* a closed box that opens on nothing is worse than the picture */ await new Promise(r => setTimeout(r, 500)); if (lite) { api.warm = true; return; } for (const k of STOPS) { do await new Promise(r => setTimeout(r, 240)); while (way < 1 || hold || abs(u_ - uGoal) > .01 || performance.now() - turned < 400); if (lost) return; await ready(k); } api.warm = true; }
   // the DJ mask: 16-bit places, 8-bit normals, triangles (src/mask.py)
   async function loadMask() {
     const b = await unzip(await load('mask.bin', 6)), d = new DataView(b), n = d.getUint32(0, true), t = d.getUint32(4, true), size = d.getFloat32(8, true), g = new THREE.BufferGeometry(), q3 = new Int16Array(b, 12, n * 3), at = new Float32Array(n * 3); for (let i = 0; i < at.length; i++) at[i] = q3[i] / 32767 * size;
@@ -361,7 +361,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     // an opened chapter. perform: the part comes to the middle and shows what it does (answers how long that takes).
     perform() { const s = hands.perform(); showTo = s ? 1 : 0; wake(); return s; }, rest() { showTo = 0; wake(); },
     // the page of a chapter stands in the studio itself. key: its part; gone: how far the studio has been cleared; rise: how far the device has gone up, in screens; items: see pieces.js; heat: light in the haze, in the colour of the chapter
-    page(v) { if (v && !page) { api.ready(v.key); api.plug(); } asked_ = v; page = v && !can[v.key] ? {...v, items: []} : v; turned = performance.now(); wake(); }, ready: async k => { rush++; try { await ready(k); } finally { rush--; } }, get paged() { return !!page; }, FINISH,
+    page(v) { if (v && !page) { api.ready(v.key); api.plug(); } asked_ = v; page = v && !can[v.key] ? {...v, items: []} : v; turned = performance.now(); wake(); }, ready: async k => { rush++; try { await ready(k); } catch (e) { console.warn('chapter', e); } finally { rush--; } }, get paged() { return !!page; }, FINISH,
     gauge, onCharge() {}, onBlast() {}, get charge() { return charged; }, spot(p, x = 0, y = 1.02, z = 0) { const v = pt.set(x, y, Z[p] + z).applyMatrix4(DEV.matrixWorld).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * Hh]; }, get day() { return goalDay; }, set day(v) { goalDay = v ? 1 : 0; wake(); }, onPart() {}, onGo() {}, onFrame() {}, get part() { return hands.focus; }, bulbs: H.bulbs, step(d) { hands.step(d); wake(); }, act() { hands.act(); if (hands.focus) api.onToy({p: hands.focus}); wake(); }, slide(p, d) { hands.slide(p, d); wake(); }, swing(dx, dy) { if (hands.focus) hands.look(dx, dy); else { homing = false; turnBy(dx, dy); } wake(); }, hands, AIR, air, home() { homing = true; hands.tidy(); vel.set(0, 0); wake(); }, TUNE, retune() { floorU.uShK.value.set(...TUNE.shadow); floorU.uFE.value = TUNE.floorEnv; floorU.uFK.value = TUNE.floorGlow; shared.uGlowK.value = TUNE.glow; reflections(); lit = shKey = ''; wake(); }, get turned() { return 2 * Math.acos(min(1, abs(q.w))) * 180 / PI; },
     pictureRect() { if (canvas.clientWidth !== W || canvas.clientHeight !== Hh) { resize(); aim(t); fit(); } const [kx, ky, fx, fy] = crop; return {x: (.5 - fx / kx) * W, y: (.5 - fy / ky) * Hh, w: W / kx, h: Hh / ky, tall: isTall}; }, stats: () => ({less, level, fps: shown.fps, ms: shown.ms, scale: strong ? scale : scale * cap() / min(devicePixelRatio || 1, 2), screen: clock?.rate || 0, chip: chipOf(gl).replace(/^.*\(\(([^)]*)\).*$/, '$1').replace(/^ANGLE \((.*)\)$/, '$1'), kind: strong || !coarse && !lite ? 0 : lite ? 2 : 1, calls: shown.calls, tris: shown.tris, still: !dirty, focus: inFocus}), jump(o, d) { uGoal = u_ = o; way = 1; S = place(o, H.ZO); t = goal = S.t; if (d !== undefined) day_ = goalDay = d; q.identity(); vel.set(0, 0); wake(); }, spin(yaw, pitch = 0) { q.setFromAxisAngle(ups, yaw * PI / 180); side.setFromMatrixColumn(cam.matrixWorld, 0); q.premultiply(dq.setFromAxisAngle(side, pitch * PI / 180)); homing = false; wake(); }, scene, cam, R, node, draw: () => { dirty = 1; frame(performance.now(), true); }};
   // ---- the rest of service mode
@@ -445,18 +445,18 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     if (coarse || fixed || wait) return;      // the chip of a phone slows itself down when it has time to spare, so its milliseconds say nothing: there the pace decides, see guess()
     since_++; if (level < 0) { over = ms > LIM ? over + 1 : max(0, over - .5); if (over > 24) { best = 0; setLevel(0); } return; }      // Ultra did not hold: it is not tried again
     times.push(ms / cost(was.level, was.scale) * lerp(1.36, 1, clamp(t * 5)) * (filled ? 1 : .85)); if (times.length > 5) times.shift();      // the open device costs a third more than the closed one, and what is chosen should hold for both. The quick shaders of the first seconds cost more than the final ones
-    const full = fresh ? min(...times) : [...times].sort((a, b) => a - b)[times.length >> 1], room = roomFor(beat()), better = ([l, s]) => l < level || l === level && s > scale + .04, go = ([l, s]) => { setLevel(l); if (fresh > 1) { Object.keys(now_).forEach((k, i) => { now_[k] = LEVEL[l][i]; }); wait = s < 1 ? s : 0; dirty = .5; } else to(s); }, now = plan(full, room), less_ = !better(now) && (now[0] !== level || now[1] < scale - .04);
+    const full = fresh ? min(...times) : [...times].sort((a, b) => a - b)[times.length >> 1], room = roomFor(beat()), better = ([l, s]) => l < level || l === level && s > scale + .04, go = ([l, s]) => { setLevel(l); if (fresh > 1) { Object.keys(now_).forEach((k, i) => { now_[k] = LEVEL[l][i]; }); wait = s < 1 ? s : 0; dirty = .5; } else to(s); }, fit = ms => { const [l, s] = plan(ms, room); return [max(l, best), s]; }, now = fit(full), less_ = !better(now) && (now[0] !== level || now[1] < scale - .04);
     if (fresh) { if (times.length < (less_ ? 2 : 5)) return; if (less_ || better(now)) go(now); fresh = 0; }
     else if (since_ < 5) return;
     else if (less_ && full * cost(level, scale) > room * 1.1) { if (raised) raises = 9; go(now); }
-    else if (since_ > 90 && raises < 3 && better(plan(full * 1.2, room))) { raises++; raised = true; go(plan(full * 1.2, room)); }
+    else if (since_ > 90 && raises < 3 && better(fit(full * 1.2))) { raises++; raised = true; go(fit(full * 1.2)); }
     else if (!level && scale === 1 && best < 0) { easy_ = full < 4.4 ? easy_ + 1 : 0; if (easy_ > 90) setLevel(-1); }
   }
   // Safari and Firefox do not say how long the graphics chip takes. There a few pictures are drawn before the first one is shown, and one point of each is read back, which waits until it is finished
   function weigh() {
     if (ext || coarse) return; const px = new Uint8Array(4); for (let i = 0; fresh && i < 5; i++) { dirty = 1; frame(performance.now(), true); const from = performance.now(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); judge(performance.now() - from, {level, scale}); } fresh = 0;
   }
-  const tooSlow = () => { lost = true; onSlow(); setTimeout(() => { R.dispose(); R.forceContextLoss(); }); };      // nothing goes on behind the picture, and the memory is free again
+  const tooSlow = e => { lost = true; onSlow(e); setTimeout(() => { R.dispose(); R.forceContextLoss(); }); };      // nothing goes on behind the picture, and the memory is free again
   let fails = 0, seen_ = 0, fruitless = 0, first_ = 0, easy = 0, climbs = 0, runs = 0; function guess(gap) { if (ext && !coarse && !lite || fixed || fails > 1 || gap > (coarse || lite ? 4000 : 200) || !api.warm) return;      /* while shaders are still being built, a slow picture says nothing about the device */ gaps.push(gap); seen_ += clock?.passed || 1; if (gaps.length < 50 && !((coarse || lite) && gaps.length > 4 && gaps.reduce((a, b) => a + b) > (strong ? 1500 : 3500))) return; const n = gaps.length, missed = seen_ / n, m = gaps.sort((a, b) => a - b)[n >> 1], mean = gaps.slice(0, Math.ceil(n * .9)).reduce((a, b) => a + b) / Math.ceil(n * .9), screen_ = gaps.reduce((a, b) => a + b) / seen_; gaps = []; seen_ = 0; shown.ms = 0;
     if (slim && coarse && screen_ < 12 && clock.every < 2 && missed > 1.2 && mean > 12.5) { clock.every = max(1, Math.floor(16.8 / screen_)); if (mean < 22) return; }      // The screen shows more than 60 pictures a second, and the chip does not follow: an even 60 looks better than an uneven 75
     if (slim) {      // A phone that is slow for another reason gains nothing from the full picture either, so it keeps the light one. What stays below ten pictures a second at the very lowest is no 3D worth having. (An iPhone that saves its battery draws 30 a second whatever it is given: that is no reason to go below level 2)
@@ -534,7 +534,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
   // The inside: its shapes and pictures come after the first view, unless a visitor starts at a chapter
   let inside_ = null; const parcel = bytes('inside.bin'), inside = () => inside_ ??= (async () => {
     goOn(); const [{shapes}] = await Promise.all([parcel.then(b => unpacked(b, H.meshes.filter(m => m.inside).map(({g, ...m}) => m))), Promise.all(due)]); helper?.terminate(); helper = null;
-    const put = (part, mat, kind, g) => { const k = empty.findIndex(e => e.part === part && e.mat === mat && e.kind === kind), o = k < 0 ? hang(part, mat, kind, new THREE.BufferGeometry()) : empty.splice(k, 1)[0].o, to = o.geometry; for (const n in g.attributes) to.setAttribute(n, g.attributes[n]); to.setIndex(g.index); to.boundingSphere = g.boundingSphere; };
+    const put = (part, mat, kind, g) => { const k = empty.findIndex(e => e.part === part && e.mat === mat && e.kind === kind), o = k < 0 ? hang(part, mat, kind, new THREE.BufferGeometry()) : empty.splice(k, 1)[0].o, to = o.geometry; for (const n in g.attributes) to.setAttribute(n, g.attributes[n]); to.setIndex(g.index); to.boundingSphere = g.boundingSphere; casts.add(o); };
     for (const m of H.meshes) if (m.inside) {
       await breath(); const g = m.g, s = shapes.shift(); fill(g, s); const P = g.attributes.position, X = P.array;
       if (m.part === 'axiom' && m.mat === 'dark') { const leg = i => hypot(X[i * 3], X[i * 3 + 1]) < .811 && X[i * 3 + 2] > -.47; g.setIndex(new THREE.BufferAttribute(s.index.filter((_, i, a) => { const k = i - i % 3; return !(leg(a[k]) && leg(a[k + 1]) && leg(a[k + 2])); }), 1)); }      // without the loose legs of the basket: speaker.js makes it in one piece
@@ -544,7 +544,7 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
       if (m.part === 'code' && m.mat === 'chip') shared.uMark.value = chipMarks(g, 1.84, (x, y) => hypot(x, y) < .12);      // the large one in the middle has a lid of its own
     }
     await breath(); for (const {mat, g, part} of await buildSpeaker(old, breath)) put(part, mat, 'small', g); if (slim) boxes(); shKey = '';
-  })();
+  })().catch(e => { helper?.terminate(); helper = null; throw never('The inside of the device could not be loaded: ' + e?.message); });      // the connection, not the device: nothing is noted for the next visit
   // Four in five of the shaders belong to parts inside the closed device. Safari needs long for each one, so the page starts as soon as the outside is ready, and fillIn() brings the rest while the visitor reads
   const INNER_ = ['code', 'study', 'wheel', 'axiom', 'cone', 'fest', 'past', 'module0', 'module1', 'module2'], unseen = new Map(), waiting_ = new Map(), isInside = o => INNER_.some(k => { for (let p = o.parent; p; p = p.parent) if (p === node[k]) return true; return false; }), hide = (to, m, list) => { if (!list.length) return; to.set(m, [...(to.get(m) || []), ...list.map(o => [o, o.layers.mask])]); for (const o of list) o.layers.set(7); }; let filled = false; const prepare = list => R.compileAsync({traverse: f => list.forEach(f), traverseVisible() {}}, cam, scene);
   function inSight() {      // every piece is drawn once in a colour of its own, very small: what leaves no colour is not visible
@@ -593,6 +593,6 @@ export async function createDevice(canvas, {day = 1, less = 0, onLoad = () => {}
     all.forEach((o, i) => { [o.layers.mask, o.frustumCulled, o.visible] = was[i]; }); for (const p of up) p.visible = false; rtv.scissorTest = false; rtv.scissor.set(0, 0, rtv.width, rtv.height); R.setRenderTarget(null); layout(S.t); laid = -1; await new Promise(r => setTimeout(r));
   }
   // All shaders are handed over at once and built side by side, while the page stays free. One after the other they would hold it for seconds
-  { const u = start(); if (u) { await withLimit(inside(), 60000); api.jump(u, day); layout(S.t); } }      // whoever comes in at a chapter: what is seen there is made ready, not the closed device
+  { const u = start(); if (u) { await Promise.race([inside(), orLost]); api.jump(u, day); layout(S.t); } }      // whoever comes in at a chapter: what is seen there is made ready, not the closed device
   hurry(false); let firsts; { await Promise.race([Promise.all(urgent), orLost]); await pause(0); firsts = slim ? casingOnly() : inSight(); let n = 0; await withLimit(Promise.all([built, R.compileAsync(flats, flatCam), ...firsts.map(async l => { await prepare(l); onLoad(.9 + .06 * ++n / firsts.length); })]), 60000); } onLoad(.96); await new Promise(r => setTimeout(r)); reflections(); await (slim ? allAtOnce(firsts.flat()) : firstDraws(firsts)); frame(performance.now(), true); weigh(); setNight(mats, 1 - day); lit = ''; dirty = 1; onLoad(1); if (strong) setLevel(-1); clock = createClock(gl, now => { const n = R.info.render.frame; frame(now, false); if (R.info.render.frame !== n) clock.drawn(); }, race); if (chapter()) await api.ready(chapter()).catch(e => console.warn('chapter', e)); warm(); window.__device = api; return api;
 }

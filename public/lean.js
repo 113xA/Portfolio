@@ -1,7 +1,7 @@
 // The surfaces of the device on phones: one small shader for all of them, instead of one large one for each. What tells the materials apart are numbers, not text, so the phone has to build it only a few times.
 // The light is the same picture of the room and the same baked openings as in materials.js; left out are the finest scratches and grains, which a phone cannot show.
 import * as THREE from './lib/three.module.min.js';
-import {PRISM, INSIDE} from './lens.js?v=2443c33fd2';
+import {PRISM, INSIDE} from './lens.js?v=04cbe981c5';
 
 const PATTERN = {BRUSHED: 1, TURNED: 2, BRAID: 3, TAPE: 4, FLEX: 5, CLOTH: 6, WEAVE: 7, LATHED: 2, POWDER: 8, MOULD: 8, ROLL: 8};
 const blank = (() => { const t = new THREE.DataTexture(new Uint8Array([200, 200, 255, 255]), 1, 1); t.needsUpdate = true; return t; })();
@@ -112,9 +112,9 @@ void main() {
 }`;
 
 /** The same call as patch() in materials.js, for phones. */
-export function lean(m, shared, SOFT, {defs = {}, shade = {value: 1}, inner = {value: 1}, glow = 1, bake = null, gone = null, free = {value: 0}, emit = [0, 0, 0], surf = [1, 0, 0, 0], kin = null}) {
+export function lean(m, shared, SOFT, {defs = {}, shade = {value: 1}, inner = {value: 1}, glow = 1, bake = null, gone = null, free = {value: 0}, emit = [0, 0, 0], surf = [1, 0, 0, 0], kin = null, wall = null}) {
   const own = ['BOARD', 'GLASS', 'LENS', 'COB', 'GONE'].filter(k => defs[k]), kind = new THREE.Vector4(defs.BIG ? 2 : defs.SMALL ? 1 : 0, PATTERN[Object.keys(PATTERN).find(k => defs[k])] ?? 0, +(defs.WEAR ?? 0), defs.SHELL ? 1 : kin ? 2 : 3), none = Array.from({length: 4}, () => new THREE.Vector4());
-  m.customProgramCacheKey = () => 'lean' + own.join(); for (const k of own) m.defines[k] = 1;
+  m.customProgramCacheKey = () => 'lean' + own.join() + (wall ? 'WALL' : ''); for (const k of own) m.defines[k] = 1;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, shared, {uShade: shade, uInner: inner, uGlowP: {value: glow}, uBake: {value: bake ?? blank}, ...(gone ? {uGone: gone} : {}), uFree: free, uEmitK: {value: new THREE.Vector3(...emit)}, uSurf: {value: new THREE.Vector4(...surf)}, uKin: {value: kin ?? none}, uKind: {value: kind}});
     s.vertexShader = s.vertexShader.replace('#include <common>', VERTEX_HEAD).replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
@@ -125,6 +125,10 @@ export function lean(m, shared, SOFT, {defs = {}, shade = {value: 1}, inner = {v
       vLamp = vec3(0.); for(int i = 0; i < 19; i++) if(distance(position.xy,uBulbAt[i]) < .14) vLamp = vec3(position.xy-uBulbAt[i],uBulb[i]);
       #endif`);
     s.fragmentShader = FRAGMENT.replace('SOFT_', SOFT); m.userData.u = s.uniforms;
+    if (wall) {      // the frames of the lights on the wall, as in materials.js: darker at night, warm under the pointer, gone with the studio
+      Object.assign(s.uniforms, wall); s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vWorld;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvWorld = (modelMatrix*vec4(transformed,1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float uWallDim, uWallBare, uWallNight; uniform vec4 uHeat; varying vec3 vWorld;\nvoid main() {').replace(SOFT, `gl_FragColor.rgb *= mix(.92,uWallDim*1.25,uWallNight); { vec3 q = vWorld-uHeat.xyz; gl_FragColor.rgb *= 1.+uHeat.w*exp(-dot(q,q)*1.5)*mix(.5,3.,uWallNight); } ${SOFT} gl_FragColor.a = 1.-smoothstep(0.,.8,uWallBare);`);
+    }
   };
   return m;
 }
